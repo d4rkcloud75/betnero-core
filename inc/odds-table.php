@@ -64,7 +64,8 @@ function bnc_odds_table_rows( $a ) {
 		return array();
 	}
 	$to = gmdate( 'Y-m-d H:i:s', time() + $a['giorni'] * DAY_IN_SECONDS );
-	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND start >= %s AND start <= %s AND status <> 'cancelled' ORDER BY start ASC LIMIT 60", $a['campionato'], $from, $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	// 0.9.35: anche le partite annullate o rinviate, per mostrarle come "Annullata" in tabella.
+	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND start >= %s AND start <= %s ORDER BY start ASC LIMIT 60", $a['campionato'], $from, $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
 function bnc_odds_table_render( $a ) {
@@ -90,7 +91,9 @@ function bnc_odds_table_render( $a ) {
 		}
 		$started = 'pending' !== $r['status'] || $ts <= time();
 		$stale   = 2 === bnc_odds_stale( array( 'start' => $r['start'], 'status' => $r['status'], 'odds_updated' => $r['odds_updated'] ) );
-		if ( 'settled' === $r['status'] && '' !== $r['score'] ) {
+		if ( 'cancelled' === $r['status'] ) {
+			$when = '<span class="bnq-st">Annullata</span>';
+		} elseif ( 'settled' === $r['status'] && '' !== $r['score'] ) {
 			$when = '<span class="bnq-st is-ft">Finale</span>';
 		} elseif ( $started ) {
 			$when = '<span class="bnq-st is-live">In corso</span>';

@@ -179,7 +179,9 @@ function bnc_odds_score( $ev ) {
  * 1. calendario dei campionati seguiti (partite da ieri a +N giorni, con stato e risultato);
  * 2. quote delle partite non ancora iniziate, 10 per richiesta con /odds/multi.
  *    Le partite delle prossime 48 ore ogni giro, le altre al massimo ogni ora.
- *    Dal fischio d'inizio le quote non si aggiornano piu' (restano le ultime pre-partita).
+ *    Dal fischio d'inizio le quote non si aggiornano piu' (restano quelle raccolte fino al calcio d'inizio).
+ *    0.9.35: anche le partite annullate o rinviate (status "cancelled"): le quote restano
+ *    visibili ma non si aggiornano e non sono piu' giocabili.
  */
 function bnc_odds_sync( $force = false ) {
 	if ( get_transient( 'bnc_odds_lock' ) && ! $force ) {
@@ -196,7 +198,7 @@ function bnc_odds_sync( $force = false ) {
 		$evs = bnc_odds_get( '/events', array(
 			'sport'  => 'football',
 			'league' => $slug,
-			'status' => 'pending,live,settled',
+			'status' => 'pending,live,settled,cancelled',
 			'from'   => gmdate( 'Y-m-d\TH:i:s\Z', $now - DAY_IN_SECONDS ),
 			'to'     => gmdate( 'Y-m-d\TH:i:s\Z', $now + max( 1, (int) $s['days'] ) * DAY_IN_SECONDS ),
 		) );
@@ -747,15 +749,16 @@ function bnc_odds_render( $tipo, $post_id, $mercato = 'auto' ) {
 	list( $mk, $out ) = array_pad( explode( ':', $sel, 2 ), 2, '' );
 	$markets         = bnc_odds_markets();
 	$books           = bnc_odds_shown_books();
+	$cancelled       = 'cancelled' === $ev['status']; // 0.9.35: annullata o rinviata
 	$started         = 'pending' !== $ev['status'] || strtotime( $ev['start'] . ' UTC' ) <= time();
 	$stale           = bnc_odds_stale( $ev );
 	if ( 2 === $stale ) {
 		return ''; // 0.6.5: quote ferme da piu' di 24 ore, meglio non mostrarle
 	}
 	$upd             = $ev['odds_updated'] ? wp_date( 'd/m H:i', strtotime( $ev['odds_updated'] . ' UTC' ) ) : '';
-	$note            = $started ? 'La partita è iniziata: queste sono le quote fino al calcio d\'inizio, non più giocabili.' : ( $upd ? 'Quote aggiornate alle ' . $upd . ( $stale ? ' (aggiornamento in ritardo, controlla sul sito del bookmaker).' : '.' ) : '' );
+	$note            = $cancelled ? 'Partita annullata o rinviata: le quote non sono più valide.' : ( $started ? 'La partita è iniziata: queste sono le quote fino al calcio d\'inizio, non più giocabili.' : ( $upd ? 'Quote aggiornate alle ' . $upd . ( $stale ? ' (aggiornamento in ritardo, controlla sul sito del bookmaker).' : '.' ) : '' ) );
 	$final           = 'settled' === $ev['status'] && '' !== $ev['score'];
-	$res_badge       = $final ? '<span class="bnq-res">Finale ' . esc_html( str_replace( '-', ' - ', $ev['score'] ) ) . '</span>' : ( $started ? '<span class="bnq-res is-live">Partita iniziata</span>' : '' );
+	$res_badge       = $final ? '<span class="bnq-res">Finale ' . esc_html( str_replace( '-', ' - ', $ev['score'] ) ) . '</span>' : ( $cancelled ? '<span class="bnq-res is-live">Annullata</span>' : ( $started ? '<span class="bnq-res is-live">Partita iniziata</span>' : '' ) );
 	$head            = '<div class="bnq-match"><span class="bnq-league">' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . ' &middot; ' . esc_html( bnc_odds_when( $ev['start'] ) ) . $res_badge . '</span><strong class="bnq-teams">' . esc_html( bnc_odds_team( $ev['home'] ) ) . ' <span>-</span> ' . esc_html( bnc_odds_team( $ev['away'] ) ) . '</strong></div>';
 
 	if ( 'pronostico' === $tipo ) {

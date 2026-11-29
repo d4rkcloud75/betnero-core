@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.35
+- Pagine partita, FAQ: la risposta "Ogni quanto si aggiornano le quote?" non dice piu' "restano le ultime quote pre-partita", ma "Dopo l'inizio restano visibili le quote fino al calcio d'inizio, segnate come non piu' attive e non piu' giocabili". Aggiornato anche il commento di `bnc_odds_sync()` in `inc/odds.php`.
+- Partite annullate o rinviate: la richiesta `/events` di `bnc_odds_sync()` chiede anche lo stato `cancelled` (prima restava `pending` per sempre). Con status `cancelled` le quote restano visibili ma non sono piu' giocabili e non si aggiornano, e al posto della nota normale compare "Partita annullata o rinviata: le quote non sono piu' valide." su pagina partita (`inc/odds-page.php`) e riquadro pronostico degli articoli (`inc/odds.php`), senza "Pronostico vincente / non vincente" ne' pulsanti. Nelle tabelle del campionato al posto dell'orario o del risultato c'e' "Annullata" (`inc/odds-table.php`, scheda Partite e Risultati di `inc/odds-league.php`). Le partite rinviate con `replacedBy` restano gestite come prima.
+- Blocco Marcatori (`inc/odds-scorer.php`): la nota sotto non dice piu' "Quota migliore per giocatore", ma "Quota \"segna in qualsiasi momento\" di <bookmaker> per le prossime partite del campionato, aggiornata ogni 10 minuti."
+
 ## 0.9.34
 - Pagine partita: a partita finita la pagina non va piu' in 410 dopo 26 ore. Resta online (200, noindex, follow, canonical della partita) con le quote registrate fino al calcio d'inizio, segnate come non piu' attive. Il 410 in `inc/odds-page.php` resta solo per la partita che non c'e' nella tabella (id cancellato o sbagliato).
 - Tolta `bnc_match_expired()`: il pulsante "Quote" torna su tutte le righe della tabella partite e di "Altre partite della giornata", senza piu' la condizione su inizio piu' 24 ore, e il canonical della partita si stampa sempre quando la partita esiste (`inc/seo-crawl.php`).

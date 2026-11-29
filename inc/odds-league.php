@@ -147,18 +147,19 @@ function bnc_league_faq( $slug, $label ) {
 	return $h . '</section>';
 }
 
-/** Partite finite negli ultimi 7 giorni, dalla copia locale delle quote. */
+/** Partite finite negli ultimi 7 giorni, dalla copia locale delle quote (0.9.35: anche le annullate). */
 function bnc_league_results( $slug ) {
 	global $wpdb;
 	$t    = bnc_odds_table();
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND status = 'settled' AND score <> '' AND start > %s ORDER BY start DESC LIMIT 20", $slug, gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND ( ( status = 'settled' AND score <> '' ) OR status = 'cancelled' ) AND start > %s ORDER BY start DESC LIMIT 20", $slug, gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	if ( ! $rows ) {
 		return '';
 	}
 	$h = '<div class="bnqc-res">';
 	foreach ( $rows as $r ) {
-		$sc = explode( '-', $r['score'], 2 );
-		$h .= '<div class="bnqc-res-row"><span>' . esc_html( wp_date( 'd/m', strtotime( $r['start'] . ' UTC' ) ) ) . ' Finale</span><strong>' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</strong><b>' . esc_html( trim( $sc[0] ) . ' – ' . trim( isset( $sc[1] ) ? $sc[1] : '' ) ) . '</b></div>';
+		$canc = 'cancelled' === $r['status'];
+		$sc   = explode( '-', (string) $r['score'], 2 );
+		$h   .= '<div class="bnqc-res-row"><span>' . esc_html( wp_date( 'd/m', strtotime( $r['start'] . ' UTC' ) ) ) . ( $canc ? ' Annullata' : ' Finale' ) . '</span><strong>' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</strong>' . ( $canc ? '<b>–</b>' : '<b>' . esc_html( trim( $sc[0] ) . ' – ' . trim( isset( $sc[1] ) ? $sc[1] : '' ) ) . '</b>' ) . '</div>';
 	}
 	return $h . '</div>';
 }
