@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.34
+- Pagine partita: a partita finita la pagina non va piu' in 410 dopo 26 ore. Resta online (200, noindex, follow, canonical della partita) con le quote registrate fino al calcio d'inizio, segnate come non piu' attive. Il 410 in `inc/odds-page.php` resta solo per la partita che non c'e' nella tabella (id cancellato o sbagliato).
+- Tolta `bnc_match_expired()`: il pulsante "Quote" torna su tutte le righe della tabella partite e di "Altre partite della giornata", senza piu' la condizione su inizio piu' 24 ore, e il canonical della partita si stampa sempre quando la partita esiste (`inc/seo-crawl.php`).
+- Testi delle quote non piu' giocabili, uguali su pagina partita, articoli pronostico e blocchi quote: etichetta "Quote non piu' attive" al posto di "Quote pre-partita" e "Quota migliore pre-partita"; nota "La partita e' iniziata: queste sono le quote fino al calcio d'inizio, non piu' giocabili."; a partita finita restano il badge "Finale X - Y" e "Pronostico vincente / non vincente". Pulsanti "Vai al sito" e "Gioca" ancora nascosti su quelle quote.
+
 ## 0.9.33
 - Mercato marcatori: la quota arriva nel campo `over` (stringa, per esempio "16.00"), non in `odds`, `price` o `odd`, quindi `bnc_odds_labelled()` in `inc/odds.php` scartava tutte le righe e i blocchi restavano vuoti. Ora `over` e' il primo campo letto.
 - Mercato marcatori: le righe con `hdp` si tengono solo quando vale 0.5 (segna almeno un gol), come per l'"Anytime Goalscorer" di odds-api.io.

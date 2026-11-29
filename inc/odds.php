@@ -753,12 +753,9 @@ function bnc_odds_render( $tipo, $post_id, $mercato = 'auto' ) {
 		return ''; // 0.6.5: quote ferme da piu' di 24 ore, meglio non mostrarle
 	}
 	$upd             = $ev['odds_updated'] ? wp_date( 'd/m H:i', strtotime( $ev['odds_updated'] . ' UTC' ) ) : '';
-	$note            = $started ? ( '' !== $ev['score'] && 'settled' === $ev['status'] ? 'Risultato finale ' . $ev['score'] . '. Quote pre-partita.' : 'Partita iniziata: quote pre-partita.' ) : ( $upd ? 'Quote aggiornate alle ' . $upd . ( $stale ? ' (aggiornamento in ritardo, controlla sul sito del bookmaker).' : '.' ) : '' );
+	$note            = $started ? 'La partita è iniziata: queste sono le quote fino al calcio d\'inizio, non più giocabili.' : ( $upd ? 'Quote aggiornate alle ' . $upd . ( $stale ? ' (aggiornamento in ritardo, controlla sul sito del bookmaker).' : '.' ) : '' );
 	$final           = 'settled' === $ev['status'] && '' !== $ev['score'];
 	$res_badge       = $final ? '<span class="bnq-res">Finale ' . esc_html( str_replace( '-', ' - ', $ev['score'] ) ) . '</span>' : ( $started ? '<span class="bnq-res is-live">Partita iniziata</span>' : '' );
-	if ( $final ) {
-		$note = 'Partita finita ' . $ev['score'] . ': queste erano le quote prima del calcio d\'inizio.';
-	}
 	$head            = '<div class="bnq-match"><span class="bnq-league">' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . ' &middot; ' . esc_html( bnc_odds_when( $ev['start'] ) ) . $res_badge . '</span><strong class="bnq-teams">' . esc_html( bnc_odds_team( $ev['home'] ) ) . ' <span>-</span> ' . esc_html( bnc_odds_team( $ev['away'] ) ) . '</strong></div>';
 
 	if ( 'pronostico' === $tipo ) {
@@ -778,7 +775,7 @@ function bnc_odds_render( $tipo, $post_id, $mercato = 'auto' ) {
 		$tag = null === $won ? '' : ( $won ? '<span class="bnq-won is-yes">&#10003; Pronostico vincente</span>' : '<span class="bnq-won is-no">Pronostico non vincente</span>' );
 		$h  = '<div class="bnq bnq-pick' . ( $final ? ' is-final' : '' ) . '">' . $head . '<div class="bnq-pick-row"><div class="bnq-pick-sel"><span class="bnq-k">Il nostro pronostico</span><strong>' . esc_html( $markets[ $mk ]['label'] . ': ' . $markets[ $mk ]['out'][ $out ] ) . '</strong>' . $tag . '</div>';
 		if ( $bop ) {
-			$h .= '<div class="bnq-pick-best"><span class="bnq-k">' . ( $started ? 'Quota migliore pre-partita' : 'Quota migliore' ) . '</span><strong class="bnq-odd">' . esc_html( bnc_odds_fmt( $best ) ) . '</strong></div><div class="bnq-pick-op"><div class="bnq-logo">' . bnc_logo( $bop ) . '</div>' . ( $started ? '' : bnc_go_button( $bop, 'Vai al sito', 'bnt-btn bnt-go' ) ) . '</div>';
+			$h .= '<div class="bnq-pick-best"><span class="bnq-k">' . ( $started ? 'Quote non più attive' : 'Quota migliore' ) . '</span><strong class="bnq-odd">' . esc_html( bnc_odds_fmt( $best ) ) . '</strong></div><div class="bnq-pick-op"><div class="bnq-logo">' . bnc_logo( $bop ) . '</div>' . ( $started ? '' : bnc_go_button( $bop, 'Vai al sito', 'bnt-btn bnt-go' ) ) . '</div>';
 		}
 		return $h . '</div>' . ( $note ? '<p class="bnq-note">' . esc_html( $note ) . '</p>' : '' ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 	}
@@ -804,7 +801,7 @@ function bnc_odds_render( $tipo, $post_id, $mercato = 'auto' ) {
 		return '<div class="bnq bnq-cmp">' . $head . '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p></div>';
 	}
 	$solo = ( ! empty( $GLOBALS['bnc_odds_nohead'] ) || has_block( 'betnero/quota-pronostico', $post_id ) ) ? '' : $head; // la testata c'e' gia' nel blocco del pronostico
-	$h  = '<div class="bnq bnq-cmp' . ( $started ? ' is-final' : '' ) . '">' . $solo . '<p class="bnq-title">' . esc_html( ( $started ? 'Quote pre-partita: ' : 'Confronto quote: ' ) . $markets[ $cm ]['label'] ) . ( '' === $solo ? $res_badge : '' ) . '</p>';
+	$h  = '<div class="bnq bnq-cmp' . ( $started ? ' is-final' : '' ) . '">' . $solo . '<p class="bnq-title">' . esc_html( ( $started ? 'Quote non più attive: ' : 'Confronto quote: ' ) . $markets[ $cm ]['label'] ) . ( '' === $solo ? $res_badge : '' ) . '</p>';
 	$h .= '<div class="bnq-table" style="--bnq-cols:' . count( $cols ) . '"><div class="bnq-tr bnq-th"><span>Bookmaker</span>';
 	foreach ( $cols as $ck => $cl ) {
 		$is_pick = $cm === $mk && (string) $ck === (string) $out;

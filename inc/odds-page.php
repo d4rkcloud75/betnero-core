@@ -165,18 +165,6 @@ function bnc_match_url( $ev ) {
 	return home_url( '/' . BNC_MATCH_SLUG . '/' . (int) $ev['id'] . '-' . $slug . '/' );
 }
 
-/**
- * 0.9.31: partita finita da piu' di 24 ore (mail di Andrea del 28/11).
- * La "fine" e' l'inizio piu' 2 ore, quindi la pagina risponde 410 quando
- * l'inizio e' piu' vecchio di 26 ore, indipendentemente dallo stato.
- * La stessa regola vale per i link dei blocchi: niente pulsante "Quote"
- * verso una pagina che risponderebbe 410.
- */
-function bnc_match_expired( $ev ) {
-	$start = ! empty( $ev['start'] ) ? strtotime( $ev['start'] . ' UTC' ) : 0;
-	return $start > 0 && ( $start + 26 * HOUR_IN_SECONDS ) < time();
-}
-
 /** Articolo pubblicato collegato a una partita (0 se non c'e'). */
 function bnc_match_post( $event_id ) {
 	static $cache = array();
@@ -292,17 +280,18 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	return $links;
 } );
 /*
- * 0.9.31: partita inesistente, cancellata o finita da piu' di 24 ore: 410 (Gone)
- * invece del 404, come i pronostici vecchi di inc/seo-crawl.php. La pagina non
- * va in cache (LiteSpeed): nocache_headers() piu' la costante DONOTCACHEPAGE.
+ * 0.9.31: partita inesistente o cancellata: 410 (Gone) invece del 404, come i
+ * pronostici vecchi di inc/seo-crawl.php.
+ * 0.9.34: la partita iniziata o finita resta online, con le quote fino al calcio
+ * d'inizio segnate come non piu' attive: il 410 non dipende piu' dall'orario.
+ * La pagina non va in cache (LiteSpeed): nocache_headers() piu' DONOTCACHEPAGE.
  */
 add_action( 'template_redirect', function () {
 	if ( ! get_query_var( 'bn_partita' ) ) {
 		return;
 	}
-	$ev = bnc_match_current();
-	if ( $ev && ! bnc_match_expired( $ev ) ) {
-		return;
+	if ( bnc_match_current() ) {
+		return; // la partita esiste: la pagina resta online anche a partita finita
 	}
 	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
 		define( 'DONOTCACHEPAGE', true );
@@ -452,7 +441,9 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		}
 		$h .= '</div>';
 	}
-	$h .= '</div><div class="bnm-hero-foot"><span>' . esc_html( $n_books ? sprintf( 'Quote di %d bookmaker ADM%s', $n_books, $upd ? ', aggiornate alle ' . $upd : '' ) : 'Quote non ancora disponibili' ) . '</span><span>18+ · Gioca responsabilmente</span></div></section>';
+	$h .= '</div><div class="bnm-hero-foot"><span>' . esc_html( $started ? 'Quote non più attive' : ( $n_books ? sprintf( 'Quote di %d bookmaker ADM%s', $n_books, $upd ? ', aggiornate alle ' . $upd : '' ) : 'Quote non ancora disponibili' ) ) . '</span><span>18+ · Gioca responsabilmente</span></div></section>';
+	// 0.9.34: partita iniziata o finita, le quote restano ma non si possono piu' giocare.
+	$h .= $started ? '<p class="bnq-note">' . esc_html( 'La partita è iniziata: queste sono le quote fino al calcio d\'inizio, non più giocabili.' ) . '</p>' : '';
 
 	// 0.9.29: widget con i dati di API-Football (precedenti, forma, formazioni, eventi, statistiche...).
 	// Non piu' sotto la testata: va dopo i mercati completi, prima di "Altri mercati" (mail di Francesco del 27/11).
@@ -577,8 +568,6 @@ function bnc_match_others( $ev ) {
 		$pid = bnc_match_post( (int) $r['id'] );
 		if ( $pid ) {
 			$h .= '<a class="bnq-go is-tip" href="' . esc_url( get_permalink( $pid ) ) . '">Quote e pronostico</a>';
-		} elseif ( bnc_match_expired( $r ) ) {
-			$h .= '<span class="bnq-go is-off"></span>'; // 0.9.31: la pagina risponderebbe 410.
 		} else {
 			$h .= '<a class="bnq-go" href="' . esc_url( bnc_match_url( $r ) ) . '">Quote</a>';
 		}

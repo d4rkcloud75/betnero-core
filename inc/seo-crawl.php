@@ -144,10 +144,12 @@ add_filter( 'wp_robots', function ( $r ) {
 // 0.8.2: Yoast non stampa il canonical sulle pagine noindex; Andrea lo vuole sulla pagina stessa.
 // 0.9.32: vale anche per le pagine partita, con l'indirizzo della partita (bnc_match_url),
 // non quello ricavato da REQUEST_URI. Yoast il suo canonical non lo stampa piu' (pagina noindex),
-// quindi in pagina resta un solo <link rel="canonical">. Sulle pagine in 410 non si stampa.
+// quindi in pagina resta un solo <link rel="canonical">.
+// 0.9.34: si stampa sempre quando la partita esiste; il 410 resta solo per la partita
+// che non c'e' nella tabella, e in quel caso $ev e' vuoto.
 add_action( 'wp_head', function () {
 	$ev = ( get_query_var( 'bn_partita' ) && function_exists( 'bnc_match_current' ) ) ? bnc_match_current() : null;
-	if ( $ev && ! bnc_match_expired( $ev ) ) {
+	if ( $ev ) {
 		echo '<link rel="canonical" href="' . esc_url( bnc_match_url( $ev ) ) . '" />' . "\n";
 		return;
 	}
