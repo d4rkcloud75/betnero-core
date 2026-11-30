@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.36
+- Dalla 0.8.7 (produzione): il link "Tutti i migliori pronostici sulla serie A" scritto negli articoli (/blog/pronostici.html) porta a /blog/pronostici, senza barra finale.
+
 ## 0.9.35
 - Pagine partita, FAQ: la risposta "Ogni quanto si aggiornano le quote?" non dice piu' "restano le ultime quote pre-partita", ma "Dopo l'inizio restano visibili le quote fino al calcio d'inizio, segnate come non piu' attive e non piu' giocabili". Aggiornato anche il commento di `bnc_odds_sync()` in `inc/odds.php`.
 - Partite annullate o rinviate: la richiesta `/events` di `bnc_odds_sync()` chiede anche lo stato `cancelled` (prima restava `pending` per sempre). Con status `cancelled` le quote restano visibili ma non sono piu' giocabili e non si aggiornano, e al posto della nota normale compare "Partita annullata o rinviata: le quote non sono piu' valide." su pagina partita (`inc/odds-page.php`) e riquadro pronostico degli articoli (`inc/odds.php`), senza "Pronostico vincente / non vincente" ne' pulsanti. Nelle tabelle del campionato al posto dell'orario o del risultato c'e' "Annullata" (`inc/odds-table.php`, scheda Partite e Risultati di `inc/odds-league.php`). Le partite rinviate con `replacedBy` restano gestite come prima.
