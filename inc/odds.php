@@ -1087,5 +1087,6 @@ function bnc_odds_page() {
 	if ( $sample ) {
 		echo '<details style="max-width:900px"><summary>Esempio di risposta di odds-api.io (una partita, per controllo)</summary><pre style="max-height:420px;overflow:auto;background:#fff;border:1px solid #dcdcde;padding:10px;font-size:11px">' . esc_html( wp_json_encode( $sample, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '</pre></details>';
 	}
+	do_action( 'bnc_odds_page_after' ); // 0.9.37: variabili per Yoast
 	echo '</div>';
 }

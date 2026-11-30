@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.37
+- Variabili per Yoast negli articoli pronostico collegati a una partita: %%bn_casa%%, %%bn_ospite%%, %%bn_partita%%, %%bn_torneo%%, %%bn_sport%%, %%bn_data%%, %%bn_ora%%, %%bn_pronostico%%. Elenco ed esempio in Operatori > Quote. Nessuna impostazione di Yoast cambiata.
+
 ## 0.9.36
 - Dalla 0.8.7 (produzione): il link "Tutti i migliori pronostici sulla serie A" scritto negli articoli (/blog/pronostici.html) porta a /blog/pronostici, senza barra finale.
 
