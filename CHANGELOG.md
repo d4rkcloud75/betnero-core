@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.7
+- Link "Tutti i migliori pronostici" verso /blog/pronostici senza la barra finale (con la barra il sito fa un redirect 301).
+
 ## 0.8.6
 - Articoli: il link "Tutti i migliori pronostici sulla serie A" (/blog/pronostici.html, che faceva un redirect a un singolo articolo) porta alla categoria /blog/pronostici/. Corretto in uscita, vale per tutti gli articoli.
 
