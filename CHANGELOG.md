@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.6
+- Articoli: il link "Tutti i migliori pronostici sulla serie A" (/blog/pronostici.html, che faceva un redirect a un singolo articolo) porta alla categoria /blog/pronostici/. Corretto in uscita, vale per tutti gli articoli.
+
 ## 0.8.5
 - Menu del header modificabile da Aspetto > Menu (posizione "Menu principale (header)", altrimenti il menu "Main menu"; senza menu restano le voci del tema).
 
