@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.43 (solo staging)
+- Pronostici: al salvataggio da Operatori > Pronostici si svuota subito la cache delle pagine, cosi' cambiando partita non resta per qualche minuto il riquadro della partita vecchia.
+
 ## 0.9.42 (solo staging)
 - Pronostici: titolo e campi Yoast con i nomi delle squadre e del torneo (la 0.9.41 leggeva chiavi sbagliate e lasciava i nomi vuoti).
 - Chi non ha il permesso di pubblicare, premendo "Pubblica", manda il pronostico in revisione.

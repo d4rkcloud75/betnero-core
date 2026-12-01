@@ -313,6 +313,7 @@ function bnc_pronostici_save() {
 	if ( '' === trim( wp_strip_all_tags( $testo ) ) ) {
 		if ( $post_id ) {
 			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'draft' ) );
+			do_action( 'bnc_purge_page_cache' ); // 0.9.43: l'indirizzo della partita torna alla pagina automatica
 			$back['bnc_msg'] = 'svuotato';
 		} else {
 			$back['bnc_msg'] = 'vuoto';
@@ -369,6 +370,10 @@ function bnc_pronostici_save() {
 		'_yoast_wpseo_metadesc' => 'Leggi il pronostico gratuito di ' . $casa . ' - ' . $ospite . ' valido per ' . $torneo . ' del ' . $vals['bn_data'] . '. Analisi del match, statistiche e migliori quote su Betnero.',
 		'_yoast_wpseo_focuskw'  => 'pronostico ' . $casa . ' ' . $ospite,
 	) );
+
+	// 0.9.43: la partita collegata puo' essere cambiata, e con lei l'indirizzo dell'articolo:
+	// si svuota subito la cache delle pagine, altrimenti Velox serve per qualche minuto la copia vecchia.
+	do_action( 'bnc_purge_page_cache' );
 
 	$msg = $esistente ? 'esistente' : ( $post_id ? 'aggiornato' : ( 'publish' === $stato ? 'creato' : 'bozza' ) );
 	wp_safe_redirect( bnc_pronostici_url( $id, array( 'bnc_msg' => $msg ) ) );
