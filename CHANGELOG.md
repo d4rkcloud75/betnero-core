@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.42 (solo staging)
+- Pronostici: titolo e campi Yoast con i nomi delle squadre e del torneo (la 0.9.41 leggeva chiavi sbagliate e lasciava i nomi vuoti).
+- Chi non ha il permesso di pubblicare, premendo "Pubblica", manda il pronostico in revisione.
+
 ## 0.9.41 (solo staging)
 - Operatori > Pronostici (nuovo `inc/pronostici-admin.php`): pubblicare un pronostico in una schermata sola. Elenco dei pronostici (articoli con `_bn_quote_evento`) con partita, torneo, data e ora, stato, autore, "Vedi" e "Modifica"; schermata Nuovo/Modifica con partita (menu a tendina con ricerca, lo stesso del riquadro Quote), pronostico, testo (editor), immagine in evidenza, "Salva bozza" e "Pubblica"/"Aggiorna". Permesso `edit_posts`.
 - Al salvataggio, se il testo c'e', la Core crea o aggiorna l'articolo (post normale: resta nel blog, in "Ultimi pronostici" e nei feed) con titolo "Pronostico <Casa>-<Ospite>: quote e analisi", slug dal titolo, categoria "pronostici", autore = utente corrente alla creazione, estratto = primo paragrafo (max 300 caratteri), `_bn_quote_evento`, `_bn_quote_scelta` e immagine in evidenza. Un solo pronostico per partita: se c'e' gia', si aggiorna quello.

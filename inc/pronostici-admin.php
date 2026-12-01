@@ -272,6 +272,9 @@ function bnc_pronostici_save() {
 	$testo   = isset( $_POST['bnc_pr_testo'] ) ? wp_kses_post( wp_unslash( $_POST['bnc_pr_testo'] ) ) : '';
 	$thumb   = isset( $_POST['bnc_pr_thumb'] ) ? absint( $_POST['bnc_pr_thumb'] ) : 0;
 	$stato   = ( isset( $_POST['bnc_pr_stato'] ) && 'publish' === sanitize_key( wp_unslash( $_POST['bnc_pr_stato'] ) ) ) ? 'publish' : 'draft';
+	if ( 'publish' === $stato && ! current_user_can( 'publish_posts' ) ) {
+		$stato = 'pending'; // 0.9.42: chi non puo' pubblicare manda in revisione
+	}
 
 	$sel = '';
 	if ( isset( $_POST['bnc_pr_scelta'] ) ) {
@@ -325,9 +328,9 @@ function bnc_pronostici_save() {
 	}
 
 	$vals   = bnc_yoast_event_values( $ev, $sel );
-	$casa   = $vals['bnc_casa'];
-	$ospite = $vals['bnc_ospite'];
-	$torneo = $vals['bnc_torneo'];
+	$casa   = $vals['bn_casa'];
+	$ospite = $vals['bn_ospite'];
+	$torneo = $vals['bn_torneo'];
 	$titolo = 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi';
 
 	$data = array(
