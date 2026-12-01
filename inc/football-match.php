@@ -537,7 +537,7 @@ add_action( 'bnc_fd_page_after', function () {
  * 0.9.29, tre casi (mail di Francesco del 27/11):
  * - partita finita (risultato finale, stesso criterio di "Finale X - Y"): il widget riassume il
  *   risultato, va in alto subito dopo l'intro, prima del riquadro del pronostico e delle quote;
- * - partita in programma o in diretta: dopo i quattro mercati in cima e prima del testo dal primo H2;
+ * - partita in programma o in diretta: dopo il testo del pronostico, prima degli altri mercati (0.9.50);
  * - articoli con i blocchi quote messi a mano: come prima, prima del primo H2 o in fondo.
  */
 add_filter( 'the_content', function ( $content ) {
@@ -558,11 +558,15 @@ add_filter( 'the_content', function ( $content ) {
 	$final = 'settled' === $ev['status'] && '' !== $ev['score'];
 	$top   = '<div class="bnq-auto" data-bnq-auto="top"></div>';
 	$rest  = '<div class="bnq-auto" data-bnq-auto="rest"></div>';
-	if ( false !== strpos( $content, $top ) ) {
-		return str_replace( $top, $final ? $w . $top : $top . $w, $content );
+	if ( $final && false !== strpos( $content, $top ) ) {
+		return str_replace( $top, $w . $top, $content );
 	}
+	// 0.9.50: partita da giocare: il testo del pronostico viene prima delle statistiche (richiesta di Francesco).
 	if ( false !== strpos( $content, $rest ) ) {
 		return str_replace( $rest, $w . $rest, $content );
+	}
+	if ( false !== strpos( $content, $top ) ) {
+		return str_replace( $top, $top . $w, $content );
 	}
 	$pos = stripos( $content, '<h2' );
 	return false !== $pos ? substr( $content, 0, $pos ) . $w . substr( $content, $pos ) : $content . $w;

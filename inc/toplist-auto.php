@@ -139,6 +139,9 @@ add_filter( 'the_content', function ( $content ) {
 	if ( false !== strpos( $content, 'bnt-toplist' ) || false !== strpos( $content, 'data-bn-toplist' ) || 'none' === bnc_article_type( get_the_ID() ) ) {
 		return $content;
 	}
+	if ( get_post_meta( get_the_ID(), '_bn_quote_evento', true ) ) {
+		return $content; // 0.9.50: nei pronostici la toplist c'e' gia' in alto (swipe da mobile) e in sidebar
+	}
 	$marker = '<div class="bn-toplist-articolo" data-bn-toplist="1"></div>';
 	$pos    = stripos( $content, '<h2' );
 	if ( false !== $pos ) {

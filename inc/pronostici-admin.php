@@ -317,8 +317,23 @@ function bnc_pronostici_form( $post_id ) {
 	}
 	echo '</select><p class="description">Facoltativo: finisce nel riquadro "Il nostro pronostico" dell\'articolo e nella variabile Yoast <code>%%bn_pronostico%%</code>.</p></td></tr>';
 
+	// 0.9.50: due blocchi. Introduzione sopra le quote, analisi dopo i quattro mercati principali.
+	$intro = '';
+	if ( false !== strpos( $testo, '<!--bn-intro-->' ) ) {
+		list( $intro, $testo ) = array_map( 'trim', explode( '<!--bn-intro-->', $testo, 2 ) );
+	}
+	echo '<tr><th scope="row">Introduzione</th><td>';
+	wp_editor( $intro, 'bnc-pr-intro', array(
+		'textarea_name' => 'bnc_pr_intro',
+		'textarea_rows' => 4,
+		'media_buttons' => false,
+		'quicktags'     => true,
+		'tinymce'       => array( 'toolbar1' => 'bold,italic,link,unlink,undo,redo' ),
+	) );
+	echo '<p class="description">Un paio di righe: vanno in alto, prima delle quote.</p></td></tr>';
+
 	// Testo
-	echo '<tr><th scope="row">Testo del pronostico</th><td>';
+	echo '<tr><th scope="row">Analisi</th><td>';
 	wp_editor( $testo, 'bnc-pr-testo', array(
 		'textarea_name' => 'bnc_pr_testo',
 		'textarea_rows' => 16,
@@ -326,7 +341,7 @@ function bnc_pronostici_form( $post_id ) {
 		'quicktags'     => true,
 		'tinymce'       => array( 'toolbar1' => 'formatselect,bold,italic,bullist,numlist,blockquote,link,unlink,undo,redo' ),
 	) );
-	echo '<p class="description">Il primo paragrafo va sopra le quote, il resto dopo i quattro mercati principali: ci pensa la Core. Testo vuoto: nessun articolo (la partita resta la pagina automatica), e l\'articolo che c\'era va in bozza.</p></td></tr>';
+	echo '<p class="description">Va dopo i primi quattro mercati, prima delle statistiche della partita. Senza introduzione, il primo paragrafo va sopra le quote. Introduzione e analisi vuote: nessun articolo (la partita resta la pagina automatica), e l\'articolo che c\'era va in bozza.</p></td></tr>';
 
 	// Immagine in evidenza
 	echo '<tr><th scope="row">Immagine in evidenza</th><td>';
@@ -422,6 +437,10 @@ function bnc_pronostici_save() {
 	$post_id = isset( $_POST['bnc_pr_post'] ) ? absint( $_POST['bnc_pr_post'] ) : 0;
 	$ev_id   = isset( $_POST['bnc_pr_evento'] ) ? absint( $_POST['bnc_pr_evento'] ) : 0;
 	$testo   = isset( $_POST['bnc_pr_testo'] ) ? wp_kses_post( wp_unslash( $_POST['bnc_pr_testo'] ) ) : '';
+	$intro   = isset( $_POST['bnc_pr_intro'] ) ? trim( wp_kses_post( wp_unslash( $_POST['bnc_pr_intro'] ) ) ) : '';
+	if ( '' !== trim( wp_strip_all_tags( $intro ) ) ) {
+		$testo = $intro . "\n<!--bn-intro-->\n" . trim( $testo ); // segnaposto messo dopo kses: e' nostro
+	}
 	$thumb   = isset( $_POST['bnc_pr_thumb'] ) ? absint( $_POST['bnc_pr_thumb'] ) : 0;
 	$stato   = ( isset( $_POST['bnc_pr_stato'] ) && 'publish' === sanitize_key( wp_unslash( $_POST['bnc_pr_stato'] ) ) ) ? 'publish' : 'draft';
 	if ( 'publish' === $stato && ! current_user_can( 'publish_posts' ) ) {

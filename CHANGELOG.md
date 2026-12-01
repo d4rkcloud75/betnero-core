@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.50 (solo staging)
+- Operatori > Pronostici: due campi, Introduzione (sopra le quote) e Analisi (dopo i quattro mercati principali, prima delle statistiche).
+- Partita da giocare: le statistiche della partita vanno dopo il testo del pronostico, non più prima.
+- Pronostici con partita collegata: niente toplist automatica nel testo (resta quella in alto e in sidebar).
+
 ## 0.9.49 (solo staging)
 - Immagine automatica: "Togli" e salva la rifà (per esempio dopo aver cambiato lo sfondo), e la vecchia esce dalla libreria.
 

@@ -962,7 +962,9 @@ add_filter( 'the_content', function ( $content ) {
 	$top  = '<div class="bnq-auto" data-bnq-auto="top"></div>';
 	$rest = '<div class="bnq-auto" data-bnq-auto="rest"></div>';
 	$pos  = stripos( $content, '<h2' );
-	if ( false !== $pos ) {
+	if ( false !== strpos( $content, '<!--bn-intro-->' ) ) { // 0.9.50: dopo l'introduzione scritta in Operatori > Pronostici
+		$content = preg_replace( '#(?:<p>\s*)?<!--bn-intro-->(?:\s*</p>)?#', $top, $content, 1 );
+	} elseif ( false !== $pos ) {
 		$content = substr( $content, 0, $pos ) . $top . substr( $content, $pos );
 	} else {
 		$pos     = stripos( $content, '</p>' );
