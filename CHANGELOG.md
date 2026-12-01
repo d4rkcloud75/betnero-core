@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.48 (solo staging)
+- Immagine automatica dei pronostici: grande "VS" bianco con ombra al centro, tra i due stemmi (font in assets/fonts).
+
 ## 0.9.47 (solo staging)
 - Operatori > Pronostici: il pulsante "Scegli immagine" dello sfondo apre la libreria media.
 

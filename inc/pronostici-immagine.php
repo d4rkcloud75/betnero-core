@@ -168,6 +168,18 @@ function bnc_pronostici_make_thumb( $post_id, $ev ) {
 		imagedestroy( $img );
 	}
 
+	// "VS" grande al centro, bianco con ombra scura, per leggersi su qualsiasi sfondo.
+	$font = BETNERO_CORE_DIR . 'assets/fonts/vs-bold.ttf';
+	if ( function_exists( 'imagettftext' ) && file_exists( $font ) ) {
+		$size = (int) round( $h * 0.16 );
+		$box  = imagettfbbox( $size, 0, $font, 'VS' );
+		$x    = (int) round( ( $w - ( $box[2] - $box[0] ) ) / 2 - $box[0] );
+		$y    = (int) round( ( $h - ( $box[1] - $box[7] ) ) / 2 - $box[7] );
+		$ombra = imagecolorallocatealpha( $dst, 0, 0, 0, 60 );
+		imagettftext( $dst, $size, 0, $x + 6, $y + 6, $ombra, $font, 'VS' );
+		imagettftext( $dst, $size, 0, $x, $y, imagecolorallocate( $dst, 255, 255, 255 ), $font, 'VS' );
+	}
+
 	// JPEG qualita' 85 nella cartella uploads.
 	$up = wp_upload_dir();
 	if ( ! empty( $up['error'] ) || ! is_dir( $up['path'] ) ) {
