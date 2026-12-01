@@ -236,9 +236,6 @@ function bnc_pronostici_make_thumb( $post_id, $ev ) {
 function bnc_pronostici_thumb_after_save( $post_id, $ev, $thumb ) {
 	$post_id = (int) $post_id;
 	$thumb   = (int) $thumb;
-	if ( ! function_exists( 'imagecreatetruecolor' ) ) {
-		return ''; // GD non disponibile: niente immagine e niente avviso
-	}
 	$auto    = get_post_meta( $post_id, '_bn_thumb_auto', true );
 	$auto    = is_array( $auto ) ? $auto : array();
 	$auto_id = isset( $auto['id'] ) ? (int) $auto['id'] : 0;
@@ -262,6 +259,10 @@ function bnc_pronostici_thumb_after_save( $post_id, $ev, $thumb ) {
 	// 3. Automatica gia' in evidenza e stessa partita: niente da fare.
 	if ( $auto_id && $auto_ev === $ev_id && $corrente === $auto_id ) {
 		return '';
+	}
+
+	if ( ! function_exists( 'imagecreatetruecolor' ) ) {
+		return ''; // GD non disponibile: niente immagine automatica e niente avviso (la scelta a mano sopra vale lo stesso)
 	}
 
 	// 4. Serve generarla. Se non si puo', si torna il motivo (avviso, salvataggio non bloccato).
