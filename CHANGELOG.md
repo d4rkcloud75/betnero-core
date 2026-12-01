@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.45 (solo staging)
+- Operatori > Pronostici: Title SEO, Meta description e Frase chiave di Yoast visibili e modificabili nel modulo. Si compilano da soli con la partita; un valore scritto a mano resta anche cambiando partita; un campo svuotato torna automatico.
+
 ## 0.9.44 (solo staging)
 - Riquadri delle quote negli articoli: l'aggiornamento via REST porta la versione dell'articolo (data-v), cosi' dopo aver cambiato partita il browser non mostra per 2 minuti il riquadro della partita vecchia dalla sua cache.
 

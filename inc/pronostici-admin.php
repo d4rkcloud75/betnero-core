@@ -212,6 +212,26 @@ function bnc_pronostici_form( $post_id ) {
 	echo '<button type="button" class="button" id="bnc-pr-thumb-togli">Togli</button>';
 	echo '<p class="description">Facoltativa.</p></td></tr>';
 
+	// 0.9.45: campi di Yoast visibili e modificabili. Vuoti o lasciati come li ha scritti la Core: automatici.
+	$seo = array(
+		'_yoast_wpseo_title'    => array( 'Title SEO', 'Automatico: Pronostico Casa-Ospite: quote e analisi | Torneo' ),
+		'_yoast_wpseo_metadesc' => array( 'Meta description', 'Automatica: Leggi il pronostico gratuito di Casa - Ospite valido per Torneo...' ),
+		'_yoast_wpseo_focuskw'  => array( 'Frase chiave', 'Automatica: pronostico casa ospite' ),
+	);
+	echo '<tr><th scope="row">SEO (Yoast)</th><td>';
+	foreach ( $seo as $key => $info ) {
+		$val = $post ? (string) get_post_meta( $post->ID, $key, true ) : '';
+		$id  = 'bnc-pr-seo' . $key;
+		echo '<p><label for="' . esc_attr( $id ) . '"><strong>' . esc_html( $info[0] ) . '</strong></label><br>';
+		if ( '_yoast_wpseo_metadesc' === $key ) {
+			echo '<textarea id="' . esc_attr( $id ) . '" name="bnc_pr_seo[' . esc_attr( $key ) . ']" rows="3" class="large-text" placeholder="' . esc_attr( $info[1] ) . '">' . esc_textarea( $val ) . '</textarea>';
+		} else {
+			echo '<input type="text" id="' . esc_attr( $id ) . '" name="bnc_pr_seo[' . esc_attr( $key ) . ']" value="' . esc_attr( $val ) . '" class="large-text" placeholder="' . esc_attr( $info[1] ) . '">';
+		}
+		echo '</p>';
+	}
+	echo '<p class="description">Si compilano da soli con la partita. Puoi cambiarli: quello che scrivi tu resta, anche se poi cambi partita. Svuota un campo per tornare a quello automatico.</p></td></tr>';
+
 	echo '</tbody></table>';
 
 	$pubblicato = $post && 'publish' === $post->post_status;
@@ -363,6 +383,23 @@ function bnc_pronostici_save() {
 		set_post_thumbnail( $id, $thumb );
 	} elseif ( ! $thumb && get_post_thumbnail_id( $id ) ) {
 		delete_post_thumbnail( $id );
+	}
+
+	// 0.9.45: campi SEO dal modulo. Uguali all'ultimo automatico (o vuoti) = automatici; diversi = scritti a mano.
+	if ( isset( $_POST['bnc_pr_seo'] ) && is_array( $_POST['bnc_pr_seo'] ) ) {
+		$auto_prev = get_post_meta( $id, '_bn_seo_auto', true );
+		$auto_prev = is_array( $auto_prev ) ? $auto_prev : array();
+		foreach ( array( '_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_focuskw' ) as $key ) {
+			if ( ! isset( $_POST['bnc_pr_seo'][ $key ] ) ) {
+				continue;
+			}
+			$val = sanitize_text_field( wp_unslash( $_POST['bnc_pr_seo'][ $key ] ) );
+			if ( '' === $val ) {
+				delete_post_meta( $id, $key ); // torna automatico
+			} elseif ( ! isset( $auto_prev[ $key ] ) || $val !== (string) $auto_prev[ $key ] ) {
+				update_post_meta( $id, $key, $val ); // scritto a mano: bnc_pronostici_seo lo lascia stare
+			}
+		}
 	}
 
 	bnc_pronostici_seo( $id, array(
