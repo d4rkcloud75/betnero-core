@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.41 (solo staging)
+- Operatori > Pronostici (nuovo `inc/pronostici-admin.php`): pubblicare un pronostico in una schermata sola. Elenco dei pronostici (articoli con `_bn_quote_evento`) con partita, torneo, data e ora, stato, autore, "Vedi" e "Modifica"; schermata Nuovo/Modifica con partita (menu a tendina con ricerca, lo stesso del riquadro Quote), pronostico, testo (editor), immagine in evidenza, "Salva bozza" e "Pubblica"/"Aggiorna". Permesso `edit_posts`.
+- Al salvataggio, se il testo c'e', la Core crea o aggiorna l'articolo (post normale: resta nel blog, in "Ultimi pronostici" e nei feed) con titolo "Pronostico <Casa>-<Ospite>: quote e analisi", slug dal titolo, categoria "pronostici", autore = utente corrente alla creazione, estratto = primo paragrafo (max 300 caratteri), `_bn_quote_evento`, `_bn_quote_scelta` e immagine in evidenza. Un solo pronostico per partita: se c'e' gia', si aggiorna quello.
+- Testo vuoto: nessun articolo nuovo; se l'articolo c'era, va in bozza e la partita torna alla pagina automatica.
+- Campi di Yoast scritti sull'articolo al salvataggio (`_yoast_wpseo_title`, `_yoast_wpseo_metadesc`, `_yoast_wpseo_focuskw`), completi anche senza modelli. Se sono stati modificati a mano in Yoast non si sovrascrivono: in `_bn_seo_auto` resta traccia di cosa ha scritto la Core. Canonical e sitemap non cambiati.
+- `inc/odds.php`: menu a tendina delle partite e script di ricerca estratti in `bnc_odds_event_rows()`, `bnc_odds_event_select()` e `bnc_odds_event_select_script()`, condivisi da riquadro Quote e Operatori > Pronostici. `inc/yoast-vars.php`: `bnc_yoast_event_values( $ev, $sel )`, i valori delle variabili da una partita, usato da `bnc_yoast_values()` e dalla nuova schermata. Articoli vecchi e articoli scritti dall'editor normale funzionano come prima.
+
 ## 0.9.40 (solo staging)
 - Partite in evidenza: se i pronostici con partita in programma sono meno del limite, il box si completa con le prossime partite (pulsante "Vedi le quote"), cosi' non resta mai vuoto.
 

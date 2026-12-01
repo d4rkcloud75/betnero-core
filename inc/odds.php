@@ -495,30 +495,21 @@ add_action( 'add_meta_boxes_post', function () {
 } );
 
 function bnc_odds_metabox( $post ) {
-	global $wpdb;
 	wp_nonce_field( 'bnc_quote_meta', 'bnc_quote_nonce' );
 	$sel_ev = (int) get_post_meta( $post->ID, '_bn_quote_evento', true );
 	$sel    = (string) get_post_meta( $post->ID, '_bn_quote_scelta', true );
-	$t      = bnc_odds_table();
-	// 0.9.16: anche le partite finite negli ultimi 7 giorni (pronostici scritti dopo, prove del widget a fine partita).
-	$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT id, league_name, home, away, start, status, score FROM {$t} WHERE ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) OR id = %d ORDER BY league_name ASC, start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows   = bnc_odds_event_rows( $sel_ev );
 	if ( ! $rows && '' === bnc_odds_key() ) {
 		echo '<p>Imposta la chiave e i campionati in <a href="' . esc_url( admin_url( 'edit.php?post_type=' . BNC_POST_TYPE . '&page=bnc-quote' ) ) . '">Operatori &gt; Quote</a>.</p>';
 		return;
 	}
-	// 0.6.5: ricerca per squadra o campionato
-	echo '<p><label for="bnc-quote-cerca"><strong>Partita</strong></label><br><input type="search" id="bnc-quote-cerca" placeholder="Cerca squadra o campionato" style="width:100%;margin-bottom:4px" oninput="bncQuoteCerca(this.value)"><br><select id="bnc-quote-ev" name="bnc_quote_evento" style="width:100%"><option value="">Nessuna</option>';
-	$group = null;
-	foreach ( $rows as $r ) {
-		if ( $group !== $r['league_name'] ) {
-			echo ( null !== $group ? '</optgroup>' : '' ) . '<optgroup label="' . esc_attr( bnc_odds_league_label( $r['league_name'] ) ) . '">';
-			$group = $r['league_name'];
-		}
-		$when = wp_date( 'd/m H:i', strtotime( $r['start'] . ' UTC' ) );
-		$fin  = 'settled' === $r['status'] ? ' (finita' . ( '' !== (string) $r['score'] ? ' ' . $r['score'] : '' ) . ')' : '';
-		echo '<option value="' . (int) $r['id'] . '"' . selected( $sel_ev, (int) $r['id'], false ) . '>' . esc_html( $when . ' ' . bnc_odds_team( $r['home'] ) . ' - ' . bnc_odds_team( $r['away'] ) . $fin ) . '</option>';
-	}
-	echo ( null !== $group ? '</optgroup>' : '' ) . '</select></p>';
+	// 0.6.5: ricerca per squadra o campionato (0.9.41: menu condiviso con Operatori > Pronostici)
+	echo '<p><label for="bnc-quote-ev-cerca"><strong>Partita</strong></label><br>' . bnc_odds_event_select( array( // phpcs:ignore WordPress.Security.EscapeOutput
+		'name'  => 'bnc_quote_evento',
+		'id'    => 'bnc-quote-ev',
+		'value' => $sel_ev,
+		'rows'  => $rows,
+	) ) . '</p>';
 	echo '<p><label for="bnc-quote-sel"><strong>Pronostico</strong></label><br><select id="bnc-quote-sel" name="bnc_quote_scelta" style="width:100%"><option value="">Nessuno</option>';
 	foreach ( bnc_odds_markets() as $mk => $m ) {
 		echo '<optgroup label="' . esc_attr( $m['label'] ) . '">';
@@ -532,7 +523,55 @@ function bnc_odds_metabox( $post ) {
 	echo bnc_odds_metabox_preview( $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput
 	$auto = '1' === (string) bnc_odds_settings()['auto'];
 	echo '<p class="description">' . ( $auto ? 'Le quote compaiono da sole prima del primo titolo H2 (pronostico e quattro mercati principali), il resto dei mercati va in fondo all\'articolo. Per metterle in un altro punto inserisci i blocchi "Quota del pronostico" e "Confronto quote".' : 'Inserisci i blocchi "Quota del pronostico" e "Confronto quote".' ) . ' Le partite arrivano dai campionati scelti in Operatori &gt; Quote.</p>';
-	echo "<script>function bncQuoteCerca(q){q=(q||'').toLowerCase().trim();var s=document.getElementById('bnc-quote-ev');if(!s)return;s.querySelectorAll('optgroup').forEach(function(g){var any=false;var gl=(g.label||'').toLowerCase();g.querySelectorAll('option').forEach(function(o){var ok=!q||o.textContent.toLowerCase().indexOf(q)>-1||gl.indexOf(q)>-1||o.selected;o.hidden=!ok;o.disabled=!ok&&!o.selected;any=any||ok;});g.hidden=!any;});}</script>";
+	bnc_odds_event_select_script();
+}
+
+/**
+ * 0.9.41: partite del menu a tendina. Le prossime, piu' quelle finite negli ultimi
+ * 7 giorni (pronostici scritti dopo, prove del widget a fine partita), e la partita
+ * gia' scelta anche se piu' vecchia.
+ */
+function bnc_odds_event_rows( $sel_ev = 0 ) {
+	global $wpdb;
+	$t = bnc_odds_table();
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, league_name, home, away, start, status, score FROM {$t} WHERE ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) OR id = %d ORDER BY league_name ASC, start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+}
+
+/** Menu a tendina delle partite (con ricerca), raggruppate per torneo. Usato dal riquadro Quote e da Operatori > Pronostici. */
+function bnc_odds_event_select( $args = array() ) {
+	$args = wp_parse_args( $args, array(
+		'name'  => 'bnc_quote_evento',
+		'id'    => 'bnc-quote-ev',
+		'value' => 0,
+		'empty' => 'Nessuna',
+		'rows'  => null,
+	) );
+	$sel  = (int) $args['value'];
+	$rows = null === $args['rows'] ? bnc_odds_event_rows( $sel ) : (array) $args['rows'];
+	$id   = (string) $args['id'];
+	$h    = '<input type="search" id="' . esc_attr( $id . '-cerca' ) . '" placeholder="Cerca squadra o campionato" style="width:100%;margin-bottom:4px" oninput="bncEventoCerca(this,\'' . esc_js( $id ) . '\')"><br>';
+	$h   .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $args['name'] ) . '" style="width:100%"><option value="">' . esc_html( $args['empty'] ) . '</option>';
+	$group = null;
+	foreach ( $rows as $r ) {
+		if ( $group !== $r['league_name'] ) {
+			$h    .= ( null !== $group ? '</optgroup>' : '' ) . '<optgroup label="' . esc_attr( bnc_odds_league_label( $r['league_name'] ) ) . '">';
+			$group = $r['league_name'];
+		}
+		$when = wp_date( 'd/m H:i', strtotime( $r['start'] . ' UTC' ) );
+		$fin  = 'settled' === $r['status'] ? ' (finita' . ( '' !== (string) $r['score'] ? ' ' . $r['score'] : '' ) . ')' : '';
+		$h   .= '<option value="' . (int) $r['id'] . '"' . selected( $sel, (int) $r['id'], false ) . '>' . esc_html( $when . ' ' . bnc_odds_team( $r['home'] ) . ' - ' . bnc_odds_team( $r['away'] ) . $fin ) . '</option>';
+	}
+	return $h . ( null !== $group ? '</optgroup>' : '' ) . '</select>';
+}
+
+/** Ricerca dentro il menu a tendina: nasconde le voci e i tornei che non corrispondono. */
+function bnc_odds_event_select_script() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	echo "<script>function bncEventoCerca(el,selId){var q=(el.value||'').toLowerCase().trim();var s=document.getElementById(selId);if(!s)return;s.querySelectorAll('optgroup').forEach(function(g){var any=false;var gl=(g.label||'').toLowerCase();g.querySelectorAll('option').forEach(function(o){var ok=!q||o.textContent.toLowerCase().indexOf(q)>-1||gl.indexOf(q)>-1||o.selected;o.hidden=!ok;o.disabled=!ok&&!o.selected;any=any||ok;});g.hidden=!any;});}</script>";
 }
 
 /** 0.6.5: sotto le scelte, le quote che vedranno i lettori (dopo il salvataggio). */

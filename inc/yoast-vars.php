@@ -35,29 +35,41 @@ function bnc_yoast_values( $post_id ) {
 	if ( isset( $cache[ $post_id ] ) ) {
 		return $cache[ $post_id ];
 	}
-	$out   = array_fill_keys( array_keys( bnc_yoast_vars() ), '' );
 	$ev_id = $post_id ? (int) get_post_meta( $post_id, '_bn_quote_evento', true ) : 0;
 	$ev    = $ev_id && function_exists( 'bnc_odds_event' ) ? bnc_odds_event( $ev_id ) : null;
-	if ( $ev ) {
-		$ts                 = strtotime( $ev['start'] . ' UTC' );
-		$sport              = (string) $ev['sport'];
-		$out['bn_casa']     = bnc_odds_team( $ev['home'] );
-		$out['bn_ospite']   = bnc_odds_team( $ev['away'] );
-		$out['bn_partita']  = $out['bn_casa'] . '-' . $out['bn_ospite'];
-		$out['bn_torneo']   = bnc_odds_league_label( $ev['league_name'] );
-		$out['bn_sport']    = ( '' === $sport || 'football' === $sport ) ? 'Calcio' : ucfirst( $sport );
-		$out['bn_data']     = $ts ? wp_date( 'j F Y', $ts ) : '';
-		$out['bn_ora']      = $ts ? wp_date( 'H:i', $ts ) : '';
-		$sel                = (string) get_post_meta( $post_id, '_bn_quote_scelta', true );
-		if ( '' !== $sel && function_exists( 'bnc_odds_markets' ) ) {
-			list( $mk, $o ) = array_pad( explode( ':', $sel, 2 ), 2, '' );
-			$m              = bnc_odds_markets();
-			if ( isset( $m[ $mk ]['out'][ $o ] ) ) {
-				$out['bn_pronostico'] = $m[ $mk ]['label'] . ': ' . $m[ $mk ]['out'][ $o ];
-			}
+	$sel   = $post_id ? (string) get_post_meta( $post_id, '_bn_quote_scelta', true ) : '';
+	$out   = bnc_yoast_event_values( $ev, $sel );
+	$cache[ $post_id ] = $out;
+	return $out;
+}
+
+/**
+ * 0.9.41: valori delle variabili da una partita, senza passare da un articolo: serve a
+ * Operatori > Pronostici per scrivere titolo e campi di Yoast al momento del salvataggio.
+ * $ev = riga di bnc_odds_event(), $sel = "mercato:esito" ('' se nessuno).
+ */
+function bnc_yoast_event_values( $ev, $sel = '' ) {
+	$out = array_fill_keys( array_keys( bnc_yoast_vars() ), '' );
+	if ( ! $ev ) {
+		return $out;
+	}
+	$ts                 = strtotime( $ev['start'] . ' UTC' );
+	$sport              = (string) $ev['sport'];
+	$out['bn_casa']     = bnc_odds_team( $ev['home'] );
+	$out['bn_ospite']   = bnc_odds_team( $ev['away'] );
+	$out['bn_partita']  = $out['bn_casa'] . '-' . $out['bn_ospite'];
+	$out['bn_torneo']   = bnc_odds_league_label( $ev['league_name'] );
+	$out['bn_sport']    = ( '' === $sport || 'football' === $sport ) ? 'Calcio' : ucfirst( $sport );
+	$out['bn_data']     = $ts ? wp_date( 'j F Y', $ts ) : '';
+	$out['bn_ora']      = $ts ? wp_date( 'H:i', $ts ) : '';
+	$sel                = (string) $sel;
+	if ( '' !== $sel && function_exists( 'bnc_odds_markets' ) ) {
+		list( $mk, $o ) = array_pad( explode( ':', $sel, 2 ), 2, '' );
+		$m              = bnc_odds_markets();
+		if ( isset( $m[ $mk ]['out'][ $o ] ) ) {
+			$out['bn_pronostico'] = $m[ $mk ]['label'] . ': ' . $m[ $mk ]['out'][ $o ];
 		}
 	}
-	$cache[ $post_id ] = $out;
 	return $out;
 }
 
