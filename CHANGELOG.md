@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.44 (solo staging)
+- Riquadri delle quote negli articoli: l'aggiornamento via REST porta la versione dell'articolo (data-v), cosi' dopo aver cambiato partita il browser non mostra per 2 minuti il riquadro della partita vecchia dalla sua cache.
+
 ## 0.9.43 (solo staging)
 - Pronostici: al salvataggio da Operatori > Pronostici si svuota subito la cache delle pagine, cosi' cambiando partita non resta per qualche minuto il riquadro della partita vecchia.
 

@@ -10,6 +10,10 @@
 			url += '?a=' + encodeURIComponent( box.getAttribute( 'data-tab' ) );
 		} else {
 			url += '?post=' + encodeURIComponent( box.getAttribute( 'data-post' ) ) + '&tipo=' + encodeURIComponent( box.getAttribute( 'data-tipo' ) ) + '&mercato=' + encodeURIComponent( box.getAttribute( 'data-mercato' ) || 'auto' );
+			// 0.9.44: versione dell'articolo nell'indirizzo, cosi' il browser non riusa la risposta in cache di prima di una modifica
+			if ( box.hasAttribute( 'data-v' ) ) {
+				url += '&v=' + encodeURIComponent( box.getAttribute( 'data-v' ) );
+			}
 		}
 		fetch( url, { credentials: 'omit' } ).then( function ( r ) {
 			return r.ok ? r.json() : null;
