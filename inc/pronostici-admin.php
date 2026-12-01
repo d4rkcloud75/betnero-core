@@ -97,32 +97,8 @@ function bnc_pronostici_notice() {
  * @return array Le tre chiavi di Yoast con il testo automatico.
  */
 function bnc_pronostici_seo_defaults( $vals, $sport = '' ) {
-	$vals    = is_array( $vals ) ? $vals : array();
-	$casa    = isset( $vals['bn_casa'] ) ? (string) $vals['bn_casa'] : '';
-	$ospite  = isset( $vals['bn_ospite'] ) ? (string) $vals['bn_ospite'] : '';
-	$torneo  = isset( $vals['bn_torneo'] ) ? (string) $vals['bn_torneo'] : '';
-	$data    = isset( $vals['bn_data'] ) ? (string) $vals['bn_data'] : '';
-	$singolo = function_exists( 'bnc_sport_is_individual' ) && bnc_sport_is_individual( $sport );
-
-	$title = 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi';
-	if ( '' !== $torneo ) {
-		$title .= ' | ' . $torneo;
-	}
-
-	$desc = 'Leggi il pronostico gratuito di ' . $casa . ' - ' . $ospite;
-	if ( '' !== $torneo ) {
-		$desc .= $singolo ? ' per ' . $torneo : ' valido per ' . $torneo;
-	}
-	if ( '' !== $data ) {
-		$desc .= ' del ' . $data;
-	}
-	$desc .= $singolo ? '. Analisi del match, statistiche e migliori quote su Betnero.' : '. Analisi della partita, statistiche e migliori quote su Betnero.';
-
-	return array(
-		'_yoast_wpseo_title'    => $title,
-		'_yoast_wpseo_metadesc' => $desc,
-		'_yoast_wpseo_focuskw'  => 'pronostico ' . $casa . ' ' . $ospite,
-	);
+	// 0.9.53: una sola regola per tutte le partite (bnc_ev_seo), senza "pronostico": chi scrive puo' sovrascriverla.
+	return bnc_ev_seo( is_array( $vals ) ? $vals : array() );
 }
 
 /* ---------- Sfondo delle immagini (0.9.46) ---------- */
@@ -526,6 +502,7 @@ function bnc_pronostici_save() {
 	}
 
 	update_post_meta( $id, '_bn_quote_evento', (string) $ev_id );
+	update_post_meta( $id, '_bn_ev_pagina', '1' ); // 0.9.53: questo pronostico prende l'indirizzo della partita
 	$sel ? update_post_meta( $id, '_bn_quote_scelta', $sel ) : delete_post_meta( $id, '_bn_quote_scelta' );
 
 	bnc_pronostici_category( $id );

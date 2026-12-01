@@ -44,8 +44,32 @@ function bnc_ev_league_slug( $ev ) {
 	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( bnc_odds_league_label( $ev['league_name'] ) );
 }
 
+/** 0.9.53: solo le squadre, il torneo e' gia' nella cartella (regola di Andrea): /calcio/serie-a/napoli-lecce.html */
 function bnc_ev_slug( $ev ) {
-	return sanitize_title( bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) ) . '-' . bnc_ev_league_slug( $ev );
+	return sanitize_title( bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) );
+}
+
+/** 0.9.53: l'articolo ha l'indirizzo della partita solo se e' nato da Operatori > Pronostici; i pronostici di prima tengono il loro. */
+function bnc_ev_post_on_event( $post_id ) {
+	return '1' === (string) get_post_meta( $post_id, '_bn_ev_pagina', true );
+}
+
+/**
+ * 0.9.53: regola unica per title, description e frase chiave delle partite, senza la parola "pronostico".
+ * Vale per le pagine evento e come testo di partenza dei pronostici (che si puo' sovrascrivere).
+ */
+function bnc_ev_seo( $vals ) {
+	$casa   = isset( $vals['bn_casa'] ) ? (string) $vals['bn_casa'] : '';
+	$ospite = isset( $vals['bn_ospite'] ) ? (string) $vals['bn_ospite'] : '';
+	$torneo = isset( $vals['bn_torneo'] ) ? (string) $vals['bn_torneo'] : '';
+	$data   = isset( $vals['bn_data'] ) ? (string) $vals['bn_data'] : '';
+	$title  = 'Quote e Bonus Scommesse ' . $casa . '-' . $ospite . ( '' !== $torneo ? ' | ' . $torneo : '' );
+	$desc   = 'Confronta le migliori quote di ' . $casa . ' - ' . $ospite . ( '' !== $torneo ? ', ' . $torneo : '' ) . ( '' !== $data ? ' del ' . $data : '' ) . ': statistiche, precedenti e bonus scommesse dei bookmaker ADM su Betnero.';
+	return array(
+		'_yoast_wpseo_title'    => $title,
+		'_yoast_wpseo_metadesc' => $desc,
+		'_yoast_wpseo_focuskw'  => 'quote ' . $casa . ' ' . $ospite,
+	);
 }
 
 /** 0.9.52: pagina del torneo (es. /scommesse-sportive/calcio/serie-a.html), altrimenti dello sport, altrimenti la radice. */
@@ -128,6 +152,9 @@ add_filter( 'post_link', function ( $url, $post ) {
 	if ( 'post' !== $post->post_type ) {
 		return $url;
 	}
+	if ( ! bnc_ev_post_on_event( $post->ID ) ) {
+		return $url; // 0.9.53: pronostici di prima: indirizzo invariato, niente 301
+	}
 	$ev_id = (int) get_post_meta( $post->ID, '_bn_quote_evento', true );
 	$ev    = $ev_id ? bnc_odds_event( $ev_id ) : null;
 	return $ev ? bnc_ev_url( $ev ) : $url;
@@ -156,7 +183,7 @@ add_action( 'template_redirect', function () {
 	}
 	$pid   = get_queried_object_id();
 	$ev_id = (int) get_post_meta( $pid, '_bn_quote_evento', true );
-	if ( ! $ev_id || ! bnc_odds_event( $ev_id ) ) {
+	if ( ! $ev_id || ! bnc_ev_post_on_event( $pid ) || ! bnc_odds_event( $ev_id ) ) {
 		return;
 	}
 	wp_safe_redirect( get_permalink( $pid ), 301 );

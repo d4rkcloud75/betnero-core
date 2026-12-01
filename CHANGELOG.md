@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.53 (solo staging)
+- Indirizzi delle partite senza il torneo ripetuto: /scommesse-sportive/calcio/serie-a/napoli-lecce.html.
+- Solo i pronostici salvati da Operatori > Pronostici prendono l'indirizzo della partita; quelli di prima tengono il loro indirizzo, senza 301.
+- Regola unica per title, description e frase chiave delle partite, senza la parola "pronostico" ("Quote e Bonus Scommesse Casa-Ospite | Torneo"): vale per le pagine evento e come testo di partenza dei pronostici.
+
 ## 0.9.52 (solo staging)
 - Serie A esclusa dalla pulizia dei 4 giorni: le sue partite restano sempre online.
 - Pagina evento a partita finita: riquadro "Match concluso" con il pulsante verso la pagina del torneo (es. Quote Serie A).

@@ -178,8 +178,10 @@ function bnc_match_post( $event_id ) {
 			'post_status' => 'publish',
 			'numberposts' => 1,
 			'fields'      => 'ids',
-			'meta_key'    => '_bn_quote_evento', // phpcs:ignore WordPress.DB.SlowDBQuery
-			'meta_value'  => (string) $event_id, // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery
+				array( 'key' => '_bn_quote_evento', 'value' => (string) $event_id ),
+				array( 'key' => '_bn_ev_pagina', 'value' => '1' ), // 0.9.53: solo i pronostici nati da Operatori > Pronostici
+			),
 		) );
 		$cache[ $event_id ] = $ids ? (int) $ids[0] : 0;
 	}
@@ -232,13 +234,26 @@ function bnc_match_title() {
 	$ev = bnc_match_current();
 	return $ev ? 'Quote ' . bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) : '';
 }
+/* 0.9.53: title e description della pagina evento dalla regola unica (bnc_ev_seo), senza "pronostico". */
+function bnc_match_seo( $key ) {
+	$ev = bnc_match_current();
+	if ( ! $ev || ! function_exists( 'bnc_ev_seo' ) || ! function_exists( 'bnc_yoast_event_values' ) ) {
+		return '';
+	}
+	$seo = bnc_ev_seo( bnc_yoast_event_values( $ev, '' ) );
+	return $seo[ $key ];
+}
 add_filter( 'pre_get_document_title', function ( $t ) {
-	$m = bnc_match_title();
-	return '' !== $m ? $m . ' | ' . get_bloginfo( 'name' ) : $t;
+	$m = bnc_match_seo( '_yoast_wpseo_title' );
+	return '' !== $m ? $m : $t;
 }, 20 );
 add_filter( 'wpseo_title', function ( $t ) {
-	$m = bnc_match_title();
-	return '' !== $m ? $m . ' | ' . get_bloginfo( 'name' ) : $t;
+	$m = bnc_match_seo( '_yoast_wpseo_title' );
+	return '' !== $m ? $m : $t;
+} );
+add_filter( 'wpseo_metadesc', function ( $d ) {
+	$m = bnc_match_seo( '_yoast_wpseo_metadesc' );
+	return '' !== $m ? $m : $d;
 } );
 add_filter( 'wpseo_canonical', function ( $c ) {
 	$ev = bnc_match_current();
