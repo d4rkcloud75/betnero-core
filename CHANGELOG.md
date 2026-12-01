@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.47 (solo staging)
+- Operatori > Pronostici: il pulsante "Scegli immagine" dello sfondo apre la libreria media.
+
 ## 0.9.46 (solo staging)
 - Pronostici di tutti gli sport: nuova `bnc_sport_label()` in `inc/odds.php` con i nomi in italiano degli sport (football diventa Calcio, ice-hockey Hockey su ghiaccio, e cosi' via; fallback `ucfirst`), usata dalla variabile Yoast `%%bn_sport%%`. Nomi italiani dei tornei non calcistici nel filtro `bnc_odds_league_label` (Davis Cup diventa Coppa Davis, Euroleague Eurolega; mappa corta in `bnc_odds_league_labels_it()`).
 - Testi automatici per ogni sport in `bnc_pronostici_seo_defaults( $vals, $sport )`: title, meta description e frase chiave uguali nello schema, ma per gli sport individuali (tennis, MMA, pugilato, freccette, snooker) si parla di "match" e non di squadre o partita. La stessa funzione dà i segnaposto grigi dei campi SEO nel modulo. Il titolo dell'articolo resta "Pronostico Casa-Ospite: quote e analisi".

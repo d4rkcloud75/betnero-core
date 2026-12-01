@@ -171,7 +171,7 @@ function bnc_pronostici_sfondo_box() {
 	<script>
 	( function () {
 		var inp = document.getElementById( 'bnc-pr-sfondo' );
-		if ( ! inp || ! window.wp || ! wp.media ) { return; }
+		if ( ! inp ) { return; } // wp.media arriva nel footer: si usa solo al clic
 		var prev = document.getElementById( 'bnc-pr-sfondo-anteprima' );
 		var frame;
 		document.getElementById( 'bnc-pr-sfondo-scegli' ).addEventListener( 'click', function ( e ) {
