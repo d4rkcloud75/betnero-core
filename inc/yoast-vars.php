@@ -59,7 +59,7 @@ function bnc_yoast_event_values( $ev, $sel = '' ) {
 	$out['bn_ospite']   = bnc_odds_team( $ev['away'] );
 	$out['bn_partita']  = $out['bn_casa'] . '-' . $out['bn_ospite'];
 	$out['bn_torneo']   = bnc_odds_league_label( $ev['league_name'] );
-	$out['bn_sport']    = ( '' === $sport || 'football' === $sport ) ? 'Calcio' : ucfirst( $sport );
+	$out['bn_sport']    = function_exists( 'bnc_sport_label' ) ? bnc_sport_label( $sport ) : ( ( '' === $sport || 'football' === $sport ) ? 'Calcio' : ucfirst( $sport ) ); // 0.9.46: nomi italiani degli sport
 	$out['bn_data']     = $ts ? wp_date( 'j F Y', $ts ) : '';
 	$out['bn_ora']      = $ts ? wp_date( 'H:i', $ts ) : '';
 	$sel                = (string) $sel;

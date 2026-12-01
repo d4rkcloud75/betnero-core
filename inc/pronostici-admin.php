@@ -60,9 +60,6 @@ function bnc_pronostici_page() {
 
 function bnc_pronostici_notice() {
 	$msg = isset( $_GET['bnc_msg'] ) ? sanitize_key( $_GET['bnc_msg'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-	if ( '' === $msg ) {
-		return;
-	}
 	$map = array(
 		'creato'       => array( 'success', 'Pronostico pubblicato: l\'indirizzo della partita mostra l\'articolo e il permalink dell\'articolo e\' quello della partita.' ),
 		'aggiornato'   => array( 'success', 'Pronostico aggiornato.' ),
@@ -73,11 +70,136 @@ function bnc_pronostici_notice() {
 		'errore'       => array( 'error', 'Non ho salvato: manca la partita o non e\' piu\' disponibile nella copia locale delle quote. Ricarica la pagina e scegli di nuovo la partita.' ),
 		'permessi'     => array( 'error', 'Non hai i permessi per modificare questo pronostico.' ),
 		'salvataggio'  => array( 'error', 'Errore nel salvataggio dell\'articolo. Riprova.' ),
+		'sfondo'       => array( 'success', 'Sfondo delle immagini salvato.' ),
 	);
-	if ( ! isset( $map[ $msg ] ) ) {
+	if ( '' !== $msg && isset( $map[ $msg ] ) ) {
+		echo '<div class="notice notice-' . esc_attr( $map[ $msg ][0] ) . ' is-dismissible"><p>' . esc_html( $map[ $msg ][1] ) . '</p></div>';
+	}
+
+	// 0.9.46: avviso giallo dell'immagine automatica. Non blocca il salvataggio.
+	$img = isset( $_GET['bnc_img'] ) ? sanitize_key( $_GET['bnc_img'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( 'sfondo' === $img ) {
+		echo '<div class="notice notice-warning is-dismissible"><p>Immagine in evidenza non creata: manca lo sfondo delle immagini. Si sceglie in <strong>Sfondo immagine partite</strong>, sopra la lista dei pronostici.</p></div>';
+	} elseif ( 'stemmi' === $img ) {
+		echo '<div class="notice notice-warning is-dismissible"><p>Immagine in evidenza non creata: manca lo stemma di una delle due squadre (gli stemmi arrivano da Operatori &gt; Dati calcio). Il pronostico e\' stato salvato lo stesso.</p></div>';
+	}
+}
+
+/* ---------- Testi automatici (0.9.46) ---------- */
+
+/**
+ * Title, meta description e frase chiave che scrive la Core, adattati allo sport: per gli
+ * sport individuali (tennis, MMA, pugilato, freccette, snooker) si parla di match, non di
+ * squadre o partita. Usata al salvataggio e per i segnaposto grigi del modulo.
+ *
+ * @param array  $vals  Valori di bnc_yoast_event_values().
+ * @param string $sport Valore della colonna sport della partita.
+ * @return array Le tre chiavi di Yoast con il testo automatico.
+ */
+function bnc_pronostici_seo_defaults( $vals, $sport = '' ) {
+	$vals    = is_array( $vals ) ? $vals : array();
+	$casa    = isset( $vals['bn_casa'] ) ? (string) $vals['bn_casa'] : '';
+	$ospite  = isset( $vals['bn_ospite'] ) ? (string) $vals['bn_ospite'] : '';
+	$torneo  = isset( $vals['bn_torneo'] ) ? (string) $vals['bn_torneo'] : '';
+	$data    = isset( $vals['bn_data'] ) ? (string) $vals['bn_data'] : '';
+	$singolo = function_exists( 'bnc_sport_is_individual' ) && bnc_sport_is_individual( $sport );
+
+	$title = 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi';
+	if ( '' !== $torneo ) {
+		$title .= ' | ' . $torneo;
+	}
+
+	$desc = 'Leggi il pronostico gratuito di ' . $casa . ' - ' . $ospite;
+	if ( '' !== $torneo ) {
+		$desc .= $singolo ? ' per ' . $torneo : ' valido per ' . $torneo;
+	}
+	if ( '' !== $data ) {
+		$desc .= ' del ' . $data;
+	}
+	$desc .= $singolo ? '. Analisi del match, statistiche e migliori quote su Betnero.' : '. Analisi della partita, statistiche e migliori quote su Betnero.';
+
+	return array(
+		'_yoast_wpseo_title'    => $title,
+		'_yoast_wpseo_metadesc' => $desc,
+		'_yoast_wpseo_focuskw'  => 'pronostico ' . $casa . ' ' . $ospite,
+	);
+}
+
+/* ---------- Sfondo delle immagini (0.9.46) ---------- */
+
+add_action( 'admin_post_bnc_pronostici_sfondo', 'bnc_pronostici_sfondo_save' );
+
+/** Salva l'ID dello sfondo delle immagini automatiche. Solo amministratori. */
+function bnc_pronostici_sfondo_save() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'Non hai i permessi per cambiare lo sfondo delle immagini.', 'Pronostici', array( 'response' => 403 ) );
+	}
+	if ( ! isset( $_POST['bnc_pr_sfondo_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['bnc_pr_sfondo_nonce'] ) ), 'bnc_pronostici_sfondo' ) ) {
+		wp_die( 'Sessione scaduta: ricarica la pagina e riprova.', 'Pronostici', array( 'response' => 403 ) );
+	}
+	$id = isset( $_POST['bnc_pr_sfondo'] ) ? absint( $_POST['bnc_pr_sfondo'] ) : 0;
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		update_option( 'bnc_pr_sfondo', $id, false );
+	} else {
+		delete_option( 'bnc_pr_sfondo' );
+	}
+	wp_safe_redirect( bnc_pronostici_url( 0, array( 'bnc_msg' => 'sfondo' ) ) );
+	exit;
+}
+
+/** Riquadro "Sfondo immagine partite": scelta dalla libreria media, anteprima, rimuovi. */
+function bnc_pronostici_sfondo_box() {
+	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	echo '<div class="notice notice-' . esc_attr( $map[ $msg ][0] ) . ' is-dismissible"><p>' . esc_html( $map[ $msg ][1] ) . '</p></div>';
+	$id = (int) get_option( 'bnc_pr_sfondo', 0 );
+	wp_enqueue_media();
+
+	echo '<div class="card" style="max-width:640px;padding:12px 16px;margin:16px 0">';
+	echo '<h2 style="margin-top:0">Sfondo immagine partite</h2>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'bnc_pronostici_sfondo', 'bnc_pr_sfondo_nonce' );
+	echo '<input type="hidden" name="action" value="bnc_pronostici_sfondo">';
+	echo '<input type="hidden" id="bnc-pr-sfondo" name="bnc_pr_sfondo" value="' . (int) $id . '">';
+	echo '<span id="bnc-pr-sfondo-anteprima">' . ( $id ? wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'max-width:120px;height:auto;vertical-align:middle' ) ) : '' ) . '</span> ';
+	echo '<button type="button" class="button" id="bnc-pr-sfondo-scegli">Scegli immagine</button> ';
+	echo '<button type="button" class="button" id="bnc-pr-sfondo-rimuovi">Rimuovi</button> ';
+	echo '<button type="submit" class="button button-primary">Salva sfondo</button>';
+	echo '<p class="description">Serve solo al calcio: la Core ci mette sopra gli stemmi delle due squadre e la usa come immagine in evidenza dei pronostici. Senza sfondo non crea niente e lascia l\'immagine scelta a mano.</p>';
+	echo '</form></div>';
+	?>
+	<script>
+	( function () {
+		var inp = document.getElementById( 'bnc-pr-sfondo' );
+		if ( ! inp || ! window.wp || ! wp.media ) { return; }
+		var prev = document.getElementById( 'bnc-pr-sfondo-anteprima' );
+		var frame;
+		document.getElementById( 'bnc-pr-sfondo-scegli' ).addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			if ( ! frame ) {
+				frame = wp.media( {
+					title: 'Sfondo immagine partite',
+					button: { text: 'Usa questa immagine' },
+					multiple: false
+				} );
+				frame.on( 'select', function () {
+					var a = frame.state().get( 'selection' ).first().toJSON();
+					var u = ( a.sizes && a.sizes.thumbnail ) ? a.sizes.thumbnail.url : a.url;
+					inp.value = a.id;
+					prev.innerHTML = '<img src="' + u + '" style="max-width:120px;height:auto;vertical-align:middle" alt="">';
+				} );
+			}
+			frame.open();
+		} );
+		document.getElementById( 'bnc-pr-sfondo-rimuovi' ).addEventListener( 'click', function ( e ) {
+			e.preventDefault();
+			inp.value = '';
+			prev.innerHTML = '';
+			if ( inp.form ) { inp.form.submit(); }
+		} );
+	} )();
+	</script>
+	<?php
 }
 
 /* ---------- Elenco ---------- */
@@ -103,6 +225,7 @@ function bnc_pronostici_list() {
 	echo ' <a class="page-title-action" href="' . esc_url( bnc_pronostici_url( 0, array( 'bnc_nuovo' => '1' ) ) ) . '">Nuovo pronostico</a>';
 	echo '<p>Un pronostico e\' un articolo del blog collegato a una partita: titolo, slug, categoria e campi di Yoast si scrivono da soli. Un solo pronostico per partita.</p>';
 	bnc_pronostici_notice();
+	bnc_pronostici_sfondo_box();
 
 	if ( ! $posts ) {
 		echo '<p><strong>Nessun pronostico.</strong> Comincia con <a href="' . esc_url( bnc_pronostici_url( 0, array( 'bnc_nuovo' => '1' ) ) ) . '">Nuovo pronostico</a>.</p></div>';
@@ -169,11 +292,12 @@ function bnc_pronostici_form( $post_id ) {
 	// Partita
 	echo '<tr><th scope="row"><label for="bnc-pr-evento"><strong>Partita</strong></label></th><td>';
 	echo bnc_odds_event_select( array( // phpcs:ignore WordPress.Security.EscapeOutput
-		'name'  => 'bnc_pr_evento',
-		'id'    => 'bnc-pr-evento',
-		'value' => $ev_id,
-		'empty' => 'Scegli la partita',
-		'rows'  => $rows,
+		'name'         => 'bnc_pr_evento',
+		'id'           => 'bnc-pr-evento',
+		'value'        => $ev_id,
+		'empty'        => 'Scegli la partita',
+		'rows'         => $rows,
+		'mostra_sport' => true, // 0.9.46: lo sport accanto a ogni partita
 	) );
 	if ( ! $rows ) {
 		echo '<p>Nessuna partita in programma nella copia locale delle quote. Aspetta il prossimo aggiornamento (ogni 10 minuti) o controlla <a href="' . esc_url( admin_url( 'edit.php?post_type=' . BNC_POST_TYPE . '&page=bnc-quote' ) ) . '">Operatori &gt; Quote</a>.</p>';
@@ -210,13 +334,21 @@ function bnc_pronostici_form( $post_id ) {
 	echo '<span id="bnc-pr-thumb-anteprima">' . ( $thumb ? wp_get_attachment_image( $thumb, 'thumbnail', false, array( 'style' => 'max-width:120px;height:auto;vertical-align:middle' ) ) : '' ) . '</span> ';
 	echo '<button type="button" class="button" id="bnc-pr-thumb-scegli">Scegli immagine</button> ';
 	echo '<button type="button" class="button" id="bnc-pr-thumb-togli">Togli</button>';
-	echo '<p class="description">Facoltativa.</p></td></tr>';
+	echo '<p class="description">Facoltativa. Calcio: se non scegli un\'immagine, la creo io con gli stemmi e lo sfondo scelto.</p></td></tr>';
 
 	// 0.9.45: campi di Yoast visibili e modificabili. Vuoti o lasciati come li ha scritti la Core: automatici.
+	// 0.9.46: i segnaposto grigi sono quelli che scriverebbe la Core per lo sport di questa partita.
+	$ph_vals = $ev ? bnc_yoast_event_values( $ev, $sel ) : array(
+		'bn_casa'   => 'Casa',
+		'bn_ospite' => 'Ospite',
+		'bn_torneo' => 'Torneo',
+		'bn_data'   => '1 gennaio 2027',
+	);
+	$ph  = bnc_pronostici_seo_defaults( $ph_vals, $ev ? (string) $ev['sport'] : 'football' );
 	$seo = array(
-		'_yoast_wpseo_title'    => array( 'Title SEO', 'Automatico: Pronostico Casa-Ospite: quote e analisi | Torneo' ),
-		'_yoast_wpseo_metadesc' => array( 'Meta description', 'Automatica: Leggi il pronostico gratuito di Casa - Ospite valido per Torneo...' ),
-		'_yoast_wpseo_focuskw'  => array( 'Frase chiave', 'Automatica: pronostico casa ospite' ),
+		'_yoast_wpseo_title'    => array( 'Title SEO', 'Automatico: ' . $ph['_yoast_wpseo_title'] ),
+		'_yoast_wpseo_metadesc' => array( 'Meta description', 'Automatica: ' . $ph['_yoast_wpseo_metadesc'] ),
+		'_yoast_wpseo_focuskw'  => array( 'Frase chiave', 'Automatica: ' . $ph['_yoast_wpseo_focuskw'] ),
 	);
 	echo '<tr><th scope="row">SEO (Yoast)</th><td>';
 	foreach ( $seo as $key => $info ) {
@@ -351,8 +483,8 @@ function bnc_pronostici_save() {
 	$vals   = bnc_yoast_event_values( $ev, $sel );
 	$casa   = $vals['bn_casa'];
 	$ospite = $vals['bn_ospite'];
-	$torneo = $vals['bn_torneo'];
 	$titolo = 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi';
+	$seo    = bnc_pronostici_seo_defaults( $vals, (string) $ev['sport'] ); // 0.9.46: testi adattati allo sport
 
 	$data = array(
 		'post_type'    => 'post',
@@ -379,7 +511,12 @@ function bnc_pronostici_save() {
 
 	bnc_pronostici_category( $id );
 
-	if ( $thumb && wp_attachment_is_image( $thumb ) ) {
+	// 0.9.46: immagine in evidenza. Vince quella scelta a mano nel modulo; altrimenti, solo
+	// calcio, la Core la crea con lo sfondo scelto e gli stemmi delle due squadre.
+	$img_avviso = '';
+	if ( function_exists( 'bnc_pronostici_thumb_after_save' ) ) {
+		$img_avviso = (string) bnc_pronostici_thumb_after_save( $id, $ev, $thumb );
+	} elseif ( $thumb && wp_attachment_is_image( $thumb ) ) {
 		set_post_thumbnail( $id, $thumb );
 	} elseif ( ! $thumb && get_post_thumbnail_id( $id ) ) {
 		delete_post_thumbnail( $id );
@@ -402,18 +539,18 @@ function bnc_pronostici_save() {
 		}
 	}
 
-	bnc_pronostici_seo( $id, array(
-		'_yoast_wpseo_title'    => 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi | ' . $torneo,
-		'_yoast_wpseo_metadesc' => 'Leggi il pronostico gratuito di ' . $casa . ' - ' . $ospite . ' valido per ' . $torneo . ' del ' . $vals['bn_data'] . '. Analisi del match, statistiche e migliori quote su Betnero.',
-		'_yoast_wpseo_focuskw'  => 'pronostico ' . $casa . ' ' . $ospite,
-	) );
+	bnc_pronostici_seo( $id, $seo );
 
 	// 0.9.43: la partita collegata puo' essere cambiata, e con lei l'indirizzo dell'articolo:
 	// si svuota subito la cache delle pagine, altrimenti Velox serve per qualche minuto la copia vecchia.
 	do_action( 'bnc_purge_page_cache' );
 
-	$msg = $esistente ? 'esistente' : ( $post_id ? 'aggiornato' : ( 'publish' === $stato ? 'creato' : 'bozza' ) );
-	wp_safe_redirect( bnc_pronostici_url( $id, array( 'bnc_msg' => $msg ) ) );
+	$msg  = $esistente ? 'esistente' : ( $post_id ? 'aggiornato' : ( 'publish' === $stato ? 'creato' : 'bozza' ) );
+	$args = array( 'bnc_msg' => $msg );
+	if ( '' !== $img_avviso ) {
+		$args['bnc_img'] = $img_avviso; // avviso giallo: manca lo sfondo o uno stemma
+	}
+	wp_safe_redirect( bnc_pronostici_url( $id, $args ) );
 	exit;
 }
 

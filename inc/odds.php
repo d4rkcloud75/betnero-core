@@ -301,6 +301,77 @@ function bnc_odds_league_label( $name ) {
 	return (string) apply_filters( 'bnc_odds_league_label', $out, $name );
 }
 
+/**
+ * 0.9.46: nomi italiani dei tornei non calcistici piu' comuni. Mappa corta: una riga per
+ * torneo, si allunga quando serve. Australian Open, Roland Garros, Wimbledon, US Open e NBA
+ * restano come sono.
+ */
+function bnc_odds_league_labels_it() {
+	return array(
+		'Davis Cup'  => 'Coppa Davis',
+		'Euroleague' => 'Eurolega',
+		'EuroLeague' => 'Eurolega',
+	);
+}
+add_filter( 'bnc_odds_league_label', function ( $label ) {
+	$map = bnc_odds_league_labels_it();
+	return isset( $map[ $label ] ) ? $map[ $label ] : $label;
+}, 20 );
+
+/**
+ * 0.9.46: nome italiano dello sport, dal valore della colonna sport della tabella quote
+ * ("football" diventa "Calcio"). Sport non in tabella: ucfirst del valore letto.
+ */
+function bnc_sport_label( $sport ) {
+	$sport = strtolower( trim( (string) $sport ) );
+	$map   = array(
+		''                  => 'Calcio',
+		'football'          => 'Calcio',
+		'soccer'            => 'Calcio',
+		'futsal'            => 'Calcio a 5',
+		'tennis'            => 'Tennis',
+		'table-tennis'      => 'Tennistavolo',
+		'basketball'        => 'Basket',
+		'volleyball'        => 'Pallavolo',
+		'beach-volleyball'  => 'Beach volley',
+		'ice-hockey'        => 'Hockey su ghiaccio',
+		'field-hockey'      => 'Hockey su prato',
+		'american-football' => 'Football americano',
+		'baseball'          => 'Baseball',
+		'rugby'             => 'Rugby',
+		'rugby-union'       => 'Rugby',
+		'rugby-league'      => 'Rugby a 13',
+		'handball'          => 'Pallamano',
+		'mma'               => 'MMA',
+		'boxing'            => 'Pugilato',
+		'darts'             => 'Freccette',
+		'snooker'           => 'Snooker',
+		'cricket'           => 'Cricket',
+		'badminton'         => 'Badminton',
+		'squash'            => 'Squash',
+		'golf'              => 'Golf',
+		'cycling'           => 'Ciclismo',
+		'motorsport'        => 'Motori',
+		'formula-1'         => 'Formula 1',
+		'motogp'            => 'MotoGP',
+		'esports'           => 'Esport',
+		'water-polo'        => 'Pallanuoto',
+		'aussie-rules'      => 'Football australiano',
+		'bandy'             => 'Bandy',
+		'floorball'         => 'Floorball',
+	);
+	if ( isset( $map[ $sport ] ) ) {
+		return $map[ $sport ];
+	}
+	return ucfirst( $sport );
+}
+
+/** 0.9.46: sport individuali (si dice "match" o "sfida", non "partita" ne' "squadre"). */
+function bnc_sport_is_individual( $sport ) {
+	$sport = strtolower( trim( (string) $sport ) );
+	return in_array( $sport, array( 'tennis', 'table-tennis', 'badminton', 'squash', 'mma', 'boxing', 'darts', 'snooker', 'golf', 'esports' ), true );
+}
+
 /** Squadra con il nome usato in Italia: "Juventus Turin" diventa "Juventus", "SSC Napoli" diventa "Napoli". */
 function bnc_odds_team( $name ) {
 	$orig  = (string) $name;
@@ -534,17 +605,18 @@ function bnc_odds_metabox( $post ) {
 function bnc_odds_event_rows( $sel_ev = 0 ) {
 	global $wpdb;
 	$t = bnc_odds_table();
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, league_name, home, away, start, status, score FROM {$t} WHERE ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) OR id = %d ORDER BY league_name ASC, start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_name, home, away, start, status, score FROM {$t} WHERE ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) OR id = %d ORDER BY league_name ASC, start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
 }
 
 /** Menu a tendina delle partite (con ricerca), raggruppate per torneo. Usato dal riquadro Quote e da Operatori > Pronostici. */
 function bnc_odds_event_select( $args = array() ) {
 	$args = wp_parse_args( $args, array(
-		'name'  => 'bnc_quote_evento',
-		'id'    => 'bnc-quote-ev',
-		'value' => 0,
-		'empty' => 'Nessuna',
-		'rows'  => null,
+		'name'         => 'bnc_quote_evento',
+		'id'           => 'bnc-quote-ev',
+		'value'        => 0,
+		'empty'        => 'Nessuna',
+		'rows'         => null,
+		'mostra_sport' => false, // 0.9.46: lo sport accanto a ogni partita (Operatori > Pronostici)
 	) );
 	$sel  = (int) $args['value'];
 	$rows = null === $args['rows'] ? bnc_odds_event_rows( $sel ) : (array) $args['rows'];
@@ -559,7 +631,8 @@ function bnc_odds_event_select( $args = array() ) {
 		}
 		$when = wp_date( 'd/m H:i', strtotime( $r['start'] . ' UTC' ) );
 		$fin  = 'settled' === $r['status'] ? ' (finita' . ( '' !== (string) $r['score'] ? ' ' . $r['score'] : '' ) . ')' : '';
-		$h   .= '<option value="' . (int) $r['id'] . '"' . selected( $sel, (int) $r['id'], false ) . '>' . esc_html( $when . ' ' . bnc_odds_team( $r['home'] ) . ' - ' . bnc_odds_team( $r['away'] ) . $fin ) . '</option>';
+		$sp   = $args['mostra_sport'] ? ' · ' . bnc_sport_label( isset( $r['sport'] ) ? $r['sport'] : '' ) : '';
+		$h   .= '<option value="' . (int) $r['id'] . '"' . selected( $sel, (int) $r['id'], false ) . '>' . esc_html( $when . ' ' . bnc_odds_team( $r['home'] ) . ' - ' . bnc_odds_team( $r['away'] ) . $sp . $fin ) . '</option>';
 	}
 	return $h . ( null !== $group ? '</optgroup>' : '' ) . '</select>';
 }

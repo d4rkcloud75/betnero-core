@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.46 (solo staging)
+- Pronostici di tutti gli sport: nuova `bnc_sport_label()` in `inc/odds.php` con i nomi in italiano degli sport (football diventa Calcio, ice-hockey Hockey su ghiaccio, e cosi' via; fallback `ucfirst`), usata dalla variabile Yoast `%%bn_sport%%`. Nomi italiani dei tornei non calcistici nel filtro `bnc_odds_league_label` (Davis Cup diventa Coppa Davis, Euroleague Eurolega; mappa corta in `bnc_odds_league_labels_it()`).
+- Testi automatici per ogni sport in `bnc_pronostici_seo_defaults( $vals, $sport )`: title, meta description e frase chiave uguali nello schema, ma per gli sport individuali (tennis, MMA, pugilato, freccette, snooker) si parla di "match" e non di squadre o partita. La stessa funzione dà i segnaposto grigi dei campi SEO nel modulo. Il titolo dell'articolo resta "Pronostico Casa-Ospite: quote e analisi".
+- Menu a tendina delle partite in Operatori > Pronostici: mostra lo sport accanto a ogni partita (`sport` letto in `bnc_odds_event_rows()`). Nessun filtro per sport: il menu non escludeva gli altri sport.
+- Nuovo `inc/pronostici-immagine.php`: immagine in evidenza automatica per il calcio. Con lo sfondo scelto e gli stemmi delle due squadre (`bnc_fd_crest()`) crea un JPEG 1200x675 (sfondo ritagliato a riempire, stemmi al 45% dell'altezza, trasparenza mantenuta), lo registra nella libreria media con titolo e testo alternativo "Pronostico Casa-Ospite" e lo mette in evidenza. Nel post `_bn_thumb_auto` con l'ID dell'allegato e l'ID della partita. Senza GD esce senza errori.
+- Operatori > Pronostici: riquadro "Sfondo immagine partite" sopra la lista, con la libreria media di WordPress (opzione `bnc_pr_sfondo`, solo `manage_options`, nonce e permessi controllati) e pulsanti Scegli immagine, Rimuovi, Salva sfondo.
+- Salvataggio del pronostico: l'immagine scelta a mano vince sempre; se la partita cambia si rigenera l'automatica e si cancella la vecchia dalla libreria; se l'articolo non ha immagine si genera; se la partita è la stessa e l'automatica c'è già non si rigenera. Se manca lo sfondo o uno stemma compare un avviso giallo, senza bloccare il salvataggio.
+
 ## 0.9.45 (solo staging)
 - Operatori > Pronostici: Title SEO, Meta description e Frase chiave di Yoast visibili e modificabili nel modulo. Si compilano da soli con la partita; un valore scritto a mano resta anche cambiando partita; un campo svuotato torna automatico.
 
