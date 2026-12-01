@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.39 (solo staging)
+- Il vecchio indirizzo di un articolo collegato a una partita (/blog/...html) rimanda con un 301 all'indirizzo della partita.
+
 ## 0.9.38 (solo staging)
 - Indirizzi delle partite /scommesse-sportive/<sport>/<torneo>/<casa>-<ospite>-<torneo>.html (es. /scommesse-sportive/calcio/serie-a/juventus-udinese-serie-a.html).
 - Con un articolo pubblicato collegato alla partita, l'indirizzo mostra l'articolo e il permalink dell'articolo diventa quello della partita: nel blog resta in elenco, il link porta qui. Senza articolo: pagina automatica.

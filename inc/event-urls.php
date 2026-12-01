@@ -134,3 +134,17 @@ add_action( 'template_redirect', function () {
 		exit;
 	}
 }, 0 );
+
+/* 0.9.39: il vecchio indirizzo di un articolo collegato a una partita (/blog/...html) rimanda al nuovo (301). */
+add_action( 'template_redirect', function () {
+	if ( get_query_var( 'bn_ev_post' ) || ! is_singular( 'post' ) ) {
+		return;
+	}
+	$pid   = get_queried_object_id();
+	$ev_id = (int) get_post_meta( $pid, '_bn_quote_evento', true );
+	if ( ! $ev_id || ! bnc_odds_event( $ev_id ) ) {
+		return;
+	}
+	wp_safe_redirect( get_permalink( $pid ), 301 );
+	exit;
+}, 0 );
