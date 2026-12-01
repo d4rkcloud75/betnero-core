@@ -48,6 +48,17 @@ function bnc_ev_slug( $ev ) {
 	return sanitize_title( bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) ) . '-' . bnc_ev_league_slug( $ev );
 }
 
+/** 0.9.52: pagina del torneo (es. /scommesse-sportive/calcio/serie-a.html), altrimenti dello sport, altrimenti la radice. */
+function bnc_ev_league_page( $ev ) {
+	foreach ( array( BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ), BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ), BNC_EV_ROOT ) as $path ) {
+		$page = get_page_by_path( $path );
+		if ( $page && 'publish' === $page->post_status ) {
+			return array( get_permalink( $page ), $page->post_title );
+		}
+	}
+	return array( home_url( '/' ), 'Betnero' );
+}
+
 function bnc_ev_url( $ev ) {
 	return home_url( '/' . BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ) . '/' . bnc_ev_slug( $ev ) . '.html' );
 }
@@ -64,7 +75,7 @@ function bnc_ev_find( $sport, $league, $slug ) {
 		}
 	}
 	if ( ! $want ) {
-		return null;
+		return false; // 0.9.52: non e' un nostro torneo (per esempio una pagina o un vecchio indirizzo del sito)
 	}
 	$in   = implode( ',', array_fill( 0, count( $want ), '%s' ) );
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE league_slug IN ({$in}) ORDER BY start ASC", $want ), ARRAY_A ); // phpcs:ignore WordPress.DB
@@ -95,6 +106,9 @@ add_filter( 'request', function ( $vars ) {
 		return $vars;
 	}
 	$id = bnc_ev_find( sanitize_title( $vars['bn_ev_sport'] ), sanitize_title( $vars['bn_ev_league'] ), sanitize_title( $vars['bn_ev_slug'] ) );
+	if ( false === $id ) { // 0.9.52: indirizzo non nostro, lo gestisce WordPress (pagina, redirect o 404)
+		return array( 'pagename' => BNC_EV_ROOT . '/' . $vars['bn_ev_sport'] . '/' . $vars['bn_ev_league'] . '/' . $vars['bn_ev_slug'] );
+	}
 	if ( ! $id ) {
 		return array( 'bn_partita' => -1 ); // nessuna partita: la pagina partita risponde 410
 	}

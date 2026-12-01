@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.52 (solo staging)
+- Serie A esclusa dalla pulizia dei 4 giorni: le sue partite restano sempre online.
+- Pagina evento a partita finita: riquadro "Match concluso" con il pulsante verso la pagina del torneo (es. Quote Serie A).
+- Indirizzi a tre livelli sotto /scommesse-sportive/ che non sono nostri tornei (pagine, vecchi indirizzi) tornano a WordPress invece di rispondere 410.
+
 ## 0.9.51 (solo staging)
 - Partite senza pronostico cancellate 4 giorni dopo l'inizio invece di 30, per tutti i tornei: da quel momento la pagina evento risponde 410.
 
