@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.49 (solo staging)
+- Immagine automatica: "Togli" e salva la rifà (per esempio dopo aver cambiato lo sfondo), e la vecchia esce dalla libreria.
+
 ## 0.9.48 (solo staging)
 - Immagine automatica dei pronostici: grande "VS" bianco con ombra al centro, tra i due stemmi (font in assets/fonts).
 

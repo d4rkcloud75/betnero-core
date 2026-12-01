@@ -269,7 +269,8 @@ function bnc_pronostici_thumb_after_save( $post_id, $ev, $thumb ) {
 	}
 
 	// 3. Automatica gia' in evidenza e stessa partita: niente da fare.
-	if ( $auto_id && $auto_ev === $ev_id && $corrente === $auto_id ) {
+	// "Togli" sull'automatica (modulo con 0) = rifalla: serve dopo aver cambiato lo sfondo.
+	if ( $auto_id && $auto_ev === $ev_id && $corrente === $auto_id && $thumb === $auto_id ) {
 		return '';
 	}
 
