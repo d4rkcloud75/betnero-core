@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.51 (solo staging)
+- Partite senza pronostico cancellate 4 giorni dopo l'inizio invece di 30, per tutti i tornei: da quel momento la pagina evento risponde 410.
+
 ## 0.9.50 (solo staging)
 - Operatori > Pronostici: due campi, Introduzione (sopra le quote) e Analisi (dopo i quattro mercati principali, prima delle statistiche).
 - Partita da giocare: le statistiche della partita vanno dopo il testo del pronostico, non più prima.

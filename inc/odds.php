@@ -279,8 +279,9 @@ function bnc_odds_sync( $force = false ) {
 		}
 	}
 
-	// Pulizia: partite vecchie non collegate a nessun pronostico.
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE start < %s AND id NOT IN ( SELECT CAST(meta_value AS UNSIGNED) FROM {$wpdb->postmeta} WHERE meta_key = '_bn_quote_evento' )", gmdate( 'Y-m-d H:i:s', $now - 30 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+	// Pulizia: partite senza pronostico cancellate 4 giorni dopo l'inizio, Serie A compresa (0.9.51, deciso con Andrea e Francesco).
+	// Da quel momento la pagina evento risponde 410.
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE start < %s AND id NOT IN ( SELECT CAST(meta_value AS UNSIGNED) FROM {$wpdb->postmeta} WHERE meta_key = '_bn_quote_evento' )", gmdate( 'Y-m-d H:i:s', $now - 4 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
 
 	delete_transient( 'bnc_odds_lock' );
 	$msg = sprintf( '%d partite, %d con quote, %d richieste', $rep['partite'], $rep['quote'], $rep['richieste'] );
