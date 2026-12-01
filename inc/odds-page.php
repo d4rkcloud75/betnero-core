@@ -736,8 +736,25 @@ function bnc_featured_render( $a ) {
 		gmdate( 'Y-m-d H:i:s' ),
 		$limit
 	), ARRAY_A );
+	// 0.9.40: senza abbastanza pronostici il box si completa con le prossime partite in programma (pulsante "Vedi le quote").
+	if ( count( $rows ) < $limit ) {
+		$have = array_map( 'intval', wp_list_pluck( $rows, 'ev' ) );
+		$more = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB
+			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s ORDER BY start ASC LIMIT %d", // phpcs:ignore WordPress.DB
+			gmdate( 'Y-m-d H:i:s' ),
+			$limit + count( $have )
+		) );
+		foreach ( (array) $more as $ev_id ) {
+			if ( count( $rows ) >= $limit ) {
+				break;
+			}
+			if ( ! in_array( (int) $ev_id, $have, true ) ) {
+				$rows[] = array( 'post_id' => 0, 'ev' => (int) $ev_id );
+			}
+		}
+	}
 	if ( ! $rows ) {
-		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessun pronostico pubblicato con una partita in programma.</p>' : '';
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in programma.</p>' : '';
 	}
 	$books = bnc_odds_shown_books();
 	$h     = '<section class="bnf"><div class="bnf-head"><strong>Partite in evidenza</strong></div><div class="bnf-list">';
@@ -762,7 +779,9 @@ function bnc_featured_render( $a ) {
 			$in = '<span>' . $o . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong><em>' . esc_html( $bop ? bnc_odds_book_label( $bop['name'] ) : '' ) . '</em>';
 			$h .= ( $bop && $bop['go_url'] ) ? '<a href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $bop['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
 		}
-		$h .= '</div><a class="bnf-go" href="' . esc_url( get_permalink( (int) $r['post_id'] ) ) . '">Leggi il pronostico</a></div>';
+		$h .= (int) $r['post_id']
+			? '</div><a class="bnf-go" href="' . esc_url( get_permalink( (int) $r['post_id'] ) ) . '">Leggi il pronostico</a></div>'
+			: '</div><a class="bnf-go" href="' . esc_url( bnc_match_url( $ev ) ) . '">Vedi le quote</a></div>';
 	}
 	return $h . '</div></section>';
 }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.40 (solo staging)
+- Partite in evidenza: se i pronostici con partita in programma sono meno del limite, il box si completa con le prossime partite (pulsante "Vedi le quote"), cosi' non resta mai vuoto.
+
 ## 0.9.39 (solo staging)
 - Il vecchio indirizzo di un articolo collegato a una partita (/blog/...html) rimanda con un 301 all'indirizzo della partita.
 
