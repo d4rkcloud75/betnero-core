@@ -1,0 +1,136 @@
+<?php
+/**
+ * Indirizzi delle partite (0.9.38, staging): /scommesse-sportive/<sport>/<torneo>/<casa>-<ospite>-<torneo>.html
+ *
+ * - Senza articolo collegato l'indirizzo mostra la pagina automatica della partita (la stessa di /quote-partita/).
+ * - Con un articolo pubblicato collegato alla partita (riquadro Quote) mostra l'articolo, e il permalink
+ *   dell'articolo diventa questo indirizzo: nel blog l'articolo resta in elenco, ma il link porta qui.
+ * - I vecchi indirizzi /quote-partita/<id>-.../ rimandano qui (301).
+ * Gli slug di sport e tornei sono nostri, in italiano: tabella in bnc_ev_league_slugs().
+ *
+ * @package betnero-core
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'BNC_EV_ROOT', 'scommesse-sportive' );
+
+/** Slug di odds-api.io => slug nostro del torneo. Quelli non in tabella: dal nome del torneo. */
+function bnc_ev_league_slugs() {
+	return (array) apply_filters( 'bnc_ev_league_slugs', array(
+		'italy-serie-a'                              => 'serie-a',
+		'italy-serie-b'                              => 'serie-b',
+		'italy-coppa-italia'                         => 'coppa-italia',
+		'england-premier-league'                     => 'premier-league',
+		'spain-laliga'                               => 'liga',
+		'germany-bundesliga'                         => 'bundesliga',
+		'france-ligue-1'                             => 'ligue-1',
+		'international-clubs-uefa-champions-league'  => 'champions-league',
+		'international-clubs-uefa-europa-league'     => 'europa-league',
+		'international-clubs-uefa-conference-league' => 'conference-league',
+	) );
+}
+
+function bnc_ev_sport_slug( $ev ) {
+	$s = (string) $ev['sport'];
+	return ( '' === $s || 'football' === $s ) ? 'calcio' : sanitize_title( $s );
+}
+
+function bnc_ev_league_slug( $ev ) {
+	$map = bnc_ev_league_slugs();
+	$ls  = (string) $ev['league_slug'];
+	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( bnc_odds_league_label( $ev['league_name'] ) );
+}
+
+function bnc_ev_slug( $ev ) {
+	return sanitize_title( bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) ) . '-' . bnc_ev_league_slug( $ev );
+}
+
+function bnc_ev_url( $ev ) {
+	return home_url( '/' . BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ) . '/' . bnc_ev_slug( $ev ) . '.html' );
+}
+
+/** Partita dall'indirizzo: la prossima in programma con quelle squadre, altrimenti la piu' recente. */
+function bnc_ev_find( $sport, $league, $slug ) {
+	global $wpdb;
+	$t       = bnc_odds_table();
+	$leagues = $wpdb->get_results( "SELECT DISTINCT league_slug, league_name, sport FROM {$t}", ARRAY_A ); // phpcs:ignore WordPress.DB
+	$want    = array();
+	foreach ( (array) $leagues as $l ) {
+		if ( bnc_ev_sport_slug( $l ) === $sport && bnc_ev_league_slug( $l ) === $league ) {
+			$want[] = $l['league_slug'];
+		}
+	}
+	if ( ! $want ) {
+		return null;
+	}
+	$in   = implode( ',', array_fill( 0, count( $want ), '%s' ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE league_slug IN ({$in}) ORDER BY start ASC", $want ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$now  = gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS );
+	$best = null;
+	foreach ( (array) $rows as $r ) {
+		if ( bnc_ev_slug( $r ) !== $slug ) {
+			continue;
+		}
+		if ( $r['start'] >= $now ) {
+			return (int) $r['id']; // la prima in programma
+		}
+		$best = (int) $r['id']; // l'ultima gia' giocata, se non ce n'e' una in programma
+	}
+	return $best;
+}
+
+add_action( 'init', function () {
+	add_rewrite_tag( '%bn_ev_sport%', '([^/]+)' );
+	add_rewrite_tag( '%bn_ev_league%', '([^/]+)' );
+	add_rewrite_tag( '%bn_ev_slug%', '([^/.]+)' );
+	add_rewrite_rule( '^' . BNC_EV_ROOT . '/([^/]+)/([^/]+)/([^/.]+)\.html$', 'index.php?bn_ev_sport=$matches[1]&bn_ev_league=$matches[2]&bn_ev_slug=$matches[3]', 'top' );
+}, 5 );
+
+/* Prima del filtro della pagina partita (priorita' 10): articolo collegato o pagina automatica. */
+add_filter( 'request', function ( $vars ) {
+	if ( empty( $vars['bn_ev_slug'] ) ) {
+		return $vars;
+	}
+	$id = bnc_ev_find( sanitize_title( $vars['bn_ev_sport'] ), sanitize_title( $vars['bn_ev_league'] ), sanitize_title( $vars['bn_ev_slug'] ) );
+	if ( ! $id ) {
+		return array( 'bn_partita' => -1 ); // nessuna partita: la pagina partita risponde 410
+	}
+	$pid = bnc_match_post( $id );
+	if ( $pid ) {
+		return array( 'p' => $pid, 'bn_ev_post' => 1 );
+	}
+	return array( 'bn_partita' => $id );
+}, 5 );
+
+add_filter( 'redirect_canonical', function ( $url ) {
+	return get_query_var( 'bn_ev_post' ) ? false : $url;
+} );
+
+/* Permalink dell'articolo collegato a una partita = indirizzo della partita. */
+add_filter( 'post_link', function ( $url, $post ) {
+	if ( 'post' !== $post->post_type ) {
+		return $url;
+	}
+	$ev_id = (int) get_post_meta( $post->ID, '_bn_quote_evento', true );
+	$ev    = $ev_id ? bnc_odds_event( $ev_id ) : null;
+	return $ev ? bnc_ev_url( $ev ) : $url;
+}, 10, 2 );
+
+/* Vecchi indirizzi /quote-partita/<id>-.../: 301 al nuovo indirizzo della partita. */
+add_action( 'template_redirect', function () {
+	if ( ! get_query_var( 'bn_partita' ) ) {
+		return;
+	}
+	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( 0 !== strpos( ltrim( $path, '/' ), BNC_MATCH_SLUG . '/' ) ) {
+		return;
+	}
+	$ev = bnc_match_current();
+	if ( $ev ) {
+		wp_safe_redirect( bnc_ev_url( $ev ), 301 );
+		exit;
+	}
+}, 0 );

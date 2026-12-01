@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.38 (solo staging)
+- Indirizzi delle partite /scommesse-sportive/<sport>/<torneo>/<casa>-<ospite>-<torneo>.html (es. /scommesse-sportive/calcio/serie-a/juventus-udinese-serie-a.html).
+- Con un articolo pubblicato collegato alla partita, l'indirizzo mostra l'articolo e il permalink dell'articolo diventa quello della partita: nel blog resta in elenco, il link porta qui. Senza articolo: pagina automatica.
+- I vecchi indirizzi /quote-partita/<id>-.../ rimandano al nuovo (301). Slug dei tornei in italiano, tabella in inc/event-urls.php.
+
 ## 0.9.37
 - Variabili per Yoast negli articoli pronostico collegati a una partita: %%bn_casa%%, %%bn_ospite%%, %%bn_partita%%, %%bn_torneo%%, %%bn_sport%%, %%bn_data%%, %%bn_ora%%, %%bn_pronostico%%. Elenco ed esempio in Operatori > Quote. Nessuna impostazione di Yoast cambiata.
 

@@ -161,6 +161,9 @@ function bnc_match_main_line( $lines, $name ) {
 /* ---------- Indirizzi ---------- */
 
 function bnc_match_url( $ev ) {
+	if ( function_exists( 'bnc_ev_url' ) ) {
+		return bnc_ev_url( $ev ); // 0.9.38: /scommesse-sportive/<sport>/<torneo>/<casa>-<ospite>-<torneo>.html
+	}
 	$slug = sanitize_title( bnc_odds_team( $ev['home'] ) . '-' . bnc_odds_team( $ev['away'] ) );
 	return home_url( '/' . BNC_MATCH_SLUG . '/' . (int) $ev['id'] . '-' . $slug . '/' );
 }
