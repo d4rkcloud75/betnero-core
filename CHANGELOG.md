@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.66 (solo staging)
+- Mobile: nella tabella delle partite e in Altre partite della giornata il pulsante "Quote" / "Quote e pronostico" torna visibile, a tutta larghezza sotto le quote.
+
 ## 0.9.65 (solo staging)
 - Pagina campionato: "Quote Serie A" di nuovo bianco, spazi della testata e sopra le quote ridotti.
 
