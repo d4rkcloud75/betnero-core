@@ -463,3 +463,13 @@ a.bnm-om-o:hover, a.bnm-om-o:focus-visible { background: #E8F5EE; border-color: 
 /* 0.9.64: testo della pagina dentro la colonna principale del campionato */
 .bnqc-testo { margin: 8px 0 24px; font-size: 16px; line-height: 1.7; }
 .bnqc-testo > * { max-width: 100%; }
+
+/* 0.9.65: titolo del blocco bianco anche come H2 (il tema colora gli H2) e spazi ridotti nella pagina campionato */
+.bnqc .bnqc-tt h2 { margin: 0 !important; padding: 0 !important; color: #fff !important; font-size: 26px; line-height: 1.2; font-weight: 800; }
+@media (max-width: 640px) { .bnqc .bnqc-tt h2 { font-size: 22px; } }
+body.bn-pagina-campionato .bn-ph { padding-top: 20px !important; padding-bottom: 24px !important; }
+body.bn-pagina-campionato .bn-ph .bn-byline { margin-bottom: 0; }
+
+body.bn-pagina-campionato .bn-box:has(.bnqc-page) { padding: 0 !important; margin-top: 0 !important; background: none !important; }
+body.bn-pagina-campionato .bnqc-page { margin-top: 0; }
+body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top: 0 !important; }

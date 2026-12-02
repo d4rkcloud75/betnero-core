@@ -32,6 +32,14 @@ add_action( 'init', function () {
 	) );
 }, 22 );
 
+/* 0.9.65: classe sul body delle pagine con le quote del campionato, per ridurre gli spazi della testata. */
+add_filter( 'body_class', function ( $c ) {
+	if ( is_singular() && has_block( 'betnero/quote-campionato', get_queried_object_id() ) ) {
+		$c[] = 'bn-pagina-campionato';
+	}
+	return $c;
+} );
+
 /* 0.9.64: tolto il filtro che nascondeva autore e data: il titolo H1 ora e' quello della pagina, non del blocco. */
 
 function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi dentro (testo della pagina)

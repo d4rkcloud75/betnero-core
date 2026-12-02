@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.65 (solo staging)
+- Pagina campionato: "Quote Serie A" di nuovo bianco, spazi della testata e sopra le quote ridotti.
+
 ## 0.9.64 (solo staging)
 - Quote campionato: il titolo del blocco è un H2 (l'H1 è quello della pagina), e autore e data della pagina tornano visibili.
 - Quote campionato: il testo della pagina si mette dentro il blocco e sul sito finisce nella colonna principale, accanto alla barra laterale, prima delle FAQ.
