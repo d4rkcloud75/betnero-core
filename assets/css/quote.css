@@ -478,3 +478,14 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 	.bnq-tab .bnq-mt .bnq-go, .bnm-om-row .bnq-go { display: flex; grid-column: 1 / -1; width: 100%; height: 36px; margin-top: 6px; }
 	.bnq-tab .bnq-mt .bnq-go.is-off { display: none; }
 }
+/* 0.9.70: quote maggiorate / più alte su mobile: il logo non si sovrappone più al testo.
+   Riga 1 logo e quota, riga 2 partita e mercato, riga 3 pulsante. */
+@media (max-width: 640px) {
+	.bnq-bi { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo quota" "testo testo" "go go"; }
+	.bnq-bi > .bnq-logo { grid-area: logo; justify-self: start; }
+	.bnq-bi > .bnq-logo img { max-width: 120px; max-height: 30px; margin: 0; }
+	.bnq-bi > .bnq-bt { grid-area: testo; }
+	.bnq-bi > .bnq-bq { grid-area: quota; }
+	.bnq-bi > .bnq-bgo { grid-area: go; grid-column: auto; }
+	.bnq-bi > .bnq-bgo .bnt-btn { width: 100%; }
+}

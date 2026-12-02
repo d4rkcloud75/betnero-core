@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.70 (solo staging)
+- Quote più alte e quote maggiorate su mobile: logo e quota in alto, sotto partita e mercato, poi il pulsante a tutta larghezza (il logo si sovrapponeva al testo).
+
 ## 0.9.69 (solo staging)
 - A partita finita la nota sotto le quote dice "La partita è finita" invece di "La partita è iniziata".
 
