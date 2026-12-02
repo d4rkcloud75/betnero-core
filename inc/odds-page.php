@@ -542,7 +542,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	$h .= bnc_match_faq( $ev, $tables, $books, $home, $away, $n_books );
 	return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 	}
-	return $h . '</div>';
+	return $h . bnc_match_others( $ev ) . '</div>'; // 0.9.60: anche nei pronostici, in fondo (richiesta di Francesco)
 }
 
 /** 0.9.9: bonus a scorrimento (schede come nel design). $id = ancora, vuoto = nessuna. */

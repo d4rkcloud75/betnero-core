@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.60 (solo staging)
+- Pronostici: in fondo, dopo gli altri mercati, il riquadro "Altre partite della giornata" dello stesso campionato, come nelle pagine automatiche.
+
 ## 0.9.59 (solo staging)
 - Pagina automatica di una partita: nella barra in alto "Modifica pagina" (che apriva la pagina contenitore "Quote partita") diventa "Scrivi il pronostico", con la partita già scelta.
 
