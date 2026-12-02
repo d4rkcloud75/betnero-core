@@ -264,19 +264,11 @@ add_filter( 'wpseo_opengraph_url', function ( $url ) {
 	$ev = bnc_match_current();
 	return $ev ? bnc_match_url( $ev ) : $url;
 } );
-/* 0.9.31: le pagine partita non vanno nei risultati di ricerca. Canonical invariato. */
+/* 0.9.54: le pagine partita si indicizzano (documento di Andrea del 29/11): tolto il noindex della 0.9.31.
+   Le partite cancellate rispondono 410 con X-Robots-Tag noindex (template_redirect sotto). */
 add_filter( 'wpseo_robots', function ( $robots ) {
-	return get_query_var( 'bn_partita' ) ? 'noindex, follow' : $robots;
+	return ( get_query_var( 'bn_partita' ) && bnc_match_current() ) ? 'index, follow' : $robots;
 }, 99 );
-// Riserva senza Yoast (o se Yoast non stampa il meta): stesso noindex con WordPress.
-add_filter( 'wp_robots', function ( $r ) {
-	if ( ! defined( 'WPSEO_VERSION' ) && get_query_var( 'bn_partita' ) ) {
-		$r['noindex'] = true;
-		$r['follow']  = true;
-		unset( $r['index'] );
-	}
-	return $r;
-} );
 /* Il titolo e' nella testata del blocco: niente titolo della pagina dal tema (un solo H1). */
 add_filter( 'render_block', function ( $html, $block ) {
 	// 0.9.7: anche autore e data della pagina (vengono dal modello del tema) non servono.

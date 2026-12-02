@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.54 (solo staging)
+- Pagine evento indicizzabili: tolto il noindex (documento di Andrea del 29/11). Le partite cancellate restano 410 con noindex.
+
 ## 0.9.53 (solo staging)
 - Indirizzi delle partite senza il torneo ripetuto: /scommesse-sportive/calcio/serie-a/napoli-lecce.html.
 - Solo i pronostici salvati da Operatori > Pronostici prendono l'indirizzo della partita; quelli di prima tengono il loro indirizzo, senza 301.
