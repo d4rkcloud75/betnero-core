@@ -233,7 +233,7 @@
 		useEffect( function () {
 			wp.apiFetch( { path: '/betnero/v1/quote/partite' } ).then( setData ).catch( function () { setData( { campionati: {}, partite: [] } ); } );
 		}, [] );
-		var camp = [ { label: 'Scegli...', value: '' } ];
+		var camp = [ { label: 'Scegli...', value: '' }, { label: 'Tutto il calcio (i prossimi a giocarsi)', value: 'calcio' }, { label: 'Tutti gli sport', value: 'tutti' } ];
 		Object.keys( ( data && data.campionati ) || {} ).forEach( function ( k ) {
 			camp.push( { label: data.campionati[ k ], value: k } );
 		} );
@@ -246,7 +246,9 @@
 		return el( PanelBody, { title: 'Partite' },
 			el( SelectControl, { label: 'Scelta delle partite', value: a.modo, options: [ { label: 'Automatica: campionato e giorni', value: 'auto' }, { label: 'A mano: spunta le partite', value: 'manuale' } ], onChange: set( props, 'modo' ) } ),
 			a.modo === 'auto' ? [
-				el( SelectControl, { key: 'c', label: 'Campionato', value: a.campionato, options: camp, onChange: set( props, 'campionato' ) } ),
+				el( SelectControl, { key: 'c', label: 'Campionato', value: ( a.campionato || '' ).indexOf( ',' ) > -1 ? '' : a.campionato, options: camp, onChange: set( props, 'campionato' ) } ),
+				el( TextControl, { key: 'cm', label: 'Oppure più campionati (slug separati da virgola)', help: 'Es. italy-serie-a,international-clubs-uefa-champions-league', value: a.campionato, onChange: set( props, 'campionato' ) } ),
+				el( RangeControl, { key: 'lm', label: 'Numero massimo di partite (0 = tutte)', value: a.limite || 0, min: 0, max: 60, onChange: function ( v ) { props.setAttributes( { limite: v || 0 } ); } } ),
 				el( RangeControl, { key: 'g', label: 'Prossimi giorni', value: a.giorni, min: 1, max: 14, onChange: function ( v ) { props.setAttributes( { giorni: v || 7 } ); } } )
 			] : [
 				el( TextControl, { key: 's', label: 'Cerca squadra o campionato', value: q, onChange: setQ } ),

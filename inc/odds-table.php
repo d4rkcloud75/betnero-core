@@ -25,6 +25,7 @@ add_action( 'init', function () {
 			'modo'       => array( 'type' => 'string', 'default' => 'auto' ),
 			'campionato' => array( 'type' => 'string', 'default' => '' ),
 			'giorni'     => array( 'type' => 'number', 'default' => 7 ),
+			'limite'     => array( 'type' => 'number', 'default' => 0 ),
 			'partite'    => array( 'type' => 'array', 'default' => array(), 'items' => array( 'type' => 'number' ) ),
 			'risultati'  => array( 'type' => 'boolean', 'default' => true ),
 			'titolo'     => array( 'type' => 'string', 'default' => '' ),
@@ -40,7 +41,9 @@ function bnc_odds_table_attrs( $a ) {
 	$a = is_array( $a ) ? $a : array();
 	return array(
 		'modo'       => ( isset( $a['modo'] ) && 'manuale' === $a['modo'] ) ? 'manuale' : 'auto',
-		'campionato' => isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : '',
+		// 0.9.71: anche piu' campionati separati da virgola, "calcio" (tutto il calcio) o "tutti" (ogni sport).
+		'campionato' => isset( $a['campionato'] ) ? implode( ',', array_filter( array_map( 'sanitize_title', explode( ',', (string) $a['campionato'] ) ) ) ) : '',
+		'limite'     => max( 0, min( 60, isset( $a['limite'] ) ? (int) $a['limite'] : 0 ) ),
 		'giorni'     => max( 1, min( 14, isset( $a['giorni'] ) ? (int) $a['giorni'] : 7 ) ),
 		'partite'    => array_slice( array_values( array_filter( array_map( 'absint', isset( $a['partite'] ) ? (array) $a['partite'] : array() ) ) ), 0, 40 ),
 		'risultati'  => ! isset( $a['risultati'] ) || (bool) $a['risultati'],
@@ -63,9 +66,24 @@ function bnc_odds_table_rows( $a ) {
 	if ( '' === $a['campionato'] ) {
 		return array();
 	}
-	$to = gmdate( 'Y-m-d H:i:s', time() + $a['giorni'] * DAY_IN_SECONDS );
+	$to    = gmdate( 'Y-m-d H:i:s', time() + $a['giorni'] * DAY_IN_SECONDS );
+	$limit = $a['limite'] ? $a['limite'] : 60;
+	$slugs = explode( ',', $a['campionato'] );
 	// 0.9.35: anche le partite annullate o rinviate, per mostrarle come "Annullata" in tabella.
-	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND start >= %s AND start <= %s ORDER BY start ASC LIMIT 60", $a['campionato'], $from, $to ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	if ( array( 'tutti' ) === $slugs ) {
+		$where = '1=1';
+		$args  = array();
+	} elseif ( array( 'calcio' ) === $slugs ) {
+		$where = "sport IN ('', 'football', 'soccer')";
+		$args  = array();
+	} else {
+		$where = 'league_slug IN (' . implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) . ')';
+		$args  = $slugs;
+	}
+	$args[] = $from;
+	$args[] = $to;
+	// phpcs:ignore WordPress.DB
+	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE {$where} AND start >= %s AND start <= %s ORDER BY start ASC LIMIT " . (int) $limit, $args ), ARRAY_A );
 }
 
 function bnc_odds_table_render( $a ) {
@@ -76,7 +94,8 @@ function bnc_odds_table_render( $a ) {
 	}
 	$books  = bnc_odds_shown_books();
 	$outs   = array( '1' => '1', 'X' => 'X', '2' => '2' );
-	$titolo = '' !== $a['titolo'] ? $a['titolo'] : ( 'auto' === $a['modo'] ? 'Quote ' . bnc_odds_league_label( $rows[0]['league_name'] ) : 'Quote delle partite' );
+	$multi  = count( array_unique( wp_list_pluck( $rows, 'league_slug' ) ) ) > 1; // 0.9.71: piu' campionati, si mostra il torneo in ogni riga
+	$titolo = '' !== $a['titolo'] ? $a['titolo'] : ( 'auto' === $a['modo'] && ! $multi ? 'Quote ' . bnc_odds_league_label( $rows[0]['league_name'] ) : 'Quote delle partite' );
 	$h      = '<div class="bnq bnq-tab"><p class="bnq-title">' . esc_html( $titolo ) . '</p>';
 	$day    = '';
 	$latest = 0;
@@ -104,7 +123,7 @@ function bnc_odds_table_render( $a ) {
 		if ( '' !== $r['score'] && false !== strpos( $r['score'], '-' ) ) {
 			$score = explode( '-', $r['score'], 2 );
 		}
-		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . esc_html( bnc_odds_team( $r['away'] ) ) . '</span></div>';
+		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
 		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
 		foreach ( $outs as $ok => $ol ) {
 			$best = 0.0;

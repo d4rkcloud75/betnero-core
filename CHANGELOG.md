@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.71 (solo staging)
+- Tabella partite: oltre a un campionato, "Tutto il calcio", "Tutti gli sport" o più campionati separati da virgola, con un numero massimo di partite. Con più tornei ogni riga mostra il suo campionato. Per scommesse-sportive.html e scommesse-sportive/calcio.html (richiesta di Andrea).
+
 ## 0.9.70 (solo staging)
 - Quote più alte e quote maggiorate su mobile: logo e quota in alto, sotto partita e mercato, poi il pulsante a tutta larghezza (il logo si sovrapponeva al testo).
 
