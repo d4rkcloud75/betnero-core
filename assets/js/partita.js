@@ -140,3 +140,41 @@
 		start();
 	}
 } )();
+
+/* 0.9.68: pagine in cache. Dal calcio d'inizio niente link ai bookmaker nella partita,
+   e le partite gia' iniziate spariscono da "Altre partite della giornata". */
+( function () {
+	function run() {
+		var t = Math.floor( Date.now() / 1000 );
+		document.querySelectorAll( '.bnm[data-start]' ).forEach( function ( box ) {
+			if ( parseInt( box.getAttribute( 'data-start' ), 10 ) > t ) {
+				return;
+			}
+			box.querySelectorAll( 'a[rel~="sponsored"]' ).forEach( function ( a ) {
+				if ( a.closest( '.bnm-om-row, .bnb-slider, .bnm-bonusbox' ) ) {
+					return; // altre partite e bonus: hanno regole loro
+				}
+				var s = document.createElement( 'span' );
+				s.className = a.className + ' is-off';
+				s.innerHTML = a.innerHTML;
+				a.parentNode.replaceChild( s, a );
+			} );
+		} );
+		document.querySelectorAll( '.bnm-om-row[data-start]' ).forEach( function ( row ) {
+			if ( parseInt( row.getAttribute( 'data-start' ), 10 ) <= t ) {
+				var sec = row.closest( '.bnm-others-m' );
+				row.parentNode.removeChild( row );
+				if ( sec && ! sec.querySelector( '.bnm-om-row' ) ) {
+					sec.parentNode.removeChild( sec );
+				}
+			}
+		} );
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', run );
+	} else {
+		run();
+	}
+	setInterval( run, 60000 );
+	setTimeout( run, 3000 ); // i blocchi dei pronostici arrivano via REST poco dopo
+} )();

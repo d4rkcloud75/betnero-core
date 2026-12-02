@@ -409,7 +409,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	$upd     = $ev['odds_updated'] ? wp_date( 'd/m H:i', strtotime( $ev['odds_updated'] . ' UTC' ) ) : '';
 
 	// Testata (non negli articoli: hanno gia' il loro titolo)
-	$h  = '<div class="bnm" data-bnm>';
+	$h  = '<div class="bnm" data-bnm data-start="' . (int) $ts . '">'; // 0.9.68: dal calcio d'inizio partita.js toglie i link ai bookmaker anche dalle pagine in cache
 	$widget = ''; // 0.9.29: widget letto adesso e stampato dopo i mercati completi (solo pagina partita).
 	if ( ! $per_articolo ) {
 	$h .= '<section class="bnm-hero"><div class="bnm-hero-in"><div class="bnm-row1">';
@@ -577,7 +577,7 @@ function bnc_match_others( $ev ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$stale     = 2 === bnc_odds_stale( $r );
-		$h        .= '<div class="bnm-om-row"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '">' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
+		$h        .= '<div class="bnm-om-row" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '">' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
 		foreach ( array( '1', 'X', '2' ) as $o ) {
 			$best = 0.0;
 			$bop  = null;

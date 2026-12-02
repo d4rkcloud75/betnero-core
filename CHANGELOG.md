@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.68 (solo staging)
+- Pagine partita in cache: dal calcio d'inizio il browser toglie i link ai bookmaker dalle quote della partita, e le partite già iniziate spariscono da "Altre partite della giornata" (controllo all'apertura e ogni minuto).
+
 ## 0.9.67 (solo staging)
 - Pagina evento a partita iniziata o finita: la barra bonus non dice più "Scommetti su Casa-Ospite" ma "Scommetti sulla [campionato] con i bonus di benvenuto" (richiesta di Andrea).
 
