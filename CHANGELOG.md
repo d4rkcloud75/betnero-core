@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.56 (solo staging)
+- Sitemap eventi-sitemap.xml nell'indice di Yoast: tutte le partite di Serie A senza pronostico (quelle con pronostico sono già nella sitemap degli articoli). Si aggiorna da sola.
+
 ## 0.9.55 (solo staging)
 - robots.txt: Disallow su tutti gli eventi e Allow per le competizioni principali (documento di Andrea del 29/11).
 - Sport negli indirizzi in italiano: basket, volley, ciclismo, football-americano, hockey-su-ghiaccio, rugby.
