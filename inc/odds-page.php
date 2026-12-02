@@ -591,6 +591,10 @@ function bnc_match_others( $ev ) {
 				}
 			}
 			$in = '<em>' . $o . '</em>' . esc_html( bnc_odds_fmt( $best ) );
+			if ( $best > 0 && $bop ) { // 0.9.62: logo del bookmaker sotto la quota, come nella tabella del campionato
+				$blogo = ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
+				$in   .= '' !== $blogo ? '<span class="bnq-bk is-logo">' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
+			}
 			// 0.9.61: la quota migliore porta al bookmaker che la offre, come nella testata.
 			if ( $best > 0 && $bop && ! empty( $bop['go_url'] ) ) {
 				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Gioca su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>';

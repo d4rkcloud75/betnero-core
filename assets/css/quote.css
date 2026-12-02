@@ -455,3 +455,7 @@ a.bnm-om-o { text-decoration: none; cursor: pointer; transition: background .15s
 a.bnm-om-o:hover, a.bnm-om-o:focus-visible { background: #E8F5EE; border-color: var(--m-green); color: var(--m-green); }
 .bnm-om-m strong a { color: inherit; text-decoration: none; }
 .bnm-om-m strong a:hover { color: var(--m-blue); text-decoration: underline; }
+/* 0.9.62: logo del bookmaker sotto la quota */
+.bnm-om-o { height: auto; min-height: 40px; padding: 4px 6px; gap: 2px; }
+.bnm-om-o .bnq-bk { font-size: 9px; color: #5D6676; font-weight: 400; }
+.bnm-om-o .bnq-bk.is-logo, .bnm-om-o .bnq-bk.is-logo img { height: 14px; max-height: 14px; }

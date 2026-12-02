@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.62 (solo staging)
+- Altre partite della giornata: sotto ogni quota il logo del bookmaker che la offre.
+
 ## 0.9.61 (solo staging)
 - Altre partite della giornata: ogni quota 1X2 porta al bookmaker che la offre (nofollow sponsored) e il nome della partita alla sua pagina.
 
