@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.55 (solo staging)
+- robots.txt: Disallow su tutti gli eventi e Allow per le competizioni principali (documento di Andrea del 29/11).
+- Sport negli indirizzi in italiano: basket, volley, ciclismo, football-americano, hockey-su-ghiaccio, rugby.
+
 ## 0.9.54 (solo staging)
 - Pagine evento indicizzabili: tolto il noindex (documento di Andrea del 29/11). Le partite cancellate restano 410 con noindex.
 

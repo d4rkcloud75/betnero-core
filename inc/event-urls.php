@@ -33,9 +33,21 @@ function bnc_ev_league_slugs() {
 	) );
 }
 
+/** 0.9.55: sport in italiano, come nel robots.txt di Andrea. Quelli non in tabella: lo slug di odds-api.io. */
 function bnc_ev_sport_slug( $ev ) {
-	$s = (string) $ev['sport'];
-	return ( '' === $s || 'football' === $s ) ? 'calcio' : sanitize_title( $s );
+	$s   = (string) $ev['sport'];
+	$map = (array) apply_filters( 'bnc_ev_sport_slugs', array(
+		''                  => 'calcio',
+		'football'          => 'calcio',
+		'soccer'            => 'calcio',
+		'basketball'        => 'basket',
+		'volleyball'        => 'volley',
+		'cycling'           => 'ciclismo',
+		'american-football' => 'football-americano',
+		'ice-hockey'        => 'hockey-su-ghiaccio',
+		'rugby-union'       => 'rugby',
+	) );
+	return isset( $map[ $s ] ) ? $map[ $s ] : sanitize_title( $s );
 }
 
 function bnc_ev_league_slug( $ev ) {
