@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.63 (solo staging)
+- Riquadri delle quote nei pronostici: dopo un aggiornamento della Core il browser non riusa più per 2 minuti la versione vecchia (che faceva sparire le novità appena comparse).
+
 ## 0.9.62 (solo staging)
 - Altre partite della giornata: sotto ogni quota il logo del bookmaker che la offre.
 

@@ -784,7 +784,7 @@ function bnc_odds_block( $tipo, $post_id, $a ) {
 			: '<p class="bnq-empty">Collega partita e pronostico nel riquadro "Quote del pronostico" (a destra), salva, poi aggiorna l\'anteprima.</p>';
 	}
 	wp_enqueue_script( 'betnero-quote' );
-	return '<div class="bnq-live" data-post="' . (int) $post_id . '" data-tipo="' . esc_attr( $tipo ) . '" data-mercato="' . esc_attr( $mercato ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/quote/blocco' ) ) . '" data-v="' . esc_attr( (string) get_post_modified_time( 'U', true, $post_id ) ) . '">' . $inner . '</div>'; // 0.9.44: data-v cambia a ogni modifica dell'articolo
+	return '<div class="bnq-live" data-post="' . (int) $post_id . '" data-tipo="' . esc_attr( $tipo ) . '" data-mercato="' . esc_attr( $mercato ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/quote/blocco' ) ) . '" data-v="' . esc_attr( get_post_modified_time( 'U', true, $post_id ) . '-' . BETNERO_CORE_VERSION ) . '">' . $inner . '</div>'; // 0.9.44: data-v cambia a ogni modifica dell'articolo; 0.9.63: e a ogni versione della Core
 }
 
 function bnc_odds_when( $start ) {
