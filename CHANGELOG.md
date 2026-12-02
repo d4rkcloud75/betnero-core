@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.57 (solo staging)
+- Pagina evento: nella barra delle probabilità solo le percentuali, i nomi in una legenda sotto (su mobile si sovrapponevano).
+
 ## 0.9.56 (solo staging)
 - Sitemap eventi-sitemap.xml nell'indice di Yoast: tutte le partite di Serie A senza pronostico (quelle con pronostico sono già nella sitemap degli articoli). Si aggiorna da sola.
 

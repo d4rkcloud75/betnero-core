@@ -444,11 +444,14 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 			$sum = array_sum( $inv );
 			$lab = array( 'home' => $home, 'draw' => 'Pareggio', 'away' => $away );
 			$h  .= '<div class="bnm-prob"><span class="bnm-prob-t">Probabilità secondo i bookmaker</span><div class="bnm-bar">';
+			// 0.9.57: nella barra solo le percentuali (i nomi non ci stavano su mobile), i nomi nella legenda sotto.
+			$leg = '';
 			foreach ( $inv as $k => $x ) {
-				$p  = (int) round( $x / $sum * 100 );
-				$h .= '<span class="is-' . esc_attr( $k ) . '" style="flex:' . $p . ' 1 0">' . esc_html( $lab[ $k ] . ' ' . $p . '%' ) . '</span>';
+				$p    = (int) round( $x / $sum * 100 );
+				$h   .= '<span class="is-' . esc_attr( $k ) . '" style="flex:' . $p . ' 1 0">' . esc_html( $p . '%' ) . '</span>';
+				$leg .= '<span class="is-' . esc_attr( $k ) . '"><i aria-hidden="true"></i>' . esc_html( $lab[ $k ] . ' ' . $p . '%' ) . '</span>';
 			}
-			$h .= '</div><span class="bnm-prob-n">Dalle quote migliori, tolto il margine dei bookmaker.</span></div>';
+			$h .= '</div><div class="bnm-prob-l">' . $leg . '</div><span class="bnm-prob-n">Dalle quote migliori, tolto il margine dei bookmaker.</span></div>';
 		}
 		$h .= '</div>';
 	}

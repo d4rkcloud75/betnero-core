@@ -147,7 +147,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-prob-t { font-size: 11px; font-weight: 700; color: #EAF2F9; }
 .bnm-prob-n { font-size: 10px; color: #EAF2F9; }
 .bnm-bar { display: flex; height: 24px; border-radius: 6px; overflow: hidden; }
-.bnm-bar span { min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; }
+.bnm-bar span { min-width: 34px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; }
 .bnm-bar .is-home { background: #fff; color: var(--m-blue); }
 .bnm-bar .is-draw { background: var(--m-orange); color: var(--m-ink); }
 .bnm-bar .is-away { background: var(--m-night); color: #fff; }
@@ -441,3 +441,11 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-done strong { font-size: 18px; line-height: 1.3; }
 .bnm-done span { font-size: 14px; color: var(--m-muted); line-height: 1.5; }
 .bnm-done a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--m-orange); color: var(--m-ink); font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+
+/* 0.9.57: legenda della barra delle probabilita' */
+.bnm-prob-l { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; font-weight: 700; color: #fff; }
+.bnm-prob-l span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.bnm-prob-l i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid rgba(255,255,255,.6); }
+.bnm-prob-l .is-home i { background: #fff; }
+.bnm-prob-l .is-draw i { background: var(--m-orange); }
+.bnm-prob-l .is-away i { background: var(--m-night); }
