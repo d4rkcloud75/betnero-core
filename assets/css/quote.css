@@ -449,3 +449,9 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-prob-l .is-home i { background: #fff; }
 .bnm-prob-l .is-draw i { background: var(--m-orange); }
 .bnm-prob-l .is-away i { background: var(--m-night); }
+
+/* 0.9.61: altre partite della giornata, quote e nomi cliccabili */
+a.bnm-om-o { text-decoration: none; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+a.bnm-om-o:hover, a.bnm-om-o:focus-visible { background: #E8F5EE; border-color: var(--m-green); color: var(--m-green); }
+.bnm-om-m strong a { color: inherit; text-decoration: none; }
+.bnm-om-m strong a:hover { color: var(--m-blue); text-decoration: underline; }

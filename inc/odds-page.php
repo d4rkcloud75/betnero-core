@@ -577,15 +577,26 @@ function bnc_match_others( $ev ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$stale     = 2 === bnc_odds_stale( $r );
-		$h        .= '<div class="bnm-om-row"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong>' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</strong></span>';
+		$h        .= '<div class="bnm-om-row"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '">' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
 		foreach ( array( '1', 'X', '2' ) as $o ) {
 			$best = 0.0;
+			$bop  = null;
 			if ( ! $stale ) {
 				foreach ( $books as $name => $op ) {
-					$best = max( $best, bnc_odds_price( isset( $r['odds'][ $name ] ) ? $r['odds'][ $name ] : array(), '1x2', $o ) );
+					$v = bnc_odds_price( isset( $r['odds'][ $name ] ) ? $r['odds'][ $name ] : array(), '1x2', $o );
+					if ( $v > $best ) {
+						$best = $v;
+						$bop  = $op;
+					}
 				}
 			}
-			$h .= '<span class="bnm-om-o"><em>' . $o . '</em>' . esc_html( bnc_odds_fmt( $best ) ) . '</span>';
+			$in = '<em>' . $o . '</em>' . esc_html( bnc_odds_fmt( $best ) );
+			// 0.9.61: la quota migliore porta al bookmaker che la offre, come nella testata.
+			if ( $best > 0 && $bop && ! empty( $bop['go_url'] ) ) {
+				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Gioca su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>';
+			} else {
+				$h .= '<span class="bnm-om-o">' . $in . '</span>';
+			}
 		}
 		$pid = bnc_match_post( (int) $r['id'] );
 		if ( $pid ) {

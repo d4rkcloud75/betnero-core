@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.61 (solo staging)
+- Altre partite della giornata: ogni quota 1X2 porta al bookmaker che la offre (nofollow sponsored) e il nome della partita alla sua pagina.
+
 ## 0.9.60 (solo staging)
 - Pronostici: in fondo, dopo gli altri mercati, il riquadro "Altre partite della giornata" dello stesso campionato, come nelle pagine automatiche.
 
