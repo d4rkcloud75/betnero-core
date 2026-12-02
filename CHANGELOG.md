@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.69 (solo staging)
+- A partita finita la nota sotto le quote dice "La partita è finita" invece di "La partita è iniziata".
+
 ## 0.9.68 (solo staging)
 - Pagine partita in cache: dal calcio d'inizio il browser toglie i link ai bookmaker dalle quote della partita, e le partite già iniziate spariscono da "Altre partite della giornata" (controllo all'apertura e ogni minuto).
 
