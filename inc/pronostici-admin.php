@@ -613,3 +613,22 @@ function bnc_pronostici_seo( $post_id, $campi ) {
 	}
 	$new ? update_post_meta( $post_id, '_bn_seo_auto', $new ) : delete_post_meta( $post_id, '_bn_seo_auto' );
 }
+
+/* ---------- 0.9.58: un solo editor per i pronostici ---------- */
+
+/** "Modifica articolo" (barra in alto, elenco Articoli) apre Operatori > Pronostici per i pronostici nati li'. */
+add_filter( 'get_edit_post_link', function ( $link, $post_id ) {
+	return ( function_exists( 'bnc_ev_post_on_event' ) && bnc_ev_post_on_event( $post_id ) ) ? bnc_pronostici_url( $post_id ) : $link;
+}, 10, 2 );
+
+/** Anche aprendo l'editor classico da un altro link si finisce li'. Per un intervento tecnico: &bnc_classico=1. */
+add_action( 'load-post.php', function () {
+	$id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! $id || ! empty( $_GET['bnc_classico'] ) || ( isset( $_GET['action'] ) && 'edit' !== $_GET['action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return;
+	}
+	if ( function_exists( 'bnc_ev_post_on_event' ) && bnc_ev_post_on_event( $id ) ) {
+		wp_safe_redirect( bnc_pronostici_url( $id ) );
+		exit;
+	}
+} );

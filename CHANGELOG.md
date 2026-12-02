@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.58 (solo staging)
+- Pronostici nati da Operatori > Pronostici: "Modifica articolo" (barra in alto, elenco Articoli, editor classico) apre sempre Operatori > Pronostici. Per un intervento tecnico nell'editor classico: aggiungere &bnc_classico=1 all'indirizzo.
+
 ## 0.9.57 (solo staging)
 - Pagina evento: nella barra delle probabilità solo le percentuali, i nomi in una legenda sotto (su mobile si sovrapponevano).
 
