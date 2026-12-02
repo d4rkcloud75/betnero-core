@@ -472,7 +472,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	$widget = function_exists( 'bnc_fdm_widget' ) ? bnc_fdm_widget( $ev ) : '';
 
 	// 0.9.9: box BONUS con ancora verso i bonus a confronto
-	$h .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( 'Scommetti su ' . $home . '-' . $away . ' con i bonus di benvenuto' ) . '</strong><span>I bonus dei bookmaker ADM delle quote qui sotto</span></span><span class="bnm-bb-go">Vedi i bonus &darr;</span></a>';
+	$h .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( $started ? 'Scommetti sulla ' . bnc_odds_league_label( $ev['league_name'] ) . ' con i bonus di benvenuto' : 'Scommetti su ' . $home . '-' . $away . ' con i bonus di benvenuto' ) . '</strong><span>' . esc_html( $started ? 'I bonus dei bookmaker ADM per le prossime partite' : 'I bonus dei bookmaker ADM delle quote qui sotto' ) . '</span></span><span class="bnm-bb-go">Vedi i bonus &darr;</span></a>';
 
 	// Articolo collegato
 	$post_id = bnc_match_post( $ev['id'] );
