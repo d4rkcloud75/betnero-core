@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.59 (solo staging)
+- Pagina automatica di una partita: nella barra in alto "Modifica pagina" (che apriva la pagina contenitore "Quote partita") diventa "Scrivi il pronostico", con la partita già scelta.
+
 ## 0.9.58 (solo staging)
 - Pronostici nati da Operatori > Pronostici: "Modifica articolo" (barra in alto, elenco Articoli, editor classico) apre sempre Operatori > Pronostici. Per un intervento tecnico nell'editor classico: aggiungere &bnc_classico=1 all'indirizzo.
 

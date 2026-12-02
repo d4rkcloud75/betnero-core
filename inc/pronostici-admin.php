@@ -632,3 +632,20 @@ add_action( 'load-post.php', function () {
 		exit;
 	}
 } );
+
+/** 0.9.59: sulla pagina automatica di una partita, "Modifica pagina" porterebbe alla pagina contenitore "Quote partita": diventa "Scrivi il pronostico", con la partita gia' scelta. */
+add_action( 'admin_bar_menu', function ( $bar ) {
+	if ( ! get_query_var( 'bn_partita' ) || ! function_exists( 'bnc_match_current' ) || ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	$ev = bnc_match_current();
+	if ( ! $ev ) {
+		return;
+	}
+	$bar->remove_node( 'edit' );
+	$bar->add_node( array(
+		'id'    => 'edit',
+		'title' => 'Scrivi il pronostico',
+		'href'  => bnc_pronostici_url( 0, array( 'bnc_nuovo' => '1', 'bnc_evento' => (int) $ev['id'] ) ),
+	) );
+}, 81 );
