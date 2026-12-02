@@ -32,12 +32,9 @@ add_action( 'init', function () {
 	) );
 }, 22 );
 
-/* Il tema mette autore e data dopo il primo H1 del contenuto: qui finirebbero nella testata. */
-add_filter( 'render_block_core/post-content', function ( $html ) {
-	return ( is_singular() && has_block( 'betnero/quote-campionato', get_queried_object_id() ) ) ? preg_replace( '#<p class="bn-byline">.*?</p>#s', '', $html, 1 ) : $html;
-}, 30 );
+/* 0.9.64: tolto il filtro che nascondeva autore e data: il titolo H1 ora e' quello della pagina, non del blocco. */
 
-function bnc_league_block( $a ) {
+function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi dentro (testo della pagina)
 	$slug   = isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : 'italy-serie-a';
 	$cl_id  = isset( $a['classifica'] ) ? (int) $a['classifica'] : 0;
 	$giorni = max( 1, min( 14, isset( $a['giorni'] ) ? (int) $a['giorni'] : 7 ) );
@@ -69,7 +66,7 @@ function bnc_league_block( $a ) {
 
 	wp_enqueue_script( 'betnero-partita' );
 	$tabs = array( 'partite' => array( 'Partite', $partite ), 'risultati' => array( 'Risultati', $risult ), 'classifica' => array( 'Classifica', $classif ) );
-	$h    = '<section class="bnqc" data-bnqc><div class="bnqc-head"><div class="bnqc-top"><span class="bnqc-badge" aria-hidden="true">' . esc_html( $badge ) . '</span><div class="bnqc-tt"><h1>' . esc_html( $titolo ) . '</h1><span>' . esc_html( implode( ' · ', $meta ) ) . '</span></div></div>';
+	$h    = '<section class="bnqc" data-bnqc><div class="bnqc-head"><div class="bnqc-top"><span class="bnqc-badge" aria-hidden="true">' . esc_html( $badge ) . '</span><div class="bnqc-tt"><h2>' . esc_html( $titolo ) . '</h2><span>' . esc_html( implode( ' · ', $meta ) ) . '</span></div></div>';
 	$h   .= '<div class="bnqc-tabs" role="tablist">';
 	$first = true;
 	foreach ( $tabs as $k => $tb ) {
@@ -90,16 +87,16 @@ function bnc_league_block( $a ) {
 	}
 	$h .= '</section>';
 	if ( isset( $a['completa'] ) && ! $a['completa'] ) {
-		return $h;
+		return $h . $testo;
 	}
-	return bnc_league_page( $h, $slug, $label, $giorni );
+	return bnc_league_page( $h, $slug, $label, $giorni, $testo );
 }
 
 /**
  * 0.9.11: pagina completa come nel design v3, senza comporla nell'editor.
  * Box BONUS, schede, quote maggiorate e piu' alte, bonus a confronto, FAQ; colonna laterale.
  */
-function bnc_league_page( $head, $slug, $label, $giorni ) {
+function bnc_league_page( $head, $slug, $label, $giorni, $testo = '' ) {
 	wp_enqueue_style( 'betnero-tables' );
 	$ops  = function_exists( 'bnc_bonus_slider' ) ? array_slice( bnc_operators( 'scommesse' ), 0, 10 ) : array();
 	$feat = function_exists( 'bnc_featured_render' ) ? bnc_featured_render( array( 'limite' => 3 ) ) : '';
@@ -116,6 +113,8 @@ function bnc_league_page( $head, $slug, $label, $giorni ) {
 	if ( $ops ) {
 		$main .= bnc_bonus_slider( $ops, 'Confronta i bonus dei bookmaker per la ' . $label, 'confronto' );
 	}
+	// 0.9.64: il testo della pagina nella colonna principale, prima delle FAQ (richiesta di Francesco).
+	$main .= '' !== trim( (string) $testo ) ? '<div class="bnqc-testo">' . $testo . '</div>' : '';
 	$main .= bnc_league_faq( $slug, $label );
 
 	$h  = '<div class="bnm-page bnqc-page">';

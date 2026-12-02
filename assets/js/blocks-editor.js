@@ -425,10 +425,15 @@
 						el( ToggleControl, { label: 'Pagina completa (colonna laterale, bonus, quote maggiorate e più alte, FAQ)', checked: a.completa, onChange: set( props, 'completa' ) } )
 					)
 				),
-				el( 'div', { key: 'p' }, preview( 'betnero/quote-campionato', a ) )
+				el( 'div', { key: 'p' }, preview( 'betnero/quote-campionato', a ) ),
+				// 0.9.64: il testo della pagina va qui dentro: sul sito finisce nella colonna principale, prima delle FAQ.
+				el( 'div', { key: 't', style: { border: '1px dashed #8C8F94', padding: '12px', marginTop: '12px' } },
+					el( 'p', { style: { margin: '0 0 8px', fontSize: '12px', color: '#50575E' } }, 'Testo della pagina (va nella colonna principale, prima delle domande frequenti):' ),
+					el( wp.blockEditor.InnerBlocks, null )
+				)
 			];
 		},
-		save: function () { return null; }
+		save: function () { return el( wp.blockEditor.InnerBlocks.Content ); }
 	} );
 	/* 0.9.28: tabella comparativa dei bonus multipla (dati da Operatori > Bonus multipla). */
 	wp.blocks.registerBlockType( 'betnero/tabella-bonus-multiple', {

@@ -282,7 +282,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnqc-top { padding: 18px 16px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .bnqc-badge { width: 52px; height: 52px; border-radius: 12px; background: #fff; color: #036AA9; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex: none; }
 .bnqc-tt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.bnqc-tt h1 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; }
+.bnqc-tt h1, .bnqc-tt h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 800; color: #fff; }
 .bnqc-tt span { font-size: 12px; color: #EAF2F9; }
 .bnqc-tabs { display: flex; padding: 0 6px; margin-top: 12px; flex-wrap: wrap; }
 .bnqc-tabs button { font: inherit; font-size: 13px; font-weight: 700; padding: 0 14px; height: 44px; border: 0; background: none; color: #EAF2F9; cursor: pointer; }
@@ -296,7 +296,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnqc-res-row span { font-size: 11px; color: #5D6676; }
 .bnqc-res-row strong { font-size: 13px; }
 .bnqc-res-row b { font-size: 15px; text-align: center; }
-@media (max-width: 640px) { .bnqc-tt h1 { font-size: 22px; } .bnqc-top { padding: 14px 12px 0; } }
+@media (max-width: 640px) { .bnqc-tt h1, .bnqc-tt h2 { font-size: 22px; } .bnqc-top { padding: 14px 12px 0; } }
 /* 0.9.11: pagina campionato completa */
 .bnqc-main { display: flex; flex-direction: column; gap: 14px; }
 .bnqc-main > .bnq, .bnqc-main > .bnqc { margin: 0; }
@@ -459,3 +459,7 @@ a.bnm-om-o:hover, a.bnm-om-o:focus-visible { background: #E8F5EE; border-color: 
 .bnm-om-o { height: auto; min-height: 40px; padding: 4px 6px; gap: 2px; }
 .bnm-om-o .bnq-bk { font-size: 9px; color: #5D6676; font-weight: 400; }
 .bnm-om-o .bnq-bk.is-logo, .bnm-om-o .bnq-bk.is-logo img { height: 14px; max-height: 14px; }
+
+/* 0.9.64: testo della pagina dentro la colonna principale del campionato */
+.bnqc-testo { margin: 8px 0 24px; font-size: 16px; line-height: 1.7; }
+.bnqc-testo > * { max-width: 100%; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.64 (solo staging)
+- Quote campionato: il titolo del blocco è un H2 (l'H1 è quello della pagina), e autore e data della pagina tornano visibili.
+- Quote campionato: il testo della pagina si mette dentro il blocco e sul sito finisce nella colonna principale, accanto alla barra laterale, prima delle FAQ.
+
 ## 0.9.63 (solo staging)
 - Riquadri delle quote nei pronostici: dopo un aggiornamento della Core il browser non riusa più per 2 minuti la versione vecchia (che faceva sparire le novità appena comparse).
 
