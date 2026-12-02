@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.72
+- Trasferimento: anche lo sfondo delle immagini dei pronostici (bnc_pr_sfondo) si può impostare via REST, per il go-live.
+
 ## 0.9.71 (solo staging)
 - Tabella partite: oltre a un campionato, "Tutto il calcio", "Tutti gli sport" o più campionati separati da virgola, con un numero massimo di partite. Con più tornei ogni riga mostra il suo campionato. Per scommesse-sportive.html e scommesse-sportive/calcio.html (richiesta di Andrea).
 

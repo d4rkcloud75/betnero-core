@@ -32,7 +32,7 @@ function bnc_transfer_key_ok( $key ) {
 }
 
 function bnc_transfer_options() {
-	return array( 'bnc_toplist', 'bnc_bar_auto_v1' );
+	return array( 'bnc_toplist', 'bnc_bar_auto_v1', 'bnc_pr_sfondo' ); // 0.9.72: sfondo delle immagini dei pronostici, per il go-live
 }
 
 add_action( 'rest_api_init', function () {
