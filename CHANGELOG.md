@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.75 (solo staging)
+- Anche la pallavolo: tornei in Operatori > Quote ("Pallavolo · ..."), indirizzi /scommesse-sportive/volley/..., "Tutta la pallavolo" nella Tabella partite.
+
 ## 0.9.74 (solo staging)
 - Quote: oltre al calcio si leggono anche tennis e basket. In Operatori > Quote i loro tornei compaiono con lo sport davanti ("Tennis · ...", "Basket · ...").
 - Pagina partita senza pareggio: testata con 1 e 2, barra delle probabilità a due parti, mercato "Vincente 1-2".

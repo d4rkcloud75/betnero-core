@@ -233,7 +233,7 @@
 		useEffect( function () {
 			wp.apiFetch( { path: '/betnero/v1/quote/partite' } ).then( setData ).catch( function () { setData( { campionati: {}, partite: [] } ); } );
 		}, [] );
-		var camp = [ { label: 'Scegli...', value: '' }, { label: 'Tutto il calcio (i prossimi a giocarsi)', value: 'calcio' }, { label: 'Tutto il tennis', value: 'tennis' }, { label: 'Tutto il basket', value: 'basket' }, { label: 'Tutti gli sport', value: 'tutti' } ];
+		var camp = [ { label: 'Scegli...', value: '' }, { label: 'Tutto il calcio (i prossimi a giocarsi)', value: 'calcio' }, { label: 'Tutto il tennis', value: 'tennis' }, { label: 'Tutto il basket', value: 'basket' }, { label: 'Tutta la pallavolo', value: 'pallavolo' }, { label: 'Tutti gli sport', value: 'tutti' } ];
 		Object.keys( ( data && data.campionati ) || {} ).forEach( function ( k ) {
 			camp.push( { label: data.campionati[ k ], value: k } );
 		} );

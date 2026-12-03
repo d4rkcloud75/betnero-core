@@ -44,7 +44,7 @@ function bnc_odds_key() {
 
 /** 0.9.74: sport letti da odds-api.io. Nei campionati seguiti il calcio resta lo slug semplice, gli altri sono "sport__slug". */
 function bnc_odds_sports() {
-	return (array) apply_filters( 'bnc_odds_sports', array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket' ) );
+	return (array) apply_filters( 'bnc_odds_sports', array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket', 'volleyball' => 'Pallavolo' ) );
 }
 function bnc_odds_league_parts( $v ) {
 	$v = (string) $v;
