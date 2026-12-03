@@ -50,3 +50,9 @@ body.bnb-has-bar .bn-totop { bottom: calc(var(--bnb-h, 80px) + 16px) !important;
 
 /* 0.4.3: etichetta "Sport:" arancione come il suo pulsante */
 .bnb-bonus--scommesse b { color: #C98A00; }
+
+/* 0.9.86: su telefono il testo dei due bonus va a capo invece di essere troncato */
+@media (max-width: 767px) {
+	.bnb-bonus-duo { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+	.bnb-bonus-duo + .bnb-bonus-duo { margin-top: 2px; }
+}

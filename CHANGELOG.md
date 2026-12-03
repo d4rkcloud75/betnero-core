@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.85 (da installare)
+## 0.9.86 (da installare)
+- Barra in basso su telefono: il testo dei bonus casino e sport va a capo invece di essere troncato.
+
+## 0.9.85 (solo staging)
 - Pagine Scommesse: fascia del titolo sopra le colonne anche in Scommesse sportive; classifica dei bookmaker compatta nella colonna centrale.
 
 ## 0.9.84 (solo staging)
