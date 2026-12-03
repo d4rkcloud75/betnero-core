@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.87 (da installare)
+## 0.9.88
+- Scommesse sportive: la fascia del titolo si riconosce anche con le classi in ordine diverso (in produzione era rimasta dentro la colonna centrale).
+
+## 0.9.87
 - Il fornitore usa lo stesso slug per campionati di sport diversi (italy-serie-a per la Serie A di calcio e di basket): nella copia locale gli sport diversi dal calcio hanno lo sport davanti (basketball-italy-serie-a). Le partite gia' salvate si aggiornano da sole una volta. Gli indirizzi non cambiano. Corregge le partite di basket nella pagina Serie A di calcio.
 
 ## 0.9.86 (solo staging)
