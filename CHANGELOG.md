@@ -2,6 +2,8 @@
 
 ## 0.9.94 (da installare)
 - Tabelle "Le prossime partite" per sport intero (tutti, calcio, tennis, basket, pallavolo): solo partite in programma, niente partite gia' iniziate.
+- Tabella di tutti gli sport: in ogni riga lo sport (es. "🎾 Tennis · ITF Women Melilla").
+- Tabella quote con "Numero massimo di partite" a 0: tutte le partite del periodo (fino a 300), non piu' 60.
 - robots.txt: commento degli eventi senza il riferimento al documento.
 
 ## 0.9.93 (in produzione)
