@@ -121,9 +121,9 @@ function bnc_odds_table_render( $a ) {
 		}
 		$d0  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '+' . $a['giorno'] . ' day' );
 		$lab = 0 === $a['giorno'] ? 'Oggi' : ( 1 === $a['giorno'] ? 'Domani' : ucfirst( wp_date( 'l', $d0->getTimestamp() ) ) );
-		$nav = '<div class="bnq-dnav"><button type="button" data-g="' . ( $a['giorno'] - 1 ) . '"' . disabled( 0 === $a['giorno'], true, false ) . ' aria-label="Giorno prima">&lsaquo;</button>'
+		$nav = '<div class="bnq-dnav"><button type="button" data-g="' . ( $a['giorno'] - 1 ) . '"' . disabled( 0 === $a['giorno'], true, false ) . ' aria-label="Giorno prima"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>'
 			. '<span><strong>' . esc_html( $lab ) . '</strong> ' . esc_html( wp_date( 'j M', $d0->getTimestamp() ) ) . '</span>'
-			. '<button type="button" data-g="' . ( $a['giorno'] + 1 ) . '"' . disabled( 6 <= $a['giorno'], true, false ) . ' aria-label="Giorno dopo">&rsaquo;</button></div>';
+			. '<button type="button" data-g="' . ( $a['giorno'] + 1 ) . '"' . disabled( 6 <= $a['giorno'], true, false ) . ' aria-label="Giorno dopo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>';
 		if ( '' === $out ) {
 			$out = '<p class="bnq-empty">Nessuna partita in programma in questo giorno.</p>';
 		}

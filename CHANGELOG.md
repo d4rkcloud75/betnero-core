@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.99
+- Calendario: frecce di nuovo a destra, disegnate al centro del cerchio.
+
 ## 0.9.98
 - Tabella di tutti gli sport: nomi delle squadre a 12px, frecce del calendario centrate.
 
