@@ -706,7 +706,17 @@ function bnc_odds_event_rows( $sel_ev = 0 ) {
 	global $wpdb;
 	$t = bnc_odds_table();
 	// 0.9.102: solo i campionati visibili sul sito, i piu' vicini prima nel taglio; poi principali in cima (prima il LIMIT 500 per nome tagliava la Serie A).
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start, status, score FROM {$t} WHERE ( ( ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) ) AND " . bnc_odds_visible_sql() . ' ) OR id = %d ORDER BY start ASC LIMIT 2500', gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	// 0.9.103: i campionati principali sempre tutti (la Champions di martedi' restava oltre il taglio), gli altri i piu' vicini.
+	$when  = $wpdb->prepare( "( ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) )", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) );
+	$princ = "'" . implode( "','", array_map( 'esc_sql', bnc_odds_principal_slugs() ) ) . "'";
+	$cols  = 'id, sport, league_slug, league_name, home, away, start, status, score';
+	// phpcs:disable WordPress.DB
+	$rows = array_merge(
+		(array) $wpdb->get_results( "SELECT {$cols} FROM {$t} WHERE {$when} AND league_slug IN ({$princ}) ORDER BY start ASC LIMIT 1500", ARRAY_A ),
+		(array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE ( {$when} AND league_slug NOT IN ({$princ}) AND " . bnc_odds_visible_sql() . ' ) OR id = %d ORDER BY start ASC LIMIT 2000', (int) $sel_ev ), ARRAY_A )
+	);
+	// phpcs:enable WordPress.DB
+	$rows = array_values( array_column( $rows, null, 'id' ) ); // la partita scelta puo' arrivare da tutte e due
 	$prio = array_flip( array_unique( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), bnc_odds_principal_slugs() ) ) );
 	usort( $rows, function ( $x, $y ) use ( $prio ) {
 		$px = isset( $prio[ $x['league_slug'] ] ) ? $prio[ $x['league_slug'] ] : 999;

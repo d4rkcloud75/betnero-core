@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.103
+- Menu partite dei pronostici: i campionati principali ci sono sempre tutti (la Champions della prossima settimana restava fuori dal taglio delle partite piu' vicine).
+
 ## 0.9.102
 - Pronostici e riquadro Quote: nel menu delle partite solo i campionati visibili sul sito, principali in cima (la Serie A non spariva piu' oltre le prime 500 partite); filtro per sport; ricerca che funziona anche su Safari.
 - Stemmi: con due candidati vince chi comincia con la stessa parola ("Sampdoria Genoa" -> Sampdoria, "Espanyol Barcelona" -> Espanyol).
