@@ -413,7 +413,7 @@ function bnc_match_block() {
 	$ops  = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
 	$h    = '<div class="bnm-page">';
 	$h   .= $ops ? '<div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '';
-	$feat = bnc_featured_render( array( 'limite' => 3 ) );
+	$feat = bnc_featured_render( array( 'limite' => 3, 'sport' => (string) $ev['sport'], 'lega' => (string) $ev['league_slug'], 'escludi' => (int) $ev['id'] ) );
 	$main = bnc_match_render( $ev );
 	// Su mobile "Partite in evidenza" subito dopo le quote, prima dei bonus a confronto.
 	$main = '' !== $feat ? preg_replace( '#<section class="bnb-slider" id="confronto"#', '<div class="bnm-only-mobile">' . $feat . '</div>$0', $main, 1 ) : $main;
@@ -805,29 +805,31 @@ function bnc_featured_render( $a ) {
 	global $wpdb;
 	$limit = max( 1, min( 6, isset( $a['limite'] ) ? (int) $a['limite'] : 3 ) );
 	$t     = bnc_odds_table();
-	$rows  = $wpdb->get_results( $wpdb->prepare( // phpcs:ignore WordPress.DB
-		"SELECT p.ID AS post_id, q.id AS ev FROM {$wpdb->posts} p
-		 INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_bn_quote_evento'
-		 INNER JOIN {$t} q ON q.id = CAST(m.meta_value AS UNSIGNED)
-		 WHERE p.post_status = 'publish' AND p.post_type = 'post' AND q.status = 'pending' AND q.start > %s
-		 ORDER BY q.start ASC LIMIT %d", // phpcs:ignore WordPress.DB
-		gmdate( 'Y-m-d H:i:s' ),
-		$limit
-	), ARRAY_A );
-	// 0.9.40: senza abbastanza pronostici il box si completa con le prossime partite in programma (pulsante "Vedi le quote").
-	if ( count( $rows ) < $limit ) {
-		$have = array_map( 'intval', wp_list_pluck( $rows, 'ev' ) );
-		$more = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s ORDER BY start ASC LIMIT %d", // phpcs:ignore WordPress.DB
-			gmdate( 'Y-m-d H:i:s' ),
-			$limit + count( $have )
-		) );
-		foreach ( (array) $more as $ev_id ) {
-			if ( count( $rows ) >= $limit ) {
-				break;
-			}
-			if ( ! in_array( (int) $ev_id, $have, true ) ) {
-				$rows[] = array( 'post_id' => 0, 'ev' => (int) $ev_id );
+	// 0.9.104 (Andrea): solo partite con quote; prima lo stesso campionato e lo stesso sport della pagina, poi i pronostici, poi i principali.
+	$base  = $wpdb->prepare( "q.status = 'pending' AND q.start > %s AND q.odds_updated IS NOT NULL AND q.odds NOT IN ('', '[]', '{}', 'null') AND q.id <> %d", gmdate( 'Y-m-d H:i:s' ), isset( $a['escludi'] ) ? (int) $a['escludi'] : 0 );
+	$sport = isset( $a['sport'] ) ? (string) $a['sport'] : '';
+	$where = array();
+	if ( ! empty( $a['lega'] ) ) {
+		$where[] = $wpdb->prepare( 'q.league_slug = %s', (string) $a['lega'] );
+	}
+	if ( isset( $a['sport'] ) ) {
+		$where[] = ( in_array( $sport, array( '', 'football', 'soccer' ), true ) ? "q.sport IN ('', 'football', 'soccer')" : $wpdb->prepare( 'q.sport = %s', $sport ) ) . ' AND ' . bnc_odds_visible_sql();
+	}
+	$where[] = 'pron';
+	$where[] = "q.league_slug IN ('" . implode( "','", array_map( 'esc_sql', bnc_odds_principal_slugs() ) ) . "')";
+	$rows    = array();
+	foreach ( $where as $w ) {
+		if ( count( $rows ) >= $limit ) {
+			break;
+		}
+		// phpcs:disable WordPress.DB
+		$found = 'pron' === $w
+			? $wpdb->get_results( "SELECT p.ID AS post_id, q.id AS ev FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_bn_quote_evento' INNER JOIN {$t} q ON q.id = CAST(m.meta_value AS UNSIGNED) WHERE p.post_status = 'publish' AND p.post_type = 'post' AND {$base} ORDER BY q.start ASC LIMIT " . (int) $limit, ARRAY_A )
+			: $wpdb->get_results( "SELECT 0 AS post_id, q.id AS ev FROM {$t} q WHERE {$base} AND {$w} ORDER BY q.start ASC LIMIT " . (int) $limit, ARRAY_A );
+		// phpcs:enable WordPress.DB
+		foreach ( (array) $found as $r ) {
+			if ( count( $rows ) < $limit && ! isset( $rows[ (int) $r['ev'] ] ) ) {
+				$rows[ (int) $r['ev'] ] = $r;
 			}
 		}
 	}
@@ -841,7 +843,11 @@ function bnc_featured_render( $a ) {
 		if ( ! $ev ) {
 			continue;
 		}
-		$h .= '<div class="bnf-card"><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match">' . esc_html( bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] ) ) . '</strong><div class="bnf-odds">';
+		$pid = (int) $r['post_id'] ? (int) $r['post_id'] : ( function_exists( 'bnc_match_post' ) ? (int) bnc_match_post( (int) $ev['id'] ) : 0 );
+		$r['post_id'] = $pid;
+		$icons = array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' );
+		$lgn   = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
+		$h .= '<div class="bnf-card"><span class="bnf-lg">' . esc_html( ( isset( $icons[ $ev['sport'] ] ) ? $icons[ $ev['sport'] ] : '⚽' ) . ' ' . $lgn ) . '</span><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match">' . esc_html( bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] ) ) . '</strong><div class="bnf-odds">';
 		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;

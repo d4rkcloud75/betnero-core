@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.104
+- Partite in evidenza: solo partite con quote; nella pagina partita prima lo stesso campionato e lo stesso sport, poi i pronostici, poi i campionati principali. In ogni scheda lo sport e il torneo.
+
 ## 0.9.103
 - Menu partite dei pronostici: i campionati principali ci sono sempre tutti (la Champions della prossima settimana restava fuori dal taglio delle partite piu' vicine).
 
