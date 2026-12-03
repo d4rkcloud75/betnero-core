@@ -705,7 +705,15 @@ function bnc_odds_metabox( $post ) {
 function bnc_odds_event_rows( $sel_ev = 0 ) {
 	global $wpdb;
 	$t = bnc_odds_table();
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_name, home, away, start, status, score FROM {$t} WHERE ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) OR id = %d ORDER BY league_name ASC, start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	// 0.9.102: solo i campionati visibili sul sito, i piu' vicini prima nel taglio; poi principali in cima (prima il LIMIT 500 per nome tagliava la Serie A).
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start, status, score FROM {$t} WHERE ( ( ( start > %s AND status IN ('pending','live') ) OR ( start > %s AND status = 'settled' ) ) AND " . bnc_odds_visible_sql() . ' ) OR id = %d ORDER BY start ASC LIMIT 2500', gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ), (int) $sel_ev ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$prio = array_flip( array_unique( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), bnc_odds_principal_slugs() ) ) );
+	usort( $rows, function ( $x, $y ) use ( $prio ) {
+		$px = isset( $prio[ $x['league_slug'] ] ) ? $prio[ $x['league_slug'] ] : 999;
+		$py = isset( $prio[ $y['league_slug'] ] ) ? $prio[ $y['league_slug'] ] : 999;
+		return array( $px, $x['sport'], $x['league_name'], $x['start'] ) <=> array( $py, $y['sport'], $y['league_name'], $y['start'] );
+	} );
+	return $rows;
 }
 
 /** Menu a tendina delle partite (con ricerca), raggruppate per torneo. Usato dal riquadro Quote e da Operatori > Pronostici. */
@@ -721,12 +729,15 @@ function bnc_odds_event_select( $args = array() ) {
 	$sel  = (int) $args['value'];
 	$rows = null === $args['rows'] ? bnc_odds_event_rows( $sel ) : (array) $args['rows'];
 	$id   = (string) $args['id'];
-	$h    = '<input type="search" id="' . esc_attr( $id . '-cerca' ) . '" placeholder="Cerca squadra o campionato" style="width:100%;margin-bottom:4px" oninput="bncEventoCerca(this,\'' . esc_js( $id ) . '\')"><br>';
+	// 0.9.102: filtro per sport accanto alla ricerca (Francesco)
+	$h    = '<span style="display:flex;gap:6px;margin-bottom:4px"><select id="' . esc_attr( $id . '-sport' ) . '" onchange="bncEventoCerca(this,\'' . esc_js( $id ) . '\')"><option value="">Tutti gli sport</option><option value="football">Calcio</option><option value="tennis">Tennis</option><option value="basketball">Basket</option><option value="volleyball">Pallavolo</option></select>';
+	$h   .= '<input type="search" id="' . esc_attr( $id . '-cerca' ) . '" placeholder="Cerca squadra o campionato" style="flex:1" oninput="bncEventoCerca(this,\'' . esc_js( $id ) . '\')"></span>';
 	$h   .= '<select id="' . esc_attr( $id ) . '" name="' . esc_attr( $args['name'] ) . '" style="width:100%"><option value="">' . esc_html( $args['empty'] ) . '</option>';
 	$group = null;
 	foreach ( $rows as $r ) {
 		if ( $group !== $r['league_name'] ) {
-			$h    .= ( null !== $group ? '</optgroup>' : '' ) . '<optgroup label="' . esc_attr( bnc_odds_league_label( $r['league_name'] ) ) . '">';
+			$rsp   = isset( $r['sport'] ) && ! in_array( $r['sport'], array( '', 'soccer' ), true ) ? $r['sport'] : 'football';
+			$h    .= ( null !== $group ? '</optgroup>' : '' ) . '<optgroup data-sport="' . esc_attr( $rsp ) . '" label="' . esc_attr( function_exists( 'bnc_lg_name' ) && isset( $r['league_slug'] ) ? bnc_lg_name( $r['league_name'], $r['league_slug'] ) : bnc_odds_league_label( $r['league_name'] ) ) . '">';
 			$group = $r['league_name'];
 		}
 		$when = wp_date( 'd/m H:i', strtotime( $r['start'] . ' UTC' ) );
@@ -744,7 +755,8 @@ function bnc_odds_event_select_script() {
 		return;
 	}
 	$done = true;
-	echo "<script>function bncEventoCerca(el,selId){var q=(el.value||'').toLowerCase().trim();var s=document.getElementById(selId);if(!s)return;s.querySelectorAll('optgroup').forEach(function(g){var any=false;var gl=(g.label||'').toLowerCase();g.querySelectorAll('option').forEach(function(o){var ok=!q||o.textContent.toLowerCase().indexOf(q)>-1||gl.indexOf(q)>-1||o.selected;o.hidden=!ok;o.disabled=!ok&&!o.selected;any=any||ok;});g.hidden=!any;});}</script>";
+	// 0.9.102: le voci che non corrispondono si tolgono davvero (Safari ignora le option nascoste), da una copia completa.
+	echo "<script>function bncEventoCerca(el,selId){var s=document.getElementById(selId);if(!s)return;if(!s._all)s._all=s.cloneNode(true);var c=document.getElementById(selId+'-cerca'),f=document.getElementById(selId+'-sport');var q=((c&&c.value)||'').toLowerCase().trim(),sp=f?f.value:'',cur=s.value;var k=s._all.cloneNode(true);k.querySelectorAll('optgroup').forEach(function(g){var gl=(g.label||'').toLowerCase(),off=sp&&g.getAttribute('data-sport')!==sp;g.querySelectorAll('option').forEach(function(o){if(o.value!==cur&&(off||(q&&o.textContent.toLowerCase().indexOf(q)<0&&gl.indexOf(q)<0)))o.remove();});if(!g.querySelector('option'))g.remove();});s.innerHTML=k.innerHTML;s.value=cur;}</script>";
 }
 
 /** 0.6.5: sotto le scelte, le quote che vedranno i lettori (dopo il salvataggio). */
