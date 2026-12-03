@@ -296,7 +296,17 @@ add_filter( 'wpseo_opengraph_url', function ( $url ) {
 /* 0.9.54: le pagine partita si indicizzano (documento di Andrea del 29/11): tolto il noindex della 0.9.31.
    Le partite cancellate rispondono 410 con X-Robots-Tag noindex (template_redirect sotto). */
 add_filter( 'wpseo_robots', function ( $robots ) {
-	return ( get_query_var( 'bn_partita' ) && bnc_match_current() ) ? 'index, follow' : $robots;
+	$ev = get_query_var( 'bn_partita' ) ? bnc_match_current() : false;
+	if ( ! $ev ) {
+		return $robots;
+	}
+	// 0.9.79 (Andrea): si indicizzano solo le partite dei campionati principali; le altre noindex, follow.
+	$princ = array();
+	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
+		list( , $slug ) = bnc_odds_league_parts( $v );
+		$princ[]        = $slug;
+	}
+	return in_array( $ev['league_slug'], $princ, true ) ? 'index, follow' : 'noindex, follow';
 }, 99 );
 /* Il titolo e' nella testata del blocco: niente titolo della pagina dal tema (un solo H1). */
 add_filter( 'render_block', function ( $html, $block ) {

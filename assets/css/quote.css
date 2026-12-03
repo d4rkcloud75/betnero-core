@@ -520,6 +520,18 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bns-sport li a.on b { background: #036AA9; color: #fff; }
 .bns-sport li a.zero { color: #8E98A8; }
 .bns-sport li a.zero b { background: #F1F3F6; color: #8E98A8; }
+/* 0.9.79: ricerca, Principali / Per paese */
+.bns-search { padding: 10px 12px; border-top: 1px solid #EEF0F4; }
+.bns-search input { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #D9DEE6; border-radius: 8px; font-size: 13.5px; }
+.bns-grp { margin: 4px 0 2px; padding: 0 14px 0 44px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #8E98A8; }
+.bns-paese > summary { list-style: none; display: flex; align-items: center; gap: 6px; padding: 7px 14px 7px 44px; font-size: 13.5px; font-weight: 700; color: #1D2433; cursor: pointer; }
+.bns-paese > summary::-webkit-details-marker { display: none; }
+.bns-paese > summary em { font-style: normal; font-size: 11px; color: #8E98A8; }
+.bns-paese .ch { width: 6px; height: 6px; }
+.bns-paese[open] .ch { transform: rotate(45deg); }
+.bns-sport .bns-paese li a { padding-left: 62px; }
+.bns-mob .bns-grp, .bns-mob .bns-paese > summary { padding-left: 16px; }
+.bns-mob .bns-sport .bns-paese li a { padding-left: 32px; }
 .bns-mob { margin: 0 0 12px; background: #fff; border: 1px solid #E6E9EF; border-radius: 12px; overflow: hidden; }
 .bns-mob > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-size: 15px; color: #1D2433; cursor: pointer; }
 .bns-mob > summary::-webkit-details-marker { display: none; }
@@ -530,7 +542,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bns-mob .bns-sport li a { padding-left: 16px; }
 @media (min-width: 1100px) {
 	.bnm-cols.has-nav { flex-wrap: nowrap; }
-	.bnm-cols.has-nav .bns-nav { display: block; flex: 0 0 236px; align-self: flex-start; position: sticky; top: 90px; background: #fff; border: 1px solid #E6E9EF; border-radius: 12px; overflow: hidden; }
+	.bnm-cols.has-nav .bns-nav { display: block; flex: 0 0 236px; align-self: flex-start; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; background: #fff; border: 1px solid #E6E9EF; border-radius: 12px; overflow: hidden; }
 	.bnm-cols.has-nav .bnm-main { flex: 1 1 auto; }
 	.bnm-cols.has-nav .bnm-aside { flex: 0 0 280px; }
 	.bns-mob { display: none; }

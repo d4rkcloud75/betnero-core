@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.9.78 (da installare)
+## 0.9.79 (da installare)
+- Operatori > Quote: "Sport da seguire per intero" (una richiesta per sport porta tutti i campionati del fornitore). La lista dei tornei diventa "Campionati principali": si aggiornano per primi e sono gli unici indicizzati (le altre partite hanno noindex, follow).
+- Indirizzi dei campionati minori con il paese nel nome, senza /paese/ (es. /calcio/brazil-serie-a/).
+- Menu "Sport e campionati": Principali, Per paese e ricerca. Tabelle per sport intero e menu mostrano solo partite con quote.
+
+## 0.9.78
 - Menu "Sport e campionati" nelle pagine campionato e nelle pagine partita: colonna a sinistra da 1100 px in su, riga "Cambia" sopra le quote sotto i 1100 px. Solo gli sport con tornei seguiti, con il numero di partite in programma.
 - Classifica a schede su mobile: bonus e badge centrati.
 

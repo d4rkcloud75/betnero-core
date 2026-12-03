@@ -30,6 +30,8 @@ function bnc_ev_league_slugs() {
 		'international-clubs-uefa-champions-league'  => 'champions-league',
 		'international-clubs-uefa-europa-league'     => 'europa-league',
 		'international-clubs-uefa-conference-league' => 'conference-league',
+		'usa-nba'                                    => 'nba', // 0.9.79: basket
+		'international-euroleague'                   => 'eurolega',
 	) );
 }
 
@@ -53,7 +55,9 @@ function bnc_ev_sport_slug( $ev ) {
 function bnc_ev_league_slug( $ev ) {
 	$map = bnc_ev_league_slugs();
 	$ls  = (string) $ev['league_slug'];
-	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( bnc_odds_league_label( $ev['league_name'] ) );
+	// 0.9.79: i campionati fuori tabella tengono il paese nel nome del torneo (es. brazil-serie-a),
+	// cosi' due "Serie A" di paesi diversi non hanno lo stesso indirizzo. Nessuna cartella /paese/.
+	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( (string) $ev['league_name'] );
 }
 
 /** 0.9.53: solo le squadre, il torneo e' gia' nella cartella (regola di Andrea): /calcio/serie-a/napoli-lecce.html */

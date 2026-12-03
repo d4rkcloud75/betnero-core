@@ -33,6 +33,7 @@ function bnc_odds_settings() {
 		'bookmakers' => array(), // nomi API scelti nel pannello di odds-api.io
 		'map'        => array(), // nome API => id operatore Betnero (0 = non mostrare)
 		'leagues'    => array(), // slug dei campionati seguiti
+		'sports'     => array(), // 0.9.79: sport seguiti per intero (tutti i campionati), es. football, tennis, basketball
 		'days'       => 7,       // giorni in avanti
 		'auto'       => '1',     // 0.6.5: blocchi automatici nei pronostici con partita collegata
 	) );
@@ -40,6 +41,17 @@ function bnc_odds_settings() {
 
 function bnc_odds_key() {
 	return (string) get_option( 'bnc_odds_key', '' );
+}
+
+/** 0.9.79: prima le partite dei campionati principali (quelli spuntati), poi le altre. */
+function bnc_odds_priority_sql() {
+	global $wpdb;
+	$sl = array();
+	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
+		list( , $slug ) = bnc_odds_league_parts( $v );
+		$sl[]           = $wpdb->prepare( '%s', $slug );
+	}
+	return $sl ? '( league_slug IN (' . implode( ',', $sl ) . ') ) DESC,' : '';
 }
 
 /** 0.9.74: sport letti da odds-api.io. Nei campionati seguiti il calcio resta lo slug semplice, gli altri sono "sport__slug". */
@@ -204,11 +216,21 @@ function bnc_odds_sync( $force = false ) {
 	$now = time();
 	$rep = array( 'partite' => 0, 'quote' => 0, 'richieste' => 0, 'errori' => array() );
 
-	foreach ( (array) $s['leagues'] as $slug ) {
-		list( $sport_api, $slug ) = bnc_odds_league_parts( $slug ); // 0.9.74: anche tennis e basket
-		$evs = bnc_odds_get( '/events', array(
-			'sport'  => $sport_api,
-			'league' => $slug,
+	// 0.9.79: sport seguiti per intero = una richiesta per sport (tutti i campionati);
+	// i campionati spuntati restano i "principali" (quote prima e menu in cima). Senza sport: come prima.
+	$jobs = array();
+	foreach ( (array) $s['sports'] as $sp ) {
+		$jobs[] = array( 'sport' => (string) $sp, 'limit' => 5000 );
+	}
+	foreach ( (array) $s['leagues'] as $v ) {
+		list( $sport_api, $slug ) = bnc_odds_league_parts( $v ); // 0.9.74: anche tennis e basket
+		if ( ! in_array( $sport_api, (array) $s['sports'], true ) ) {
+			$jobs[] = array( 'sport' => $sport_api, 'league' => $slug );
+		}
+	}
+	foreach ( $jobs as $job ) {
+		$slug = isset( $job['league'] ) ? $job['league'] : '';
+		$evs  = bnc_odds_get( '/events', $job + array(
 			'status' => 'pending,live,settled,cancelled',
 			'from'   => gmdate( 'Y-m-d\TH:i:s\Z', $now - DAY_IN_SECONDS ),
 			'to'     => gmdate( 'Y-m-d\TH:i:s\Z', $now + max( 1, (int) $s['days'] ) * DAY_IN_SECONDS ),
@@ -256,7 +278,7 @@ function bnc_odds_sync( $force = false ) {
 		$nowdt = gmdate( 'Y-m-d H:i:s', $now );
 		$hour  = gmdate( 'Y-m-d H:i:s', $now - HOUR_IN_SECONDS );
 		$ids   = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s AND ( start <= %s OR odds_updated IS NULL OR odds_updated < %s ) ORDER BY start ASC LIMIT 300", // phpcs:ignore WordPress.DB
+			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s AND ( start <= %s OR odds_updated IS NULL OR odds_updated < %s ) ORDER BY " . bnc_odds_priority_sql() . ' start ASC LIMIT 1000', // phpcs:ignore WordPress.DB
 			$nowdt,
 			$soon,
 			$hour
@@ -1118,6 +1140,7 @@ function bnc_odds_page() {
 			$s['leagues'] = array_values( array_filter( array_map( function ( $v ) {
 				return preg_replace( '/[^a-z0-9_()\'.-]/', '', strtolower( (string) $v ) ); // 0.9.74: "sport__slug" deve restare intero; 0.9.77: anche le parentesi dei nomi dei tornei
 			}, isset( $in['leagues'] ) ? (array) $in['leagues'] : array() ) ) );
+			$s['sports']  = array_values( array_intersect( array_keys( bnc_odds_sports() ), isset( $in['sports'] ) ? (array) $in['sports'] : array() ) ); // 0.9.79
 			$s['days']    = max( 1, min( 14, absint( isset( $in['days'] ) ? $in['days'] : 7 ) ) );
 			$s['auto']    = empty( $in['auto'] ) ? '0' : '1';
 			update_option( 'bnc_odds', $s, false );
@@ -1186,8 +1209,14 @@ function bnc_odds_page() {
 	}
 	echo '</tbody></table><p class="description">Un bookmaker senza operatore Betnero non compare: non avremmo un link affiliato.</p>';
 
+	// 0.9.79: sport seguiti per intero
+	echo '<h3>Sport da seguire per intero</h3><p>';
+	foreach ( bnc_odds_sports() as $sp => $sp_label ) {
+		echo '<label style="margin-right:16px"><input type="checkbox" name="bnc_odds[sports][]" value="' . esc_attr( $sp ) . '"' . checked( in_array( $sp, (array) $s['sports'], true ), true, false ) . '> ' . esc_html( $sp_label ) . '</label>';
+	}
+	echo '</p><p class="description">Tutti i campionati dello sport, con una sola richiesta ogni 10 minuti. Le partite senza quote dei nostri bookmaker non compaiono sul sito.</p>';
 	$leagues = (array) get_option( 'bnc_odds_leagues', array() );
-	echo '<h3>Campionati da seguire</h3>';
+	echo '<h3>Campionati principali</h3><p class="description">Le loro quote si aggiornano per prime e nel menu stanno in cima. Senza sport seguiti per intero, si scaricano solo questi.</p>';
 	if ( ! $leagues && ! $s['leagues'] ) {
 		echo '<p>Premi "Carica i campionati".</p>';
 	} else {

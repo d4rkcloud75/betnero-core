@@ -89,6 +89,9 @@ function bnc_odds_table_rows( $a ) {
 		$where = 'league_slug IN (' . implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) . ')';
 		$args  = $slugs;
 	}
+	if ( in_array( $slugs, array( array( 'tutti' ), array( 'calcio' ), array( 'tennis' ), array( 'basket' ), array( 'pallavolo' ) ), true ) ) {
+		$where .= " AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null')"; // 0.9.79: per sport intero, solo le partite con quote
+	}
 	$args[] = $from;
 	$args[] = $to;
 	// phpcs:ignore WordPress.DB

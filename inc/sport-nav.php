@@ -21,54 +21,99 @@ function bnc_nav_order() {
 	return array( 'italy-serie-a', 'italy-serie-b', 'italy-coppa-italia', 'international-clubs-uefa-champions-league', 'international-clubs-uefa-europa-league', 'international-clubs-uefa-conference-league', 'england-premier-league', 'spain-laliga', 'germany-bundesliga', 'france-ligue-1' );
 }
 
-/** Sport e tornei attivi, con il numero di partite in programma. Cache di 10 minuti. */
+/** 0.9.79: nomi dei paesi in italiano e bandierine (gli altri restano come arrivano dal fornitore). */
+function bnc_nav_country( $name ) {
+	$it = array(
+		'Italy' => array( 'Italia', '🇮🇹' ), 'England' => array( 'Inghilterra', '🏴' ), 'Spain' => array( 'Spagna', '🇪🇸' ),
+		'Germany' => array( 'Germania', '🇩🇪' ), 'France' => array( 'Francia', '🇫🇷' ), 'Portugal' => array( 'Portogallo', '🇵🇹' ),
+		'Netherlands' => array( 'Olanda', '🇳🇱' ), 'Belgium' => array( 'Belgio', '🇧🇪' ), 'Scotland' => array( 'Scozia', '🏴' ),
+		'Turkey' => array( 'Turchia', '🇹🇷' ), 'Greece' => array( 'Grecia', '🇬🇷' ), 'Austria' => array( 'Austria', '🇦🇹' ),
+		'Switzerland' => array( 'Svizzera', '🇨🇭' ), 'Brazil' => array( 'Brasile', '🇧🇷' ), 'Argentina' => array( 'Argentina', '🇦🇷' ),
+		'USA' => array( 'USA', '🇺🇸' ), 'International Clubs' => array( 'Coppe europee', '🇪🇺' ), 'International' => array( 'Internazionali', '🌍' ),
+	);
+	return isset( $it[ $name ] ) ? $it[ $name ] : array( $name, '🌍' );
+}
+
+/** Sport, campionati principali e campionati per paese, con le partite che hanno quote. Cache di 10 minuti. */
 function bnc_nav_data() {
 	$data = get_transient( 'bnc_nav_data' );
 	if ( is_array( $data ) ) {
 		return $data;
 	}
 	global $wpdb;
-	$t    = bnc_odds_table();
-	$live = array();
-	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
+	$t      = bnc_odds_table();
+	$s      = bnc_odds_settings();
+	$princ  = array();
+	foreach ( (array) $s['leagues'] as $v ) {
 		list( , $slug ) = bnc_odds_league_parts( $v );
-		$live[ $slug ]  = true;
+		$princ[ $slug ] = true;
 	}
+	$whole = array_flip( (array) $s['sports'] );
 	// phpcs:ignore WordPress.DB
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT sport, league_slug, MAX(league_name) AS league_name, SUM( status = 'pending' AND start > %s ) AS n FROM {$t} GROUP BY sport, league_slug", gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT sport, league_slug, MAX(league_name) AS league_name, SUM( status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ) AS n FROM {$t} GROUP BY sport, league_slug", gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
 	$labels = array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket', 'volleyball' => 'Pallavolo' );
 	$icons  = array( 'football' => '⚽', 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' );
 	$data   = array();
 	foreach ( (array) $rows as $r ) {
-		if ( empty( $live[ $r['league_slug'] ] ) ) {
-			continue; // solo i tornei seguiti in Operatori > Quote
-		}
 		$sp = '' === $r['sport'] ? 'football' : $r['sport'];
+		$is_p = ! empty( $princ[ $r['league_slug'] ] );
+		if ( ! $is_p && ( ! isset( $whole[ $sp ] ) || ! (int) $r['n'] ) ) {
+			continue; // solo i principali e, per gli sport seguiti per intero, i campionati con partite e quote
+		}
 		if ( ! isset( $data[ $sp ] ) ) {
 			$data[ $sp ] = array(
 				'label' => isset( $labels[ $sp ] ) ? $labels[ $sp ] : ucfirst( $sp ),
 				'icon'  => isset( $icons[ $sp ] ) ? $icons[ $sp ] : '•',
 				'slug'  => bnc_ev_sport_slug( array( 'sport' => $sp ) ),
-				'leghe' => array(),
+				'princ' => array(),
+				'paesi' => array(),
 			);
 		}
-		$ev                                     = array( 'sport' => $sp, 'league_slug' => $r['league_slug'], 'league_name' => $r['league_name'] );
-		list( $url )                            = bnc_ev_league_page( $ev );
-		$data[ $sp ]['leghe'][ $r['league_slug'] ] = array(
-			'nome' => trim( str_replace( 'UEFA ', '', bnc_odds_league_label( $r['league_name'] ) ) ), // "Champions League", non "UEFA Champions League"
+		$ev          = array( 'sport' => $sp, 'league_slug' => $r['league_slug'], 'league_name' => $r['league_name'] );
+		list( $url ) = bnc_ev_league_page( $ev );
+		$pos         = strpos( (string) $r['league_name'], ' - ' );
+		$country     = false !== $pos ? substr( $r['league_name'], 0, $pos ) : 'Altri';
+		$item        = array(
+			'nome' => trim( str_replace( 'UEFA ', '', bnc_odds_league_label( $r['league_name'] ) ) ),
 			'n'    => (int) $r['n'],
 			'url'  => $url,
 		);
+		if ( $is_p ) {
+			$data[ $sp ]['princ'][ $r['league_slug'] ] = $item;
+		}
+		if ( isset( $whole[ $sp ] ) && $item['n'] ) {
+			list( $cn, $fl ) = bnc_nav_country( $country );
+			if ( ! isset( $data[ $sp ]['paesi'][ $cn ] ) ) {
+				$data[ $sp ]['paesi'][ $cn ] = array( 'flag' => $fl, 'n' => 0, 'leghe' => array() );
+			}
+			$data[ $sp ]['paesi'][ $cn ]['leghe'][ $r['league_slug'] ] = $item;
+			$data[ $sp ]['paesi'][ $cn ]['n']                         += $item['n'];
+		}
 	}
 	$ord = array_flip( bnc_nav_order() );
-	foreach ( $data as $sp => $d ) {
-		uksort( $data[ $sp ]['leghe'], function ( $a, $b ) use ( $ord, $d ) {
+	$by  = function ( $list ) use ( $ord ) {
+		uksort( $list, function ( $a, $b ) use ( $ord, $list ) {
 			$ia = isset( $ord[ $a ] ) ? $ord[ $a ] : 999;
 			$ib = isset( $ord[ $b ] ) ? $ord[ $b ] : 999;
-			return $ia === $ib ? strcmp( $d['leghe'][ $a ]['nome'], $d['leghe'][ $b ]['nome'] ) : $ia - $ib;
+			return $ia === $ib ? strcmp( $list[ $a ]['nome'], $list[ $b ]['nome'] ) : $ia - $ib;
 		} );
-		$page                   = get_page_by_path( BNC_EV_ROOT . '/' . $d['slug'] );
-		$data[ $sp ]['url']     = ( $page && 'publish' === $page->post_status ) ? get_permalink( $page ) : '';
+		return $list;
+	};
+	$first = array( 'Italia', 'Coppe europee', 'Inghilterra', 'Spagna', 'Germania', 'Francia' );
+	foreach ( $data as $sp => $d ) {
+		$data[ $sp ]['princ'] = $by( $d['princ'] );
+		foreach ( $d['paesi'] as $cn => $pz ) {
+			$data[ $sp ]['paesi'][ $cn ]['leghe'] = $by( $pz['leghe'] );
+		}
+		uksort( $data[ $sp ]['paesi'], function ( $a, $b ) use ( $first ) {
+			$ia = array_search( $a, $first, true );
+			$ib = array_search( $b, $first, true );
+			$ia = false === $ia ? 99 : $ia;
+			$ib = false === $ib ? 99 : $ib;
+			return $ia === $ib ? strcmp( $a, $b ) : $ia - $ib;
+		} );
+		$page               = get_page_by_path( BNC_EV_ROOT . '/' . $d['slug'] );
+		$data[ $sp ]['url'] = ( $page && 'publish' === $page->post_status ) ? get_permalink( $page ) : '';
 	}
 	$sorted = array();
 	foreach ( array( 'football', 'tennis', 'basketball', 'volleyball' ) as $sp ) {
@@ -81,19 +126,49 @@ function bnc_nav_data() {
 	return $data;
 }
 
-/** L'elenco (uguale su desktop e su mobile). */
+/** Una voce di campionato. */
+function bnc_nav_li( $slug, $l, $cur_league ) {
+	$on = $slug === $cur_league;
+	return '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $l['nome'] ) . '<b>' . (int) $l['n'] . '</b></a></li>';
+}
+
+/** L'elenco (uguale su desktop e su mobile), con la ricerca. */
 function bnc_nav_tree( $cur_sport, $cur_league ) {
+	$data = bnc_nav_data();
+	if ( ! $data ) {
+		return '';
+	}
+	static $js = false;
 	$h = '';
-	foreach ( bnc_nav_data() as $sp => $d ) {
+	if ( ! $js ) {
+		$js = true; // ricerca: filtra i campionati per nome in tutti i menu della pagina
+		$h .= '<script>document.addEventListener("input",function(e){var q=e.target;if(!q.matches||!q.matches("[data-bns-search]"))return;var v=q.value.trim().toLowerCase(),r=q.closest(".bns-nav,.bns-mob");r.querySelectorAll("li").forEach(function(li){li.hidden=v&&li.textContent.toLowerCase().indexOf(v)<0;});r.querySelectorAll(".bns-paese,.bns-sport").forEach(function(d){if(v){var any=d.querySelector("li:not([hidden])");d.hidden=!any;if(any)d.open=true;}else{d.hidden=false;}});r.querySelectorAll(".bns-grp").forEach(function(g){g.hidden=!!v;});});</script>';
+	}
+	$h .= '<div class="bns-search"><input type="search" placeholder="Cerca un campionato" aria-label="Cerca un campionato" data-bns-search></div>';
+	foreach ( $data as $sp => $d ) {
 		$open = $sp === $cur_sport || ( '' === $cur_sport && 'football' === $sp );
 		$h   .= '<details class="bns-sport"' . ( $open ? ' open' : '' ) . '><summary><span class="ic" aria-hidden="true">' . esc_html( $d['icon'] ) . '</span>';
 		$h   .= $d['url'] ? '<a href="' . esc_url( $d['url'] ) . '">' . esc_html( $d['label'] ) . '</a>' : '<span>' . esc_html( $d['label'] ) . '</span>';
-		$h   .= '<span class="ch" aria-hidden="true"></span></summary><ul>';
-		foreach ( $d['leghe'] as $slug => $l ) {
-			$on = $slug === $cur_league;
-			$h .= '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $l['nome'] ) . '<b>' . (int) $l['n'] . '</b></a></li>';
+		$h   .= '<span class="ch" aria-hidden="true"></span></summary>';
+		if ( $d['princ'] ) {
+			$h .= ( $d['paesi'] ? '<p class="bns-grp">Principali</p>' : '' ) . '<ul>';
+			foreach ( $d['princ'] as $slug => $l ) {
+				$h .= bnc_nav_li( $slug, $l, $cur_league );
+			}
+			$h .= '</ul>';
 		}
-		$h .= '</ul></details>';
+		if ( $d['paesi'] ) {
+			$h .= '<p class="bns-grp">Per paese</p>';
+			foreach ( $d['paesi'] as $cn => $pz ) {
+				$popen = isset( $pz['leghe'][ $cur_league ] );
+				$h    .= '<details class="bns-paese"' . ( $popen ? ' open' : '' ) . '><summary><span class="fl" aria-hidden="true">' . esc_html( $pz['flag'] ) . '</span>' . esc_html( $cn ) . '<em>' . (int) $pz['n'] . '</em><span class="ch" aria-hidden="true"></span></summary><ul>';
+				foreach ( $pz['leghe'] as $slug => $l ) {
+					$h .= bnc_nav_li( $slug, $l, $cur_league );
+				}
+				$h .= '</ul></details>';
+			}
+		}
+		$h .= '</details>';
 	}
 	return $h;
 }
@@ -118,8 +193,19 @@ function bnc_nav_mobile( $cur_sport, $cur_league ) {
 	$data = bnc_nav_data();
 	$lab  = 'Sport e campionati';
 	$sub  = '';
-	if ( $cur_sport && isset( $data[ $cur_sport ]['leghe'][ $cur_league ] ) ) {
-		$l   = $data[ $cur_sport ]['leghe'][ $cur_league ];
+	$l = null;
+	if ( $cur_sport && isset( $data[ $cur_sport ] ) ) {
+		if ( isset( $data[ $cur_sport ]['princ'][ $cur_league ] ) ) {
+			$l = $data[ $cur_sport ]['princ'][ $cur_league ];
+		} else {
+			foreach ( $data[ $cur_sport ]['paesi'] as $pz ) {
+				if ( isset( $pz['leghe'][ $cur_league ] ) ) {
+					$l = $pz['leghe'][ $cur_league ];
+				}
+			}
+		}
+	}
+	if ( $l ) {
 		$lab = $l['nome'];
 		$sub = '<span>· ' . (int) $l['n'] . ' partite</span>';
 	}
