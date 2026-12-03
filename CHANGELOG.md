@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.101
+- Stemmi: confronto dei nomi piu' tollerante tra quote e API-Football ("Deportivo Alaves" / "Alaves", "Sheffield United" / "Sheffield Utd", "Bayern Munich" / "Bayern München").
+
 ## 0.9.100
 - Tabella di tutti gli sport: titolo e calendario sulla stessa riga.
 

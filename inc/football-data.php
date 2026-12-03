@@ -109,20 +109,50 @@ function bnc_fd_crest_local( $team_id, $remote ) {
 }
 
 /** Stemma di una squadra dal nome usato nelle quote (es. "Venezia"), '' se non c'e'. */
+/**
+ * 0.9.101: parole significative di un nome di squadra, per confrontare i nomi del fornitore
+ * delle quote con quelli di API-Football ("Deportivo Alaves" / "Alaves", "Sheffield United" / "Sheffield Utd").
+ */
+function bnc_fd_name_words( $name ) {
+	$s    = strtolower( remove_accents( (string) $name ) );
+	$s    = strtr( preg_replace( '/[^a-z0-9]+/', ' ', $s ), array( ' utd' => ' united', 'munchen' => 'munich' ) );
+	$stop = array( 'fc', 'cf', 'ac', 'afc', 'sc', 'ssc', 'as', 'us', 'cd', 'ud', 'sd', 'rc', 'rcd', 'ad', 'asd', 'club', 'calcio', 'de', 'foot', 'fco', 'hsc', 'mfc', 'ea', 'sv', 'fk', 'sk', 'the' );
+	return array_values( array_filter( explode( ' ', $s ), function ( $w ) use ( $stop ) {
+		return '' !== $w && ! ctype_digit( $w ) && ! in_array( $w, $stop, true );
+	} ) );
+}
+
 function bnc_fd_crest( $team ) {
 	static $map = null;
 	if ( null === $map ) {
 		$map = array();
 		foreach ( (array) get_option( 'bnc_fd_standings', array() ) as $data ) {
 			foreach ( isset( $data['righe'] ) ? (array) $data['righe'] : array() as $r ) {
-				$n = function_exists( 'bnc_odds_team' ) ? bnc_odds_team( $r['nome'] ) : $r['nome'];
-				$map[ strtolower( remove_accents( $n ) ) ] = $r['logo'];
-				$map[ strtolower( remove_accents( $r['nome'] ) ) ] = $r['logo'];
+				$w = bnc_fd_name_words( $r['nome'] );
+				if ( $w ) {
+					$map[ implode( ' ', $w ) ] = $r['logo'];
+				}
 			}
 		}
 	}
-	$k = strtolower( remove_accents( (string) $team ) );
-	return isset( $map[ $k ] ) ? $map[ $k ] : '';
+	$q = bnc_fd_name_words( $team );
+	if ( ! $q ) {
+		return '';
+	}
+	$k = implode( ' ', $q );
+	if ( isset( $map[ $k ] ) ) {
+		return $map[ $k ];
+	}
+	// Un nome contenuto nell'altro ("alaves" in "deportivo alaves"), solo se il candidato e' uno solo.
+	$hit = array();
+	foreach ( $map as $mk => $logo ) {
+		$m     = explode( ' ', $mk );
+		$small = count( $m ) < count( $q ) ? $m : $q;
+		if ( strlen( implode( '', $small ) ) >= 4 && ( ! array_diff( $q, $m ) || ! array_diff( $m, $q ) ) ) {
+			$hit[ $logo ] = true;
+		}
+	}
+	return 1 === count( $hit ) ? (string) key( $hit ) : '';
 }
 
 /**
