@@ -582,3 +582,6 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnq-lgh img { width: 18px; height: 18px; object-fit: contain; }
 .bnq-lgh + .bnq-mt { border-top: 0; }
 .bnq-sports .bnq-teams2 > span { font-size: 12px; }
+.bnq-sports-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+.bnq-sports-h .bnq-sports-t, .bnq-sports-h .bnq-dnav { margin: 0; }
+.bnq-sports-h .bnq-dnav { margin-left: auto; }

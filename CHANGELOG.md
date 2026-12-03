@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.100
+- Tabella di tutti gli sport: titolo e calendario sulla stessa riga.
+
 ## 0.9.99
 - Calendario: frecce di nuovo a destra, disegnate al centro del cerchio.
 

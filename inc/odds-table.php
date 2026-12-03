@@ -127,7 +127,7 @@ function bnc_odds_table_render( $a ) {
 		if ( '' === $out ) {
 			$out = '<p class="bnq-empty">Nessuna partita in programma in questo giorno.</p>';
 		}
-		return '<div class="bnq-sports">' . ( '' !== $a['titolo'] ? '<p class="bnq-sports-t">' . esc_html( $a['titolo'] ) . '</p>' : '' ) . $nav . $out . '</div>';
+		return '<div class="bnq-sports"><div class="bnq-sports-h">' . ( '' !== $a['titolo'] ? '<p class="bnq-sports-t">' . esc_html( $a['titolo'] ) . '</p>' : '' ) . $nav . '</div>' . $out . '</div>';
 	}
 	$rows = bnc_odds_table_rows( $a );
 	if ( ! $rows ) {
