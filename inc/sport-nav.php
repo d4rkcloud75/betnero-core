@@ -359,8 +359,29 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 		return $html;
 	}
 	$done = true;
+	$hero = bnc_nav_cut_hero( $html );
 	$feat = bnc_featured_render( array( 'limite' => 3 ) );
 	$h    = '<div class="bnm-page bns-bet"><div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
-	return bnc_nav_inject( $h, $sp, '' );
+	return $hero . bnc_nav_inject( $h, $sp, '' );
 }, 40 );
+
+/** Toglie dal contenuto la fascia del titolo del tema (gruppo .bn-ph) e la restituisce, per metterla sopra le colonne. */
+function bnc_nav_cut_hero( &$html ) {
+	$start = strpos( $html, '<div class="wp-block-group bn-ph' );
+	if ( false === $start ) {
+		return '';
+	}
+	$depth = 0;
+	$pos   = $start;
+	while ( preg_match( '#<div\b|</div>#', $html, $m, PREG_OFFSET_CAPTURE, $pos ) ) {
+		$depth += '</div>' === $m[0][0] ? -1 : 1;
+		$pos    = $m[0][1] + strlen( $m[0][0] );
+		if ( 0 === $depth ) {
+			$hero = substr( $html, $start, $pos - $start );
+			$html = substr( $html, 0, $start ) . substr( $html, $pos );
+			return $hero;
+		}
+	}
+	return ''; // html non bilanciato: si lascia com'e'
+}

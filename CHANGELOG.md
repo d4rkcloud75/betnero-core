@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.83 (da installare)
+## 0.9.84 (da installare)
+- Pagine Scommesse: la fascia blu del titolo resta sopra, a tutta larghezza; le tre colonne sotto, nella larghezza del sito.
+
+## 0.9.83 (solo staging)
 - Pagine Scommesse (scommesse-sportive e le pagine sport sotto, senza blocco campionato o partita): menu "Sport e campionati" a sinistra e colonna laterale a destra.
 - Menu aperto per intero: tutti gli sport e i paesi (i gruppi con piu' di 15 tornei restano chiusi).
 
