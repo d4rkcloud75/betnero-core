@@ -301,12 +301,7 @@ add_filter( 'wpseo_robots', function ( $robots ) {
 		return $robots;
 	}
 	// 0.9.79 (Andrea): si indicizzano solo le partite dei campionati principali; le altre noindex, follow.
-	$princ = array();
-	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
-		list( , $slug ) = bnc_odds_league_parts( $v );
-		$princ[]        = $slug;
-	}
-	return in_array( $ev['league_slug'], $princ, true ) ? 'index, follow' : 'noindex, follow';
+	return in_array( $ev['league_slug'], bnc_odds_principal_slugs(), true ) ? 'index, follow' : 'noindex, follow';
 }, 99 );
 /* Il titolo e' nella testata del blocco: niente titolo della pagina dal tema (un solo H1). */
 add_filter( 'render_block', function ( $html, $block ) {

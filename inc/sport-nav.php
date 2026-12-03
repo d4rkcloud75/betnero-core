@@ -132,8 +132,7 @@ function bnc_nav_data() {
 	$t      = bnc_odds_table();
 	$s      = bnc_odds_settings();
 	$princ  = array();
-	foreach ( (array) $s['leagues'] as $v ) {
-		list( , $slug ) = bnc_odds_league_parts( $v );
+	foreach ( bnc_odds_principal_slugs() as $slug ) {
 		$princ[ $slug ] = true;
 	}
 	$whole = array_flip( (array) $s['sports'] );

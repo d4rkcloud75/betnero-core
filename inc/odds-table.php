@@ -218,7 +218,7 @@ add_action( 'rest_api_init', function () {
 			$t    = bnc_odds_table();
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, league_slug, league_name, home, away, start FROM {$t} WHERE start > %s AND status IN ('pending','live') ORDER BY start ASC LIMIT 500", gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 			$out  = array( 'campionati' => array(), 'partite' => array() );
-			foreach ( (array) bnc_odds_settings()['leagues'] as $slug ) {
+			foreach ( bnc_odds_principal_slugs() as $slug ) {
 				$out['campionati'][ $slug ] = $slug;
 			}
 			foreach ( $rows as $r ) {

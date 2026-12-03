@@ -55,6 +55,10 @@ function bnc_ev_sport_slug( $ev ) {
 function bnc_ev_league_slug( $ev ) {
 	$map = bnc_ev_league_slugs();
 	$ls  = (string) $ev['league_slug'];
+	$sp  = isset( $ev['sport'] ) ? (string) $ev['sport'] : '';
+	if ( '' !== $sp && 0 === strpos( $ls, $sp . '-' ) ) {
+		$ls = substr( $ls, strlen( $sp ) + 1 ); // 0.9.87: la mappa usa lo slug del fornitore, senza lo sport davanti
+	}
 	// 0.9.79: i campionati fuori tabella tengono il paese nel nome del torneo (es. brazil-serie-a),
 	// cosi' due "Serie A" di paesi diversi non hanno lo stesso indirizzo. Nessuna cartella /paese/.
 	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( (string) $ev['league_name'] );

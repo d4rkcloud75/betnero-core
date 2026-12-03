@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.86 (da installare)
+## 0.9.87 (da installare)
+- Il fornitore usa lo stesso slug per campionati di sport diversi (italy-serie-a per la Serie A di calcio e di basket): nella copia locale gli sport diversi dal calcio hanno lo sport davanti (basketball-italy-serie-a). Le partite gia' salvate si aggiornano da sole una volta. Gli indirizzi non cambiano. Corregge le partite di basket nella pagina Serie A di calcio.
+
+## 0.9.86 (solo staging)
 - Barra in basso su telefono: il testo dei bonus casino e sport va a capo invece di essere troncato.
 
 ## 0.9.85 (solo staging)

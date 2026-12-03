@@ -47,9 +47,8 @@ function bnc_odds_key() {
 function bnc_odds_priority_sql() {
 	global $wpdb;
 	$sl = array();
-	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
-		list( , $slug ) = bnc_odds_league_parts( $v );
-		$sl[]           = $wpdb->prepare( '%s', $slug );
+	foreach ( bnc_odds_principal_slugs() as $slug ) {
+		$sl[] = $wpdb->prepare( '%s', $slug );
 	}
 	return $sl ? '( league_slug IN (' . implode( ',', $sl ) . ') ) DESC,' : '';
 }
@@ -68,9 +67,8 @@ function bnc_odds_paesi() {
 function bnc_odds_visible_sql() {
 	$or = array();
 	$sl = array();
-	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
-		list( , $slug ) = bnc_odds_league_parts( $v );
-		$sl[]           = "'" . esc_sql( $slug ) . "'";
+	foreach ( bnc_odds_principal_slugs() as $slug ) {
+		$sl[] = "'" . esc_sql( $slug ) . "'";
 	}
 	if ( $sl ) {
 		$or[] = 'league_slug IN (' . implode( ',', $sl ) . ')';
@@ -93,6 +91,34 @@ function bnc_odds_visible_sql() {
 function bnc_odds_sports() {
 	return (array) apply_filters( 'bnc_odds_sports', array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket', 'volleyball' => 'Pallavolo' ) );
 }
+/**
+ * 0.9.87: il fornitore usa lo stesso slug per tornei di sport diversi (italy-serie-a e' sia la
+ * Serie A di calcio sia quella di basket). Nella copia locale gli sport diversi dal calcio hanno
+ * lo sport davanti: basketball-italy-serie-a. Il calcio resta com'era.
+ */
+function bnc_odds_store_slug( $sport, $slug ) {
+	return in_array( (string) $sport, array( '', 'football', 'soccer' ), true ) ? (string) $slug : $sport . '-' . $slug;
+}
+/** Slug locali dei campionati principali (spuntati in Operatori > Quote). */
+function bnc_odds_principal_slugs() {
+	$out = array();
+	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
+		list( $sp, $slug ) = bnc_odds_league_parts( $v );
+		$out[]             = bnc_odds_store_slug( $sp, $slug );
+	}
+	return $out;
+}
+/* Una volta: slug con lo sport davanti anche per le partite gia' salvate. */
+add_action( 'init', function () {
+	if ( get_option( 'bnc_odds_slug_v' ) === '1' ) {
+		return;
+	}
+	global $wpdb;
+	$t = bnc_odds_table();
+	$wpdb->query( "UPDATE {$t} SET league_slug = CONCAT(sport, '-', league_slug) WHERE sport NOT IN ('', 'football', 'soccer') AND league_slug NOT LIKE CONCAT(sport, '-%')" ); // phpcs:ignore WordPress.DB
+	update_option( 'bnc_odds_slug_v', '1', false );
+}, 30 );
+
 function bnc_odds_league_parts( $v ) {
 	$v = (string) $v;
 	$i = strpos( $v, '__' );
@@ -279,10 +305,11 @@ function bnc_odds_sync( $force = false ) {
 			if ( empty( $ev['id'] ) ) {
 				continue;
 			}
-			$row = array(
+			$ev_sport = isset( $ev['sport']['slug'] ) ? (string) $ev['sport']['slug'] : ( isset( $job['sport'] ) ? (string) $job['sport'] : 'football' );
+			$row      = array(
 				'id'          => (int) $ev['id'],
-				'sport'       => isset( $ev['sport']['slug'] ) ? (string) $ev['sport']['slug'] : 'football',
-				'league_slug' => isset( $ev['league']['slug'] ) ? (string) $ev['league']['slug'] : (string) $slug,
+				'sport'       => $ev_sport,
+				'league_slug' => bnc_odds_store_slug( $ev_sport, isset( $ev['league']['slug'] ) ? (string) $ev['league']['slug'] : (string) $slug ),
 				'league_name' => isset( $ev['league']['name'] ) ? (string) $ev['league']['name'] : '',
 				'home'        => (string) ( isset( $ev['home'] ) ? $ev['home'] : '' ),
 				'away'        => (string) ( isset( $ev['away'] ) ? $ev['away'] : '' ),
