@@ -90,7 +90,17 @@ function bnc_ev_seo( $vals ) {
 
 /** 0.9.52: pagina del torneo (es. /scommesse-sportive/calcio/serie-a.html), altrimenti dello sport, altrimenti la radice. */
 function bnc_ev_league_page( $ev ) {
-	foreach ( array( BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ), BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ), BNC_EV_ROOT ) as $path ) {
+	$page = get_page_by_path( BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ) );
+	if ( $page && 'publish' === $page->post_status ) {
+		return array( get_permalink( $page ), $page->post_title );
+	}
+	// 0.9.80: campionato senza pagina: la pagina automatica di inc/league-auto.php
+	if ( ! empty( $ev['league_slug'] ) && ! empty( $ev['league_name'] ) ) {
+		$pos   = strpos( (string) $ev['league_name'], ' - ' );
+		$paese = false !== $pos && function_exists( 'bnc_nav_country' ) ? ' ' . bnc_nav_country( substr( $ev['league_name'], 0, $pos ) )[0] : '';
+		return array( home_url( '/' . BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ) . '.html' ), 'Quote ' . bnc_odds_league_label( $ev['league_name'] ) . $paese );
+	}
+	foreach ( array( BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $ev ), BNC_EV_ROOT ) as $path ) {
 		$page = get_page_by_path( $path );
 		if ( $page && 'publish' === $page->post_status ) {
 			return array( get_permalink( $page ), $page->post_title );

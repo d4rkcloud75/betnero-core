@@ -230,7 +230,7 @@ function bnc_match_page_id() {
 	return $ids ? (int) $ids[0] : 0;
 }
 add_action( 'template_redirect', function () {
-	if ( get_query_var( 'bn_partita' ) || ! is_page() || get_queried_object_id() !== bnc_match_page_id() ) {
+	if ( get_query_var( 'bn_partita' ) || get_query_var( 'bn_lega' ) || ! is_page() || get_queried_object_id() !== bnc_match_page_id() ) {
 		return;
 	}
 	$dest = get_page_by_path( 'scommesse-sportive' );

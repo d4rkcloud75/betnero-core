@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.79 (da installare)
+## 0.9.80 (da installare)
+- Pagine automatiche dei campionati senza pagina (es. /scommesse-sportive/calcio/brazil-serie-a.html), con noindex, follow: il menu porta li' invece che alla pagina Calcio.
+- Menu: nomi dei paesi in italiano con bandierina.
+
+## 0.9.79 (solo staging)
 - Operatori > Quote: "Sport da seguire per intero" (una richiesta per sport porta tutti i campionati del fornitore). La lista dei tornei diventa "Campionati principali": si aggiornano per primi e sono gli unici indicizzati (le altre partite hanno noindex, follow).
 - Indirizzi dei campionati minori con il paese nel nome, senza /paese/ (es. /calcio/brazil-serie-a/).
 - Menu "Sport e campionati": Principali, Per paese e ricerca. Tabelle per sport intero e menu mostrano solo partite con quote.
