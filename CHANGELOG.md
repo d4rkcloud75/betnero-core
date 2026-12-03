@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.97 (da installare)
+## 0.9.98
+- Tabella di tutti gli sport: nomi delle squadre a 12px, frecce del calendario centrate.
+
+## 0.9.97
 - Tabelle per sport: ordine dei tornei corretto (Serie A di nuovo per prima).
 
 ## 0.9.96 (solo staging)
