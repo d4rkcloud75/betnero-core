@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.93 (da installare)
+## 0.9.94 (da installare)
+- Tabelle "Le prossime partite" per sport intero (tutti, calcio, tennis, basket, pallavolo): solo partite in programma, niente partite gia' iniziate.
+- robots.txt: commento degli eventi senza il riferimento al documento.
+
+## 0.9.93 (in produzione)
 - Redirect 301 da /scommesse-sportive/coppa-italia.html e /calcio/coppa-italia.html alla pagina automatica /scommesse-sportive/calcio/coppa-italia.html (prima andavano al pronostico 2019).
 
 ## 0.9.92 (solo staging)

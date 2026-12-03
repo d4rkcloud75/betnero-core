@@ -191,7 +191,7 @@ function bnc_seo_robots_txt() {
 		. "Disallow: /*?gclid=\n"
 		. "\n# Blocca i link di affiliazione in uscita\n" // 0.8.3: email di Andrea del 23/11.
 		. "Disallow: /visita/\n"
-		. "\n# Eventi: solo le competizioni principali (documento di Andrea del 29/11)\n"
+		. "\n# Eventi: solo le competizioni principali\n"
 		. "Disallow: /scommesse-sportive/*/*/\n"
 		. "\n# Calcio\n"
 		. "Allow: /scommesse-sportive/calcio/serie-a/\n"

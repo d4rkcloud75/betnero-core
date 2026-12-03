@@ -92,6 +92,10 @@ function bnc_odds_table_rows( $a ) {
 	if ( in_array( $slugs, array( array( 'tutti' ), array( 'calcio' ), array( 'tennis' ), array( 'basket' ), array( 'pallavolo' ) ), true ) ) {
 		$where .= " AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null')"; // 0.9.79: per sport intero, solo le partite con quote
 		$where .= ' AND ' . bnc_odds_visible_sql(); // 0.9.81: solo i paesi principali
+		if ( ! $a['risultati'] ) { // 0.9.94: solo partite in programma, niente iniziate con quote prepartita (Andrea)
+			$where .= " AND status = 'pending'";
+			$from   = gmdate( 'Y-m-d H:i:s' );
+		}
 	}
 	$args[] = $from;
 	$args[] = $to;
