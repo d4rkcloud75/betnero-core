@@ -17,6 +17,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Ordine dei tornei di calcio nel menu; gli altri dopo, in ordine alfabetico. */
+/** 0.9.90: id API-Football delle competizioni principali, per il logo nel menu. */
+function bnc_nav_fd_ids() {
+	return array( 'italy-serie-a' => 135, 'italy-serie-b' => 136, 'italy-coppa-italia' => 137, 'international-clubs-uefa-champions-league' => 2, 'international-clubs-uefa-europa-league' => 3, 'international-clubs-uefa-conference-league' => 848, 'england-premier-league' => 39, 'spain-laliga' => 140, 'germany-bundesliga' => 78, 'france-ligue-1' => 61 );
+}
+
 function bnc_nav_order() {
 	return array( 'italy-serie-a', 'italy-serie-b', 'italy-coppa-italia', 'international-clubs-uefa-champions-league', 'international-clubs-uefa-europa-league', 'international-clubs-uefa-conference-league', 'england-premier-league', 'spain-laliga', 'germany-bundesliga', 'france-ligue-1' );
 }
@@ -167,6 +172,7 @@ function bnc_nav_data() {
 			'nome' => trim( str_replace( 'UEFA ', '', bnc_odds_league_label( $r['league_name'] ) ) ),
 			'n'    => (int) $r['n'],
 			'url'  => $url,
+			'logo' => ( isset( bnc_nav_fd_ids()[ $r['league_slug'] ] ) && function_exists( 'bnc_fd_league_logo' ) ) ? bnc_fd_league_logo( bnc_nav_fd_ids()[ $r['league_slug'] ] ) : '',
 		);
 		if ( $is_p ) {
 			$data[ $sp ]['princ'][ $r['league_slug'] ] = $item;
@@ -219,7 +225,7 @@ function bnc_nav_data() {
 /** Una voce di campionato. */
 function bnc_nav_li( $slug, $l, $cur_league ) {
 	$on = $slug === $cur_league;
-	return '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $l['nome'] ) . '<b>' . (int) $l['n'] . '</b></a></li>';
+	return '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . ( ! empty( $l['logo'] ) ? '<img class="bns-lg" src="' . esc_url( $l['logo'] ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : '' ) . '<span class="bns-nm">' . esc_html( $l['nome'] ) . '</span><b>' . (int) $l['n'] . '</b></a></li>';
 }
 
 /** L'elenco (uguale su desktop e su mobile), con la ricerca. */

@@ -136,7 +136,7 @@ function bnc_odds_table_render( $a ) {
 		if ( '' !== $r['score'] && false !== strpos( $r['score'], '-' ) ) {
 			$score = explode( '-', $r['score'], 2 );
 		}
-		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
+		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
 		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
 		foreach ( $outs as $ok => $ol ) {
 			$best = 0.0;

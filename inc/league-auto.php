@@ -47,6 +47,20 @@ add_filter( 'request', function ( $vars ) {
 	return array( 'page_id' => $pid, 'bn_lega' => $slug );
 }, 5 );
 
+/**
+ * 0.9.90: nome di un campionato dal nome del fornitore: "Serie A Brasile" per i minori,
+ * senza paese per i principali o se il paese e' gia' nel nome ("Coppa Italia", non "Coppa Italia Italia").
+ */
+function bnc_lg_name( $name, $slug ) {
+	$label = bnc_odds_league_label( $name );
+	$pos   = strpos( (string) $name, ' - ' );
+	if ( false === $pos || in_array( $slug, bnc_odds_principal_slugs(), true ) || ! function_exists( 'bnc_nav_country' ) ) {
+		return $label;
+	}
+	$paese = bnc_nav_country( substr( $name, 0, $pos ) )[0];
+	return false !== stripos( $label, $paese ) ? $label : trim( $label . ' ' . $paese );
+}
+
 /** Nome del campionato automatico: "Serie A Brasile". */
 function bnc_lg_label() {
 	static $label = null;
@@ -56,9 +70,7 @@ function bnc_lg_label() {
 		$name  = $slug ? (string) $wpdb->get_var( $wpdb->prepare( 'SELECT league_name FROM ' . bnc_odds_table() . ' WHERE league_slug = %s ORDER BY start DESC LIMIT 1', $slug ) ) : ''; // phpcs:ignore WordPress.DB
 		$label = '';
 		if ( '' !== $name ) {
-			$pos   = strpos( $name, ' - ' );
-			$paese = false !== $pos && function_exists( 'bnc_nav_country' ) ? bnc_nav_country( substr( $name, 0, $pos ) )[0] : '';
-			$label = trim( bnc_odds_league_label( $name ) . ' ' . $paese );
+			$label = bnc_lg_name( $name, $slug );
 		}
 	}
 	return $label;
@@ -100,7 +112,11 @@ add_filter( 'wpseo_opengraph_url', function ( $u ) {
 	return get_query_var( 'bn_lega' ) ? apply_filters( 'wpseo_canonical', $u ) : $u;
 }, 99 );
 add_filter( 'wpseo_robots', function ( $r ) {
-	return get_query_var( 'bn_lega' ) ? 'noindex, follow' : $r;
+	if ( ! get_query_var( 'bn_lega' ) ) {
+		return $r;
+	}
+	// 0.9.90: i campionati principali senza pagina (es. Coppa Italia) si indicizzano.
+	return in_array( (string) get_query_var( 'bn_lega' ), bnc_odds_principal_slugs(), true ) ? 'index, follow' : 'noindex, follow';
 }, 100 );
 add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	if ( get_query_var( 'bn_lega' ) && $links ) {

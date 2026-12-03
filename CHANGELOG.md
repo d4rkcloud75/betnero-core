@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.90 (da installare)
+- Stemmi delle squadre nelle tabelle delle partite e in "Altre partite" (calcio, dai dati di API-Football); senza stemma, un cerchietto con le iniziali. Niente nel tennis.
+- Menu "Sport e campionati": logo della competizione accanto ai campionati principali di calcio.
+- Pagine campionato automatiche: niente paese ripetuto ("Coppa Italia", non "Coppa Italia Italia"); quelle dei campionati principali sono indicizzate.
+
 ## 0.9.89
 - Pagine Scommesse: tolto lo spazio vuoto sopra il primo blocco della colonna centrale.
 

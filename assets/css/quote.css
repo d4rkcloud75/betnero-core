@@ -559,3 +559,9 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 }
 /* 0.9.89: niente spazio sopra il primo blocco della colonna centrale (sezioni del tema con padding-top 64px) */
 .bns-bet .bnm-main > .wp-block-post-content > :first-child { margin-top: 0 !important; padding-top: 0 !important; }
+/* 0.9.90: stemmi nelle tabelle e loghi delle competizioni nel menu */
+.bn-crest { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 6px; flex: none; }
+.bn-ini { display: inline-grid; place-items: center; box-sizing: border-box; border-radius: 50%; background: #EAF2F9; color: #036AA9; font-size: 8px; font-weight: 800; line-height: 1; letter-spacing: 0; font-style: normal; }
+.bnm-om-m .bn-crest { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+.bns-sport li a .bns-nm { flex: 1 1 auto; min-width: 0; }
+.bns-sport li a .bns-lg { width: 18px; height: 18px; object-fit: contain; flex: none; }

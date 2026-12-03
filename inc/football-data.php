@@ -125,6 +125,43 @@ function bnc_fd_crest( $team ) {
 	return isset( $map[ $k ] ) ? $map[ $k ] : '';
 }
 
+/**
+ * 0.9.90: stemma per le tabelle (richiesta di Francesco): l'immagine se c'e', altrimenti un
+ * cerchietto con le iniziali. Solo calcio e basket (nel tennis i nomi sono giocatori).
+ */
+function bnc_team_badge( $team, $sport = '' ) {
+	if ( in_array( (string) $sport, array( 'tennis', 'volleyball' ), true ) ) {
+		return '';
+	}
+	$logo = in_array( (string) $sport, array( '', 'football', 'soccer' ), true ) ? bnc_fd_crest( $team ) : '';
+	if ( $logo ) {
+		return '<img class="bn-crest" src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">';
+	}
+	$w   = preg_split( '/[\s.\-]+/', trim( remove_accents( (string) $team ) ), -1, PREG_SPLIT_NO_EMPTY );
+	$ini = strtoupper( substr( isset( $w[0] ) ? $w[0] : '?', 0, 1 ) . ( isset( $w[1] ) ? substr( $w[1], 0, 1 ) : '' ) );
+	return '<span class="bn-crest bn-ini" aria-hidden="true">' . esc_html( $ini ) . '</span>';
+}
+
+/** 0.9.90: logo di una competizione di API-Football, salvato una volta come gli stemmi. */
+function bnc_fd_league_logo( $league_id ) {
+	$league_id = (int) $league_id;
+	if ( ! $league_id ) {
+		return '';
+	}
+	$up   = wp_upload_dir();
+	$file = trailingslashit( $up['basedir'] ) . 'betnero-stemmi/lega-' . $league_id . '.png';
+	$url  = trailingslashit( $up['baseurl'] ) . 'betnero-stemmi/lega-' . $league_id . '.png';
+	if ( file_exists( $file ) && filesize( $file ) > 0 ) {
+		return $url;
+	}
+	wp_mkdir_p( dirname( $file ) );
+	$res = wp_remote_get( 'https://media.api-sports.io/football/leagues/' . $league_id . '.png', array( 'timeout' => 10 ) );
+	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) || false === strpos( (string) wp_remote_retrieve_header( $res, 'content-type' ), 'image' ) ) {
+		return '';
+	}
+	return false !== file_put_contents( $file, wp_remote_retrieve_body( $res ) ) ? $url : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
+}
+
 /* ---------- Lettura programmata ---------- */
 
 function bnc_fd_schedule() {
