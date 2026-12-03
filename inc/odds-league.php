@@ -51,6 +51,8 @@ function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi
 	$lname = (string) $wpdb->get_var( $wpdb->prepare( "SELECT league_name FROM {$t} WHERE league_slug = %s ORDER BY start DESC LIMIT 1", $slug ) ); // phpcs:ignore WordPress.DB
 	$label = '' !== $lname ? bnc_odds_league_label( $lname ) : 'campionato';
 	$titolo = ! empty( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : 'Quote ' . $label;
+	$fdid   = function_exists( 'bnc_nav_fd_ids' ) && isset( bnc_nav_fd_ids()[ $slug ] ) ? bnc_nav_fd_ids()[ $slug ] : 0;
+	$lglogo = $fdid && function_exists( 'bnc_fd_league_logo' ) ? bnc_fd_league_logo( $fdid ) : ''; // 0.9.91
 	$words = preg_split( '/\s+/', $label );
 	$badge = strtoupper( substr( $words[0], 0, 1 ) . ( isset( $words[1] ) ? substr( $words[1], 0, 1 ) : substr( $words[0], 1, 1 ) ) );
 
@@ -75,7 +77,7 @@ function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi
 
 	wp_enqueue_script( 'betnero-partita' );
 	$tabs = array( 'partite' => array( 'Partite', $partite ), 'risultati' => array( 'Risultati', $risult ), 'classifica' => array( 'Classifica', $classif ) );
-	$h    = '<section class="bnqc" data-bnqc><div class="bnqc-head"><div class="bnqc-top"><span class="bnqc-badge" aria-hidden="true">' . esc_html( $badge ) . '</span><div class="bnqc-tt"><h2>' . esc_html( $titolo ) . '</h2><span>' . esc_html( implode( ' · ', $meta ) ) . '</span></div></div>';
+	$h    = '<section class="bnqc" data-bnqc><div class="bnqc-head"><div class="bnqc-top"><span class="bnqc-badge" aria-hidden="true">' . ( $lglogo ? '<img src="' . esc_url( $lglogo ) . '" alt="" width="36" height="36">' : esc_html( $badge ) ) . '</span><div class="bnqc-tt"><h2>' . esc_html( $titolo ) . '</h2><span>' . esc_html( implode( ' · ', $meta ) ) . '</span></div></div>';
 	$h   .= '<div class="bnqc-tabs" role="tablist">';
 	$first = true;
 	foreach ( $tabs as $k => $tb ) {

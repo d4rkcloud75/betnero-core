@@ -133,11 +133,16 @@ function bnc_team_badge( $team, $sport = '' ) {
 	if ( in_array( (string) $sport, array( 'tennis', 'volleyball' ), true ) ) {
 		return '';
 	}
-	$logo = in_array( (string) $sport, array( '', 'football', 'soccer' ), true ) ? bnc_fd_crest( $team ) : '';
+	$disp = function_exists( 'bnc_odds_team' ) ? bnc_odds_team( $team ) : (string) $team; // "Bologna FC 1909" -> "Bologna"
+	$logo = '';
+	if ( in_array( (string) $sport, array( '', 'football', 'soccer' ), true ) ) {
+		$logo = bnc_fd_crest( $disp );
+		$logo = $logo ? $logo : bnc_fd_crest( $team );
+	}
 	if ( $logo ) {
 		return '<img class="bn-crest" src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">';
 	}
-	$w   = preg_split( '/[\s.\-]+/', trim( remove_accents( (string) $team ) ), -1, PREG_SPLIT_NO_EMPTY );
+	$w   = preg_split( '/[\s.\-]+/', trim( remove_accents( $disp ) ), -1, PREG_SPLIT_NO_EMPTY );
 	$ini = strtoupper( substr( isset( $w[0] ) ? $w[0] : '?', 0, 1 ) . ( isset( $w[1] ) ? substr( $w[1], 0, 1 ) : '' ) );
 	return '<span class="bn-crest bn-ini" aria-hidden="true">' . esc_html( $ini ) . '</span>';
 }

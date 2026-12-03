@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.90 (da installare)
+## 0.9.91 (da installare)
+- Stemmi: la ricerca usa anche il nome pulito della squadra ("Bologna FC 1909" -> "Bologna"); iniziali dal nome pulito.
+- Testata delle pagine campionato: logo della competizione al posto delle iniziali (campionati principali di calcio).
+
+## 0.9.90 (solo staging)
 - Stemmi delle squadre nelle tabelle delle partite e in "Altre partite" (calcio, dai dati di API-Football); senza stemma, un cerchietto con le iniziali. Niente nel tennis.
 - Menu "Sport e campionati": logo della competizione accanto ai campionati principali di calcio.
 - Pagine campionato automatiche: niente paese ripetuto ("Coppa Italia", non "Coppa Italia Italia"); quelle dei campionati principali sono indicizzate.
