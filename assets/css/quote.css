@@ -471,7 +471,7 @@ body.bn-pagina-campionato .bn-ph { padding-top: 20px !important; padding-bottom:
 body.bn-pagina-campionato .bn-ph .bn-byline { margin-bottom: 0; }
 
 body.bn-pagina-campionato .bn-box:has(.bnqc-page) { padding: 0 !important; margin-top: 0 !important; background: none !important; }
-body.bn-pagina-campionato .bnqc-page { margin-top: 0; }
+body.bn-pagina-campionato .bnqc-page { margin-top: 24px; } /* 0.9.76: un po' di spazio sotto la fascia blu (richiesta di Francesco) */
 body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top: 0 !important; }
 /* 0.9.66: su mobile il pulsante "Quote" / "Quote e pronostico" resta visibile, a tutta larghezza sotto le quote (richiesta di Francesco) */
 @media (max-width: 640px) {

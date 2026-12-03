@@ -587,7 +587,9 @@ function bnc_pronostici_category( $post_id ) {
 		$term = get_term( (int) $ins['term_id'], 'category' );
 	}
 	if ( $term && ! is_wp_error( $term ) ) {
-		wp_set_object_terms( $post_id, array( (int) $term->term_id ), 'category', true );
+		// 0.9.76: solo "Pronostici". Prima si aggiungeva alla categoria predefinita (Blog), e i widget mostravano "Blog".
+		$keep = array_diff( wp_get_post_categories( $post_id ), array( (int) get_option( 'default_category' ), (int) $term->parent ) );
+		wp_set_object_terms( $post_id, array_values( array_unique( array_merge( array( (int) $term->term_id ), array_map( 'intval', $keep ) ) ) ), 'category', false );
 	}
 }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.76
+- Pronostici salvati da Operatori > Pronostici: solo la categoria "Pronostici", senza la predefinita "Blog" (i widget mostravano "Blog").
+- Pagine campionato: spazio tra la fascia blu e i blocchi delle quote.
+
 ## 0.9.75 (solo staging)
 - Anche la pallavolo: tornei in Operatori > Quote ("Pallavolo · ..."), indirizzi /scommesse-sportive/volley/..., "Tutta la pallavolo" nella Tabella partite.
 
