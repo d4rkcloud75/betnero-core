@@ -221,7 +221,7 @@ function bnc_render_podio( $a ) {
 	foreach ( array_values( $ops ) as $i => $op ) {
 		$big   = '';
 		$small = '';
-		if ( preg_match_all( '#<(p|h[1-6])[^>]*>(.*?)</\1>#is', $op['bonus'], $m, PREG_SET_ORDER ) ) {
+		if ( preg_match_all( '#<(p|h[1-6])[^>]*>(.*?)</\1>#is', wpautop( (string) $op['bonus'] ), $m, PREG_SET_ORDER ) ) { // 0.9.96: righe salvate senza <p>
 			foreach ( $m as $b ) {
 				$t = trim( wp_strip_all_tags( $b[2] ) );
 				if ( '' === $t ) {

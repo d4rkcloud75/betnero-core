@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.95 (da installare)
+## 0.9.96 (da installare)
+- Toplist e box: le righe piccole del Bonus (sopra e sotto il titolo) tornano visibili anche quando l'editor le ha salvate senza paragrafi.
+
+## 0.9.95 (solo staging)
 - Tabella di tutti gli sport: calendario a giorni (oggi, domani, ... fino a 6 giorni) con frecce, tutte le partite del giorno (fino a 300 per sport).
 - Tabelle per sport intero: partite raggruppate per torneo con intestazione "Paese / Torneo", logo del campionato o bandiera; principali prima.
 

@@ -52,7 +52,8 @@ function bnc_logo( $op, $eager = false ) {
  */
 function bnc_bonus_html( $html ) {
 	$out = '';
-	if ( preg_match_all( '#<(p|h[1-6])[^>]*>(.*?)</\1>#is', (string) $html, $m, PREG_SET_ORDER ) ) {
+	$html = wpautop( (string) $html ); // 0.9.96: l'editor del Bonus salva le righe senza <p>, solo il titolo restava (Francesco)
+	if ( preg_match_all( '#<(p|h[1-6])[^>]*>(.*?)</\1>#is', $html, $m, PREG_SET_ORDER ) ) {
 		foreach ( $m as $b ) {
 			$txt = trim( wp_strip_all_tags( $b[2] ) );
 			if ( '' === $txt ) {
