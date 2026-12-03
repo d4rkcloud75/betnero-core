@@ -143,7 +143,7 @@ function bnc_odds_table_render( $a ) {
 	// 0.9.95: tabelle per sport intero raggruppate per torneo (paese / torneo con logo), principali prima.
 	$group = in_array( $a['campionato'], array( 'calcio', 'tennis', 'basket', 'pallavolo' ), true );
 	if ( $group ) {
-		$prio  = array_flip( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), array( 'basketball-usa-nba', 'basketball-international-euroleague', 'basketball-italy-serie-a' ), bnc_odds_principal_slugs() ) );
+		$prio  = array_flip( array_unique( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), array( 'basketball-usa-nba', 'basketball-international-euroleague', 'basketball-italy-serie-a' ), bnc_odds_principal_slugs() ) ) );
 		$first = array();
 		foreach ( $rows as $r ) {
 			$k           = wp_date( 'Ymd', strtotime( $r['start'] . ' UTC' ) ) . '|' . $r['league_slug'];

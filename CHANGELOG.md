@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.96 (da installare)
+## 0.9.97 (da installare)
+- Tabelle per sport: ordine dei tornei corretto (Serie A di nuovo per prima).
+
+## 0.9.96 (solo staging)
 - Toplist e box: le righe piccole del Bonus (sopra e sotto il titolo) tornano visibili anche quando l'editor le ha salvate senza paragrafi.
 
 ## 0.9.95 (solo staging)
