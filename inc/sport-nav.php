@@ -368,10 +368,10 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 
 /** Toglie dal contenuto la fascia del titolo del tema (gruppo .bn-ph) e la restituisce, per metterla sopra le colonne. */
 function bnc_nav_cut_hero( &$html ) {
-	$start = strpos( $html, '<div class="wp-block-group bn-ph' );
-	if ( false === $start ) {
-		return '';
+	if ( ! preg_match( '#<div class="wp-block-group (?:bn-ph|bn-hh)\b#', $html, $mm, PREG_OFFSET_CAPTURE ) ) {
+		return ''; // bn-ph: pagine interne; bn-hh: Scommesse sportive
 	}
+	$start = $mm[0][1];
 	$depth = 0;
 	$pos   = $start;
 	while ( preg_match( '#<div\b|</div>#', $html, $m, PREG_OFFSET_CAPTURE, $pos ) ) {

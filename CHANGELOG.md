@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.84 (da installare)
+## 0.9.85 (da installare)
+- Pagine Scommesse: fascia del titolo sopra le colonne anche in Scommesse sportive; classifica dei bookmaker compatta nella colonna centrale.
+
+## 0.9.84 (solo staging)
 - Pagine Scommesse: la fascia blu del titolo resta sopra, a tutta larghezza; le tre colonne sotto, nella larghezza del sito.
 
 ## 0.9.83 (solo staging)

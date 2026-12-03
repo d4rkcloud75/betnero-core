@@ -553,3 +553,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bns-bet { max-width: 1240px; margin: 28px auto 0; padding: 0 20px; box-sizing: border-box; }
 .bns-bet .bnm-main > .wp-block-post-content { padding-left: 0; padding-right: 0; }
 .bns-bet .bnm-main > .wp-block-post-content > * { max-width: none; }
+@media (min-width: 1100px) {
+	.bns-bet .bnk-main { grid-template-columns: 44px 130px minmax(0, 1fr) 170px; gap: 16px; }
+	.bns-bet .bnk-main .bnk-score { display: none; }
+}
