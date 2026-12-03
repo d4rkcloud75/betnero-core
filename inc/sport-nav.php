@@ -138,12 +138,15 @@ function bnc_nav_data() {
 	}
 	$whole = array_flip( (array) $s['sports'] );
 	// phpcs:ignore WordPress.DB
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT sport, league_slug, MAX(league_name) AS league_name, SUM( status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ) AS n FROM {$t} GROUP BY sport, league_slug", gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT sport, league_slug, MAX(league_name) AS league_name, SUM( status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ) AS n FROM {$t} WHERE " . bnc_odds_visible_sql() . " GROUP BY sport, league_slug", gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
 	$labels = array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket', 'volleyball' => 'Pallavolo' );
 	$icons  = array( 'football' => '⚽', 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' );
 	$data   = array();
 	foreach ( (array) $rows as $r ) {
 		$sp = '' === $r['sport'] ? 'football' : $r['sport'];
+		if ( 'volleyball' === $sp ) {
+			continue; // pallavolo fuori dal menu per ora (Carmelo)
+		}
 		$is_p = ! empty( $princ[ $r['league_slug'] ] );
 		if ( ! $is_p && ( ! isset( $whole[ $sp ] ) || ! (int) $r['n'] ) ) {
 			continue; // solo i principali e, per gli sport seguiti per intero, i campionati con partite e quote

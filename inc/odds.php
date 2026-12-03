@@ -54,6 +54,41 @@ function bnc_odds_priority_sql() {
 	return $sl ? '( league_slug IN (' . implode( ',', $sl ) . ') ) DESC,' : '';
 }
 
+/**
+ * 0.9.81: paesi mostrati per gli sport seguiti per intero (richiesta di Carmelo). Gli altri
+ * campionati restano nella copia locale ma non prendono quote e non compaiono in menu e tabelle.
+ * Sport non in elenco (tennis): tutti. I campionati principali si vedono sempre.
+ */
+function bnc_odds_paesi() {
+	return (array) apply_filters( 'bnc_odds_paesi', array(
+		'football'   => array( 'Italy', 'England', 'Spain', 'France', 'Brazil' ),
+		'basketball' => array( 'USA', 'Italy', 'Spain', 'France', 'Germany', 'International' ),
+	) );
+}
+function bnc_odds_visible_sql() {
+	$or = array();
+	$sl = array();
+	foreach ( (array) bnc_odds_settings()['leagues'] as $v ) {
+		list( , $slug ) = bnc_odds_league_parts( $v );
+		$sl[]           = "'" . esc_sql( $slug ) . "'";
+	}
+	if ( $sl ) {
+		$or[] = 'league_slug IN (' . implode( ',', $sl ) . ')';
+	}
+	$restr = array();
+	foreach ( bnc_odds_paesi() as $sp => $paesi ) {
+		$cond    = 'football' === $sp ? "sport IN ('', 'football', 'soccer')" : "sport = '" . esc_sql( $sp ) . "'";
+		$restr[] = $cond;
+		foreach ( (array) $paesi as $c ) {
+			$or[] = '( ' . $cond . " AND league_name LIKE '" . esc_sql( $c ) . " - %' )";
+		}
+	}
+	if ( $restr ) {
+		$or[] = 'NOT ( ' . implode( ' OR ', $restr ) . ' )';
+	}
+	return $or ? '( ' . implode( ' OR ', $or ) . ' )' : '1=1';
+}
+
 /** 0.9.74: sport letti da odds-api.io. Nei campionati seguiti il calcio resta lo slug semplice, gli altri sono "sport__slug". */
 function bnc_odds_sports() {
 	return (array) apply_filters( 'bnc_odds_sports', array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket', 'volleyball' => 'Pallavolo' ) );
@@ -278,7 +313,7 @@ function bnc_odds_sync( $force = false ) {
 		$nowdt = gmdate( 'Y-m-d H:i:s', $now );
 		$hour  = gmdate( 'Y-m-d H:i:s', $now - HOUR_IN_SECONDS );
 		$ids   = $wpdb->get_col( $wpdb->prepare( // phpcs:ignore WordPress.DB
-			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s AND ( start <= %s OR odds_updated IS NULL OR odds_updated < %s ) ORDER BY " . bnc_odds_priority_sql() . ' start ASC LIMIT 1000', // phpcs:ignore WordPress.DB
+			"SELECT id FROM {$t} WHERE status = 'pending' AND start > %s AND ( start <= %s OR odds_updated IS NULL OR odds_updated < %s ) AND " . bnc_odds_visible_sql() . " ORDER BY " . bnc_odds_priority_sql() . ' start ASC LIMIT 1000', // phpcs:ignore WordPress.DB
 			$nowdt,
 			$soon,
 			$hour

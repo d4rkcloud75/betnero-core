@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.9.80 (da installare)
+## 0.9.81 (da installare)
+- Sport seguiti per intero: solo i paesi principali (calcio: Italia, Inghilterra, Spagna, Francia, Brasile; basket: USA, Italia, Spagna, Francia, Germania, internazionali). Gli altri campionati non prendono quote e non compaiono in menu e tabelle.
+- Menu laterale: non resta piu' fermo in alto, scorre con la pagina. Pallavolo fuori dal menu.
+- Memoria del menu azzerata a ogni nuova versione.
+
+## 0.9.80 (solo staging)
 - Pagine automatiche dei campionati senza pagina (es. /scommesse-sportive/calcio/brazil-serie-a.html), con noindex, follow: il menu porta li' invece che alla pagina Calcio.
 - Menu: nomi dei paesi in italiano con bandierina.
 
