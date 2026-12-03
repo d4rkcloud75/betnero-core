@@ -57,7 +57,8 @@ function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi
 	// Riga sotto il titolo: stagione (dalla classifica), bookmaker, ultimo aggiornamento.
 	$meta = array();
 	if ( false !== strpos( $lname, ' - ' ) ) {
-		$meta[] = strtok( $lname, ' ' ) === 'Italy' ? 'Italia' : trim( substr( $lname, 0, strpos( $lname, ' - ' ) ) );
+		$paese  = trim( substr( $lname, 0, strpos( $lname, ' - ' ) ) );
+		$meta[] = function_exists( 'bnc_nav_country' ) ? bnc_nav_country( $paese )[0] : $paese; // 0.9.82: nome italiano
 	}
 	$all = get_option( 'bnc_fd_standings', array() );
 	if ( $cl_id && isset( $all[ $cl_id ]['stagione'] ) ) {

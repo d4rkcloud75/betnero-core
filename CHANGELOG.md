@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.81 (da installare)
+## 0.9.82 (da installare)
+- Pagine campionato automatiche: titolo in H1; paese in italiano nella riga sotto il titolo.
+
+## 0.9.81 (solo staging)
 - Sport seguiti per intero: solo i paesi principali (calcio: Italia, Inghilterra, Spagna, Francia, Brasile; basket: USA, Italia, Spagna, Francia, Germania, internazionali). Gli altri campionati non prendono quote e non compaiono in menu e tabelle.
 - Menu laterale: non resta piu' fermo in alto, scorre con la pagina. Pallavolo fuori dal menu.
 - Memoria del menu azzerata a ogni nuova versione.

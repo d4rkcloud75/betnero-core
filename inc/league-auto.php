@@ -70,7 +70,8 @@ add_filter( 'render_block', function ( $html, $block ) {
 		return $html;
 	}
 	if ( 'betnero/pagina-partita' === $block['blockName'] ) {
-		return bnc_league_block( array( 'campionato' => get_query_var( 'bn_lega' ), 'classifica' => 0, 'titolo' => 'Quote ' . bnc_lg_label() ) );
+		$h = bnc_league_block( array( 'campionato' => get_query_var( 'bn_lega' ), 'classifica' => 0, 'titolo' => 'Quote ' . bnc_lg_label() ) );
+		return preg_replace( '#<div class="bnqc-tt"><h2>(.*?)</h2>#s', '<div class="bnqc-tt"><h1>$1</h1>', $h, 1 ); // la pagina non ha altri H1
 	}
 	return in_array( $block['blockName'], array( 'core/post-author', 'core/post-author-name', 'core/post-date', 'core/post-terms' ), true ) ? '' : $html;
 }, 10, 2 );
