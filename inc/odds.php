@@ -62,6 +62,7 @@ function bnc_odds_paesi() {
 	return (array) apply_filters( 'bnc_odds_paesi', array(
 		'football'   => array( 'Italy', 'England', 'Spain', 'France', 'Brazil' ),
 		'basketball' => array( 'USA', 'Italy', 'Spain', 'France', 'Germany', 'International' ),
+		'volleyball' => array( 'Italy', 'International', 'Poland', 'Turkey', 'Brazil', 'USA' ), // 0.9.105: pallavolo nel menu, paesi principali
 	) );
 }
 function bnc_odds_visible_sql() {

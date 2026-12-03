@@ -148,9 +148,6 @@ function bnc_nav_data() {
 	$data   = array();
 	foreach ( (array) $rows as $r ) {
 		$sp = '' === $r['sport'] ? 'football' : $r['sport'];
-		if ( 'volleyball' === $sp ) {
-			continue; // pallavolo fuori dal menu per ora (Carmelo)
-		}
 		$is_p = ! empty( $princ[ $r['league_slug'] ] );
 		if ( ! $is_p && ( ! isset( $whole[ $sp ] ) || ! (int) $r['n'] ) ) {
 			continue; // solo i principali e, per gli sport seguiti per intero, i campionati con partite e quote
