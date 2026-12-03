@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.82 (da installare)
+## 0.9.83 (da installare)
+- Pagine Scommesse (scommesse-sportive e le pagine sport sotto, senza blocco campionato o partita): menu "Sport e campionati" a sinistra e colonna laterale a destra.
+- Menu aperto per intero: tutti gli sport e i paesi (i gruppi con piu' di 15 tornei restano chiusi).
+
+## 0.9.82
 - Pagine campionato automatiche: titolo in H1; paese in italiano nella riga sotto il titolo.
 
 ## 0.9.81 (solo staging)

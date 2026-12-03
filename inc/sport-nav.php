@@ -237,7 +237,7 @@ function bnc_nav_tree( $cur_sport, $cur_league ) {
 	}
 	$h .= '<div class="bns-search"><input type="search" placeholder="Cerca un campionato" aria-label="Cerca un campionato" data-bns-search></div>';
 	foreach ( $data as $sp => $d ) {
-		$open = $sp === $cur_sport || ( '' === $cur_sport && 'football' === $sp );
+		$open = true; // 0.9.83: menu interi finche' i campionati sono pochi (Carmelo)
 		$h   .= '<details class="bns-sport"' . ( $open ? ' open' : '' ) . '><summary><span class="ic" aria-hidden="true">' . esc_html( $d['icon'] ) . '</span>';
 		$h   .= $d['url'] ? '<a href="' . esc_url( $d['url'] ) . '">' . esc_html( $d['label'] ) . '</a>' : '<span>' . esc_html( $d['label'] ) . '</span>';
 		$h   .= '<span class="ch" aria-hidden="true"></span></summary>';
@@ -251,7 +251,7 @@ function bnc_nav_tree( $cur_sport, $cur_league ) {
 		if ( $d['paesi'] ) {
 			$h .= '<p class="bns-grp">Per paese</p>';
 			foreach ( $d['paesi'] as $cn => $pz ) {
-				$popen = isset( $pz['leghe'][ $cur_league ] );
+				$popen = isset( $pz['leghe'][ $cur_league ] ) || count( $pz['leghe'] ) <= 15; // shortcut: gruppi lunghi (tornei di tennis) chiusi, da rivedere se i paesi crescono
 				$h    .= '<details class="bns-paese"' . ( $popen ? ' open' : '' ) . '><summary><span class="fl" aria-hidden="true">' . esc_html( $pz['flag'] ) . '</span>' . esc_html( $cn ) . '<em>' . (int) $pz['n'] . '</em><span class="ch" aria-hidden="true"></span></summary><ul>';
 				foreach ( $pz['leghe'] as $slug => $l ) {
 					$h .= bnc_nav_li( $slug, $l, $cur_league );
@@ -318,3 +318,49 @@ function bnc_nav_inject( $html, $cur_sport, $cur_league ) {
 add_action( 'update_option_bnc_odds', function () {
 	delete_transient( 'bnc_nav_data_' . BETNERO_CORE_VERSION );
 } );
+
+/*
+ * 0.9.83: pagine Scommesse (scommesse-sportive e le pagine sport sotto) con il menu a sinistra e la
+ * colonna laterale a destra, come le pagine campionato. Le pagine con il blocco Quote campionato o
+ * Pagina partita hanno gia' le colonne.
+ */
+function bnc_nav_bet_page() {
+	static $sp = null;
+	if ( null !== $sp ) {
+		return $sp;
+	}
+	$sp = false;
+	if ( ! is_page() || get_query_var( 'bn_partita' ) || get_query_var( 'bn_lega' ) ) {
+		return $sp;
+	}
+	$id  = get_queried_object_id();
+	$uri = get_page_uri( $id );
+	if ( BNC_EV_ROOT !== $uri && 0 !== strpos( $uri, BNC_EV_ROOT . '/' ) ) {
+		return $sp;
+	}
+	if ( has_block( 'betnero/quote-campionato', $id ) || has_block( 'betnero/pagina-partita', $id ) ) {
+		return $sp;
+	}
+	$map = array( 'calcio' => 'football', 'tennis' => 'tennis', 'basket' => 'basketball' );
+	$sl  = basename( $uri );
+	$sp  = isset( $map[ $sl ] ) ? $map[ $sl ] : '';
+	return $sp;
+}
+add_action( 'wp_enqueue_scripts', function () {
+	if ( false !== bnc_nav_bet_page() ) {
+		wp_enqueue_style( 'betnero-quote' );
+		wp_enqueue_style( 'betnero-tables' );
+	}
+}, 20 );
+add_filter( 'render_block_core/post-content', function ( $html ) {
+	static $done = false;
+	$sp = bnc_nav_bet_page();
+	if ( false === $sp || $done || ! function_exists( 'bnc_side_bonus_render' ) ) {
+		return $html;
+	}
+	$done = true;
+	$feat = bnc_featured_render( array( 'limite' => 3 ) );
+	$h    = '<div class="bnm-page bns-bet"><div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
+	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
+	return bnc_nav_inject( $h, $sp, '' );
+}, 40 );
