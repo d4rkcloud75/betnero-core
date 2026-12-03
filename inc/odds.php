@@ -42,6 +42,16 @@ function bnc_odds_key() {
 	return (string) get_option( 'bnc_odds_key', '' );
 }
 
+/** 0.9.74: sport letti da odds-api.io. Nei campionati seguiti il calcio resta lo slug semplice, gli altri sono "sport__slug". */
+function bnc_odds_sports() {
+	return (array) apply_filters( 'bnc_odds_sports', array( 'football' => 'Calcio', 'tennis' => 'Tennis', 'basketball' => 'Basket' ) );
+}
+function bnc_odds_league_parts( $v ) {
+	$v = (string) $v;
+	$i = strpos( $v, '__' );
+	return false === $i ? array( 'football', $v ) : array( substr( $v, 0, $i ), substr( $v, $i + 2 ) );
+}
+
 function bnc_odds_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'bnc_quote';
@@ -195,8 +205,9 @@ function bnc_odds_sync( $force = false ) {
 	$rep = array( 'partite' => 0, 'quote' => 0, 'richieste' => 0, 'errori' => array() );
 
 	foreach ( (array) $s['leagues'] as $slug ) {
+		list( $sport_api, $slug ) = bnc_odds_league_parts( $slug ); // 0.9.74: anche tennis e basket
 		$evs = bnc_odds_get( '/events', array(
-			'sport'  => 'football',
+			'sport'  => $sport_api,
 			'league' => $slug,
 			'status' => 'pending,live,settled,cancelled',
 			'from'   => gmdate( 'Y-m-d\TH:i:s\Z', $now - DAY_IN_SECONDS ),
@@ -1066,12 +1077,31 @@ function bnc_odds_page() {
 			}
 		}
 		if ( 'leagues_load' === $act ) {
-			$r = bnc_odds_get( '/leagues', array( 'sport' => 'football' ) );
-			if ( is_wp_error( $r ) ) {
-				$notice[] = array( 'error', 'Campionati non letti: ' . $r->get_error_message() );
-			} else {
-				update_option( 'bnc_odds_leagues', $r, false );
-				$notice[] = array( 'success', count( $r ) . ' campionati letti.' );
+			$all = array();
+			$err = array();
+			foreach ( bnc_odds_sports() as $sp => $sp_label ) {
+				$r = bnc_odds_get( '/leagues', array( 'sport' => $sp ) );
+				if ( is_wp_error( $r ) ) {
+					$err[] = $sp_label . ': ' . $r->get_error_message();
+					continue;
+				}
+				foreach ( (array) $r as $l ) {
+					if ( empty( $l['slug'] ) ) {
+						continue;
+					}
+					if ( 'football' !== $sp ) { // 0.9.74: lo sport davanti, nel valore e nel nome
+						$l['slug'] = $sp . '__' . $l['slug'];
+						$l['name'] = $sp_label . ' · ' . ( isset( $l['name'] ) ? $l['name'] : '' );
+					}
+					$all[] = $l;
+				}
+			}
+			if ( $all ) {
+				update_option( 'bnc_odds_leagues', $all, false );
+				$notice[] = array( 'success', count( $all ) . ' campionati letti.' );
+			}
+			if ( $err ) {
+				$notice[] = array( 'error', 'Campionati non letti: ' . implode( '; ', $err ) );
 			}
 		}
 		if ( 'save' === $act ) {
@@ -1081,7 +1111,9 @@ function bnc_odds_page() {
 				$map[ $b ] = isset( $in['map'][ md5( $b ) ] ) ? absint( $in['map'][ md5( $b ) ] ) : 0;
 			}
 			$s['map']     = $map;
-			$s['leagues'] = array_values( array_filter( array_map( 'sanitize_title', isset( $in['leagues'] ) ? (array) $in['leagues'] : array() ) ) );
+			$s['leagues'] = array_values( array_filter( array_map( function ( $v ) {
+				return preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $v ) ); // 0.9.74: "sport__slug" deve restare intero
+			}, isset( $in['leagues'] ) ? (array) $in['leagues'] : array() ) ) );
 			$s['days']    = max( 1, min( 14, absint( isset( $in['days'] ) ? $in['days'] : 7 ) ) );
 			$s['auto']    = empty( $in['auto'] ) ? '0' : '1';
 			update_option( 'bnc_odds', $s, false );

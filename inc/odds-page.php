@@ -446,9 +446,11 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 
 	if ( isset( $tables['ML']['lines'][''] ) ) {
 		$ml    = $tables['ML']['lines'][''];
-		$keys  = array( 'home' => '1 · ' . $home, 'draw' => 'X · Pareggio', 'away' => '2 · ' . $away );
+		// 0.9.74: sport senza pareggio (tennis, basket): solo 1 e 2.
+		$two   = empty( $ml['draw'] ) || ! array_filter( (array) $ml['draw'] );
+		$keys  = $two ? array( 'home' => '1 · ' . $home, 'away' => '2 · ' . $away ) : array( 'home' => '1 · ' . $home, 'draw' => 'X · Pareggio', 'away' => '2 · ' . $away );
 		$bests = array();
-		$h    .= '<div class="bnm-row2"><div class="bnm-best">';
+		$h    .= '<div class="bnm-row2"><div class="bnm-best' . ( $two ? ' is-2' : '' ) . '">';
 		foreach ( $keys as $k => $lab ) {
 			$v   = isset( $ml[ $k ] ) ? $ml[ $k ] : array();
 			$max = $v ? max( $v ) : 0;
@@ -459,7 +461,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 			$h  .= ( $op && ! $started && $op['go_url'] ) ? '<a href="' . esc_url( $op['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $op['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
 		}
 		$h .= '</div>';
-		if ( count( array_filter( $bests ) ) === 3 ) {
+		if ( count( array_filter( $bests ) ) === count( $keys ) ) {
 			$inv = array_map( function ( $x ) {
 				return 1 / $x;
 			}, $bests );
@@ -667,6 +669,9 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 	$known = bnc_match_markets();
 	$title = $known[ $name ][0];
 	$group = $known[ $name ][1];
+	if ( 'ML' === $name && empty( $tb['lines']['']['draw'] ) ) {
+		$title = 'Vincente 1-2'; // 0.9.74: tennis e basket, niente pareggio
+	}
 	$cols  = array_values( array_intersect( array_keys( $books ), array_keys( $tb['books'] ) ) );
 	$lines = $tb['lines'];
 	$main  = bnc_match_main_line( $lines, $name );

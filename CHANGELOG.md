@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.74 (solo staging)
+- Quote: oltre al calcio si leggono anche tennis e basket. In Operatori > Quote i loro tornei compaiono con lo sport davanti ("Tennis · ...", "Basket · ...").
+- Pagina partita senza pareggio: testata con 1 e 2, barra delle probabilità a due parti, mercato "Vincente 1-2".
+- Tabella partite: "Tutto il tennis" e "Tutto il basket".
+
 ## 0.9.73
 - La pagina contenitore "Quote partita" aperta da sola porta con un 301 alle scommesse sportive ed è fuori dalla sitemap.
 - Trasferimento: anche i campionati di API-Football (bnc_fd_leagues) si impostano via REST.

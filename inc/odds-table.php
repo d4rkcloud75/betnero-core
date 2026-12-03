@@ -76,6 +76,12 @@ function bnc_odds_table_rows( $a ) {
 	} elseif ( array( 'calcio' ) === $slugs ) {
 		$where = "sport IN ('', 'football', 'soccer')";
 		$args  = array();
+	} elseif ( array( 'tennis' ) === $slugs ) { // 0.9.74
+		$where = "sport = 'tennis'";
+		$args  = array();
+	} elseif ( array( 'basket' ) === $slugs ) {
+		$where = "sport = 'basketball'";
+		$args  = array();
 	} else {
 		$where = 'league_slug IN (' . implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) . ')';
 		$args  = $slugs;
