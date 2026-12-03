@@ -495,3 +495,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 
 /* 0.9.74: testata con due esiti (tennis, basket) */
 .bnm-best.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 0.9.77: altre partite senza X (tennis, basket, pallavolo) */
+.bnm-others-m.is-2 .bnm-om-row { grid-template-columns: minmax(0, 1fr) repeat(2, 64px) 136px; }
+@media (max-width: 640px) { .bnm-others-m.is-2 .bnm-om-row { grid-template-columns: minmax(0, 1fr) repeat(2, 52px); } }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.77 (solo staging)
+- Basket e pallavolo: "Under/Over punti" e filtro "Punti"; tennis: "Under/Over game" e "Game".
+- Altre partite della giornata: niente colonna X per tennis, basket e pallavolo.
+- Tennis: i nomi "Cognome, Nome" diventano "Nome Cognome".
+- Operatori > Quote: i tornei con parentesi nel nome si salvano correttamente.
+
 ## 0.9.76
 - Pronostici salvati da Operatori > Pronostici: solo la categoria "Pronostici", senza la predefinita "Blog" (i widget mostravano "Blog").
 - Pagine campionato: spazio tra la fascia blu e i blocchi delle quote.

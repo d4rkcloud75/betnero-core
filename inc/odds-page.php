@@ -43,11 +43,18 @@ function bnc_match_markets() {
 	);
 }
 
+/** 0.9.77: unita' dei punteggi per sport, per le etichette ("gol", "punti", "game"). */
+function bnc_match_unit() {
+	$sp = isset( $GLOBALS['bnc_cur_sport'] ) ? (string) $GLOBALS['bnc_cur_sport'] : '';
+	$u  = array( 'basketball' => 'punti', 'volleyball' => 'punti', 'tennis' => 'game' );
+	return isset( $u[ $sp ] ) ? $u[ $sp ] : 'gol';
+}
+
 function bnc_match_groups() {
 	return array(
 		'tutti'      => 'Tutti i mercati',
 		'principali' => 'Principali',
-		'gol'        => 'Gol',
+		'gol'        => ucfirst( bnc_match_unit() ), // 0.9.77: Punti, Game o Gol
 		'primotempo' => 'Primo tempo',
 		'handicap'   => 'Handicap',
 		'speciali'   => 'Speciali',
@@ -411,6 +418,7 @@ function bnc_match_block() {
 }
 
 function bnc_match_render( $ev, $per_articolo = false ) {
+	$GLOBALS['bnc_cur_sport'] = isset( $ev['sport'] ) ? (string) $ev['sport'] : ''; // 0.9.77
 	$books     = bnc_odds_shown_books();
 	$home      = bnc_odds_team( $ev['home'] );
 	$away      = bnc_odds_team( $ev['away'] );
@@ -596,13 +604,14 @@ function bnc_match_others( $ev ) {
 		return '';
 	}
 	$books = bnc_odds_shown_books();
-	$h     = '<section class="bnm-others-m"><div class="bnm-om-head"><strong>Altre partite della giornata</strong></div>';
+	$h     = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><strong>Altre partite della giornata</strong></div>';
 	foreach ( $rows as $r ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$stale     = 2 === bnc_odds_stale( $r );
 		$h        .= '<div class="bnm-om-row" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '">' . esc_html( bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
-		foreach ( array( '1', 'X', '2' ) as $o ) {
+		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
+		foreach ( $outs3 as $o ) {
 			$best = 0.0;
 			$bop  = null;
 			if ( ! $stale ) {
@@ -671,6 +680,9 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 	$group = $known[ $name ][1];
 	if ( 'ML' === $name && empty( $tb['lines']['']['draw'] ) ) {
 		$title = 'Vincente 1-2'; // 0.9.74: tennis e basket, niente pareggio
+	}
+	if ( 'gol' !== bnc_match_unit() ) {
+		$title = str_replace( 'gol', bnc_match_unit(), $title ); // 0.9.77: Under/Over punti / game
 	}
 	$cols  = array_values( array_intersect( array_keys( $books ), array_keys( $tb['books'] ) ) );
 	$lines = $tb['lines'];
@@ -824,7 +836,8 @@ function bnc_featured_render( $a ) {
 			continue;
 		}
 		$h .= '<div class="bnf-card"><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match">' . esc_html( bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] ) ) . '</strong><div class="bnf-odds">';
-		foreach ( array( '1', 'X', '2' ) as $o ) {
+		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
+		foreach ( $outs3 as $o ) {
 			$best = 0.0;
 			$bop  = null;
 			if ( 2 !== bnc_odds_stale( $ev ) ) {

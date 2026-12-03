@@ -404,6 +404,10 @@ function bnc_odds_team( $name ) {
 		$out = preg_replace( '/\s+(?:FC|CF|Calcio|BC|CFC|SC|1907|1913|1909|1919)$/u', '', $out );
 		$out = '' !== trim( $out ) ? $out : $orig;
 	}
+	// 0.9.77: tennis, "Angelini, Lorenzo" diventa "Lorenzo Angelini" (doppi: "A, B / C, D" restano com'erano)
+	if ( 1 === substr_count( $out, ',' ) && false === strpos( $out, '/' ) && preg_match( '/^([^,]+),\s*([^,]+)$/u', $out, $m ) ) {
+		$out = trim( $m[2] ) . ' ' . trim( $m[1] );
+	}
 	return (string) apply_filters( 'bnc_odds_team', $out, $orig );
 }
 
@@ -1112,7 +1116,7 @@ function bnc_odds_page() {
 			}
 			$s['map']     = $map;
 			$s['leagues'] = array_values( array_filter( array_map( function ( $v ) {
-				return preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $v ) ); // 0.9.74: "sport__slug" deve restare intero
+				return preg_replace( '/[^a-z0-9_()\'.-]/', '', strtolower( (string) $v ) ); // 0.9.74: "sport__slug" deve restare intero; 0.9.77: anche le parentesi dei nomi dei tornei
 			}, isset( $in['leagues'] ) ? (array) $in['leagues'] : array() ) ) );
 			$s['days']    = max( 1, min( 14, absint( isset( $in['days'] ) ? $in['days'] : 7 ) ) );
 			$s['auto']    = empty( $in['auto'] ) ? '0' : '1';
