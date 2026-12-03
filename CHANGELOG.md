@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.9.95 (da installare)
-- Tabella di tutti gli sport: calendario a giorni (oggi, domani, ... fino a 6 giorni) con frecce, tutte le partite del giorno (fino a 100 per sport).
+- Tabella di tutti gli sport: calendario a giorni (oggi, domani, ... fino a 6 giorni) con frecce, tutte le partite del giorno (fino a 300 per sport).
 - Tabelle per sport intero: partite raggruppate per torneo con intestazione "Paese / Torneo", logo del campionato o bandiera; principali prima.
 
 ## 0.9.94 (in produzione)

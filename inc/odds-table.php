@@ -97,11 +97,11 @@ function bnc_odds_table_rows( $a ) {
 			$where .= " AND status = 'pending'";
 			$from   = gmdate( 'Y-m-d H:i:s' );
 		}
-		if ( $a['giorno'] >= 0 ) { // 0.9.95: un solo giorno del calendario, tutte le partite (tetto 100 per sport)
+		if ( $a['giorno'] >= 0 ) { // 0.9.95: un solo giorno del calendario, tutte le partite (tetto 300 per sport)
 			$d0    = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '+' . $a['giorno'] . ' day' );
 			$from  = gmdate( 'Y-m-d H:i:s', max( time(), $d0->getTimestamp() ) );
 			$to    = gmdate( 'Y-m-d H:i:s', $d0->modify( '+1 day' )->getTimestamp() - 1 );
-			$limit = 100;
+			$limit = 300;
 		}
 	}
 	$args[] = $from;
@@ -143,7 +143,7 @@ function bnc_odds_table_render( $a ) {
 	// 0.9.95: tabelle per sport intero raggruppate per torneo (paese / torneo con logo), principali prima.
 	$group = in_array( $a['campionato'], array( 'calcio', 'tennis', 'basket', 'pallavolo' ), true );
 	if ( $group ) {
-		$prio  = array_flip( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array() );
+		$prio  = array_flip( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), array( 'basketball-usa-nba', 'basketball-international-euroleague', 'basketball-italy-serie-a' ), bnc_odds_principal_slugs() ) );
 		$first = array();
 		foreach ( $rows as $r ) {
 			$k           = wp_date( 'Ymd', strtotime( $r['start'] . ' UTC' ) ) . '|' . $r['league_slug'];
@@ -179,7 +179,7 @@ function bnc_odds_table_render( $a ) {
 				$txt                  = $paese . ' / ' . bnc_odds_league_label( $name );
 			} else {
 				$flag = '';
-				$txt  = $name;
+				$txt  = 0 === strpos( $name, 'Tennis - ' ) ? substr( $name, 9 ) : $name;
 			}
 			$logo = isset( $fdid[ $lg ] ) && function_exists( 'bnc_fd_league_logo' ) ? bnc_fd_league_logo( $fdid[ $lg ] ) : '';
 			$h   .= '<p class="bnq-lgh">' . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span></p>';
