@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.91 (da installare)
+## 0.9.92 (da installare)
+- Menu: all'apertura solo lo sport della pagina (calcio dove non c'e' uno sport) e solo il paese del campionato della pagina; gli altri chiusi.
+- Menu: icona dello sport (pallone, palla da basket, pallina) accanto ai campionati senza logo.
+
+## 0.9.91 (solo staging)
 - Stemmi: la ricerca usa anche il nome pulito della squadra ("Bologna FC 1909" -> "Bologna"); iniziali dal nome pulito.
 - Testata delle pagine campionato: logo della competizione al posto delle iniziali (campionati principali di calcio).
 

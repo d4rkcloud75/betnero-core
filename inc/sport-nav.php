@@ -223,9 +223,9 @@ function bnc_nav_data() {
 }
 
 /** Una voce di campionato. */
-function bnc_nav_li( $slug, $l, $cur_league ) {
+function bnc_nav_li( $slug, $l, $cur_league, $icon = '' ) {
 	$on = $slug === $cur_league;
-	return '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . ( ! empty( $l['logo'] ) ? '<img class="bns-lg" src="' . esc_url( $l['logo'] ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : '' ) . '<span class="bns-nm">' . esc_html( $l['nome'] ) . '</span><b>' . (int) $l['n'] . '</b></a></li>';
+	return '<li><a href="' . esc_url( $l['url'] ) . '" class="' . ( $on ? 'on' : '' ) . ( 0 === $l['n'] ? ' zero' : '' ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . ( ! empty( $l['logo'] ) ? '<img class="bns-lg" src="' . esc_url( $l['logo'] ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $icon ? '<span class="bns-lg bns-ic" aria-hidden="true">' . esc_html( $icon ) . '</span>' : '' ) ) . '<span class="bns-nm">' . esc_html( $l['nome'] ) . '</span><b>' . (int) $l['n'] . '</b></a></li>';
 }
 
 /** L'elenco (uguale su desktop e su mobile), con la ricerca. */
@@ -242,24 +242,24 @@ function bnc_nav_tree( $cur_sport, $cur_league ) {
 	}
 	$h .= '<div class="bns-search"><input type="search" placeholder="Cerca un campionato" aria-label="Cerca un campionato" data-bns-search></div>';
 	foreach ( $data as $sp => $d ) {
-		$open = true; // 0.9.83: menu interi finche' i campionati sono pochi (Carmelo)
+		$open = $sp === $cur_sport || ( '' === $cur_sport && 'football' === $sp ); // 0.9.92: aperto solo lo sport della pagina
 		$h   .= '<details class="bns-sport"' . ( $open ? ' open' : '' ) . '><summary><span class="ic" aria-hidden="true">' . esc_html( $d['icon'] ) . '</span>';
 		$h   .= $d['url'] ? '<a href="' . esc_url( $d['url'] ) . '">' . esc_html( $d['label'] ) . '</a>' : '<span>' . esc_html( $d['label'] ) . '</span>';
 		$h   .= '<span class="ch" aria-hidden="true"></span></summary>';
 		if ( $d['princ'] ) {
 			$h .= ( $d['paesi'] ? '<p class="bns-grp">Principali</p>' : '' ) . '<ul>';
 			foreach ( $d['princ'] as $slug => $l ) {
-				$h .= bnc_nav_li( $slug, $l, $cur_league );
+				$h .= bnc_nav_li( $slug, $l, $cur_league, $d['icon'] );
 			}
 			$h .= '</ul>';
 		}
 		if ( $d['paesi'] ) {
 			$h .= '<p class="bns-grp">Per paese</p>';
 			foreach ( $d['paesi'] as $cn => $pz ) {
-				$popen = isset( $pz['leghe'][ $cur_league ] ) || count( $pz['leghe'] ) <= 15; // shortcut: gruppi lunghi (tornei di tennis) chiusi, da rivedere se i paesi crescono
+				$popen = isset( $pz['leghe'][ $cur_league ] ); // 0.9.92: aperto solo il paese del campionato della pagina
 				$h    .= '<details class="bns-paese"' . ( $popen ? ' open' : '' ) . '><summary><span class="fl" aria-hidden="true">' . esc_html( $pz['flag'] ) . '</span>' . esc_html( $cn ) . '<em>' . (int) $pz['n'] . '</em><span class="ch" aria-hidden="true"></span></summary><ul>';
 				foreach ( $pz['leghe'] as $slug => $l ) {
-					$h .= bnc_nav_li( $slug, $l, $cur_league );
+					$h .= bnc_nav_li( $slug, $l, $cur_league, $d['icon'] );
 				}
 				$h .= '</ul></details>';
 			}

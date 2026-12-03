@@ -566,3 +566,4 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bns-sport li a .bns-nm { flex: 1 1 auto; min-width: 0; }
 .bns-sport li a .bns-lg { width: 18px; height: 18px; object-fit: contain; flex: none; }
 .bnqc-badge img { width: 36px; height: 36px; object-fit: contain; display: block; }
+.bns-sport li a .bns-ic { display: inline-grid; place-items: center; font-size: 13px; line-height: 1; }
