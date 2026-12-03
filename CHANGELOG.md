@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.94 (da installare)
+## 0.9.95 (da installare)
+- Tabella di tutti gli sport: calendario a giorni (oggi, domani, ... fino a 6 giorni) con frecce, tutte le partite del giorno (fino a 100 per sport).
+- Tabelle per sport intero: partite raggruppate per torneo con intestazione "Paese / Torneo", logo del campionato o bandiera; principali prima.
+
+## 0.9.94 (in produzione)
 - Tabelle "Le prossime partite" per sport intero (tutti, calcio, tennis, basket, pallavolo): solo partite in programma, niente partite gia' iniziate.
 - Tabella di tutti gli sport: una fascia per sport (Calcio, Tennis, Basket, Pallavolo), come Oddspedia; il numero massimo di partite vale per ogni sport.
 - Tabella quote con "Numero massimo di partite" a 0: tutte le partite del periodo (fino a 300), non piu' 60.

@@ -571,3 +571,12 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnq-sports-t { font-weight: 800; font-size: 19px; margin: 0 0 10px; }
 .bnq-sports > .bnq-tab + .bnq-tab { margin-top: 18px; }
 .bnq-sports > .bnq-tab > .bnq-title { background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; }
+/* 0.9.95: calendario e intestazioni per torneo */
+.bnq-dnav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 0 0 12px; font-size: 14px; }
+.bnq-dnav span { min-width: 110px; text-align: center; }
+.bnq-dnav button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #d0d5dd; background: #fff; font-size: 20px; line-height: 1; cursor: pointer; color: #111; }
+.bnq-dnav button:disabled { opacity: .35; cursor: default; }
+.bnq-lgh { display: flex; align-items: center; gap: 8px; margin: 10px -12px 0; padding: 7px 12px; background: #f2f4f7; font-size: 13px; font-weight: 700; color: #1d2939; }
+.bnq-lgh:first-child { margin-top: -4px; border-radius: 10px 10px 0 0; }
+.bnq-lgh img { width: 18px; height: 18px; object-fit: contain; }
+.bnq-lgh + .bnq-mt { border-top: 0; }

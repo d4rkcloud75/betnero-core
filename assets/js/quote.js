@@ -21,8 +21,24 @@
 			if ( j && j.html ) {
 				box.innerHTML = j.html;
 			}
-		} ).catch( function () {} );
+			box.style.opacity = '';
+		} ).catch( function () {
+			box.style.opacity = '';
+		} );
 	}
+	// 0.9.95: calendario della tabella di tutti gli sport (giorno prima / dopo)
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest ? e.target.closest( '.bnq-dnav button[data-g]' ) : null;
+		var box = b ? b.closest( '.bnq-live[data-tab]' ) : null;
+		if ( ! box || b.disabled ) {
+			return;
+		}
+		var a = JSON.parse( box.getAttribute( 'data-tab' ) );
+		a.giorno = parseInt( b.getAttribute( 'data-g' ), 10 );
+		box.setAttribute( 'data-tab', JSON.stringify( a ) );
+		box.style.opacity = '.5';
+		load( box );
+	} );
 	function start() {
 		document.querySelectorAll( '.bnq-live[data-post], .bnq-live[data-tab], .bnq-live[data-qm], .bnq-live[data-top]' ).forEach( load );
 	}

@@ -48,6 +48,7 @@ function bnc_odds_table_attrs( $a ) {
 		'partite'    => array_slice( array_values( array_filter( array_map( 'absint', isset( $a['partite'] ) ? (array) $a['partite'] : array() ) ) ), 0, 40 ),
 		'risultati'  => ! isset( $a['risultati'] ) || (bool) $a['risultati'],
 		'titolo'     => isset( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : '',
+		'giorno'     => isset( $a['giorno'] ) ? max( -1, min( 13, (int) $a['giorno'] ) ) : -1, // 0.9.95: giorno del calendario (0 = oggi), -1 = periodo "giorni"
 	);
 }
 
@@ -96,6 +97,12 @@ function bnc_odds_table_rows( $a ) {
 			$where .= " AND status = 'pending'";
 			$from   = gmdate( 'Y-m-d H:i:s' );
 		}
+		if ( $a['giorno'] >= 0 ) { // 0.9.95: un solo giorno del calendario, tutte le partite (tetto 100 per sport)
+			$d0    = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '+' . $a['giorno'] . ' day' );
+			$from  = gmdate( 'Y-m-d H:i:s', max( time(), $d0->getTimestamp() ) );
+			$to    = gmdate( 'Y-m-d H:i:s', $d0->modify( '+1 day' )->getTimestamp() - 1 );
+			$limit = 100;
+		}
 	}
 	$args[] = $from;
 	$args[] = $to;
@@ -107,11 +114,20 @@ function bnc_odds_table_render( $a ) {
 	$a    = bnc_odds_table_attrs( $a );
 	// 0.9.94: "tutti" = una fascia per sport, calcio per primo (come Oddspedia, richiesta di Andrea); il limite vale per ogni sport.
 	if ( 'tutti' === $a['campionato'] && 'auto' === $a['modo'] ) {
-		$out = '';
+		$a['giorno'] = max( 0, $a['giorno'] ); // 0.9.95: calendario a giorni, si parte da oggi
+		$out         = '';
 		foreach ( array( 'calcio' => '⚽ Calcio', 'tennis' => '🎾 Tennis', 'basket' => '🏀 Basket', 'pallavolo' => '🏐 Pallavolo' ) as $sp => $label ) {
 			$out .= bnc_odds_table_render( array_merge( $a, array( 'campionato' => $sp, 'titolo' => $label ) ) );
 		}
-		return '' === $out ? '' : '<div class="bnq-sports">' . ( '' !== $a['titolo'] ? '<p class="bnq-sports-t">' . esc_html( $a['titolo'] ) . '</p>' : '' ) . $out . '</div>';
+		$d0  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '+' . $a['giorno'] . ' day' );
+		$lab = 0 === $a['giorno'] ? 'Oggi' : ( 1 === $a['giorno'] ? 'Domani' : ucfirst( wp_date( 'l', $d0->getTimestamp() ) ) );
+		$nav = '<div class="bnq-dnav"><button type="button" data-g="' . ( $a['giorno'] - 1 ) . '"' . disabled( 0 === $a['giorno'], true, false ) . ' aria-label="Giorno prima">&lsaquo;</button>'
+			. '<span><strong>' . esc_html( $lab ) . '</strong> ' . esc_html( wp_date( 'j M', $d0->getTimestamp() ) ) . '</span>'
+			. '<button type="button" data-g="' . ( $a['giorno'] + 1 ) . '"' . disabled( 6 <= $a['giorno'], true, false ) . ' aria-label="Giorno dopo">&rsaquo;</button></div>';
+		if ( '' === $out ) {
+			$out = '<p class="bnq-empty">Nessuna partita in programma in questo giorno.</p>';
+		}
+		return '<div class="bnq-sports">' . ( '' !== $a['titolo'] ? '<p class="bnq-sports-t">' . esc_html( $a['titolo'] ) . '</p>' : '' ) . $nav . $out . '</div>';
 	}
 	$rows = bnc_odds_table_rows( $a );
 	if ( ! $rows ) {
@@ -124,14 +140,49 @@ function bnc_odds_table_render( $a ) {
 	$h      = '<div class="bnq bnq-tab"><p class="bnq-title">' . esc_html( $titolo ) . '</p>';
 	$day    = '';
 	$latest = 0;
+	// 0.9.95: tabelle per sport intero raggruppate per torneo (paese / torneo con logo), principali prima.
+	$group = in_array( $a['campionato'], array( 'calcio', 'tennis', 'basket', 'pallavolo' ), true );
+	if ( $group ) {
+		$prio  = array_flip( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array() );
+		$first = array();
+		foreach ( $rows as $r ) {
+			$k           = wp_date( 'Ymd', strtotime( $r['start'] . ' UTC' ) ) . '|' . $r['league_slug'];
+			$first[ $k ] = isset( $first[ $k ] ) ? $first[ $k ] : $r['start'];
+		}
+		usort( $rows, function ( $x, $y ) use ( $prio, $first ) {
+			$kx = wp_date( 'Ymd', strtotime( $x['start'] . ' UTC' ) ) . '|' . $x['league_slug'];
+			$ky = wp_date( 'Ymd', strtotime( $y['start'] . ' UTC' ) ) . '|' . $y['league_slug'];
+			$px = isset( $prio[ $x['league_slug'] ] ) ? $prio[ $x['league_slug'] ] : 99;
+			$py = isset( $prio[ $y['league_slug'] ] ) ? $prio[ $y['league_slug'] ] : 99;
+			return array( substr( $kx, 0, 8 ), $px, $first[ $kx ], $kx, $x['start'] ) <=> array( substr( $ky, 0, 8 ), $py, $first[ $ky ], $ky, $y['start'] );
+		} );
+		$multi = false;
+	}
+	$lg   = '';
+	$fdid = function_exists( 'bnc_nav_fd_ids' ) ? bnc_nav_fd_ids() : array();
 	foreach ( $rows as $r ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$ts        = strtotime( $r['start'] . ' UTC' );
 		$d         = wp_date( 'l j F', $ts );
 		if ( $d !== $day ) {
-			$h  .= ( '' !== $day ? '</div>' : '' ) . '<div class="bnq-day"><p class="bnq-day-t">' . esc_html( ucfirst( $d ) ) . '</p>';
+			$h  .= ( '' !== $day ? '</div>' : '' ) . '<div class="bnq-day">' . ( $group && $a['giorno'] >= 0 ? '' : '<p class="bnq-day-t">' . esc_html( ucfirst( $d ) ) . '</p>' );
 			$day = $d;
+			$lg  = '';
+		}
+		if ( $group && $r['league_slug'] !== $lg ) {
+			$lg   = $r['league_slug'];
+			$name = (string) $r['league_name'];
+			$pos  = strpos( $name, ' - ' );
+			if ( 'tennis' !== $r['sport'] && false !== $pos && function_exists( 'bnc_nav_country' ) ) {
+				list( $paese, $flag ) = bnc_nav_country( substr( $name, 0, $pos ) );
+				$txt                  = $paese . ' / ' . bnc_odds_league_label( $name );
+			} else {
+				$flag = '';
+				$txt  = $name;
+			}
+			$logo = isset( $fdid[ $lg ] ) && function_exists( 'bnc_fd_league_logo' ) ? bnc_fd_league_logo( $fdid[ $lg ] ) : '';
+			$h   .= '<p class="bnq-lgh">' . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span></p>';
 		}
 		$started = 'pending' !== $r['status'] || $ts <= time();
 		$stale   = 2 === bnc_odds_stale( array( 'start' => $r['start'], 'status' => $r['status'], 'odds_updated' => $r['odds_updated'] ) );
