@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.102
+- Stemmi: con due candidati vince chi comincia con la stessa parola ("Sampdoria Genoa" -> Sampdoria, "Espanyol Barcelona" -> Espanyol).
+
 ## 0.9.101
 - Stemmi: confronto dei nomi piu' tollerante tra quote e API-Football ("Deportivo Alaves" / "Alaves", "Sheffield United" / "Sheffield Utd", "Bayern Munich" / "Bayern München").
 

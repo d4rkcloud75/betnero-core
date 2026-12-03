@@ -144,15 +144,22 @@ function bnc_fd_crest( $team ) {
 		return $map[ $k ];
 	}
 	// Un nome contenuto nell'altro ("alaves" in "deportivo alaves"), solo se il candidato e' uno solo.
-	$hit = array();
+	$hit   = array();
+	$first = array(); // a parita', vince chi comincia con la stessa parola ("Sampdoria Genoa" -> Sampdoria, non Genoa)
 	foreach ( $map as $mk => $logo ) {
 		$m     = explode( ' ', $mk );
 		$small = count( $m ) < count( $q ) ? $m : $q;
 		if ( strlen( implode( '', $small ) ) >= 4 && ( ! array_diff( $q, $m ) || ! array_diff( $m, $q ) ) ) {
 			$hit[ $logo ] = true;
+			if ( $m[0] === $q[0] ) {
+				$first[ $logo ] = true;
+			}
 		}
 	}
-	return 1 === count( $hit ) ? (string) key( $hit ) : '';
+	if ( 1 === count( $hit ) ) {
+		return (string) key( $hit );
+	}
+	return 1 === count( $first ) ? (string) key( $first ) : '';
 }
 
 /**
