@@ -124,7 +124,7 @@ function bnc_nav_country( $name ) {
 
 /** Sport, campionati principali e campionati per paese, con le partite che hanno quote. Cache di 10 minuti. */
 function bnc_nav_data() {
-	$data = get_transient( 'bnc_nav_data' );
+	$data = get_transient( 'bnc_nav_data_' . BETNERO_CORE_VERSION );
 	if ( is_array( $data ) ) {
 		return $data;
 	}
@@ -210,7 +210,7 @@ function bnc_nav_data() {
 		}
 	}
 	$data = $sorted + $data;
-	set_transient( 'bnc_nav_data', $data, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'bnc_nav_data_' . BETNERO_CORE_VERSION, $data, 10 * MINUTE_IN_SECONDS );
 	return $data;
 }
 
@@ -313,5 +313,5 @@ function bnc_nav_inject( $html, $cur_sport, $cur_league ) {
 
 /* Cache svuotata quando cambiano i campionati seguiti. */
 add_action( 'update_option_bnc_odds', function () {
-	delete_transient( 'bnc_nav_data' );
+	delete_transient( 'bnc_nav_data_' . BETNERO_CORE_VERSION );
 } );
