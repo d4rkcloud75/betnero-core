@@ -32,7 +32,7 @@ function bnc_transfer_key_ok( $key ) {
 }
 
 function bnc_transfer_options() {
-	return array( 'bnc_toplist', 'bnc_bar_auto_v1', 'bnc_pr_sfondo' ); // 0.9.72: sfondo delle immagini dei pronostici, per il go-live
+	return array( 'bnc_toplist', 'bnc_bar_auto_v1', 'bnc_pr_sfondo', 'bnc_fd_leagues' ); // 0.9.73: campionati di API-Football // 0.9.72: sfondo delle immagini dei pronostici, per il go-live
 }
 
 add_action( 'rest_api_init', function () {

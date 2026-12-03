@@ -216,6 +216,28 @@ add_filter( 'redirect_canonical', function ( $url ) {
 	return get_query_var( 'bn_partita' ) ? false : $url;
 } );
 
+/* 0.9.73: la pagina contenitore "Quote partita" aperta da sola (senza partita) non ha contenuto:
+   va alle scommesse sportive, e resta fuori dalla sitemap. */
+function bnc_match_page_id() {
+	$ids = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'name' => BNC_MATCH_SLUG, 'numberposts' => 1, 'fields' => 'ids' ) );
+	return $ids ? (int) $ids[0] : 0;
+}
+add_action( 'template_redirect', function () {
+	if ( get_query_var( 'bn_partita' ) || ! is_page() || get_queried_object_id() !== bnc_match_page_id() ) {
+		return;
+	}
+	$dest = get_page_by_path( 'scommesse-sportive' );
+	wp_safe_redirect( $dest ? get_permalink( $dest ) : home_url( '/' ), 301 );
+	exit;
+}, 5 );
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', function ( $ids ) {
+	$id = bnc_match_page_id();
+	if ( $id ) {
+		$ids[] = $id;
+	}
+	return $ids;
+} );
+
 /** Partita della richiesta corrente (pagina partita). */
 function bnc_match_current() {
 	static $ev = false;

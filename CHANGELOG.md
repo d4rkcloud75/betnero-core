@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.73
+- La pagina contenitore "Quote partita" aperta da sola porta con un 301 alle scommesse sportive ed è fuori dalla sitemap.
+- Trasferimento: anche i campionati di API-Football (bnc_fd_leagues) si impostano via REST.
+
 ## 0.9.72
 - Trasferimento: anche lo sfondo delle immagini dei pronostici (bnc_pr_sfondo) si può impostare via REST, per il go-live.
 
