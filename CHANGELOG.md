@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.89
+- Pagine Scommesse: tolto lo spazio vuoto sopra il primo blocco della colonna centrale.
+
 ## 0.9.88
 - Scommesse sportive: la fascia del titolo si riconosce anche con le classi in ordine diverso (in produzione era rimasta dentro la colonna centrale).
 
