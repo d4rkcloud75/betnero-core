@@ -154,3 +154,9 @@
 	.bnk-filters > * { flex: none; scroll-snap-align: start; }
 	.bnk-filters .bnk-chip, .bnk-filters .bnk-sel select { white-space: nowrap; }
 }
+
+/* 0.9.78: classifica su mobile, bonus e badge centrati (richiesta di Francesco) */
+@media (max-width: 760px) {
+	.bnk-main .bnk-bonus { text-align: center; }
+	.bnk-main .bnk-badges { justify-content: center; }
+}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.78 (da installare)
+- Menu "Sport e campionati" nelle pagine campionato e nelle pagine partita: colonna a sinistra da 1100 px in su, riga "Cambia" sopra le quote sotto i 1100 px. Solo gli sport con tornei seguiti, con il numero di partite in programma.
+- Classifica a schede su mobile: bonus e badge centrati.
+
 ## 0.9.77 (solo staging)
 - Basket e pallavolo: "Under/Over punti" e filtro "Punti"; tennis: "Under/Over game" e "Game".
 - Altre partite della giornata: niente colonna X per tennis, basket e pallavolo.

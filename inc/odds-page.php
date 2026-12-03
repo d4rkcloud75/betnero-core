@@ -414,7 +414,8 @@ function bnc_match_block() {
 	$main = '' !== $feat ? preg_replace( '#<section class="bnb-slider" id="confronto"#', '<div class="bnm-only-mobile">' . $feat . '</div>$0', $main, 1 ) : $main;
 	$h   .= '<div class="bnm-cols"><div class="bnm-main">' . $main . '</div>';
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale"><div class="bnm-only-desktop">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . '</div>' . bnc_latest_tips_render( array() ) . '</aside></div></div>';
-	return $h;
+	// 0.9.78: menu "Sport e campionati"
+	return function_exists( 'bnc_nav_inject' ) ? bnc_nav_inject( $h, '' === (string) $ev['sport'] ? 'football' : (string) $ev['sport'], (string) $ev['league_slug'] ) : $h;
 }
 
 function bnc_match_render( $ev, $per_articolo = false ) {

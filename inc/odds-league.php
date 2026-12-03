@@ -129,6 +129,11 @@ function bnc_league_page( $head, $slug, $label, $giorni, $testo = '' ) {
 	$h .= $ops ? '<div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '';
 	$h .= '<div class="bnm-cols"><div class="bnm-main bnqc-main">' . $main . '</div>';
 	$h .= '<aside class="bnm-aside" aria-label="Colonna laterale"><div class="bnm-only-desktop">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . '</div>' . bnc_latest_tips_render( array() ) . '</aside></div></div>';
+	if ( function_exists( 'bnc_nav_inject' ) ) { // 0.9.78: menu "Sport e campionati"
+		global $wpdb;
+		$sp = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT sport FROM ' . bnc_odds_table() . ' WHERE league_slug = %s LIMIT 1', $slug ) ); // phpcs:ignore WordPress.DB
+		$h  = bnc_nav_inject( $h, '' === $sp ? 'football' : $sp, $slug );
+	}
 	return $h;
 }
 
