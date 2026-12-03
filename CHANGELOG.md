@@ -2,6 +2,10 @@
 
 ## 0.9.104
 - Partite in evidenza: solo partite con quote; nella pagina partita prima lo stesso campionato e lo stesso sport, poi i pronostici, poi i campionati principali. In ogni scheda lo sport e il torneo.
+- Altre partite della giornata: solo partite con quote; sotto il titolo lo sport e il torneo.
+- Pagina partita: filtri dei mercati solo se i mercati sono almeno due.
+- Titoli "Tutti i bonus a confronto", "Partite in evidenza", "Altre partite della giornata" come H2.
+- Menu "Sport e campionati": un solo albero nell'HTML (su mobile si copia al primo "Cambia"); nelle pagine di campionato e partita gli altri sport sono solo il link alla loro pagina.
 
 ## 0.9.103
 - Menu partite dei pronostici: i campionati principali ci sono sempre tutti (la Champions della prossima settimana restava fuori dal taglio delle partite piu' vicine).

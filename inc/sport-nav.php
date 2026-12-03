@@ -245,6 +245,11 @@ function bnc_nav_tree( $cur_sport, $cur_league ) {
 		$open = $sp === $cur_sport || ( '' === $cur_sport && 'football' === $sp ); // 0.9.92: aperto solo lo sport della pagina
 		$h   .= '<details class="bns-sport"' . ( $open ? ' open' : '' ) . '><summary><span class="ic" aria-hidden="true">' . esc_html( $d['icon'] ) . '</span>';
 		$h   .= $d['url'] ? '<a href="' . esc_url( $d['url'] ) . '">' . esc_html( $d['label'] ) . '</a>' : '<span>' . esc_html( $d['label'] ) . '</span>';
+		// 0.9.104 (Andrea, siloing): nelle pagine di campionato e partita gli altri sport sono solo il link alla loro pagina.
+		if ( '' !== $cur_league && $sp !== $cur_sport ) {
+			$h .= '</summary></details>';
+			continue;
+		}
 		$h   .= '<span class="ch" aria-hidden="true"></span></summary>';
 		if ( $d['princ'] ) {
 			$h .= ( $d['paesi'] ? '<p class="bns-grp">Principali</p>' : '' ) . '<ul>';
@@ -282,8 +287,7 @@ function bnc_nav_column( $cur_sport, $cur_league ) {
 
 /** Riga mobile con "Cambia". */
 function bnc_nav_mobile( $cur_sport, $cur_league ) {
-	$tree = bnc_nav_tree( $cur_sport, $cur_league );
-	if ( '' === $tree ) {
+	if ( ! bnc_nav_data() ) {
 		return '';
 	}
 	$data = bnc_nav_data();
@@ -305,7 +309,8 @@ function bnc_nav_mobile( $cur_sport, $cur_league ) {
 		$lab = $l['nome'];
 		$sub = '<span>· ' . (int) $l['n'] . ' partite</span>';
 	}
-	return '<details class="bns-mob"><summary><strong>' . esc_html( $lab ) . '</strong>' . $sub . '<i>Cambia</i></summary>' . $tree . '</details>';
+	// 0.9.104 (Andrea): un solo menu nell'HTML; su mobile l'albero si copia dalla colonna al primo "Cambia".
+	return '<details class="bns-mob" ontoggle="if(this.open&&!this.dataset.f){var n=document.querySelector(\'.bns-nav\');if(n){this.dataset.f=1;n.querySelectorAll(\':scope > :not(.bns-tit):not(script)\').forEach(function(x){this.appendChild(x.cloneNode(true));},this);}}"><summary><strong>' . esc_html( $lab ) . '</strong>' . $sub . '<i>Cambia</i></summary></details>';
 }
 
 /** Inserisce menu e riga mobile nel layout a colonne (.bnm-cols / .bnm-main). */

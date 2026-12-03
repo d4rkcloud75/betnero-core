@@ -524,7 +524,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	}
 
 	// Filtri (solo nella pagina partita: nell'articolo i mercati stanno in due contenitori)
-	if ( ! $per_articolo ) {
+	if ( ! $per_articolo && count( $tables ) > 1 ) { // 0.9.104: niente filtri con un solo mercato (Andrea)
 	$groups_used = array( 'tutti' => true );
 	foreach ( $tables as $name => $tb ) {
 		$groups_used[ $known[ $name ][1] ] = true;
@@ -594,7 +594,7 @@ function bnc_bonus_card( $op, $n ) {
 }
 
 function bnc_bonus_slider( $ops, $title, $id ) {
-	$h = '<section class="bnb-slider"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><div class="bnb-head"><strong>' . esc_html( $title ) . '</strong><span>Bonus di benvenuto scommesse, bookmaker con licenza ADM</span></div><div class="bnb-track">';
+	$h = '<section class="bnb-slider"' . ( $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '><div class="bnb-head">' . ( $id ? '<h2>' . esc_html( $title ) . '</h2>' : '<strong>' . esc_html( $title ) . '</strong>' ) . '<span>Bonus di benvenuto scommesse, bookmaker con licenza ADM</span></div><div class="bnb-track">';
 	foreach ( $ops as $i => $op ) {
 		$h .= bnc_bonus_card( $op, $i + 1 );
 	}
@@ -605,12 +605,12 @@ function bnc_bonus_slider( $ops, $title, $id ) {
 function bnc_match_others( $ev ) {
 	global $wpdb;
 	$t    = bnc_odds_table();
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s ORDER BY start ASC LIMIT 6", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ORDER BY start ASC LIMIT 6", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	if ( ! $rows ) {
 		return '';
 	}
 	$books = bnc_odds_shown_books();
-	$h     = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><strong>Altre partite della giornata</strong></div>';
+	$h     = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><h2>Altre partite della giornata</h2><span>' . esc_html( ( array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' )[ (string) $ev['sport'] ] ?? '⚽' ) . ' ' . ( function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] ) ) ) . '</span></div>';
 	foreach ( $rows as $r ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
@@ -837,7 +837,7 @@ function bnc_featured_render( $a ) {
 		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in programma.</p>' : '';
 	}
 	$books = bnc_odds_shown_books();
-	$h     = '<section class="bnf"><div class="bnf-head"><strong>Partite in evidenza</strong></div><div class="bnf-list">';
+	$h     = '<section class="bnf"><div class="bnf-head"><h2>Partite in evidenza</h2></div><div class="bnf-list">';
 	foreach ( $rows as $r ) {
 		$ev = bnc_odds_event( (int) $r['ev'] );
 		if ( ! $ev ) {
