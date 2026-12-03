@@ -127,3 +127,12 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 add_filter( 'redirect_canonical', function ( $url ) {
 	return get_query_var( 'bn_lega' ) ? false : $url;
 } );
+
+// 0.9.93: vecchi URL della Coppa Italia in 301 sulla pagina automatica (richiesta di Andrea); gira prima del redirect di WordPress al pronostico 2019.
+add_action( 'parse_request', function ( $wp ) {
+	$old = array( 'scommesse-sportive/coppa-italia.html', 'calcio/coppa-italia.html' );
+	if ( in_array( trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ), $old, true ) ) {
+		wp_safe_redirect( home_url( '/scommesse-sportive/calcio/coppa-italia.html' ), 301, 'Betnero' );
+		exit;
+	}
+}, 1 );

@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.9.92 (da installare)
+## 0.9.93 (da installare)
+- Redirect 301 da /scommesse-sportive/coppa-italia.html e /calcio/coppa-italia.html alla pagina automatica /scommesse-sportive/calcio/coppa-italia.html (prima andavano al pronostico 2019).
+
+## 0.9.92 (solo staging)
 - Menu: all'apertura solo lo sport della pagina (calcio dove non c'e' uno sport) e solo il paese del campionato della pagina; gli altri chiusi.
 - Menu: icona dello sport (pallone, palla da basket, pallina) accanto ai campionati senza logo.
 
