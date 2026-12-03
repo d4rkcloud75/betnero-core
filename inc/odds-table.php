@@ -103,14 +103,16 @@ function bnc_odds_table_rows( $a ) {
 	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE {$where} AND start >= %s AND start <= %s ORDER BY start ASC LIMIT " . (int) $limit, $args ), ARRAY_A );
 }
 
-/** 0.9.94: sport della riga nella tabella di tutti gli sport (Andrea: "non capisco di che sport si parla"). */
-function bnc_odds_table_sport( $sport ) {
-	$map = array( 'tennis' => '🎾 Tennis', 'basketball' => '🏀 Basket', 'volleyball' => '🏐 Pallavolo' );
-	return isset( $map[ $sport ] ) ? $map[ $sport ] : '⚽ Calcio';
-}
-
 function bnc_odds_table_render( $a ) {
 	$a    = bnc_odds_table_attrs( $a );
+	// 0.9.94: "tutti" = una fascia per sport, calcio per primo (come Oddspedia, richiesta di Andrea); il limite vale per ogni sport.
+	if ( 'tutti' === $a['campionato'] && 'auto' === $a['modo'] ) {
+		$out = '';
+		foreach ( array( 'calcio' => '⚽ Calcio', 'tennis' => '🎾 Tennis', 'basket' => '🏀 Basket', 'pallavolo' => '🏐 Pallavolo' ) as $sp => $label ) {
+			$out .= bnc_odds_table_render( array_merge( $a, array( 'campionato' => $sp, 'titolo' => $label ) ) );
+		}
+		return '' === $out ? '' : '<div class="bnq-sports">' . ( '' !== $a['titolo'] ? '<p class="bnq-sports-t">' . esc_html( $a['titolo'] ) . '</p>' : '' ) . $out . '</div>';
+	}
 	$rows = bnc_odds_table_rows( $a );
 	if ( ! $rows ) {
 		return '';
@@ -146,7 +148,7 @@ function bnc_odds_table_render( $a ) {
 		if ( '' !== $r['score'] && false !== strpos( $r['score'], '-' ) ) {
 			$score = explode( '-', $r['score'], 2 );
 		}
-		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( ( 'tutti' === $a['campionato'] ? bnc_odds_table_sport( $r['sport'] ) . ' · ' : '' ) . bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
+		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
 		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
 		foreach ( $outs as $ok => $ol ) {
 			$best = 0.0;

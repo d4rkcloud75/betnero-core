@@ -567,3 +567,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bns-sport li a .bns-lg { width: 18px; height: 18px; object-fit: contain; flex: none; }
 .bnqc-badge img { width: 36px; height: 36px; object-fit: contain; display: block; }
 .bns-sport li a .bns-ic { display: inline-grid; place-items: center; font-size: 13px; line-height: 1; }
+/* 0.9.94: tabella di tutti gli sport, una fascia per sport */
+.bnq-sports-t { font-weight: 800; font-size: 19px; margin: 0 0 10px; }
+.bnq-sports > .bnq-tab + .bnq-tab { margin-top: 18px; }
+.bnq-sports > .bnq-tab > .bnq-title { background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; }
