@@ -160,7 +160,11 @@ function bnc_odds_table_render( $a ) {
 	}
 	$lg   = '';
 	$fdid = function_exists( 'bnc_nav_fd_ids' ) ? bnc_nav_fd_ids() : array();
+	$cut  = $group && $a['giorno'] >= 0 ? 10 : 0; // 0.9.105: nel calendario 10 partite per sport, le altre con "Vedi piu' eventi"
+	$idx  = 0;
 	foreach ( $rows as $r ) {
+		$more = $cut && $idx >= $cut ? ' bnq-more' : '';
+		++$idx;
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$ts        = strtotime( $r['start'] . ' UTC' );
@@ -182,7 +186,7 @@ function bnc_odds_table_render( $a ) {
 				$txt  = 0 === strpos( $name, 'Tennis - ' ) ? substr( $name, 9 ) : $name;
 			}
 			$logo = isset( $fdid[ $lg ] ) && function_exists( 'bnc_fd_league_logo' ) ? bnc_fd_league_logo( $fdid[ $lg ] ) : '';
-			$h   .= '<p class="bnq-lgh">' . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span></p>';
+			$h   .= '<p class="bnq-lgh' . $more . '">' . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span></p>';
 		}
 		$started = 'pending' !== $r['status'] || $ts <= time();
 		$stale   = 2 === bnc_odds_stale( array( 'start' => $r['start'], 'status' => $r['status'], 'odds_updated' => $r['odds_updated'] ) );
@@ -199,7 +203,7 @@ function bnc_odds_table_render( $a ) {
 		if ( '' !== $r['score'] && false !== strpos( $r['score'], '-' ) ) {
 			$score = explode( '-', $r['score'], 2 );
 		}
-		$h .= '<div class="bnq-mt">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
+		$h .= '<div class="bnq-mt' . $more . '">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
 		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
 		foreach ( $outs as $ok => $ol ) {
 			$best = 0.0;
@@ -240,6 +244,9 @@ function bnc_odds_table_render( $a ) {
 		}
 	}
 	$h .= '</div>';
+	if ( $cut && count( $rows ) > $cut ) {
+		$h .= '<button type="button" class="bnq-moreb" onclick="this.closest(\'.bnq-tab\').classList.add(\'is-all\');this.remove()">Vedi più eventi (' . ( count( $rows ) - $cut ) . ')</button>';
+	}
 	$note = $latest ? 'Quote migliori tra i nostri bookmaker, aggiornate alle ' . wp_date( 'd/m H:i', $latest ) . '. Tocca una quota per andare sul sito. "Quote e pronostico" apre l\'articolo con le quote; "Quote" apre la pagina della partita con tutti i mercati.' : '';
 	return $h . ( $note ? '<p class="bnq-note">' . esc_html( $note ) . '</p>' : '' ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 }

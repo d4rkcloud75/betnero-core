@@ -2,6 +2,7 @@
 
 ## 0.9.105
 - Classifica bookmaker/casino: si adatta alla larghezza della colonna (in colonne strette il bonus restava largo pochi pixel e il voto si sovrapponeva).
+- Tabella di tutti gli sport (calendario): 10 partite per sport, le altre con il pulsante "Vedi piu' eventi".
 - Menu: pallavolo con i paesi principali (Italia, Internazionali, Polonia, Turchia, Brasile, USA).
 
 ## 0.9.104
