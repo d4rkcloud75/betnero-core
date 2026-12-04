@@ -379,6 +379,10 @@ function bnc_odds_sync( $force = false ) {
 	// Da quel momento la pagina evento risponde 410.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE start < %s AND league_slug <> 'italy-serie-a' AND id NOT IN ( SELECT CAST(meta_value AS UNSIGNED) FROM {$wpdb->postmeta} WHERE meta_key = '_bn_quote_evento' )", gmdate( 'Y-m-d H:i:s', $now - 4 * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
 
+	if ( function_exists( 'bnc_cal_dedupe' ) ) {
+		bnc_cal_dedupe(); // 0.9.107: la partita del calendario arrivata con le quote
+	}
+
 	delete_transient( 'bnc_odds_lock' );
 	$msg = sprintf( '%d partite, %d con quote, %d richieste', $rep['partite'], $rep['quote'], $rep['richieste'] );
 	if ( $rep['errori'] ) {

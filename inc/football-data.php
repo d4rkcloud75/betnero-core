@@ -265,6 +265,10 @@ function bnc_fd_sync() {
 	if ( function_exists( 'bnc_fdm_sync_fixtures' ) ) {
 		$rep['errori'] = array_merge( $rep['errori'], bnc_fdm_sync_fixtures() );
 	}
+	// 0.9.107: calendario completo della Serie A (una richiesta).
+	if ( function_exists( 'bnc_cal_sync' ) ) {
+		$rep['errori'] = array_merge( $rep['errori'], bnc_cal_sync() );
+	}
 	update_option( 'bnc_fd_state', array( 'quando' => gmdate( 'Y-m-d H:i:s' ), 'rep' => $rep ), false );
 	return $rep;
 }

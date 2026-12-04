@@ -430,7 +430,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	$away      = bnc_odds_team( $ev['away'] );
 	$ts        = strtotime( $ev['start'] . ' UTC' );
 	$cancelled = 'cancelled' === $ev['status']; // 0.9.35: annullata o rinviata
-	$started   = 'pending' !== $ev['status'] || $ts <= time();
+	$started   = ( 'pending' !== $ev['status'] && 'calendario' !== $ev['status'] ) || $ts <= time(); // 0.9.107: calendario = in programma, quote non ancora uscite
 	$stale     = bnc_odds_stale( $ev );
 	$tables    = 2 === $stale ? array() : bnc_match_tables( $ev, $books );
 	$with    = array();
@@ -503,7 +503,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 			. '<a href="' . esc_url( $lp_url ) . '">Quote ' . esc_html( $lega ) . ' &rsaquo;</a></section>';
 	}
 	// 0.9.34: partita iniziata o finita, le quote restano ma non si possono piu' giocare.
-	$h .= $cancelled ? '<p class="bnq-note">' . esc_html( 'Partita annullata o rinviata: le quote non sono più valide.' ) . '</p>' : ( $started ? '<p class="bnq-note">' . esc_html( ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote fino al calcio d\'inizio, non più giocabili.' ) . '</p>' : '' ); // 0.9.69: finita / iniziata
+	$h .= $cancelled ? '<p class="bnq-note">' . esc_html( 'Partita annullata o rinviata: le quote non sono più valide.' ) . '</p>' : ( $started && $n_books ? '<p class="bnq-note">' . esc_html( ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote fino al calcio d\'inizio, non più giocabili.' ) . '</p>' : '' ); // 0.9.69: finita / iniziata
 
 	// 0.9.29: widget con i dati di API-Football (precedenti, forma, formazioni, eventi, statistiche...).
 	// Non piu' sotto la testata: va dopo i mercati completi, prima di "Altri mercati" (mail di Francesco del 27/11).

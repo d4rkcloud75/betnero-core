@@ -107,7 +107,7 @@ function bnc_odds_table_rows( $a ) {
 	$args[] = $from;
 	$args[] = $to;
 	// phpcs:ignore WordPress.DB
-	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE {$where} AND start >= %s AND start <= %s ORDER BY start ASC LIMIT " . (int) $limit, $args ), ARRAY_A );
+	return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE {$where} AND status <> 'calendario' AND start >= %s AND start <= %s ORDER BY start ASC LIMIT " . (int) $limit, $args ), ARRAY_A );
 }
 
 function bnc_odds_table_render( $a ) {

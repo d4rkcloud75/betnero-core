@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.107
+- Serie A: calendario completo della stagione da API-Football (una richiesta, con la classifica). Le partite senza quote hanno comunque la loro pagina ("Quote non ancora disponibili"); quando arrivano le quote la riga del calendario si toglie.
+- eventi-sitemap.xml (regole di Andrea): pagine automatiche dei campionati principali, tutte le partite della Serie A della stagione, partite degli altri campionati principali in Allow nel robots.txt ancora online (dall'ultimo giorno in avanti). Fuori annullate, pronostici (gia' nella sitemap degli articoli) e indirizzi bloccati dal robots.txt.
+
 ## 0.9.106
 - Scommesse sportive: al posto della classifica bookmaker lo slider dei bonus a scorrimento; nelle pagine sport (calcio, tennis, basket) lo slider su mobile, la classifica su desktop.
 - Tennis e basket: se la pagina non ha una tabella quote, in cima le prossime partite in automatico.

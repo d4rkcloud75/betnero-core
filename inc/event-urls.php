@@ -131,7 +131,7 @@ function bnc_ev_find( $sport, $league, $slug ) {
 		return false; // 0.9.52: non e' un nostro torneo (per esempio una pagina o un vecchio indirizzo del sito)
 	}
 	$in   = implode( ',', array_fill( 0, count( $want ), '%s' ) );
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE league_slug IN ({$in}) ORDER BY start ASC", $want ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE league_slug IN ({$in}) ORDER BY start ASC, status = 'calendario' ASC", $want ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	$now  = gmdate( 'Y-m-d H:i:s', time() - 3 * HOUR_IN_SECONDS );
 	$best = null;
 	foreach ( (array) $rows as $r ) {
