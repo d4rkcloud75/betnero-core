@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.108
+- Pagine partita di Serie A senza pronostico: paragrafo automatico con la giornata e i mercati; con le quote attive anche la favorita, la quota piu' alta, il bookmaker e la probabilita'.
+- Pagine partita di Serie A senza quote attive: ultimi 5 precedenti tra le due squadre (API-Football, in cache 3 giorni) e la prossima partita di ciascuna squadra con il link alle quote; sotto, bonus e altre partite.
+- Calendario Serie A: salvati gli id delle squadre e la giornata di ogni partita.
+
 ## 0.9.107
 - Serie A: calendario completo della stagione da API-Football (una richiesta, con la classifica). Le partite senza quote hanno comunque la loro pagina ("Quote non ancora disponibili"); quando arrivano le quote la riga del calendario si toglie.
 - eventi-sitemap.xml (regole di Andrea): pagine automatiche dei campionati principali, tutte le partite della Serie A della stagione, partite degli altri campionati principali in Allow nel robots.txt ancora online (dall'ultimo giorno in avanti). Fuori annullate, pronostici (gia' nella sitemap degli articoli) e indirizzi bloccati dal robots.txt.

@@ -598,3 +598,16 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnq-tab:not(.is-all) .bnq-more { display: none; }
 .bnq-moreb { display: block; width: 100%; margin: 10px 0 0; padding: 10px; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff; color: #036AA9; font-weight: 700; font-size: 14px; cursor: pointer; }
 .bnq-moreb:hover { background: #f2f4f7; }
+
+/* 0.9.108: Serie A, paragrafo automatico, precedenti e prossimo turno */
+.bnm-auto { margin: 14px 0; font-size: 15px; line-height: 1.6; }
+.bnm-h2h, .bnm-next { margin: 18px 0; }
+.bnm-h2h table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; background: #fff; }
+.bnm-h2h td { padding: 8px 6px; border-bottom: 1px solid #e5e7eb; }
+.bnm-h2h td small { display: block; color: #6b7280; font-size: 12px; }
+.bnm-h2h td:nth-child(2) { text-align: right; }
+.bnm-h2h-s { text-align: center; font-weight: 800; white-space: nowrap; }
+.bnm-next > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 8px; }
+.bnm-next-c { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; color: inherit; text-decoration: none; }
+.bnm-next-c span, .bnm-next-c em { font-size: 12px; color: #6b7280; font-style: normal; }
+.bnm-next-c b { color: var(--m-blue); font-size: 13px; }

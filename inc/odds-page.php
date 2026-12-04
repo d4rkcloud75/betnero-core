@@ -519,9 +519,20 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	}
 	}
 
+	// 0.9.108 (Andrea): Serie A, paragrafo automatico e, senza quote attive, precedenti e prossimo turno.
+	$auto = $per_articolo ? '' : bnc_cal_text( $ev, $tables, $books, $home, $away, $started ) . ( $started || ! $tables ? bnc_cal_history( $ev, $home, $away ) : '' );
 	if ( ! $tables ) {
-		return $per_articolo ? '' : $h . $widget . '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p></div>';
+		if ( $per_articolo ) {
+			return '';
+		}
+		$h .= $auto . $widget . ( $ts > time() ? '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p>' : '' );
+		if ( bnc_cal_is_sa( $ev ) ) {
+			$ops = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
+			$h  .= ( $ops ? bnc_bonus_slider( $ops, 'Tutti i bonus a confronto', 'confronto' ) : '' ) . bnc_match_others( $ev ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p>';
+		}
+		return $h . '</div>';
 	}
+	$h .= $auto;
 
 	// Filtri (solo nella pagina partita: nell'articolo i mercati stanno in due contenitori)
 	if ( ! $per_articolo && count( $tables ) > 1 ) { // 0.9.104: niente filtri con un solo mercato (Andrea)

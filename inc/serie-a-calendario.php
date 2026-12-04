@@ -65,6 +65,21 @@ function bnc_cal_sync() {
 		}
 	}
 
+	// 0.9.108: squadre (nome delle quote => id di API-Football, per i precedenti) e giornata di ogni partita.
+	$teams  = array();
+	$rounds = array();
+	foreach ( $fx as $f ) {
+		$hn = $names[ (int) $f['teams']['home']['id'] ] ?? (string) $f['teams']['home']['name'];
+		$an = $names[ (int) $f['teams']['away']['id'] ] ?? (string) $f['teams']['away']['name'];
+		$teams[ bnc_odds_team( $hn ) ] = (int) $f['teams']['home']['id'];
+		$teams[ bnc_odds_team( $an ) ] = (int) $f['teams']['away']['id'];
+		if ( preg_match( '/(\d+)\s*$/', (string) ( $f['league']['round'] ?? '' ), $rm ) ) {
+			$rounds[ bnc_ev_slug( array( 'home' => $hn, 'away' => $an ) ) ] = (int) $rm[1];
+		}
+	}
+	update_option( 'bnc_cal_teams', $teams, false );
+	update_option( 'bnc_cal_rounds', $rounds, false );
+
 	$wpdb->query( "DELETE FROM {$t} WHERE status = 'calendario'" ); // phpcs:ignore WordPress.DB
 	$n = 0;
 	foreach ( $fx as $f ) {
@@ -112,3 +127,106 @@ add_action( 'init', function () {
 		wp_schedule_single_event( time() + 30, 'bnc_cal_sync' );
 	}
 } );
+
+/* ---------- 0.9.108: contenuti automatici delle pagine partita di Serie A (Andrea) ---------- */
+
+function bnc_cal_is_sa( $ev ) {
+	return 'italy-serie-a' === ( $ev['league_slug'] ?? '' );
+}
+
+/**
+ * Paragrafo dalla scheda della partita: giornata e mercati; con le quote attive anche la favorita,
+ * la quota piu' alta, il bookmaker e la probabilita' (tolto il margine). Solo senza pronostico.
+ */
+function bnc_cal_text( $ev, $tables, $books, $home, $away, $started ) {
+	if ( ! bnc_cal_is_sa( $ev ) || bnc_match_post( $ev['id'] ) ) {
+		return '';
+	}
+	$rounds = (array) get_option( 'bnc_cal_rounds', array() );
+	$g      = (int) ( $rounds[ bnc_ev_slug( $ev ) ] ?? 0 );
+	$t      = 'Confronta le migliori quote scommesse per ' . $home . ' - ' . $away . ', sfida valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A. Analizza le lavagne dei principali bookmaker ADM per i mercati 1X2, Under/Over 2.5 e Gol/NoGol e scopri le probabilità calcolate sulle migliori quote di mercato.';
+	$ml     = $tables['ML']['lines'][''] ?? array();
+	if ( ! $started && ! empty( $ml['home'] ) && ! empty( $ml['draw'] ) && ! empty( $ml['away'] ) ) {
+		$best = array();
+		foreach ( array( 'home', 'draw', 'away' ) as $k ) {
+			$best[ $k ] = max( $ml[ $k ] );
+		}
+		$sum = 1 / $best['home'] + 1 / $best['draw'] + 1 / $best['away'];
+		$fav = $best['home'] <= $best['away'] ? 'home' : 'away';
+		$bk  = array_search( $best[ $fav ], $ml[ $fav ], true );
+		$t  .= ' Secondo le quote dei bookmaker, ' . ( 'home' === $fav ? $home : $away ) . ' parte favorita con una quota massima di ' . bnc_odds_fmt( $best[ $fav ] ) . ( isset( $books[ $bk ] ) ? ' su ' . bnc_odds_book_label( $books[ $bk ]['name'] ) : '' ) . ', equivalente a circa il ' . (int) round( 1 / $best[ $fav ] / $sum * 100 ) . '% di probabilità di vittoria.';
+	}
+	return '<p class="bnm-auto">' . esc_html( $t ) . '</p>';
+}
+
+/** Ultimi 5 precedenti tra le due squadre (API-Football, in cache 3 giorni). */
+function bnc_cal_h2h( $home, $away ) {
+	$teams = (array) get_option( 'bnc_cal_teams', array() );
+	$a     = (int) ( $teams[ $home ] ?? 0 );
+	$b     = (int) ( $teams[ $away ] ?? 0 );
+	if ( ! $a || ! $b ) {
+		return array();
+	}
+	$key = 'bnc_h2h_' . min( $a, $b ) . '_' . max( $a, $b );
+	$out = get_transient( $key );
+	if ( is_array( $out ) ) {
+		return $out;
+	}
+	$r   = bnc_fd_get( '/fixtures/headtohead', array( 'h2h' => $a . '-' . $b, 'last' => 10 ) );
+	$out = array();
+	foreach ( is_wp_error( $r ) ? array() : (array) $r as $f ) {
+		if ( ! in_array( (string) ( $f['fixture']['status']['short'] ?? '' ), bnc_fdm_done_codes(), true ) ) {
+			continue;
+		}
+		$out[] = array(
+			'ts'   => (int) $f['fixture']['timestamp'],
+			'lega' => (string) ( $f['league']['name'] ?? '' ),
+			'st'   => (int) ( $f['league']['season'] ?? 0 ),
+			'h'    => bnc_odds_team( (string) $f['teams']['home']['name'] ),
+			'a'    => bnc_odds_team( (string) $f['teams']['away']['name'] ),
+			'gol'  => array( (int) $f['goals']['home'], (int) $f['goals']['away'] ),
+		);
+	}
+	usort( $out, function ( $x, $y ) {
+		return $y['ts'] - $x['ts'];
+	} );
+	$out = array_slice( $out, 0, 5 );
+	set_transient( $key, $out, is_wp_error( $r ) ? HOUR_IN_SECONDS : 3 * DAY_IN_SECONDS );
+	return $out;
+}
+
+/** Prossima partita in calendario di una squadra (stessa tabella: quote o calendario della Serie A). */
+function bnc_cal_next( $team, $not_id ) {
+	global $wpdb;
+	$t = bnc_odds_table();
+	// phpcs:ignore WordPress.DB
+	return $wpdb->get_row( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE ( home = %s OR away = %s ) AND id <> %d AND status IN ('pending','calendario') AND start > %s ORDER BY start ASC, status = 'calendario' ASC LIMIT 1", $team['raw'], $team['raw'], (int) $not_id, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+}
+
+/** Precedenti e prossimo turno delle due squadre: nelle pagine di Serie A senza quote attive. */
+function bnc_cal_history( $ev, $home, $away ) {
+	if ( ! bnc_cal_is_sa( $ev ) ) {
+		return '';
+	}
+	$h   = '';
+	$h2h = bnc_cal_h2h( $home, $away );
+	if ( $h2h ) {
+		$h .= '<section class="bnm-h2h"><h2 class="bnm-h2">Precedenti ' . esc_html( $home . '-' . $away ) . '</h2><table><tbody>';
+		foreach ( $h2h as $p ) {
+			$h .= '<tr><td>' . esc_html( ( $p['st'] ? $p['st'] . '/' . substr( (string) ( $p['st'] + 1 ), -2 ) . ' · ' : '' ) . wp_date( 'd/m/Y', $p['ts'] ) ) . '<small>' . esc_html( bnc_odds_league_label( $p['lega'] ) ) . '</small></td><td>' . esc_html( $p['h'] ) . '</td><td class="bnm-h2h-s">' . (int) $p['gol'][0] . ' - ' . (int) $p['gol'][1] . '</td><td>' . esc_html( $p['a'] ) . '</td></tr>';
+		}
+		$h .= '</tbody></table></section>';
+	}
+	$box = '';
+	foreach ( array( array( 'raw' => $ev['home'], 'n' => $home ), array( 'raw' => $ev['away'], 'n' => $away ) ) as $tm ) {
+		$nx = bnc_cal_next( $tm, $ev['id'] );
+		if ( ! $nx ) {
+			continue;
+		}
+		$box .= '<a class="bnm-next-c" href="' . esc_url( bnc_ev_url( $nx ) ) . '"><span>Prossima partita ' . esc_html( $tm['n'] ) . '</span><strong>' . esc_html( bnc_odds_team( $nx['home'] ) . ' - ' . bnc_odds_team( $nx['away'] ) ) . '</strong><em>' . esc_html( ucfirst( wp_date( 'D j M · H:i', strtotime( $nx['start'] . ' UTC' ) ) ) . ' · ' . bnc_odds_league_label( $nx['league_name'] ) ) . '</em><b>Vedi le quote &rsaquo;</b></a>';
+	}
+	if ( '' !== $box ) {
+		$h .= '<section class="bnm-next"><h2 class="bnm-h2">Il prossimo turno delle due squadre</h2><div>' . $box . '</div></section>';
+	}
+	return $h;
+}
