@@ -366,12 +366,35 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 		return $html;
 	}
 	$done = true;
+	// 0.9.106: tennis e basket senza tabella quote nella pagina: le prossime partite in automatico, in cima.
+	$auto = array( 'tennis' => 'tennis', 'basketball' => 'basket' );
+	if ( isset( $auto[ $sp ] ) && false === strpos( $html, 'data-tab' ) && function_exists( 'bnc_odds_table_block' ) ) {
+		$tab  = bnc_odds_table_block( array( 'campionato' => $auto[ $sp ], 'limite' => 20, 'giorni' => 3, 'risultati' => false, 'titolo' => 'Le prossime partite di ' . $auto[ $sp ] ) );
+		$html = $tab . $html;
+	}
 	$hero = bnc_nav_cut_hero( $html );
 	$feat = bnc_featured_render( array( 'limite' => 3 ) );
 	$h    = '<div class="bnm-page bns-bet"><div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
 	return $hero . bnc_nav_inject( $h, $sp, '' );
 }, 40 );
+
+/*
+ * 0.9.106: nelle pagine Scommesse la classifica a schede diventa lo slider dei bonus: al posto della tabella
+ * in Scommesse sportive, solo su mobile nelle pagine sport (richiesta di Andrea).
+ */
+add_filter( 'render_block_betnero/classifica', function ( $html, $block ) {
+	$sp = bnc_nav_bet_page();
+	if ( false === $sp || ! function_exists( 'bnc_bonus_slider' ) ) {
+		return $html;
+	}
+	$ops = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
+	if ( ! $ops ) {
+		return $html;
+	}
+	$sl = bnc_bonus_slider( $ops, $block['attrs']['titleSport'] ?? 'I migliori bookmaker ADM', '' );
+	return '' === $sp ? $sl : '<div class="bnm-only-desktop">' . $html . '</div><div class="bnm-only-mobile">' . $sl . '</div>';
+}, 10, 2 );
 
 /** Toglie dal contenuto la fascia del titolo del tema (gruppo .bn-ph) e la restituisce, per metterla sopra le colonne. */
 function bnc_nav_cut_hero( &$html ) {

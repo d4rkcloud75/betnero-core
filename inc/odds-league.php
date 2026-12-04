@@ -121,15 +121,13 @@ function bnc_league_page( $head, $slug, $label, $giorni, $testo = '' ) {
 	// 0.9.30: quote maggiorate e quote più alte in un box solo, con la testata verde.
 	$main .= bnc_verdi_render( array( 'campionato' => $slug, 'giorni' => min( 7, $giorni ), 'limite' => 5, 'label' => $label ) );
 	$main .= '' !== $feat ? '<div class="bnm-only-mobile">' . $feat . '</div>' : '';
-	if ( $ops ) {
-		$main .= bnc_bonus_slider( $ops, 'Confronta i bonus dei bookmaker per la ' . $label, 'confronto' );
-	}
+	// 0.9.106: tolto lo slider dei bonus in fondo (richiesta di Andrea): il box BONUS punta a quello in alto.
 	// 0.9.64: il testo della pagina nella colonna principale, prima delle FAQ (richiesta di Francesco).
 	$main .= '' !== trim( (string) $testo ) ? '<div class="bnqc-testo">' . $testo . '</div>' : '';
 	$main .= bnc_league_faq( $slug, $label );
 
 	$h  = '<div class="bnm-page bnqc-page">';
-	$h .= $ops ? '<div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '';
+	$h .= $ops ? '<div class="bnm-only-mobile" id="confronto">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '';
 	$h .= '<div class="bnm-cols"><div class="bnm-main bnqc-main">' . $main . '</div>';
 	$h .= '<aside class="bnm-aside" aria-label="Colonna laterale"><div class="bnm-only-desktop">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . '</div>' . bnc_latest_tips_render( array() ) . '</aside></div></div>';
 	if ( function_exists( 'bnc_nav_inject' ) ) { // 0.9.78: menu "Sport e campionati"

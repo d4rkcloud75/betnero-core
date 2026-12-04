@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.106
+- Scommesse sportive: al posto della classifica bookmaker lo slider dei bonus a scorrimento; nelle pagine sport (calcio, tennis, basket) lo slider su mobile, la classifica su desktop.
+- Tennis e basket: se la pagina non ha una tabella quote, in cima le prossime partite in automatico.
+- Pagine campionato: tolto lo slider "Confronta i bonus" in fondo; il box BONUS punta allo slider in alto (mobile).
+
 ## 0.9.105
 - Classifica bookmaker/casino: si adatta alla larghezza della colonna (in colonne strette il bonus restava largo pochi pixel e il voto si sovrapponeva).
 - Tabella di tutti gli sport (calendario): 10 partite per sport, le altre con il pulsante "Vedi piu' eventi".
