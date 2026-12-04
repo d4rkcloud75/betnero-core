@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.105
+- Classifica bookmaker/casino: si adatta alla larghezza della colonna (in colonne strette il bonus restava largo pochi pixel e il voto si sovrapponeva).
+- Menu: pallavolo con i paesi principali (Italia, Internazionali, Polonia, Turchia, Brasile, USA).
+
 ## 0.9.104
 - Partite in evidenza: solo partite con quote; nella pagina partita prima lo stesso campionato e lo stesso sport, poi i pronostici, poi i campionati principali. In ogni scheda lo sport e il torneo.
 - Altre partite della giornata: solo partite con quote; sotto il titolo lo sport e il torneo.
