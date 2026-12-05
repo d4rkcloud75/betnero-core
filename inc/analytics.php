@@ -37,6 +37,7 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	do_action( 'bnc_ga4_printed' );
-	echo "<script async src=\"https://www.googletagmanager.com/gtag/js?id=" . esc_attr( $id ) . "\"></script>\n";
-	echo "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" . esc_js( $id ) . "');</script>\n";
+	// 0.9.109 (GDPR): Google Analytics solo dopo "Accetto" nel banner di Cookie Notice (cookie
+	// cookie_notice_accepted=true, anche nelle visite successive); con "Rifiuto" o senza scelta non parte.
+	echo "<script>(function(){var id='" . esc_js( $id ) . "';function go(){if(window.bncGa){return;}window.bncGa=1;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());gtag('config',id);}if(/(?:^|;\\s*)cookie_notice_accepted=true/.test(document.cookie)){go();}document.addEventListener('setCookieNotice',function(e){if(e.detail&&'true'===String(e.detail.value)){go();}});})();</script>\n";
 }, 5 );

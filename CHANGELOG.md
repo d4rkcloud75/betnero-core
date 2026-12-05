@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.109
+- GDPR: Google Analytics parte solo dopo "Accetto" nel banner dei cookie (prima partiva subito, anche con "Rifiuto").
+
 ## 0.9.108
 - Pagine partita di Serie A senza pronostico: paragrafo automatico con la giornata e i mercati; con le quote attive anche la favorita, la quota piu' alta, il bookmaker e la probabilita'.
 - Pagine partita di Serie A senza quote attive: ultimi 5 precedenti tra le due squadre (API-Football, in cache 3 giorni) e la prossima partita di ciascuna squadra con il link alle quote; sotto, bonus e altre partite.
