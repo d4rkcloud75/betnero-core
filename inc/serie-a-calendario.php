@@ -111,6 +111,10 @@ function bnc_cal_dedupe() {
 	$t = bnc_odds_table();
 	// phpcs:ignore WordPress.DB
 	$wpdb->query( "DELETE c FROM {$t} c JOIN {$t} r ON r.league_slug = c.league_slug AND r.home = c.home AND r.away = c.away AND r.status <> 'calendario' AND ABS( TIMESTAMPDIFF( HOUR, r.start, c.start ) ) < 720 WHERE c.status = 'calendario'" );
+	// 0.9.111: sono arrivate le quote di partite del calendario: le loro pagine in cache vanno rifatte.
+	if ( $wpdb->rows_affected > 0 && function_exists( 'bnc_schedule_page_cache_purge' ) ) {
+		bnc_schedule_page_cache_purge();
+	}
 }
 
 /** Inizio della stagione in corso (per la sitemap), o '' se il calendario non e' ancora stato letto. */
@@ -134,6 +138,31 @@ function bnc_cal_is_sa( $ev ) {
 	return 'italy-serie-a' === ( $ev['league_slug'] ?? '' );
 }
 
+/** 0.9.111: partita di Serie A ancora da giocare, senza quote e senza pronostico (regole di Andrea dell'8/12). */
+function bnc_cal_waiting( $ev ) {
+	if ( ! bnc_cal_is_sa( $ev ) || strtotime( $ev['start'] . ' UTC' ) <= time() || bnc_match_post( $ev['id'] ) ) {
+		return false;
+	}
+	return empty( $ev['odds'] );
+}
+
+/** Numero della giornata dal calendario (0 se non noto). */
+function bnc_cal_round( $ev ) {
+	$rounds = (array) get_option( 'bnc_cal_rounds', array() );
+	return (int) ( $rounds[ bnc_ev_slug( $ev ) ] ?? 0 );
+}
+
+/** 0.9.111: title e description delle partite in attesa di quote. */
+function bnc_cal_waiting_seo( $ev ) {
+	$home = bnc_odds_team( $ev['home'] );
+	$away = bnc_odds_team( $ev['away'] );
+	$g    = bnc_cal_round( $ev );
+	return array(
+		'_yoast_wpseo_title'    => 'Quote ' . $home . ' - ' . $away . ' | Serie A (' . wp_date( 'j F Y', strtotime( $ev['start'] . ' UTC' ) ) . ')',
+		'_yoast_wpseo_metadesc' => 'Scopri data, precedenti e prossime quote scommesse per ' . $home . ' - ' . $away . ' (' . ( $g ? $g . 'ª giornata di ' : '' ) . 'Serie A). Confronto bookmaker ADM.',
+	);
+}
+
 /**
  * Paragrafo dalla scheda della partita: giornata e mercati; con le quote attive anche la favorita,
  * la quota piu' alta, il bookmaker e la probabilita' (tolto il margine). Solo senza pronostico.
@@ -142,9 +171,12 @@ function bnc_cal_text( $ev, $tables, $books, $home, $away, $started ) {
 	if ( ! bnc_cal_is_sa( $ev ) || bnc_match_post( $ev['id'] ) ) {
 		return '';
 	}
-	$rounds = (array) get_option( 'bnc_cal_rounds', array() );
-	$g      = (int) ( $rounds[ bnc_ev_slug( $ev ) ] ?? 0 );
-	$t      = 'Confronta le migliori quote scommesse per ' . $home . ' - ' . $away . ', sfida valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A. Analizza le lavagne dei principali bookmaker ADM per i mercati 1X2, Under/Over 2.5 e Gol/NoGol e scopri le probabilità calcolate sulle migliori quote di mercato.';
+	$g = bnc_cal_round( $ev );
+	if ( bnc_cal_waiting( $ev ) ) {
+		$t = 'La sfida ' . $home . ' - ' . $away . ', valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A, è in programma nel weekend del ' . wp_date( 'j F Y', strtotime( $ev['start'] . ' UTC' ) ) . ' (data e orario definitivi soggetti a conferma da parte della Lega). Le quote 1X2, Under/Over e Gol/NoGol dei principali bookmaker con licenza ADM saranno disponibili su questa pagina circa due settimane prima del calcio d\'inizio: nel frattempo puoi consultare lo storico dei precedenti tra le due squadre.';
+		return '<p class="bnm-auto">' . esc_html( $t ) . '</p>';
+	}
+	$t = 'Confronta le migliori quote scommesse per ' . $home . ' - ' . $away . ', sfida valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A. Analizza le lavagne dei principali bookmaker ADM per i mercati 1X2, Under/Over 2.5 e Gol/NoGol e scopri le probabilità calcolate sulle migliori quote di mercato.';
 	$ml     = $tables['ML']['lines'][''] ?? array();
 	if ( ! $started && ! empty( $ml['home'] ) && ! empty( $ml['draw'] ) && ! empty( $ml['away'] ) ) {
 		$best = array();
@@ -196,13 +228,13 @@ function bnc_cal_h2h( $home, $away ) {
 }
 
 /** Prossima partita in calendario di una squadra (stessa tabella: quote o calendario della Serie A). */
-function bnc_cal_next( $team, $not_id ) {
+function bnc_cal_next( $team, $not_id, $from ) {
 	global $wpdb;
 	$t = bnc_odds_table();
 	// Giovanili, femminili e amichevoli hanno lo stesso nome della prima squadra: escluse.
 	$skip = '(women|femminil|femenin|feminin|frauen|primavera|youth|juvenil|reserve|friendl|(^|-)u-?(1[5-9]|2[0-3])(-|$))';
 	// phpcs:ignore WordPress.DB
-	return $wpdb->get_row( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE ( home = %s OR away = %s ) AND id <> %d AND league_slug NOT REGEXP %s AND status IN ('pending','calendario') AND start > %s ORDER BY start ASC, status = 'calendario' ASC LIMIT 1", $team['raw'], $team['raw'], (int) $not_id, $skip, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+	return $wpdb->get_row( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE ( home = %s OR away = %s ) AND id <> %d AND league_slug NOT REGEXP %s AND status IN ('pending','calendario') AND start > %s ORDER BY start ASC, status = 'calendario' ASC LIMIT 1", $team['raw'], $team['raw'], (int) $not_id, $skip, gmdate( 'Y-m-d H:i:s', $from ) ), ARRAY_A );
 }
 
 /** Precedenti e prossimo turno delle due squadre: nelle pagine di Serie A senza quote attive. */
@@ -219,9 +251,12 @@ function bnc_cal_history( $ev, $home, $away ) {
 		}
 		$h .= '</tbody></table></section>';
 	}
-	$box = '';
-	foreach ( array( array( 'raw' => $ev['home'], 'n' => $home ), array( 'raw' => $ev['away'], 'n' => $away ) ) as $tm ) {
-		$nx = bnc_cal_next( $tm, $ev['id'] );
+	$box   = '';
+	$start = strtotime( $ev['start'] . ' UTC' );
+	// 0.9.111: oltre 14 giorni il prossimo turno non e' ancora noto (coppe, anticipi): solo i precedenti.
+	$teams = $start > time() + 14 * DAY_IN_SECONDS ? array() : array( array( 'raw' => $ev['home'], 'n' => $home ), array( 'raw' => $ev['away'], 'n' => $away ) );
+	foreach ( $teams as $tm ) {
+		$nx = bnc_cal_next( $tm, $ev['id'], max( time(), $start ) ); // dopo questa partita, non da oggi
 		if ( ! $nx ) {
 			continue;
 		}

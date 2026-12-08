@@ -269,7 +269,7 @@ function bnc_match_seo( $key ) {
 	if ( ! $ev || ! function_exists( 'bnc_ev_seo' ) || ! function_exists( 'bnc_yoast_event_values' ) ) {
 		return '';
 	}
-	$seo = bnc_ev_seo( bnc_yoast_event_values( $ev, '' ) );
+	$seo = function_exists( 'bnc_cal_waiting' ) && bnc_cal_waiting( $ev ) ? bnc_cal_waiting_seo( $ev ) : bnc_ev_seo( bnc_yoast_event_values( $ev, '' ) );
 	return $seo[ $key ];
 }
 add_filter( 'pre_get_document_title', function ( $t ) {
@@ -456,7 +456,9 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	};
 	$h .= '<span class="bnm-crests" aria-hidden="true">' . $crest( $home ) . $crest( $away ) . '</span>';
 	$h .= '<h1 class="bnm-title">Quote ' . esc_html( $home . '-' . $away ) . '</h1>';
-	$h .= '<div class="bnm-meta"><strong>' . esc_html( ucfirst( wp_date( 'l j F · H:i', $ts ) ) ) . '</strong><span>' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . '</span></div></div>';
+	// 0.9.111: Serie A senza quote: l'orario e' provvisorio, solo la data.
+	$when = bnc_cal_waiting( $ev ) ? wp_date( 'l j F Y', $ts ) . ' · orario da confermare' : wp_date( 'l j F · H:i', $ts );
+	$h .= '<div class="bnm-meta"><strong>' . esc_html( ucfirst( $when ) ) . '</strong><span>' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . '</span></div></div>';
 
 	if ( isset( $tables['ML']['lines'][''] ) ) {
 		$ml    = $tables['ML']['lines'][''];
@@ -525,7 +527,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		if ( $per_articolo ) {
 			return '';
 		}
-		$h .= $auto . $widget . ( $ts > time() ? '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p>' : '' );
+		$h .= ( $ts > time() ? '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p>' : '' ) . $auto . $widget; // 0.9.111: il paragrafo sotto l'avviso
 		if ( bnc_cal_is_sa( $ev ) ) {
 			$ops = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
 			$h  .= ( $ops ? bnc_bonus_slider( $ops, 'Tutti i bonus a confronto', 'confronto' ) : '' ) . bnc_match_others( $ev ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p>';

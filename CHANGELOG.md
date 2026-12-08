@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.111
+- Serie A, partite in programma senza quote (regole di Andrea dell'8/12): data senza orario ("orario da confermare"), title "Quote Casa - Ospite | Serie A (data)", nuova meta description e paragrafo d'attesa sotto l'avviso "Quote non ancora disponibili".
+- "Il prossimo turno delle due squadre": nascosto se la partita e' tra piu' di 14 giorni; la prossima partita si cerca dopo la data del match, non da oggi.
+- Quando arrivano le quote di una partita del calendario si svuota la cache delle pagine.
+
 ## 0.9.110
 - Serie A, "Il prossimo turno delle due squadre": escluse Primavera, Youth League, squadre femminili, Under e amichevoli (stesso nome della prima squadra).
 
