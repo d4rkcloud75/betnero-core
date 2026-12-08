@@ -199,8 +199,10 @@ function bnc_cal_h2h( $home, $away ) {
 function bnc_cal_next( $team, $not_id ) {
 	global $wpdb;
 	$t = bnc_odds_table();
+	// Giovanili, femminili e amichevoli hanno lo stesso nome della prima squadra: escluse.
+	$skip = '(women|femminil|femenin|feminin|frauen|primavera|youth|juvenil|reserve|friendl|(^|-)u-?(1[5-9]|2[0-3])(-|$))';
 	// phpcs:ignore WordPress.DB
-	return $wpdb->get_row( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE ( home = %s OR away = %s ) AND id <> %d AND status IN ('pending','calendario') AND start > %s ORDER BY start ASC, status = 'calendario' ASC LIMIT 1", $team['raw'], $team['raw'], (int) $not_id, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
+	return $wpdb->get_row( $wpdb->prepare( "SELECT id, sport, league_slug, league_name, home, away, start FROM {$t} WHERE ( home = %s OR away = %s ) AND id <> %d AND league_slug NOT REGEXP %s AND status IN ('pending','calendario') AND start > %s ORDER BY start ASC, status = 'calendario' ASC LIMIT 1", $team['raw'], $team['raw'], (int) $not_id, $skip, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A );
 }
 
 /** Precedenti e prossimo turno delle due squadre: nelle pagine di Serie A senza quote attive. */

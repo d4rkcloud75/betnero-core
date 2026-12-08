@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.110
+- Serie A, "Il prossimo turno delle due squadre": escluse Primavera, Youth League, squadre femminili, Under e amichevoli (stesso nome della prima squadra).
+
 ## 0.9.109
 - GDPR: Google Analytics parte solo dopo "Accetto" nel banner dei cookie (prima partiva subito, anche con "Rifiuto").
 
