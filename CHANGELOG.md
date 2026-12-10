@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.117
+
+- Calcio: tra i paesi mostrati (menu, tabelle, quote) si aggiungono Germania e Portogallo.
+
 ## 0.9.116
 
 - Recensioni senza immagine in evidenza: card di blog e ricerca e anteprima social usano il logo dell'operatore collegato, intero su fondo bianco. Se l'immagine in evidenza c'e', vince quella.

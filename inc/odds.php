@@ -60,7 +60,7 @@ function bnc_odds_priority_sql() {
  */
 function bnc_odds_paesi() {
 	return (array) apply_filters( 'bnc_odds_paesi', array(
-		'football'   => array( 'Italy', 'England', 'Spain', 'France', 'Brazil' ),
+		'football'   => array( 'Italy', 'England', 'Spain', 'France', 'Brazil', 'Germany', 'Portugal' ), // 0.9.117: Germania e Portogallo (richiesta di Andrea del 10/12)
 		'basketball' => array( 'USA', 'Italy', 'Spain', 'France', 'Germany', 'International' ),
 		'volleyball' => array( 'Italy', 'International', 'Poland', 'Turkey', 'Brazil', 'USA' ), // 0.9.105: pallavolo nel menu, paesi principali
 	) );
