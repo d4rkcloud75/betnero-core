@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.114
+
+- Data automatica: [mese] e [anno] nel titolo, nel testo, nei blocchi e nei campi di Yoast diventano mese e anno correnti (es. "Dicembre 2026"). Sostituzione sull'HTML finale, l'URL non cambia. Al cambio di mese si svuota la cache delle pagine.
+
 ## 0.9.113
 - Blocco "Podio operatori": nuova impostazione "Colore di titolo e note": Bianchi (hero con sfondo blu, come prima) o Scuri (dentro il testo). Richiesta di Francesco.
 
