@@ -96,6 +96,8 @@
 .bnp-bonus span { font-size: 12.5px; color: var(--bnk-muted); }
 .bnp-go { padding: 10px 14px; font-size: 13.5px; }
 .bnp-foot { margin-top: 12px; text-align: center; font-size: 12px; }
+/* 0.9.113: podio dentro il testo (sfondo chiaro): titolo e note scuri */
+.bnp--scuri .bnp-title, .bnp--scuri .bnp-head small, .bnp--scuri .bnp-foot { color: var(--bnk-ink); }
 @media (max-width: 760px) {
 	.bnp-item { grid-template-columns: 24px 76px minmax(0, 1fr); }
 	.bnp-go { grid-column: 1 / -1; }

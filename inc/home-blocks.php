@@ -50,6 +50,7 @@ add_action( 'init', function () {
 			'type'      => array( 'type' => 'string', 'default' => 'casino' ),
 			'limit'     => array( 'type' => 'number', 'default' => 3 ),
 			'title'     => array( 'type' => 'string', 'default' => '' ),
+			'testi'     => array( 'type' => 'string', 'default' => 'chiari' ), // 0.9.113: 'scuri' fuori dalla hero
 			'align'     => array( 'type' => 'string' ),
 			'className' => array( 'type' => 'string' ),
 		),
@@ -215,7 +216,7 @@ function bnc_render_podio( $a ) {
 		$mesi  = array( '', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre' );
 		$title = ( 'casino' === $type ? 'Podio casinò di ' : 'Podio bookmaker di ' ) . $mesi[ (int) wp_date( 'n' ) ];
 	}
-	$cls = ! empty( $a['className'] ) ? ' ' . $a['className'] : '';
+	$cls = ( ! empty( $a['className'] ) ? ' ' . $a['className'] : '' ) . ( 'scuri' === ( $a['testi'] ?? '' ) ? ' bnp--scuri' : '' );
 	$h   = '<aside class="bnp' . esc_attr( $cls ) . '" aria-label="' . esc_attr( $title ) . '">';
 	$h  .= '<div class="bnp-head"><span class="bnp-title">' . esc_html( $title ) . '</span><small>Voto Betnero</small></div>';
 	foreach ( array_values( $ops ) as $i => $op ) {

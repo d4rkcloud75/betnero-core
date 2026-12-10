@@ -166,10 +166,11 @@
 					el( PanelBody, { title: 'Impostazioni' },
 						el( SelectControl, { label: 'Tipo', value: a.type, options: [ { label: 'Casino', value: 'casino' }, { label: 'Scommesse', value: 'scommesse' } ], onChange: set( props, 'type' ) } ),
 						el( RangeControl, { label: 'Quanti operatori', value: a.limit, min: 1, max: 5, onChange: function ( v ) { props.setAttributes( { limit: v || 3 } ); } } ),
-						el( TextControl, { label: 'Titolo (vuoto = "Podio casinò di" + mese)', value: a.title, onChange: set( props, 'title' ) } )
+						el( TextControl, { label: 'Titolo (vuoto = "Podio casinò di" + mese)', value: a.title, onChange: set( props, 'title' ) } ),
+						el( SelectControl, { label: 'Colore di titolo e note', value: a.testi || 'chiari', options: [ { label: 'Bianchi (hero con sfondo blu)', value: 'chiari' }, { label: 'Scuri (dentro il testo)', value: 'scuri' } ], onChange: set( props, 'testi' ) } )
 					)
 				),
-				el( 'div', { key: 'p', style: { background: '#3C95D1', padding: '12px', borderRadius: '12px' } }, preview( 'betnero/podio', a ) )
+				el( 'div', { key: 'p', style: { background: 'scuri' === a.testi ? '#fff' : '#3C95D1', padding: '12px', borderRadius: '12px' } }, preview( 'betnero/podio', a ) )
 			];
 		},
 		save: function () { return null; }

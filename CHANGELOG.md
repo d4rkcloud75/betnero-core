@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.113
+- Blocco "Podio operatori": nuova impostazione "Colore di titolo e note": Bianchi (hero con sfondo blu, come prima) o Scuri (dentro il testo). Richiesta di Francesco.
+
 ## 0.9.112
 - Blocco "Scheda operatore": il titolo (es. "Recensione Giocodigitale Casino") non e' piu' un H1 ma un semplice testo (span), con lo stesso aspetto. Richiesta di Francesco.
 
