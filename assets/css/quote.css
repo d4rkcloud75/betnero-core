@@ -54,20 +54,26 @@
 .bnq-sc { display: flex; flex-direction: column; gap: 4px; text-align: center; font-variant-numeric: tabular-nums; }
 .bnq-sc b { font-size: 15px; }
 .bnq-o3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.bnq-oc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 54px; border: 1px solid var(--bnq-line); border-radius: 8px; padding: 5px 4px 4px; text-decoration: none !important; color: var(--bnq-ink) !important; background: var(--bnq-bg); line-height: 1.15; transition: border-color .15s, background .15s; }
-a.bnq-oc:hover { border-color: var(--bnq-blue); background: #EAF3FA; }
+.bnq-oc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; min-height: 54px; border: 1px solid #CFE2F1; border-radius: 8px; padding: 5px 4px 4px; text-decoration: none !important; color: var(--bnq-ink) !important; background: #EEF5FB; line-height: 1.15; transition: border-color .15s, background .15s; }
+a.bnq-oc:hover { border-color: var(--bnq-blue); background: #DCEBF7; }
 .bnq-oc strong { font-size: 16px; font-variant-numeric: tabular-nums; }
 a.bnq-oc strong { color: var(--bnq-blue); }
 .bnq-ol { font-size: 10px; color: var(--bnq-muted); }
 .bnq-bk { font-size: 10px; color: var(--bnq-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 0.9.30: loghi lunghi e bassi (Marathonbet, Eurobet) leggibili: 20px di altezza e tutta la larghezza della cella. */
-.bnq-bk.is-logo { display: flex; align-items: center; justify-content: center; width: 100%; height: 20px; overflow: visible; }
-.bnq-bk.is-logo img { display: block; width: 100%; max-width: 100%; height: 20px; max-height: 20px; object-fit: contain; }
+.bnq-bk.is-logo { display: flex; align-items: center; justify-content: center; width: 100%; height: 22px; overflow: visible; }
+.bnq-bk.is-logo img { display: block; width: 100%; max-width: 100%; height: var(--bnq-lh, 20px); max-height: var(--bnq-lh, 20px); object-fit: contain; } /* 0.9.118: altezza da bnc_logo_fit_style() */
 .bnq-oc.is-off { opacity: .5; background: #fff; }
 @media (max-width: 640px) {
 	.bnq-mt { grid-template-columns: 44px minmax(0, 1fr) 20px; row-gap: 8px; }
 	.bnq-o3 { grid-column: 1 / -1; }
 	.bnq-teams2 { font-size: 14px; }
+	/* 0.9.118: da telefono le squadre su una riga (riunione del 10/12); da desktop la colonna e' troppo stretta */
+	.bnq-teams2 { flex-direction: row; align-items: center; gap: 6px; }
+	.bnq-teams2 > span { flex: 0 1 auto; min-width: 0; }
+	.bnq-teams2:has(> .bnq-lg) { flex-wrap: wrap; }
+	.bnq-teams2 > .bnq-lg { flex-basis: 100%; }
+	.bnq-teams2 > span + span::before { content: "\2013"; margin-right: 6px; color: var(--bnq-muted); font-weight: 400; }
 }
 
 /* 0.8.0: Quote maggiorate */
@@ -208,9 +214,9 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnf-list { padding: 10px; display: flex; flex-direction: column; gap: 10px; background: #E6EEF5; }
 .bnf-card { background: #fff; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
 .bnf-when { font-size: 11px; color: #036AA9; font-weight: 700; }
-.bnf-match { font-size: 16px; }
+.bnf-match { font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
 .bnf-odds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.bnf-odds a, .bnf-odds span.is-off { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 48px; border-radius: 6px; border: 1px solid #D6E2EE; background: #fff; text-decoration: none !important; line-height: 1.1; color: #1D2433 !important; }
+.bnf-odds a, .bnf-odds span.is-off { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 48px; border-radius: 6px; border: 1px solid #CFE2F1; background: #EEF5FB; text-decoration: none !important; line-height: 1.1; color: #1D2433 !important; }
 .bnf-odds span span, .bnf-odds a span { font-size: 10px; color: #5D6676; }
 .bnf-odds strong { font-size: 14px; color: #036AA9; }
 .bnf-odds em { font-style: normal; font-size: 9px; color: #5D6676; }
@@ -486,7 +492,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 	.bnq-bi > .bnq-logo img { max-width: 120px; max-height: 30px; margin: 0; }
 	.bnq-bi > .bnq-bt { grid-area: testo; }
 	.bnq-bi > .bnq-bq { grid-area: quota; }
-	.bnq-bi > .bnq-bgo { grid-area: go; grid-column: auto; }
+	.bnq-bi > .bnq-bgo { grid-area: go; grid-column: 1 / -1; } /* 0.9.118: 'auto' lo chiudeva nella prima colonna */
 	.bnq-bi > .bnq-bgo .bnt-btn { width: 100%; }
 }
 

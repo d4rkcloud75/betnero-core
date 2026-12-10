@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.118
+
+Riunione del 10/12 sui widget delle quote:
+- Loghi dei bookmaker sotto le quote con lo stesso peso visivo: l'altezza dipende dalla forma del logo.
+- Caselle delle quote azzurre invece che grigio chiaro (tabelle e Partite in evidenza).
+- Da telefono le squadre stanno su una riga ("Udinese – Frosinone"); da desktop restano una sopra l'altra.
+- Quote maggiorate e più alte: da telefono "Vai al sito" occupa tutta la larghezza della card.
+- Partite in evidenza: stemmi delle squadre.
+
 ## 0.9.117
 
 - Calcio: tra i paesi mostrati (menu, tabelle, quote) si aggiungono Germania e Portogallo.

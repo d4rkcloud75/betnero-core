@@ -221,7 +221,7 @@ function bnc_odds_table_render( $a ) {
 			if ( $bop && ! $started && ! empty( $bop['go_url'] ) ) {
 				// 0.9.29: sotto la quota il logo del bookmaker (mail di Francesco del 27/11); senza logo resta il nome.
 				$blogo  = ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
-				$inner .= '' !== $blogo ? '<span class="bnq-bk is-logo">' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
+				$inner .= '' !== $blogo ? '<span class="bnq-bk is-logo"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
 				$h     .= '<a class="bnq-oc" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Quota ' . $ol . ' su ' . $bop['name'] ) . '">' . $inner . '</a>';
 			} else {
 				$h .= '<span class="bnq-oc is-off">' . $inner . '<span class="bnq-bk">&nbsp;</span></span>';
@@ -303,3 +303,17 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/**
+ * 0.9.118: loghi dei bookmaker con lo stesso "peso" sotto le quote (riunione del 10/12): l'altezza
+ * dipende dalla forma del logo, cosi' un logo quadrato non sembra piu' grande di uno lungo e basso.
+ */
+function bnc_logo_fit_style( $op ) {
+	$id  = empty( $op['logo_id'] ) ? 0 : (int) $op['logo_id'];
+	$src = $id ? wp_get_attachment_image_src( $id, 'medium' ) : false;
+	if ( ! $src || empty( $src[1] ) || empty( $src[2] ) ) {
+		return '';
+	}
+	$h = (int) round( min( 20, max( 11, sqrt( 900 * $src[2] / $src[1] ) ) ) ); // area di circa 900 px quadrati
+	return ' style="--bnq-lh:' . $h . 'px"';
+}

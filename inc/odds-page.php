@@ -645,7 +645,7 @@ function bnc_match_others( $ev ) {
 			$in = '<em>' . $o . '</em>' . esc_html( bnc_odds_fmt( $best ) );
 			if ( $best > 0 && $bop ) { // 0.9.62: logo del bookmaker sotto la quota, come nella tabella del campionato
 				$blogo = ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
-				$in   .= '' !== $blogo ? '<span class="bnq-bk is-logo">' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
+				$in   .= '' !== $blogo ? '<span class="bnq-bk is-logo"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
 			}
 			// 0.9.61: la quota migliore porta al bookmaker che la offre, come nella testata.
 			if ( $best > 0 && $bop && ! empty( $bop['go_url'] ) ) {
@@ -860,7 +860,7 @@ function bnc_featured_render( $a ) {
 		$r['post_id'] = $pid;
 		$icons = array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' );
 		$lgn   = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
-		$h .= '<div class="bnf-card"><span class="bnf-lg">' . esc_html( ( isset( $icons[ $ev['sport'] ] ) ? $icons[ $ev['sport'] ] : '⚽' ) . ' ' . $lgn ) . '</span><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match">' . esc_html( bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] ) ) . '</strong><div class="bnf-odds">';
+		$h .= '<div class="bnf-card"><span class="bnf-lg">' . esc_html( ( isset( $icons[ $ev['sport'] ] ) ? $icons[ $ev['sport'] ] : '⚽' ) . ' ' . $lgn ) . '</span><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match">' . bnc_team_badge( $ev['home'], $ev['sport'] ) . esc_html( bnc_odds_team( $ev['home'] ) ) . ' – ' . esc_html( bnc_odds_team( $ev['away'] ) ) . bnc_team_badge( $ev['away'], $ev['sport'] ) . '</strong><div class="bnf-odds">';
 		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;
