@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.116
+
+- Recensioni senza immagine in evidenza: card di blog e ricerca e anteprima social usano il logo dell'operatore collegato, intero su fondo bianco. Se l'immagine in evidenza c'e', vince quella.
+
 ## 0.9.115
 
 - Ricerca del sito: cercando il mese o l'anno correnti (es. "dicembre 2026") si trovano anche gli articoli scritti con [mese] e [anno].
