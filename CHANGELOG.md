@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.112
+- Blocco "Scheda operatore": il titolo (es. "Recensione Giocodigitale Casino") non e' piu' un H1 ma un semplice testo (span), con lo stesso aspetto. Richiesta di Francesco.
+
 ## 0.9.111
 - Serie A, partite in programma senza quote (regole di Andrea dell'8/12): data senza orario ("orario da confermare"), title "Quote Casa - Ospite | Serie A (data)", nuova meta description e paragrafo d'attesa sotto l'avviso "Quote non ancora disponibili".
 - "Il prossimo turno delle due squadre": nascosto se la partita e' tra piu' di 14 giorni; la prossima partita si cerca dopo la data del match, non da oggi.

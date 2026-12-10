@@ -328,12 +328,8 @@ function bnc_render_scheda( $attributes ) {
 		$titolo = $titolo ? wp_strip_all_tags( $titolo ) : 'Recensione ' . preg_replace( '/\s+(Casino|Casinò|Scommesse|Sport)$/i', '', $op['name'] );
 		$h     .= '<section class="bns-hero">';
 		$h     .= '<div class="bns-logo">' . bnc_logo( $op, 'subito' ) . '</div>';
-		// La prima scheda della pagina porta l'H1, se il testo della pagina non ne ha gia' uno.
-		static $h1_done = false;
-		$own_h1 = false !== stripos( (string) get_post_field( 'post_content', get_the_ID() ), '<h1' );
-		$tag    = ( ! $h1_done && ! $own_h1 && is_singular() ) ? 'h1' : 'div';
-		$h1_done = $h1_done || 'h1' === $tag;
-		$h     .= '<div class="bns-main"><' . $tag . ' class="bns-title">' . esc_html( $titolo ) . '</' . $tag . '>';
+		// 0.9.112: titolo senza valore di headline (richiesta di Francesco): l'H1 lo mette il testo della pagina.
+		$h     .= '<div class="bns-main"><span class="bns-title">' . esc_html( $titolo ) . '</span>';
 		$linked = bnc_linked_operator( $op );
 		if ( $linked ) {
 			// Operatore con bonus casino e bonus sport: si vedono entrambi (come in produzione).
