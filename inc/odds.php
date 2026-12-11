@@ -371,8 +371,15 @@ function bnc_odds_sync( $force = false ) {
 					'odds_updated' => current_time( 'mysql', true ),
 				), array( 'id' => (int) $ev['id'] ) );
 				$rep['quote']++;
+				if ( function_exists( 'bnc_storico_save' ) ) {
+					$rep['storico'] = ( isset( $rep['storico'] ) ? $rep['storico'] : 0 ) + bnc_storico_save( (int) $ev['id'], isset( $ev['bookmakers'] ) ? $ev['bookmakers'] : array() ); // 0.9.119: storico 1X2 per il Radar
+				}
 			}
 		}
+	}
+
+	if ( function_exists( 'bnc_storico_pulizia' ) ) {
+		bnc_storico_pulizia(); // 0.9.119: prima della pulizia sotto, cosi' la partita c'e' ancora per la sintesi
 	}
 
 	// Pulizia: partite senza pronostico cancellate 4 giorni dopo l'inizio (0.9.51). La Serie A resta sempre online (0.9.52): gli indirizzi si riusano ogni stagione.
@@ -384,7 +391,7 @@ function bnc_odds_sync( $force = false ) {
 	}
 
 	delete_transient( 'bnc_odds_lock' );
-	$msg = sprintf( '%d partite, %d con quote, %d richieste', $rep['partite'], $rep['quote'], $rep['richieste'] );
+	$msg = sprintf( '%d partite, %d con quote, %d richieste, %d variazioni nello storico', $rep['partite'], $rep['quote'], $rep['richieste'], isset( $rep['storico'] ) ? $rep['storico'] : 0 );
 	if ( $rep['errori'] ) {
 		bnc_odds_log( implode( ' | ', array_slice( array_unique( $rep['errori'] ), 0, 3 ) ) );
 	}

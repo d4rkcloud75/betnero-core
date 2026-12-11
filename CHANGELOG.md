@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.119
+
+Radar, passo 1: storico quote.
+- Nuova tabella con le quote 1X2 dei campionati del Radar (i campionati di calcio spuntati in Operatori > Quote). Si salva dentro l'aggiornamento ogni 10 minuti, nessuna richiesta in piu' a odds-api.io.
+- Una riga solo quando la quota di un bookmaker cambia; la prima e' la quota di apertura.
+- 3 giorni dopo l'inizio della partita le righe si cancellano e resta una sintesi (apertura e chiusura media, calo %, variazioni).
+
 ## 0.9.118
 
 Riunione del 10/12 sui widget delle quote:
