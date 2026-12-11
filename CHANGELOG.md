@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.121
+
+Radar, passo 3: blocco "Radar quote" (betnero/radar).
+- Una card per partita con 1, X e 2: media attuale, apertura e calo %, quota reale senza margine; etichette "Valore" e "bookmaker fermo".
+- Filtri Tutti, In calo, Valore, Crolli forti con il numero di partite.
+- "Confronta i bookmaker": tutte le quote 1X2 della partita con la migliore in verde e il pulsante del bookmaker.
+- Testo introduttivo che cambia con i dati (calo piu' forte, quota con piu' valore), stampato nella pagina e visibile a Google.
+- Si aggiorna da solo anche sulle pagine in cache.
+
 ## 0.9.120
 
 Radar, passo 2: calcoli.

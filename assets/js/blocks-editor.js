@@ -324,6 +324,27 @@
 		},
 		save: function () { return null; }
 	} );
+	/* 0.9.121: Radar quote. */
+	wp.blocks.registerBlockType( 'betnero/radar', {
+		title: 'Radar quote',
+		icon: 'chart-line',
+		category: 'betnero',
+		description: 'Le partite di un campionato con calo delle quote dall\'apertura, quota reale senza margine, valore e bookmaker in ritardo. Si aggiorna da solo.',
+		edit: function ( props ) {
+			var a = props.attributes;
+			return [
+				el( InspectorControls, { key: 'i' },
+					el( PanelBody, { title: 'Impostazioni' },
+						el( TextControl, { label: 'Campionato (slug, es. italy-serie-a, italy-serie-b)', value: a.campionato, onChange: set( props, 'campionato' ) } ),
+						el( RangeControl, { label: 'Quante partite mostrare', value: a.limite, min: 1, max: 30, onChange: function ( v ) { props.setAttributes( { limite: v || 10 } ); } } ),
+						el( TextControl, { label: 'Titolo (vuoto = automatico)', value: a.titolo, onChange: set( props, 'titolo' ) } )
+					)
+				),
+				el( 'div', { key: 'p' }, preview( 'betnero/radar', a ) )
+			];
+		},
+		save: function () { return null; }
+	} );
 	/* 0.9.4: Classifica campionato (API-Football, Operatori > Dati calcio). */
 	wp.blocks.registerBlockType( 'betnero/classifica-campionato', {
 		title: 'Classifica campionato',

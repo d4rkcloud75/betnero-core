@@ -100,7 +100,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 
 /** Dati del Radar di un campionato (slug locale, es. italy-serie-a). */
 function bnc_radar_dati( $slug, $fresh = false ) {
-	$key = 'bnc_radar_' . md5( $slug );
+	$key = 'bnc_radar2_' . md5( $slug );
 	if ( ! $fresh ) {
 		$c = get_transient( $key );
 		if ( is_array( $c ) ) {
@@ -109,7 +109,7 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 	}
 	global $wpdb;
 	$books = array_keys( bnc_odds_shown_books() );
-	$evs   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, home, away, start, odds FROM ' . bnc_odds_table() . " WHERE league_slug = %s AND status = 'pending' AND start > %s ORDER BY start ASC LIMIT 80", $slug, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$evs   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, sport, league_slug, league_name, home, away, start, odds FROM ' . bnc_odds_table() . " WHERE league_slug = %s AND status = 'pending' AND start > %s ORDER BY start ASC LIMIT 80", $slug, gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	$open  = array();
 	$ts    = array();
 	if ( $evs ) {
@@ -139,7 +139,8 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 		$id = (int) $ev['id'];
 		$c  = bnc_radar_calcola( $now, isset( $open[ $id ] ) ? $open[ $id ] : array(), isset( $ts[ $id ] ) ? $ts[ $id ] : array(), $time );
 		if ( $c ) {
-			$out[] = array( 'ev' => $id, 'home' => $ev['home'], 'away' => $ev['away'], 'start' => $ev['start'] ) + $c;
+			unset( $ev['odds'] );
+			$out[] = array( 'ev' => $id, 'url' => bnc_ev_url( $ev ), 'quote' => $now ) + $ev + $c;
 		}
 	}
 	// Prima le partite con il calo piu' forte.
@@ -170,6 +171,152 @@ add_action( 'rest_api_init', function () {
 				return array( 'campionati' => bnc_storico_leagues() );
 			}
 			return bnc_radar_dati( $slug );
+		},
+	) );
+} );
+
+/* ---------- Blocco betnero/radar (0.9.121) ---------- */
+
+add_action( 'init', function () {
+	register_block_type( 'betnero/radar', array(
+		'title'           => 'Radar quote',
+		'editor_script'   => 'betnero-blocks-editor',
+		'style'           => 'betnero-quote',
+		'category'        => 'betnero',
+		'supports'        => array( 'html' => false ),
+		'attributes'      => array(
+			'campionato' => array( 'type' => 'string', 'default' => 'italy-serie-a' ),
+			'limite'     => array( 'type' => 'number', 'default' => 10 ),
+			'titolo'     => array( 'type' => 'string', 'default' => '' ),
+			'className'  => array( 'type' => 'string' ),
+		),
+		'render_callback' => 'bnc_radar_block',
+	) );
+}, 23 );
+
+function bnc_radar_attrs( $a ) {
+	$a = is_array( $a ) ? $a : array();
+	return array(
+		'campionato' => isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : 'italy-serie-a',
+		'limite'     => max( 1, min( 30, isset( $a['limite'] ) ? (int) $a['limite'] : 10 ) ),
+		'titolo'     => isset( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : '',
+	);
+}
+
+/** "+3,4%" / "−8,1%" */
+function bnc_radar_pct( $v ) {
+	return ( $v > 0 ? '+' : ( $v < 0 ? '−' : '' ) ) . number_format_i18n( abs( $v ), 1 ) . '%';
+}
+
+/** Testo per Google e per chi legge: quante partite, il calo piu' forte, il valore migliore. */
+function bnc_radar_testo( $items, $nome ) {
+	$calo = null;
+	$val  = null;
+	foreach ( $items as $it ) {
+		foreach ( $it['esiti'] as $e => $x ) {
+			if ( $x['apertura'] && ( ! $calo || $x['calo'] < $calo[2]['calo'] ) ) {
+				$calo = array( $it, $e, $x );
+			}
+			if ( ! $val || $x['valore'] > $val[2]['valore'] ) {
+				$val = array( $it, $e, $x );
+			}
+		}
+	}
+	$m = function ( $it ) {
+		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
+	};
+	$t = sprintf( 'Il Radar segue le quote 1X2 di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
+	if ( $calo && $calo[2]['calo'] <= -1 ) {
+		$t .= sprintf( ' Il calo più forte è sul %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
+	} else {
+		$t .= ' Per ora le quote sono stabili, senza cali importanti.';
+	}
+	if ( $val && $val[2]['valore'] > 0 ) {
+		$t .= sprintf( ' La quota più alta rispetto alla quota reale è il %s di %s a %s, %s sopra la quota senza margine (%s).', $val[1], $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
+	}
+	return $t;
+}
+
+function bnc_radar_render( $a ) {
+	$a     = bnc_radar_attrs( $a );
+	$items = array_slice( bnc_radar_dati( $a['campionato'] ), 0, $a['limite'] );
+	if ( ! $items ) {
+		return '';
+	}
+	$books = bnc_odds_shown_books();
+	$nome  = bnc_odds_league_label( $items[0]['league_name'] );
+	$nome  = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $items[0]['league_name'], $items[0]['league_slug'] ) : $nome;
+	$cnt   = array( 'calo' => 0, 'valore' => 0, 'crollo' => 0 );
+	foreach ( $items as $it ) {
+		foreach ( $it['segnali'] as $sg ) {
+			$cnt[ $sg ]++;
+		}
+	}
+	$h  = '<div class="bnq bnr"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : 'Radar quote ' . $nome ) . '</p>';
+	$h .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome ) ) . '</p>';
+	$h .= '<div class="bnr-filtri" role="group" aria-label="Filtra le partite">';
+	foreach ( array( 'tutti' => array( 'Tutti', count( $items ) ), 'calo' => array( 'In calo', $cnt['calo'] ), 'valore' => array( 'Valore', $cnt['valore'] ), 'crollo' => array( 'Crolli forti', $cnt['crollo'] ) ) as $k => $f ) {
+		$h .= '<button type="button" data-f="' . esc_attr( $k ) . '" aria-pressed="' . ( 'tutti' === $k ? 'true' : 'false' ) . '">' . esc_html( $f[0] ) . ' <span>' . (int) $f[1] . '</span></button>';
+	}
+	$h .= '</div><div class="bnr-list">';
+	foreach ( $items as $it ) {
+		$sog = bnc_radar_soglie();
+		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', $it['segnali'] ) ) . '">';
+		$h .= '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
+		$h .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
+		$h .= '<div class="bnr-esiti">';
+		foreach ( $it['esiti'] as $e => $x ) {
+			$cls = -$x['calo'] >= $sog['calo'] ? ' is-giu' : ( $x['calo'] >= $sog['calo'] ? ' is-su' : '' );
+			$h  .= '<div class="bnr-es' . $cls . '"><span class="bnr-lbl">' . esc_html( $e ) . '</span>';
+			$h  .= '<strong>' . esc_html( bnc_odds_fmt( $x['media'] ) ) . '</strong>';
+			$h  .= '<span class="bnr-ap">' . ( $x['apertura'] && abs( $x['calo'] ) >= 0.5 ? esc_html( 'apertura ' . bnc_odds_fmt( $x['apertura'] ) . ' · ' . bnc_radar_pct( $x['calo'] ) ) : 'stabile' ) . '</span>';
+			$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
+			if ( $x['valore'] >= $sog['valore'] ) {
+				$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
+			}
+			if ( $x['ritardo'] && isset( $books[ $x['ritardo']['book'] ] ) ) {
+				$h .= '<span class="bnr-tag is-rit">' . esc_html( sprintf( '%s fermo da %s h a %s', bnc_odds_book_label( $books[ $x['ritardo']['book'] ]['name'] ), number_format_i18n( $x['ritardo']['ore'], 0 ), bnc_odds_fmt( $x['ritardo']['quota'] ) ) ) . '</span>';
+			}
+			$h .= '</div>';
+		}
+		$h .= '</div><details class="bnr-conf"><summary>Confronta i bookmaker</summary><table><thead><tr><th>Bookmaker</th><th>1</th><th>X</th><th>2</th><th></th></tr></thead><tbody>';
+		foreach ( $it['quote'] as $b => $q ) {
+			if ( ! isset( $books[ $b ] ) ) {
+				continue;
+			}
+			$h .= '<tr><td>' . esc_html( bnc_odds_book_label( $books[ $b ]['name'] ) ) . '</td>';
+			foreach ( array( '1', 'X', '2' ) as $e ) {
+				$best = isset( $q[ $e ] ) && abs( $q[ $e ] - $it['esiti'][ $e ]['max'] ) < 0.001;
+				$h   .= '<td' . ( $best ? ' class="is-max"' : '' ) . '>' . ( isset( $q[ $e ] ) ? esc_html( bnc_odds_fmt( $q[ $e ] ) ) : '–' ) . '</td>';
+			}
+			$h .= '<td>' . bnc_go_button( $books[ $b ], 'Vai', 'bnr-go' ) . '</td></tr>';
+		}
+		$h .= '</tbody></table></details></div>';
+	}
+	$h .= '</div><p class="bnr-vuoto" hidden>Nessuna partita con questo segnale, per ora.</p>';
+	$h .= '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale = quota senza il margine del bookmaker. Valore = quota più alta sopra la quota reale.</p>';
+	return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
+}
+
+function bnc_radar_block( $a ) {
+	$a     = bnc_radar_attrs( $a );
+	$inner = bnc_radar_render( $a );
+	if ( '' === $inner ) {
+		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in arrivo con quote per questo campionato. Controlla lo slug (es. italy-serie-a, italy-serie-b).</p>' : '';
+	}
+	wp_enqueue_script( 'betnero-quote' );
+	return '<div class="bnq-live" data-top="' . esc_attr( wp_json_encode( $a ) ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/radar/blocco' ) ) . '">' . $inner . '</div>';
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/radar/blocco', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => array( 'a' => array( 'type' => 'string', 'required' => true ) ),
+		'callback'            => function ( $req ) {
+			$res = rest_ensure_response( array( 'html' => bnc_radar_render( json_decode( (string) $req['a'], true ) ) ) );
+			$res->header( 'Cache-Control', 'public, max-age=120' );
+			return $res;
 		},
 	) );
 } );

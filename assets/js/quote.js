@@ -39,6 +39,23 @@
 		box.style.opacity = '.5';
 		load( box );
 	} );
+	// 0.9.121: filtri del Radar (Tutti, In calo, Valore, Crolli forti)
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest ? e.target.closest( '.bnr-filtri button[data-f]' ) : null;
+		if ( ! b ) {
+			return;
+		}
+		var box = b.closest( '.bnr' ), f = b.getAttribute( 'data-f' ), n = 0;
+		box.querySelectorAll( '.bnr-filtri button' ).forEach( function ( x ) {
+			x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' );
+		} );
+		box.querySelectorAll( '.bnr-card' ).forEach( function ( c ) {
+			var ok = 'tutti' === f || ( ' ' + c.getAttribute( 'data-s' ) + ' ' ).indexOf( ' ' + f + ' ' ) > -1;
+			c.hidden = ! ok;
+			n += ok ? 1 : 0;
+		} );
+		box.querySelector( '.bnr-vuoto' ).hidden = n > 0;
+	} );
 	function start() {
 		document.querySelectorAll( '.bnq-live[data-post], .bnq-live[data-tab], .bnq-live[data-qm], .bnq-live[data-top]' ).forEach( load );
 	}
