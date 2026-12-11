@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.120
+
+Radar, passo 2: calcoli.
+- Per ogni partita in arrivo dei campionati del Radar e per ogni esito 1X2: media attuale, quota massima, apertura media dallo storico, calo %, quota reale senza margine, valore % e bookmaker in ritardo.
+- Segnali: calo (5%), crollo forte (10%), valore (2%).
+- Cache per campionato, rigenerata a ogni aggiornamento delle quote. Controllo per gli amministratori su /wp-json/betnero/v1/radar/dati.
+
 ## 0.9.119
 
 Radar, passo 1: storico quote.

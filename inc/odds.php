@@ -390,6 +390,10 @@ function bnc_odds_sync( $force = false ) {
 		bnc_cal_dedupe(); // 0.9.107: la partita del calendario arrivata con le quote
 	}
 
+	if ( function_exists( 'bnc_radar_rigenera' ) ) {
+		bnc_radar_rigenera(); // 0.9.120: cache del Radar
+	}
+
 	delete_transient( 'bnc_odds_lock' );
 	$msg = sprintf( '%d partite, %d con quote, %d richieste, %d variazioni nello storico', $rep['partite'], $rep['quote'], $rep['richieste'], isset( $rep['storico'] ) ? $rep['storico'] : 0 );
 	if ( $rep['errori'] ) {

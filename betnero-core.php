@@ -3,7 +3,7 @@
  * Plugin Name:       Betnero Core
  * Plugin URI:        https://www.betnero.it/
  * Description:       Operatori (casino e bookmaker), tabelle, toplist, schede recensione e barra in basso di Betnero. Sostituisce JetEngine, JetSmartFilters, JetPopup e lo snippet della toplist.
- * Version:           0.9.119
+ * Version:           0.9.120
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Carmelo Brischetto
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BETNERO_CORE_VERSION', '0.9.119' );
+define( 'BETNERO_CORE_VERSION', '0.9.120' );
 define( 'BETNERO_CORE_FILE', __FILE__ );
 define( 'BETNERO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BETNERO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -71,6 +71,7 @@ require_once BETNERO_CORE_DIR . 'inc/seo-crawl.php';
 require_once BETNERO_CORE_DIR . 'inc/data-auto.php';
 require_once BETNERO_CORE_DIR . 'inc/logo-recensione.php';
 require_once BETNERO_CORE_DIR . 'inc/quote-storico.php';
+require_once BETNERO_CORE_DIR . 'inc/radar.php';
 
 register_activation_hook( __FILE__, function () {
 	bnc_register_post_type();
