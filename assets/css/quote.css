@@ -646,13 +646,17 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-tag.is-rit { background: #FFF4DB; color: #8A5A00; }
 .bnr-conf { margin-top: 8px; font-size: 13px; }
 .bnr-conf summary { cursor: pointer; color: var(--bnq-blue); font-weight: 700; }
-.bnr-conf table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-.bnr-conf th, .bnr-conf td { padding: 5px 4px; border-bottom: 1px solid var(--bnq-line); text-align: center; }
+.bnr-conf table { width: 100%; border-collapse: collapse; margin: 6px 0 0; border: 0 !important; }
+.bnr-conf th, .bnr-conf td { padding: 5px 4px !important; border: 0 !important; border-bottom: 1px solid var(--bnq-line) !important; background: none !important; text-align: center; vertical-align: middle; }
+.bnr-conf th { font-size: 11px; font-weight: 700; color: var(--bnq-muted); }
+.bnr-conf tr:last-child td { border-bottom: 0 !important; }
 .bnr-conf th:first-child, .bnr-conf td:first-child { text-align: left; }
 .bnr-conf td.is-max { color: var(--bnq-green); font-weight: 800; }
 .bnr-go { display: inline-block; background: var(--bnq-green); color: #fff !important; border-radius: 6px; padding: 3px 10px; font-weight: 700; text-decoration: none !important; }
 .bnr-vuoto { font-size: 13px; color: var(--bnq-muted); margin: 8px 0 0; }
 @media (max-width: 640px) {
+	.bnr-filtri { flex-wrap: nowrap; gap: 4px; overflow-x: auto; }
+	.bnr-filtri button { flex: 0 0 auto; padding: 5px 9px; font-size: 12px; }
 	.bnr-es strong { font-size: 16px; }
 	.bnr-ap, .bnr-re { font-size: 10px; }
 }

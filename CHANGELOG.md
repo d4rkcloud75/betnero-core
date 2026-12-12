@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.122
+
+Radar quote, ritocchi:
+- "Confronta i bookmaker": righe sottili, senza i bordi spessi delle tabelle del tema.
+- Partite in ordine di data.
+- Da telefono i filtri stanno su una riga.
+
 ## 0.9.121
 
 Radar, passo 3: blocco "Radar quote" (betnero/radar).

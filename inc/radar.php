@@ -143,10 +143,7 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 			$out[] = array( 'ev' => $id, 'url' => bnc_ev_url( $ev ), 'quote' => $now ) + $ev + $c;
 		}
 	}
-	// Prima le partite con il calo piu' forte.
-	usort( $out, function ( $a, $b ) {
-		return min( wp_list_pluck( $a['esiti'], 'calo' ) ) <=> min( wp_list_pluck( $b['esiti'], 'calo' ) );
-	} );
+	// 0.9.122: in ordine di data (arrivano gia' ordinate dalla query).
 	set_transient( $key, $out, HOUR_IN_SECONDS );
 	return $out;
 }
