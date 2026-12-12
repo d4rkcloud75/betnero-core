@@ -296,9 +296,11 @@ add_action( 'init', function () {
 /**
  * 0.9.127: zone fisse per i campionati in cui API-Football non le descrive (Serie B: promozione,
  * playoff, playout). [ id campionato => [ posizione => zona ] ].
+ * 0.9.128: valgono solo dove API-Football non indica una zona.
  */
 function bnc_fd_zone_rules() {
 	return (array) apply_filters( 'bnc_fd_zone_rules', array(
+		135 => array( 6 => 'uel' ), // 0.9.128: 6a in Conference League (API-Football non la segna)
 		136 => array( 1 => 'pro', 2 => 'pro', 3 => 'po', 4 => 'po', 5 => 'po', 6 => 'po', 7 => 'po', 8 => 'po', 16 => 'plo', 17 => 'plo', 18 => 'rel', 19 => 'rel', 20 => 'rel' ),
 	) );
 }
@@ -352,7 +354,8 @@ function bnc_fd_standings_render( $league_id, $titolo = '' ) {
 	$used  = array();
 	$pen   = array();
 	foreach ( $data['righe'] as $r ) {
-		$z  = $rules ? ( isset( $rules[ (int) $r['pos'] ] ) ? $rules[ (int) $r['pos'] ] : '' ) : bnc_fd_zone( $r['zona'] );
+		$z  = bnc_fd_zone( $r['zona'] );
+		$z  = '' === $z && $rules && isset( $rules[ (int) $r['pos'] ] ) ? $rules[ (int) $r['pos'] ] : $z;
 		$used[ $z ] = 1;
 		$diff       = 3 * (int) $r['v'] + (int) $r['n'] - (int) $r['pt'];
 		if ( $diff > 0 ) {

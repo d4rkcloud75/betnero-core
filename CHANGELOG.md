@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.128
+
+- Classifica Serie A: la 6a e' segnata come Europa e Conference League. Le zone fisse (Serie A 6a, Serie B) valgono solo dove API-Football non indica una zona.
+
 ## 0.9.127
 
 Classifica campionato:
