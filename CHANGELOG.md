@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.130
+
+- Classifica operatori: il titolo h2 non e' mai vuoto (titoli predefiniti se il blocco non li ha).
+- Classifica operatori: schema ItemList in JSON-LD con posizione, nome e link alla recensione, senza voti.
+
 ## 0.9.129
 
 - Classifiche aggiornate dopo ogni partita: ogni 10 minuti, se in un campionato c'e' una partita iniziata da oltre 2 ore e mezza, si rilegge solo quella classifica (una richiesta) e si svuota la cache delle pagine.

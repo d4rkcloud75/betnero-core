@@ -166,6 +166,9 @@ function bnc_render_classifica( $a ) {
 		'casino'    => (string) ( $a['titleCasino'] ?? '' ),
 		'scommesse' => (string) ( $a['titleSport'] ?? '' ),
 	);
+	// 0.9.130: mai un h2 vuoto (Google non esegue il cambio titolo del JS).
+	$titles['casino']    = '' !== trim( $titles['casino'] ) ? $titles['casino'] : 'I migliori casinò online ADM';
+	$titles['scommesse'] = '' !== trim( $titles['scommesse'] ) ? $titles['scommesse'] : 'I migliori siti di scommesse ADM';
 	$align = ! empty( $a['align'] ) ? ' align' . $a['align'] : '';
 	$cls   = ! empty( $a['className'] ) ? ' ' . $a['className'] : '';
 	$uid   = 'bnk-' . wp_unique_id();
@@ -193,9 +196,17 @@ function bnc_render_classifica( $a ) {
 		$h .= '<button type="button" class="bnk-reset" data-bnk-reset hidden>Rimuovi filtri</button></div>';
 	}
 
+	$schema = array();
 	foreach ( $lists as $type => $ops ) {
 		if ( $limits[ $type ] > 0 ) {
 			$ops = array_slice( $ops, 0, $limits[ $type ] );
+		}
+		$items = array();
+		foreach ( array_values( $ops ) as $i => $op ) {
+			$items[] = array_filter( array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => wp_strip_all_tags( $op['name'] ), 'url' => (string) $op['review_url'] ) );
+		}
+		if ( $items ) {
+			$schema[] = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $titles[ $type ], 'itemListOrder' => 'https://schema.org/ItemListOrderAscending', 'numberOfItems' => count( $items ), 'itemListElement' => $items );
 		}
 		$hidden = $first === $type ? '' : ' hidden';
 		$h     .= '<div class="bnk-list" role="tabpanel" id="' . $uid . '-' . $type . '" aria-labelledby="' . $uid . '-t-' . $type . '" data-bnk-list="' . $type . '"' . $hidden . '>';
@@ -203,6 +214,10 @@ function bnc_render_classifica( $a ) {
 			$h .= bnc_classifica_card( $op, $i + 1 );
 		}
 		$h .= '<p class="bnk-empty" hidden></p></div>';
+	}
+	if ( $schema ) {
+		// 0.9.130: classifica come ItemList collegata alle recensioni, senza voti (niente AggregateRating sulle liste).
+		$h .= '<script type="application/ld+json">' . wp_json_encode( 1 === count( $schema ) ? $schema[0] : $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
 	}
 	$h .= '<p class="bnk-legal">18+ · Gioca responsabilmente · I bonus sono soggetti ai termini e condizioni dell\'operatore · Betnero riceve una commissione dagli operatori, senza influenza sul voto.</p>';
 	return $h . '</div>';
