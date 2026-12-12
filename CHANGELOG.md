@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.129
+
+- Classifiche aggiornate dopo ogni partita: ogni 10 minuti, se in un campionato c'e' una partita iniziata da oltre 2 ore e mezza, si rilegge solo quella classifica (una richiesta) e si svuota la cache delle pagine.
+
 ## 0.9.128
 
 - Classifica Serie A: la 6a e' segnata come Europa e Conference League. Le zone fisse (Serie A 6a, Serie B) valgono solo dove API-Football non indica una zona.

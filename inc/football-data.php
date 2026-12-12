@@ -218,6 +218,76 @@ function bnc_fd_schedule() {
 add_action( 'init', 'bnc_fd_schedule' );
 add_action( 'bnc_fd_sync', 'bnc_fd_sync' );
 
+/** Legge la classifica di un campionato e la mette in $all; restituisce '' o il messaggio di errore. */
+function bnc_fd_fetch_standings( $l, &$all ) {
+	$r = bnc_fd_get( '/standings', array( 'league' => (int) $l['id'], 'season' => (int) $l['stagione'] ) );
+	if ( is_wp_error( $r ) ) {
+		return $l['nome'] . ': ' . $r->get_error_message();
+	}
+	$groups = isset( $r[0]['league']['standings'] ) ? (array) $r[0]['league']['standings'] : array();
+	$rows   = array();
+	foreach ( isset( $groups[0] ) ? (array) $groups[0] : array() as $t ) {
+		$rows[] = array(
+			'pos'   => (int) $t['rank'],
+			'id'    => (int) $t['team']['id'],
+			'nome'  => (string) $t['team']['name'],
+			'logo'  => bnc_fd_crest_local( (int) $t['team']['id'], (string) $t['team']['logo'] ),
+			'g'     => (int) $t['all']['played'],
+			'v'     => (int) $t['all']['win'],
+			'n'     => (int) $t['all']['draw'],
+			'p'     => (int) $t['all']['lose'],
+			'gf'    => (int) $t['all']['goals']['for'],
+			'gs'    => (int) $t['all']['goals']['against'],
+			'pt'    => (int) $t['points'],
+			'forma' => (string) $t['form'],
+			'zona'  => (string) $t['description'],
+		);
+	}
+	if ( ! $rows ) {
+		return $l['nome'] . ': classifica vuota';
+	}
+	$all[ (int) $l['id'] ] = array( 'stagione' => (int) $l['stagione'], 'agg' => gmdate( 'Y-m-d H:i:s' ), 'righe' => $rows );
+	return '';
+}
+
+/**
+ * 0.9.129: classifica aggiornata dopo ogni partita. Ogni 10 minuti (con le quote)
+ * guarda se nel campionato c'e' una partita iniziata da piu' di 2 ore e mezza che
+ * non ha ancora fatto aggiornare la classifica: in quel caso una sola richiesta.
+ */
+function bnc_fd_after_match() {
+	if ( '' === bnc_fd_key() || ! function_exists( 'bnc_nav_fd_ids' ) ) {
+		return;
+	}
+	global $wpdb;
+	$slugs = array_flip( bnc_nav_fd_ids() );
+	$mark  = get_option( 'bnc_fd_after', array() );
+	$mark  = is_array( $mark ) ? $mark : array();
+	$all   = null;
+	foreach ( bnc_fd_leagues() as $l ) {
+		$id = (int) $l['id'];
+		if ( empty( $slugs[ $id ] ) ) {
+			continue;
+		}
+		$last = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(start) FROM ' . bnc_odds_table() . ' WHERE league_slug = %s AND start <= %s AND start > %s', $slugs[ $id ], gmdate( 'Y-m-d H:i:s', time() - 150 * MINUTE_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+		if ( '' === $last || ( isset( $mark[ $id ] ) && $mark[ $id ] >= $last ) ) {
+			continue;
+		}
+		if ( null === $all ) {
+			$all = get_option( 'bnc_fd_standings', array() );
+			$all = is_array( $all ) ? $all : array();
+		}
+		bnc_fd_fetch_standings( $l, $all );
+		$mark[ $id ] = $last; // Anche se fallisce: niente nuovi tentativi ogni 10 minuti, resta l'aggiornamento di due volte al giorno.
+	}
+	if ( null !== $all ) {
+		update_option( 'bnc_fd_standings', $all, false );
+		update_option( 'bnc_fd_after', $mark, false );
+		bnc_schedule_page_cache_purge();
+	}
+}
+add_action( 'bnc_odds_sync', 'bnc_fd_after_match', 20 );
+
 /** Legge la classifica di ogni campionato seguito. Una richiesta per campionato. */
 function bnc_fd_sync() {
 	$all = get_option( 'bnc_fd_standings', array() );
@@ -229,35 +299,11 @@ function bnc_fd_sync() {
 		update_option( 'bnc_fd_plan', array( 'plan' => (string) $st['subscription']['plan'], 'limit' => isset( $st['requests']['limit_day'] ) ? (int) $st['requests']['limit_day'] : 0 ), false );
 	}
 	foreach ( bnc_fd_leagues() as $l ) {
-		$r = bnc_fd_get( '/standings', array( 'league' => (int) $l['id'], 'season' => (int) $l['stagione'] ) );
-		if ( is_wp_error( $r ) ) {
-			$rep['errori'][] = $l['nome'] . ': ' . $r->get_error_message();
-			continue;
-		}
-		$groups = isset( $r[0]['league']['standings'] ) ? (array) $r[0]['league']['standings'] : array();
-		$rows   = array();
-		foreach ( isset( $groups[0] ) ? (array) $groups[0] : array() as $t ) {
-			$rows[] = array(
-				'pos'   => (int) $t['rank'],
-				'id'    => (int) $t['team']['id'],
-				'nome'  => (string) $t['team']['name'],
-				'logo'  => bnc_fd_crest_local( (int) $t['team']['id'], (string) $t['team']['logo'] ),
-				'g'     => (int) $t['all']['played'],
-				'v'     => (int) $t['all']['win'],
-				'n'     => (int) $t['all']['draw'],
-				'p'     => (int) $t['all']['lose'],
-				'gf'    => (int) $t['all']['goals']['for'],
-				'gs'    => (int) $t['all']['goals']['against'],
-				'pt'    => (int) $t['points'],
-				'forma' => (string) $t['form'],
-				'zona'  => (string) $t['description'],
-			);
-		}
-		if ( $rows ) {
-			$all[ (int) $l['id'] ] = array( 'stagione' => (int) $l['stagione'], 'agg' => gmdate( 'Y-m-d H:i:s' ), 'righe' => $rows );
-			$rep['ok']++;
+		$err = bnc_fd_fetch_standings( $l, $all );
+		if ( $err ) {
+			$rep['errori'][] = $err;
 		} else {
-			$rep['errori'][] = $l['nome'] . ': classifica vuota';
+			$rep['ok']++;
 		}
 	}
 	update_option( 'bnc_fd_standings', $all, false );
