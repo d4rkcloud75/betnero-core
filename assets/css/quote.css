@@ -661,3 +661,15 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 	.bnr-es strong { font-size: 16px; }
 	.bnr-ap, .bnr-re { font-size: 10px; }
 }
+
+/* 0.9.126: loghi dei bookmaker in Partite in evidenza; da telefono Migliori bonus e Partite in evidenza a scorrimento */
+.bnf-odds a, .bnf-odds span.is-off { height: 58px; gap: 2px; }
+.bnf-bk { display: flex; align-items: center; justify-content: center; height: 18px; width: 100%; }
+.bnf-bk img { height: calc(var(--bnq-lh, 20px) * .85) !important; width: auto !important; max-width: 88% !important; object-fit: contain; display: block; margin: 0 !important; }
+@media (max-width: 640px) {
+	.bns-side-list, .bnf-list { flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+	.bns-side-list::-webkit-scrollbar, .bnf-list::-webkit-scrollbar { display: none; }
+	.bns-side-list .bnb-card { flex: 0 0 78%; width: auto; scroll-snap-align: start; }
+	.bnf-list { align-items: flex-start; }
+	.bnf-card { flex: 0 0 86%; scroll-snap-align: start; }
+}

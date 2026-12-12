@@ -875,7 +875,9 @@ function bnc_featured_render( $a ) {
 					}
 				}
 			}
-			$in = '<span>' . $o . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong><em>' . esc_html( $bop ? bnc_odds_book_label( $bop['name'] ) : '' ) . '</em>';
+			// 0.9.126: logo del bookmaker come nelle tabelle quote; senza logo resta il nome.
+			$blogo = $bop && ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
+			$in    = '<span>' . $o . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong>' . ( '' !== $blogo ? '<span class="bnf-bk"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<em>' . esc_html( $bop ? bnc_odds_book_label( $bop['name'] ) : '' ) . '</em>' );
 			$h .= ( $bop && $bop['go_url'] ) ? '<a href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $bop['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
 		}
 		$h .= (int) $r['post_id']

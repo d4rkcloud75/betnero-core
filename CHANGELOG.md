@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.126
+
+- Partite in evidenza: sotto ogni quota il logo del bookmaker (come nelle tabelle quote).
+- Da telefono "Migliori bonus" (colonna laterale) e "Partite in evidenza" diventano slider orizzontali.
+
 ## 0.9.125
 
 Radar, passo 4: schedina.
