@@ -638,9 +638,9 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-es strong { font-size: 18px; }
 .bnr-lbl { font-size: 11px; font-weight: 800; color: var(--bnq-muted); }
 .bnr-ap, .bnr-re { font-size: 11px; color: var(--bnq-muted); }
-.bnr-es.is-giu { background: #FDECEC; border-color: #F3C4C4; }
-.bnr-es.is-giu .bnr-ap { color: #B42318; font-weight: 700; }
-.bnr-es.is-su .bnr-ap { color: var(--bnq-green); font-weight: 700; }
+.bnr-es.is-giu { background: #E4F4EA; border-color: #A9DBBE; }
+.bnr-es.is-giu .bnr-ap { color: var(--bnq-green); font-weight: 700; }
+.bnr-es.is-su .bnr-ap { color: #B42318; font-weight: 700; }
 .bnr-tag { font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 6px; margin-top: 2px; }
 .bnr-tag.is-val { background: #E4F4EA; color: var(--bnq-green); }
 .bnr-tag.is-rit { background: #FFF4DB; color: #8A5A00; }

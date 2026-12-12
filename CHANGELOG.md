@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.123
+
+- Radar quote: la quota in calo ha lo sfondo verde (era rosso); la quota in salita ha il testo rosso (era verde).
+
 ## 0.9.122
 
 Radar quote, ritocchi:
