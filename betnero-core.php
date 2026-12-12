@@ -73,6 +73,7 @@ require_once BETNERO_CORE_DIR . 'inc/logo-recensione.php';
 require_once BETNERO_CORE_DIR . 'inc/quote-storico.php';
 require_once BETNERO_CORE_DIR . 'inc/radar.php';
 require_once BETNERO_CORE_DIR . 'inc/schedina.php';
+require_once BETNERO_CORE_DIR . 'inc/sidebar-categorie.php';
 
 register_activation_hook( __FILE__, function () {
 	bnc_register_post_type();

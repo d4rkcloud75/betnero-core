@@ -4,6 +4,7 @@
 
 - Partite in evidenza: sotto ogni quota il logo del bookmaker (come nelle tabelle quote).
 - Da telefono "Migliori bonus" (colonna laterale) e "Partite in evidenza" diventano slider orizzontali.
+- Barre laterali per categoria (richiesta di Francesco): si creano come Pattern sincronizzati e si scelgono in Articoli > Categorie, campo "Barra laterale". Valgono per gli articoli della categoria (prima la categoria principale di Yoast) e per la pagina della categoria. Senza scelta resta la toplist automatica.
 
 ## 0.9.125
 
