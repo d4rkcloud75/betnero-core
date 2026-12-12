@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.127
+
+Classifica campionato:
+- Serie B con le sue zone: promozione (1a e 2a), playoff (3a-8a), playout (16a e 17a), retrocessione (18a-20a). API-Football non le descrive, sono regole fisse.
+- Legenda con le sole zone presenti (in Serie B niente Champions ed Europa).
+- Sotto la tabella la penalizzazione, quando i punti non tornano con vittorie e pareggi (es. Juve Stabia 4 punti).
+
 ## 0.9.126
 
 - Partite in evidenza: sotto ogni quota il logo del bookmaker (come nelle tabelle quote).

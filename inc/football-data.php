@@ -293,10 +293,23 @@ add_action( 'init', function () {
 }, 21 );
 
 /** Zona della classifica dalla descrizione di API-Football. */
+/**
+ * 0.9.127: zone fisse per i campionati in cui API-Football non le descrive (Serie B: promozione,
+ * playoff, playout). [ id campionato => [ posizione => zona ] ].
+ */
+function bnc_fd_zone_rules() {
+	return (array) apply_filters( 'bnc_fd_zone_rules', array(
+		136 => array( 1 => 'pro', 2 => 'pro', 3 => 'po', 4 => 'po', 5 => 'po', 6 => 'po', 7 => 'po', 8 => 'po', 16 => 'plo', 17 => 'plo', 18 => 'rel', 19 => 'rel', 20 => 'rel' ),
+	) );
+}
+
 function bnc_fd_zone( $desc ) {
 	$d = strtolower( (string) $desc );
 	if ( '' === $d ) {
 		return '';
+	}
+	if ( preg_match( '/play[ -]?outs?/', $d ) ) {
+		return 'plo';
 	}
 	if ( false !== strpos( $d, 'relegation' ) ) {
 		return 'rel';
@@ -306,6 +319,10 @@ function bnc_fd_zone( $desc ) {
 	}
 	if ( false !== strpos( $d, 'europa' ) || false !== strpos( $d, 'conference' ) ) {
 		return 'uel';
+	}
+	// dopo Champions ed Europa: in Serie A API-Football scrive "Promotion - Champions League"
+	if ( false !== strpos( $d, 'promotion' ) ) {
+		return preg_match( '/play[ -]?offs?/', $d ) ? 'po' : 'pro';
 	}
 	return '';
 }
@@ -330,8 +347,17 @@ function bnc_fd_standings_render( $league_id, $titolo = '' ) {
 		$h .= '<th scope="col"><abbr title="' . esc_attr( $t ) . '">' . esc_html( $k ) . '</abbr></th>';
 	}
 	$h .= '<th class="is-form" scope="col">Ultime 5</th></tr></thead><tbody>';
+	$rules = bnc_fd_zone_rules();
+	$rules = isset( $rules[ (int) $league_id ] ) ? $rules[ (int) $league_id ] : null;
+	$used  = array();
+	$pen   = array();
 	foreach ( $data['righe'] as $r ) {
-		$z  = bnc_fd_zone( $r['zona'] );
+		$z  = $rules ? ( isset( $rules[ (int) $r['pos'] ] ) ? $rules[ (int) $r['pos'] ] : '' ) : bnc_fd_zone( $r['zona'] );
+		$used[ $z ] = 1;
+		$diff       = 3 * (int) $r['v'] + (int) $r['n'] - (int) $r['pt'];
+		if ( $diff > 0 ) {
+			$pen[] = ( function_exists( 'bnc_odds_team' ) ? bnc_odds_team( $r['nome'] ) : $r['nome'] ) . ' ' . $diff . ( 1 === $diff ? ' punto' : ' punti' ) . ' di penalizzazione';
+		}
 		$h .= '<tr' . ( $z ? ' class="is-' . esc_attr( $z ) . '"' : '' ) . '><td class="is-pos">' . (int) $r['pos'] . '</td>';
 		$h .= '<th class="is-team" scope="row"><span>' . ( $r['logo'] ? '<img src="' . esc_url( $r['logo'] ) . '" alt="" width="20" height="20" loading="lazy" decoding="async">' : '' ) . esc_html( function_exists( 'bnc_odds_team' ) ? bnc_odds_team( $r['nome'] ) : $r['nome'] ) . '</span></th>';
 		foreach ( array( 'g', 'v', 'n', 'p', 'gf', 'gs' ) as $k ) {
@@ -346,7 +372,12 @@ function bnc_fd_standings_render( $league_id, $titolo = '' ) {
 		$h .= '</span></td></tr>';
 	}
 	$h .= '</tbody></table></div>';
-	$h .= '<p class="bnc-cl-legend"><span class="is-ucl">Champions League</span><span class="is-uel">Europa e Conference League</span><span class="is-rel">Retrocessione</span></p>';
+	// 0.9.127: legenda con le sole zone presenti (la Serie B non ha Champions ed Europa).
+	$h .= '<p class="bnc-cl-legend">';
+	foreach ( array( 'ucl' => 'Champions League', 'uel' => 'Europa e Conference League', 'pro' => 'Promozione', 'po' => 'Playoff', 'plo' => 'Playout', 'rel' => 'Retrocessione' ) as $k => $t ) {
+		$h .= isset( $used[ $k ] ) ? '<span class="is-' . $k . '">' . esc_html( $t ) . '</span>' : '';
+	}
+	$h .= '</p>' . ( $pen ? '<p class="bnq-note">' . esc_html( implode( '; ', $pen ) ) . '.</p>' : '' );
 	$h .= '<p class="bnq-note">Dati API-Football, aggiornati il ' . esc_html( wp_date( 'd/m H:i', strtotime( $data['agg'] . ' UTC' ) ) ) . '.</p></div>';
 	return $h;
 }

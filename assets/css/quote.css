@@ -122,6 +122,13 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnc-cl-legend .is-ucl::before { background: #036AA9; }
 .bnc-cl-legend .is-uel::before { background: #EEA700; }
 .bnc-cl-legend .is-rel::before { background: #C62828; }
+/* 0.9.127: zone della Serie B */
+.bnc-cl-table tr.is-pro .is-pos { box-shadow: inset 3px 0 0 #13834A; }
+.bnc-cl-table tr.is-po .is-pos { box-shadow: inset 3px 0 0 #036AA9; }
+.bnc-cl-table tr.is-plo .is-pos { box-shadow: inset 3px 0 0 #EEA700; }
+.bnc-cl-legend .is-pro::before { background: #13834A; }
+.bnc-cl-legend .is-po::before { background: #036AA9; }
+.bnc-cl-legend .is-plo::before { background: #EEA700; }
 .bnc-cl .bnq-note { padding: 4px 16px 12px; }
 /* 0.9.5: tabella partite, pulsanti "Quote" e "Quote e pronostico" (solo desktop) */
 .bnq-tab .bnq-mt { grid-template-columns: 56px minmax(0, 1fr) 22px 246px 136px; }
