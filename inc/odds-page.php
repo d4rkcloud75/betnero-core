@@ -474,7 +474,8 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 			$op  = $bk && isset( $books[ $bk ] ) ? $books[ $bk ] : null;
 			$bests[ $k ] = $max;
 			$in  = '<span>' . esc_html( $lab ) . '</span><strong>' . esc_html( bnc_odds_fmt( $max ) ) . '</strong><em>' . esc_html( $op ? bnc_odds_book_label( $op['name'] ) : '' ) . '</em>';
-			$h  .= ( $op && ! $started && $op['go_url'] ) ? '<a href="' . esc_url( $op['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $op['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
+			$es  = array( 'home' => '1', 'draw' => 'X', 'away' => '2' );
+			$h  .= ( $op && ! $started && $op['go_url'] ) ? '<span class="bnq-ocw"><a href="' . esc_url( $op['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $op['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' . ( function_exists( 'bnc_sch_btn' ) ? bnc_sch_btn( $ev, $es[ $k ], $max, bnc_odds_book_label( $op['name'] ) ) : '' ) . '</span>' : '<span class="is-off">' . $in . '</span>'; // 0.9.125: "+" schedina
 		}
 		$h .= '</div>';
 		if ( count( array_filter( $bests ) ) === count( $keys ) ) {

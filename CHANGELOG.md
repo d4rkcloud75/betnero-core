@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.125
+
+Radar, passo 4: schedina.
+- Pulsante "+" sulle quote 1X2 del Radar, delle tabelle quote e della pagina partita (la quota resta il link al bookmaker). Un esito per partita: un altro esito della stessa partita sostituisce il precedente.
+- Pulsante flottante "Schedina" con numero di eventi e quota totale, sopra la barra del menu da telefono e sopra la barra dell'offerta.
+- Cassetto: eventi con quota migliore e bookmaker, quota totale, puntata e vincita potenziale, togli o svuota. Da computer di lato, da telefono dal basso.
+- Salvata nel browser (nessun dato sul sito), uguale su tutte le pagine; le partite iniziate da piu' di 3 ore escono da sole.
+
 ## 0.9.124
 
 - Radar quote: quota in calo su fondo rosso (come prima della 0.9.123), quota in salita su fondo verde.

@@ -268,6 +268,7 @@ function bnc_radar_render( $a ) {
 			$h  .= '<strong>' . esc_html( bnc_odds_fmt( $x['media'] ) ) . '</strong>';
 			$h  .= '<span class="bnr-ap">' . ( $x['apertura'] && abs( $x['calo'] ) >= 0.5 ? esc_html( 'apertura ' . bnc_odds_fmt( $x['apertura'] ) . ' · ' . bnc_radar_pct( $x['calo'] ) ) : 'stabile' ) . '</span>';
 			$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
+			$h  .= bnc_sch_btn( $it, $e, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '' ); // 0.9.125: schedina
 			if ( $x['valore'] >= $sog['valore'] ) {
 				$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
 			}
