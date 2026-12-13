@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.139
+- Tabelle quote per sport (Calcio, Scommesse): l'intestazione di ogni torneo (es. Italia / Serie A) e' un link alla pagina del campionato, con freccia.
+
 ## 0.9.138
 
 - Classifica e widget partita: le ultime 5 erano al contrario (API-Football mette per prima la piu' recente). Ora vanno dalla piu' vecchia alla piu' recente, a destra, come Google.

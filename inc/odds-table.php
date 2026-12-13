@@ -213,7 +213,9 @@ function bnc_odds_table_render( $a ) {
 				$txt  = 0 === strpos( $name, 'Tennis - ' ) ? substr( $name, 9 ) : $name;
 			}
 			$logo = isset( $fdid[ $lg ] ) && function_exists( 'bnc_fd_league_logo' ) ? bnc_fd_league_logo( $fdid[ $lg ] ) : '';
-			$h   .= '<p class="bnq-lgh' . $more . '">' . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span></p>';
+			// 0.9.139: intestazione torneo cliccabile verso la pagina del campionato
+			$lurl = function_exists( 'bnc_ev_league_page' ) && '' !== (string) $lg ? (string) current( bnc_ev_league_page( array( 'sport' => $r['sport'], 'league_slug' => $lg, 'league_name' => $name ) ) ) : '';
+			$h   .= '<p class="bnq-lgh' . $more . '">' . ( '' !== $lurl ? '<a href="' . esc_url( $lurl ) . '">' : '' ) . ( '' !== $logo ? '<img src="' . esc_url( $logo ) . '" alt="" width="18" height="18" loading="lazy" decoding="async">' : ( '' !== $flag ? '<span class="bnq-flag">' . esc_html( $flag ) . '</span>' : '' ) ) . '<span>' . esc_html( $txt ) . '</span>' . ( '' !== $lurl ? '</a>' : '' ) . '</p>';
 		}
 		$started = 'pending' !== $r['status'] || $ts <= time();
 		$stale   = 2 === bnc_odds_stale( array( 'start' => $r['start'], 'status' => $r['status'], 'odds_updated' => $r['odds_updated'] ) );
