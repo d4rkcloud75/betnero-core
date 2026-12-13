@@ -472,7 +472,7 @@ function bnc_fdm_tab_form( $fx ) {
 				continue;
 			}
 			$h .= '<div class="bnw-form"><span><strong>' . esc_html( bnc_odds_team( $r['nome'] ) ) . '</strong><em>' . (int) $r['pos'] . 'º posto · ' . (int) $r['pt'] . ' punti</em></span><span class="bnw-chips">';
-			foreach ( str_split( substr( (string) $r['forma'], -5 ) ) as $c ) {
+			foreach ( bnc_fd_form5( $r['forma'] ) as $c ) {
 				if ( isset( $chip[ $c ] ) ) {
 					$h .= '<i class="' . $chip[ $c ][1] . '">' . $chip[ $c ][0] . '</i>';
 				}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.138
+
+- Classifica e widget partita: le ultime 5 erano al contrario (API-Football mette per prima la piu' recente). Ora vanno dalla piu' vecchia alla piu' recente, a destra, come Google.
+- Domanda frequente della pagina campionato: la classifica si aggiorna dopo ogni partita.
+
 ## 0.9.137
 
 - Tabelle per sport intero (pagina Calcio): con il limite di partite si scelgono prima i campionati principali (Serie A, Serie B, coppe, Premier, Liga, Bundesliga, Ligue 1), poi gli altri.

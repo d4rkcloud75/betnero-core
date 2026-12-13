@@ -25,6 +25,14 @@ function bnc_fd_key() {
 	return (string) get_option( 'bnc_fd_key', '' );
 }
 
+/**
+ * 0.9.138: ultime 5 dalla piu' vecchia alla piu' recente (a destra), come Google.
+ * API-Football le manda al contrario, la piu' recente per prima.
+ */
+function bnc_fd_form5( $form ) {
+	return str_split( strrev( substr( (string) $form, 0, 5 ) ) );
+}
+
 /** Campionati seguiti: [ [ 'id' => 135, 'nome' => 'Serie A', 'stagione' => 2024 ], ... ]. */
 function bnc_fd_leagues() {
 	$l = get_option( 'bnc_fd_leagues', null );
@@ -425,7 +433,7 @@ function bnc_fd_standings_render( $league_id, $titolo = '' ) {
 			$h .= '<td>' . (int) $r[ $k ] . '</td>';
 		}
 		$h .= '<td class="is-pt">' . (int) $r['pt'] . '</td><td class="is-form"><span>';
-		foreach ( str_split( substr( (string) $r['forma'], -5 ) ) as $c ) {
+		foreach ( bnc_fd_form5( $r['forma'] ) as $c ) {
 			if ( isset( $form[ $c ] ) ) {
 				$h .= '<i class="' . esc_attr( $form[ $c ][1] ) . '" title="' . esc_attr( $form[ $c ][2] ) . '">' . esc_html( $form[ $c ][0] ) . '</i>';
 			}

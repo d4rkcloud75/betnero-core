@@ -151,7 +151,7 @@ function bnc_league_faq( $slug, $label ) {
 		array( 'Ogni quanto si aggiornano le quote?', 'In automatico ogni 10 minuti fino al fischio d\'inizio.' ),
 		array( 'Quali bookmaker confrontate?', $books ? 'Solo bookmaker con concessione ADM: ' . implode( ', ', $books ) . '.' : 'Solo bookmaker con concessione ADM.' ),
 		array( 'Che differenza c\'è tra quota normale e quota maggiorata?', 'La quota maggiorata è un\'offerta del bookmaker su un esito preciso, più alta del normale e valida fino a una scadenza. Le quote più alte sono invece quote normali sopra la media degli altri bookmaker.' ),
-		array( 'Dove trovo la classifica della ' . $label . '?', 'Nella scheda Classifica, con la forma delle ultime 5 partite. I dati si aggiornano due volte al giorno.' ),
+		array( 'Dove trovo la classifica della ' . $label . '?', 'Nella scheda Classifica, con la forma delle ultime 5 partite (la più recente a destra). La classifica si aggiorna pochi minuti dopo la fine di ogni partita.' ),
 	);
 	$h = '<section class="bnm-faq"><h2 class="bnm-h2">Domande frequenti sulle quote ' . esc_html( $label ) . '</h2>';
 	foreach ( $qa as $i => $x ) {
