@@ -252,38 +252,50 @@ function bnc_fd_fetch_standings( $l, &$all ) {
 
 /**
  * 0.9.129: classifica aggiornata dopo ogni partita. Ogni 10 minuti (con le quote)
- * guarda se nel campionato c'e' una partita iniziata da piu' di 2 ore e mezza che
- * non ha ancora fatto aggiornare la classifica: in quel caso una sola richiesta.
+ * guarda se nel campionato c'e' una partita iniziata da almeno 1h50: la classifica
+ * si rilegge (una richiesta) ogni 15 minuti finche' non sono passate 2h30 (0.9.136).
  */
 function bnc_fd_after_match() {
 	if ( '' === bnc_fd_key() || ! function_exists( 'bnc_nav_fd_ids' ) ) {
 		return;
 	}
 	global $wpdb;
-	$slugs = array_flip( bnc_nav_fd_ids() );
-	$mark  = get_option( 'bnc_fd_after', array() );
-	$mark  = is_array( $mark ) ? $mark : array();
-	$all   = null;
+	$slugs   = array_flip( bnc_nav_fd_ids() );
+	$mark    = get_option( 'bnc_fd_after', array() );
+	$mark    = is_array( $mark ) ? $mark : array();
+	$all     = null;
+	$changed = false;
 	foreach ( bnc_fd_leagues() as $l ) {
 		$id = (int) $l['id'];
 		if ( empty( $slugs[ $id ] ) ) {
 			continue;
 		}
-		$last = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(start) FROM ' . bnc_odds_table() . ' WHERE league_slug = %s AND start <= %s AND start > %s', $slugs[ $id ], gmdate( 'Y-m-d H:i:s', time() - 150 * MINUTE_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
-		if ( '' === $last || ( isset( $mark[ $id ] ) && $mark[ $id ] >= $last ) ) {
+		// 0.9.136: da 1h50 dopo il calcio d'inizio, ogni 15 minuti fino a 2h30 (API-Football aggiorna la classifica qualche minuto dopo il fischio finale).
+		$k = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(start) FROM ' . bnc_odds_table() . ' WHERE league_slug = %s AND start <= %s AND start > %s', $slugs[ $id ], gmdate( 'Y-m-d H:i:s', time() - 110 * MINUTE_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+		if ( '' === $k ) {
+			continue;
+		}
+		$m    = isset( $mark[ $id ] ) && is_array( $mark[ $id ] ) ? $mark[ $id ] : array( 'k' => isset( $mark[ $id ] ) ? (string) $mark[ $id ] : '', 't' => 0 ); // prima della 0.9.136 il segno era solo l'orario
+		$kts  = strtotime( $k . ' UTC' );
+		$todo = $m['k'] < $k || ( (int) $m['t'] < $kts + 150 * MINUTE_IN_SECONDS && time() - (int) $m['t'] >= 15 * MINUTE_IN_SECONDS );
+		if ( ! $todo ) {
 			continue;
 		}
 		if ( null === $all ) {
 			$all = get_option( 'bnc_fd_standings', array() );
 			$all = is_array( $all ) ? $all : array();
 		}
-		bnc_fd_fetch_standings( $l, $all );
-		$mark[ $id ] = $last; // Anche se fallisce: niente nuovi tentativi ogni 10 minuti, resta l'aggiornamento di due volte al giorno.
+		$prima = isset( $all[ $id ]['righe'] ) ? $all[ $id ]['righe'] : null;
+		bnc_fd_fetch_standings( $l, $all ); // anche se fallisce si segna: si riprova al giro dopo i 15 minuti, poi resta l'aggiornamento di due volte al giorno
+		$changed     = $changed || ( isset( $all[ $id ]['righe'] ) && $all[ $id ]['righe'] !== $prima );
+		$mark[ $id ] = array( 'k' => $k, 't' => time() );
 	}
 	if ( null !== $all ) {
 		update_option( 'bnc_fd_standings', $all, false );
 		update_option( 'bnc_fd_after', $mark, false );
-		bnc_schedule_page_cache_purge();
+		if ( $changed ) { // la cache delle pagine si svuota solo se la classifica e' cambiata davvero
+			bnc_schedule_page_cache_purge();
+		}
 	}
 }
 add_action( 'bnc_odds_sync', 'bnc_fd_after_match', 20 );

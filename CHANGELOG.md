@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.136
+
+- Classifica dopo ogni partita piu' rapida: si rilegge a 1h50, 2h10 e 2h30 dal calcio d'inizio (prima solo a 2h30). La cache delle pagine si svuota solo se la classifica e' davvero cambiata.
+
 ## 0.9.135
 
 - Tabelle quote da telefono: con nomi lunghi (oltre 16 lettere in tutto) le squadre vanno una per riga invece di tagliarsi; colonna dell'orario piu' larga per l'etichetta LIVE; scritta Intervallo piu' piccola.
