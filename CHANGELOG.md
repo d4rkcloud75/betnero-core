@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.135
+
+- Tabelle quote da telefono: con nomi lunghi (oltre 16 lettere in tutto) le squadre vanno una per riga invece di tagliarsi; colonna dell'orario piu' larga per l'etichetta LIVE; scritta Intervallo piu' piccola.
+
 ## 0.9.134
 
 - Tabelle quote da telefono: il risultato su una riga ("1 - 1") invece che in colonna.
