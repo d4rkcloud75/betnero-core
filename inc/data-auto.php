@@ -31,12 +31,13 @@ function bnc_data_auto( $html ) {
 	return strtr( $html, bnc_data_auto_map() );
 }
 
+// 0.9.131: priorita' massima, cosi' il nostro buffer sta dentro quello di Velox e la copia in cache ha gia' le date (prima Velox salvava [mese] [anno]).
 add_action( 'template_redirect', function () {
 	if ( is_admin() ) {
 		return;
 	}
 	ob_start( 'bnc_data_auto' );
-}, 0 );
+}, PHP_INT_MAX );
 
 // Le pagine in cache hanno il mese vecchio: al cambio di mese si svuota la cache.
 add_action( 'init', function () {

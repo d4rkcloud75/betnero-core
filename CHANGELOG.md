@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.131
+
+- Data automatica: il filtro di [mese] e [anno] parte per ultimo, cosi' anche le pagine salvate nella cache di Velox hanno il mese e l'anno al posto dei segnaposto.
+
 ## 0.9.130
 
 - Classifica operatori: il titolo h2 non e' mai vuoto (titoli predefiniti se il blocco non li ha).
