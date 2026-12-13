@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.132
+
+- Risultato live: nelle tabelle quote e nel blocco quote della partita, durante la gara compaiono risultato e minuto (o Intervallo, Finale) letti da API-Football al massimo ogni 2 minuti, solo mentre ci sono partite in corso. Nel browser il blocco si ricarica ogni minuto finche' la partita e' in corso.
+
 ## 0.9.131
 
 - Data automatica: il filtro di [mese] e [anno] parte per ultimo, cosi' anche le pagine salvate nella cache di Velox hanno il mese e l'anno al posto dei segnaposto.

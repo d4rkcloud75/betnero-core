@@ -15,7 +15,7 @@
 				url += '&v=' + encodeURIComponent( box.getAttribute( 'data-v' ) );
 			}
 		}
-		fetch( url, { credentials: 'omit' } ).then( function ( r ) {
+		fetch( url, { credentials: 'omit', cache: box.bnLive ? 'no-cache' : 'default' } ).then( function ( r ) {
 			return r.ok ? r.json() : null;
 		} ).then( function ( j ) {
 			if ( j && j.html ) {
@@ -58,6 +58,15 @@
 	} );
 	function start() {
 		document.querySelectorAll( '.bnq-live[data-post], .bnq-live[data-tab], .bnq-live[data-qm], .bnq-live[data-top]' ).forEach( load );
+		// 0.9.132: con una partita in corso il blocco si ricarica ogni minuto (risultato live).
+		setInterval( function () {
+			document.querySelectorAll( '.bnq-live[data-post], .bnq-live[data-tab]' ).forEach( function ( box ) {
+				if ( ! document.hidden && box.querySelector( '[data-bnl]' ) ) {
+					box.bnLive = true;
+					load( box );
+				}
+			} );
+		}, 60000 );
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', start );

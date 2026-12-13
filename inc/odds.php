@@ -1008,7 +1008,7 @@ function bnc_odds_render( $tipo, $post_id, $mercato = 'auto' ) {
 	$upd             = $ev['odds_updated'] ? wp_date( 'd/m H:i', strtotime( $ev['odds_updated'] . ' UTC' ) ) : '';
 	$note            = $cancelled ? 'Partita annullata o rinviata: le quote non sono più valide.' : ( $started ? ( 'settled' === $ev['status'] || strtotime( $ev['start'] . ' UTC' ) < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote fino al calcio d\'inizio, non più giocabili.' : ( $upd ? 'Quote aggiornate alle ' . $upd . ( $stale ? ' (aggiornamento in ritardo, controlla sul sito del bookmaker).' : '.' ) : '' ) );
 	$final           = 'settled' === $ev['status'] && '' !== $ev['score'];
-	$res_badge       = $final ? '<span class="bnq-res">Finale ' . esc_html( str_replace( '-', ' - ', $ev['score'] ) ) . '</span>' : ( $cancelled ? '<span class="bnq-res is-live">Annullata</span>' : ( $started ? '<span class="bnq-res is-live">Partita iniziata</span>' : '' ) );
+	$res_badge       = $final ? '<span class="bnq-res">Finale ' . esc_html( str_replace( '-', ' - ', $ev['score'] ) ) . '</span>' : ( $cancelled ? '<span class="bnq-res is-live">Annullata</span>' : ( $started ? bnc_odds_live_badge( $ev ) : '' ) );
 	$head            = '<div class="bnq-match"><span class="bnq-league">' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . ' &middot; ' . esc_html( bnc_odds_when( $ev['start'] ) ) . $res_badge . '</span><strong class="bnq-teams">' . esc_html( bnc_odds_team( $ev['home'] ) ) . ' <span>-</span> ' . esc_html( bnc_odds_team( $ev['away'] ) ) . '</strong></div>';
 
 	if ( 'pronostico' === $tipo ) {
@@ -1369,4 +1369,10 @@ function bnc_odds_page() {
 	}
 	do_action( 'bnc_odds_page_after' ); // 0.9.37: variabili per Yoast
 	echo '</div>';
+}
+
+/** 0.9.132: badge della partita iniziata, con il risultato live quando c'e'. */
+function bnc_odds_live_badge( $ev ) {
+	$lv = function_exists( 'bnc_live_for_ev' ) ? bnc_live_for_ev( $ev ) : null;
+	return '<span class="bnq-res is-live" data-bnl="1">' . esc_html( $lv ? (int) $lv['h'] . ' - ' . (int) $lv['a'] . ' · ' . bnc_live_label( $lv ) : 'Partita iniziata' ) . '</span>';
 }

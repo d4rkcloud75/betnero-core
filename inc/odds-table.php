@@ -190,21 +190,25 @@ function bnc_odds_table_render( $a ) {
 		}
 		$started = 'pending' !== $r['status'] || $ts <= time();
 		$stale   = 2 === bnc_odds_stale( array( 'start' => $r['start'], 'status' => $r['status'], 'odds_updated' => $r['odds_updated'] ) );
+		$lv      = null;
 		if ( 'cancelled' === $r['status'] ) {
 			$when = '<span class="bnq-st">Annullata</span>';
 		} elseif ( 'settled' === $r['status'] && '' !== $r['score'] ) {
 			$when = '<span class="bnq-st is-ft">Finale</span>';
 		} elseif ( $started ) {
-			$when = '<span class="bnq-st is-live">In corso</span>';
+			$lv   = function_exists( 'bnc_live_for_ev' ) ? bnc_live_for_ev( $r ) : null; // 0.9.132: risultato live
+			$when = '<span class="bnq-st is-live" data-bnl="1">' . esc_html( $lv ? bnc_live_label( $lv ) : 'In corso' ) . '</span>';
 		} else {
 			$when = '<span class="bnq-st">' . esc_html( wp_date( 'H:i', $ts ) ) . '</span>';
 		}
 		$score = array( '', '' );
 		if ( '' !== $r['score'] && false !== strpos( $r['score'], '-' ) ) {
 			$score = explode( '-', $r['score'], 2 );
+		} elseif ( ! empty( $lv ) && 'settled' !== $r['status'] && 'cancelled' !== $r['status'] ) {
+			$score = array( (string) $lv['h'], (string) $lv['a'] );
 		}
 		$h .= '<div class="bnq-mt' . $more . '">' . $when . '<div class="bnq-teams2"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
-		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
+		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] || ! empty( $lv ) ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
 		foreach ( $outs as $ok => $ol ) {
 			$best = 0.0;
 			$bop  = null;
