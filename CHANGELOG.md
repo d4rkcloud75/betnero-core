@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.134
+
+- Tabelle quote da telefono: il risultato su una riga ("1 - 1") invece che in colonna.
+
 ## 0.9.133
 
 - Risultato live: etichetta rossa LIVE con pallino pulsante sopra il minuto nelle tabelle quote e nel blocco quote della partita (sparisce a partita finita).

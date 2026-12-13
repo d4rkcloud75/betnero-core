@@ -65,7 +65,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnq-bk.is-logo img { display: block; width: 100%; max-width: 100%; height: var(--bnq-lh, 20px); max-height: var(--bnq-lh, 20px); object-fit: contain; } /* 0.9.118: altezza da bnc_logo_fit_style() */
 .bnq-oc.is-off { opacity: .5; background: #fff; }
 @media (max-width: 640px) {
-	.bnq-mt { grid-template-columns: 44px minmax(0, 1fr) 20px; row-gap: 8px; }
+	.bnq-mt { grid-template-columns: 44px minmax(0, 1fr) auto; row-gap: 8px; }
 	.bnq-o3 { grid-column: 1 / -1; }
 	.bnq-teams2 { font-size: 14px; }
 	/* 0.9.118: da telefono le squadre su una riga (riunione del 10/12); da desktop la colonna e' troppo stretta */
@@ -74,6 +74,9 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 	.bnq-teams2:has(> .bnq-lg) { flex-wrap: wrap; }
 	.bnq-teams2 > .bnq-lg { flex-basis: 100%; }
 	.bnq-teams2 > span + span::before { content: "\2013"; margin-right: 6px; color: var(--bnq-muted); font-weight: 400; }
+	/* 0.9.134: da telefono il risultato su una riga, "1 - 1", come le squadre */
+	.bnq-sc { flex-direction: row; gap: 5px; white-space: nowrap; }
+	.bnq-sc b + b::before { content: "-"; margin-right: 5px; color: var(--bnq-muted); font-weight: 400; }
 }
 
 /* 0.8.0: Quote maggiorate */
@@ -136,7 +139,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnq-go.is-tip { color: #fff !important; background: #036AA9; font-weight: 800; }
 .bnq-go.is-off { border: 0; }
 @media (max-width: 640px) {
-	.bnq-tab .bnq-mt { grid-template-columns: 44px minmax(0, 1fr) 20px; }
+	.bnq-tab .bnq-mt { grid-template-columns: 44px minmax(0, 1fr) auto; }
 	.bnq-go { display: none; }
 }
 /* 0.9.5: pagina partita */
