@@ -165,6 +165,27 @@ function bnc_league_results( $slug ) {
 	global $wpdb;
 	$t    = bnc_odds_table();
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND ( ( status = 'settled' AND score <> '' ) OR status = 'cancelled' ) AND start > %s ORDER BY start DESC LIMIT 20", $slug, gmdate( 'Y-m-d H:i:s', time() - 7 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	// 0.9.140: solo la giornata dell'ultimo risultato (Andrea). Senza dati della giornata restano gli ultimi 7 giorni.
+	$ids = function_exists( 'bnc_nav_fd_ids' ) ? bnc_nav_fd_ids() : array();
+	if ( $rows && isset( $ids[ $slug ] ) && function_exists( 'bnc_fdm_fixture_for' ) ) {
+		$lega = (int) $ids[ $slug ];
+		$rnd  = function ( $r ) use ( $lega ) {
+			$f = bnc_fdm_fixture_for( $r );
+			return $f && (int) $f['lega'] === $lega && ! empty( $f['round'] ) ? $f['round'] : '';
+		};
+		$cur = '';
+		foreach ( $rows as $r ) { // dal piu' recente: le annullate non hanno sempre la giornata
+			$cur = $rnd( $r );
+			if ( '' !== $cur ) {
+				break;
+			}
+		}
+		if ( '' !== $cur ) {
+			$rows = array_values( array_filter( $rows, function ( $r ) use ( $rnd, $cur ) {
+				return $rnd( $r ) === $cur;
+			} ) );
+		}
+	}
 	if ( ! $rows ) {
 		return '';
 	}

@@ -48,12 +48,21 @@ function bnc_fdm_sync_fixtures() {
 				'away'  => array( 'id' => (int) $f['teams']['away']['id'], 'name' => (string) $f['teams']['away']['name'] ),
 				'st'    => (string) $f['fixture']['status']['short'],
 				'gol'   => array( $f['goals']['home'], $f['goals']['away'] ),
+				'round' => isset( $f['league']['round'] ) ? (string) $f['league']['round'] : '', // 0.9.140: giornata, per i Risultati
 			);
 		}
 	}
 	update_option( 'bnc_fdm_fixtures', $all, false );
 	return $err;
 }
+
+// 0.9.140: calendario salvato prima della giornata: lo rilegge una volta, senza aspettare la sincronizzazione delle 12 ore.
+add_action( 'bnc_odds_sync', function () {
+	$all = get_option( 'bnc_fdm_fixtures', array() );
+	if ( $all && ! array_key_exists( 'round', (array) reset( $all ) ) ) {
+		bnc_fdm_sync_fixtures();
+	}
+}, 30 );
 
 function bnc_fdm_norm( $name ) {
 	$n = function_exists( 'bnc_odds_team' ) ? bnc_odds_team( $name ) : $name;

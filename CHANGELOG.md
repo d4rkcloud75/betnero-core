@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.140
+- Pagine campionato, scheda Risultati: solo la giornata dell'ultimo risultato, non piu' gli ultimi 7 giorni (campionati con dati API-Football; per gli altri resta come prima).
+- Il calendario API-Football salva anche la giornata; dopo l'aggiornamento viene riletto una volta subito.
+
 ## 0.9.139
 - Tabelle quote per sport (Calcio, Scommesse): l'intestazione di ogni torneo (es. Italia / Serie A) e' un link alla pagina del campionato, con freccia.
 
