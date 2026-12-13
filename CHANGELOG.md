@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.137
+
+- Tabelle per sport intero (pagina Calcio): con il limite di partite si scelgono prima i campionati principali (Serie A, Serie B, coppe, Premier, Liga, Bundesliga, Ligue 1), poi gli altri.
+- Nelle tabelle delle prossime partite compaiono anche le partite in corso, solo quelle con il risultato live.
+
 ## 0.9.136
 
 - Classifica dopo ogni partita piu' rapida: si rilegge a 1h50, 2h10 e 2h30 dal calcio d'inizio (prima solo a 2h30). La cache delle pagine si svuota solo se la classifica e' davvero cambiata.

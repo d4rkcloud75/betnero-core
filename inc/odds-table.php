@@ -93,16 +93,43 @@ function bnc_odds_table_rows( $a ) {
 	if ( in_array( $slugs, array( array( 'tutti' ), array( 'calcio' ), array( 'tennis' ), array( 'basket' ), array( 'pallavolo' ) ), true ) ) {
 		$where .= " AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null')"; // 0.9.79: per sport intero, solo le partite con quote
 		$where .= ' AND ' . bnc_odds_visible_sql(); // 0.9.81: solo i paesi principali
+		// 0.9.137: anche le partite in corso, ma solo quelle con il risultato live (filtrate sotto).
+		$live = ! $a['risultati'] && function_exists( 'bnc_live_for_ev' );
 		if ( ! $a['risultati'] ) { // 0.9.94: solo partite in programma, niente iniziate con quote prepartita (Andrea)
 			$where .= " AND status = 'pending'";
-			$from   = gmdate( 'Y-m-d H:i:s' );
+			$from   = gmdate( 'Y-m-d H:i:s', time() - ( $live ? 3 * HOUR_IN_SECONDS : 0 ) );
 		}
 		if ( $a['giorno'] >= 0 ) { // 0.9.95: un solo giorno del calendario, tutte le partite (tetto 300 per sport)
 			$d0    = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '+' . $a['giorno'] . ' day' );
-			$from  = gmdate( 'Y-m-d H:i:s', max( time(), $d0->getTimestamp() ) );
+			$from  = gmdate( 'Y-m-d H:i:s', max( time() - ( $live ? 3 * HOUR_IN_SECONDS : 0 ), $d0->getTimestamp() ) );
 			$to    = gmdate( 'Y-m-d H:i:s', $d0->modify( '+1 day' )->getTimestamp() - 1 );
 			$limit = 300;
 		}
+		$args[] = $from;
+		$args[] = $to;
+		// phpcs:ignore WordPress.DB
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE {$where} AND status <> 'calendario' AND start >= %s AND start <= %s ORDER BY start ASC LIMIT 300", $args ), ARRAY_A );
+		$now  = time();
+		$rows = $a['risultati'] ? $rows : array_values( array_filter( $rows, function ( $r ) use ( $now ) {
+			if ( strtotime( $r['start'] . ' UTC' ) > $now ) {
+				return true;
+			}
+			$lv = function_exists( 'bnc_live_for_ev' ) ? bnc_live_for_ev( $r ) : null;
+			return $lv && ! in_array( $lv['st'], bnc_fdm_done_codes(), true );
+		} ) );
+		if ( count( $rows ) > $limit ) {
+			// 0.9.137: con il limite si tengono prima i campionati principali (Andrea: la Premier spariva dietro le partite minori).
+			$prio = array_flip( array_unique( array_merge( function_exists( 'bnc_nav_order' ) ? bnc_nav_order() : array(), bnc_odds_principal_slugs() ) ) );
+			$pick = $rows;
+			usort( $pick, function ( $x, $y ) use ( $prio ) {
+				return array( isset( $prio[ $x['league_slug'] ] ) ? $prio[ $x['league_slug'] ] : 999, $x['start'] ) <=> array( isset( $prio[ $y['league_slug'] ] ) ? $prio[ $y['league_slug'] ] : 999, $y['start'] );
+			} );
+			$keep = array_flip( wp_list_pluck( array_slice( $pick, 0, $limit ), 'id' ) );
+			$rows = array_values( array_filter( $rows, function ( $r ) use ( $keep ) {
+				return isset( $keep[ $r['id'] ] );
+			} ) );
+		}
+		return $rows;
 	}
 	$args[] = $from;
 	$args[] = $to;
