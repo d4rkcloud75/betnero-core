@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.142
+- Pagina partita, riquadri delle quote migliori in alto (1 X 2): logo del bookmaker al posto del nome, come nelle tabelle.
+
 ## 0.9.141
 - Controllo per amministratori /betnero/v1/calcio/prova-indisponibili?lega=136: copertura di API-Football e indisponibili del campionato (2 richieste a chiamata).
 
