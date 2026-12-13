@@ -1374,5 +1374,5 @@ function bnc_odds_page() {
 /** 0.9.132: badge della partita iniziata, con il risultato live quando c'e'. */
 function bnc_odds_live_badge( $ev ) {
 	$lv = function_exists( 'bnc_live_for_ev' ) ? bnc_live_for_ev( $ev ) : null;
-	return '<span class="bnq-res is-live" data-bnl="1">' . esc_html( $lv ? (int) $lv['h'] . ' - ' . (int) $lv['a'] . ' · ' . bnc_live_label( $lv ) : 'Partita iniziata' ) . '</span>';
+	return '<span class="bnq-res is-live" data-bnl="1">' . ( $lv ? bnc_live_tag( $lv ) : '' ) . esc_html( $lv ? (int) $lv['h'] . ' - ' . (int) $lv['a'] . ' · ' . bnc_live_label( $lv ) : 'Partita iniziata' ) . '</span>';
 }

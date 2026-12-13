@@ -680,3 +680,10 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 	.bnf-list { align-items: flex-start; }
 	.bnf-card { flex: 0 0 86%; scroll-snap-align: start; }
 }
+
+/* 0.9.133: etichetta LIVE con pallino pulsante (risultato live) */
+.bnq-lv { display: flex; align-items: center; justify-content: center; gap: 4px; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #fff; background: #C62828; border-radius: 4px; padding: 2px 5px; margin: 0 auto 3px; width: max-content; line-height: 1.2; }
+.bnq-res .bnq-lv { display: inline-flex; margin: 0 6px 0 0; vertical-align: middle; }
+.bnq-lv i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: bnq-pulse 1.4s ease-in-out infinite; }
+@keyframes bnq-pulse { 0%, 100% { opacity: 1; transform: scale( 1 ); } 50% { opacity: .35; transform: scale( .7 ); } }
+@media (prefers-reduced-motion: reduce) { .bnq-lv i { animation: none; } }

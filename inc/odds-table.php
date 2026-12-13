@@ -197,7 +197,7 @@ function bnc_odds_table_render( $a ) {
 			$when = '<span class="bnq-st is-ft">Finale</span>';
 		} elseif ( $started ) {
 			$lv   = function_exists( 'bnc_live_for_ev' ) ? bnc_live_for_ev( $r ) : null; // 0.9.132: risultato live
-			$when = '<span class="bnq-st is-live" data-bnl="1">' . esc_html( $lv ? bnc_live_label( $lv ) : 'In corso' ) . '</span>';
+			$when = '<span class="bnq-st is-live" data-bnl="1">' . bnc_live_tag( $lv ) . esc_html( $lv ? bnc_live_label( $lv ) : 'In corso' ) . '</span>';
 		} else {
 			$when = '<span class="bnq-st">' . esc_html( wp_date( 'H:i', $ts ) ) . '</span>';
 		}

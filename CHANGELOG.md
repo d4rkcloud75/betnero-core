@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.133
+
+- Risultato live: etichetta rossa LIVE con pallino pulsante sopra il minuto nelle tabelle quote e nel blocco quote della partita (sparisce a partita finita).
+
 ## 0.9.132
 
 - Risultato live: nelle tabelle quote e nel blocco quote della partita, durante la gara compaiono risultato e minuto (o Intervallo, Finale) letti da API-Football al massimo ogni 2 minuti, solo mentre ci sono partite in corso. Nel browser il blocco si ricarica ogni minuto finche' la partita e' in corso.

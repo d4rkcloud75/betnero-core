@@ -93,3 +93,8 @@ function bnc_live_label( $l ) {
 	}
 	return $l['min'] ? $l['min'] . '\'' : 'In corso';
 }
+
+/** 0.9.133: etichetta LIVE con pallino pulsante, solo finche' la partita non e' finita. */
+function bnc_live_tag( $l ) {
+	return $l && in_array( $l['st'], bnc_fdm_done_codes(), true ) ? '' : '<em class="bnq-lv"><i aria-hidden="true"></i>LIVE</em>';
+}
