@@ -580,3 +580,30 @@ add_filter( 'the_content', function ( $content ) {
 	$pos = stripos( $content, '<h2' );
 	return false !== $pos ? substr( $content, 0, $pos ) . $w . substr( $content, $pos ) : $content . $w;
 }, PHP_INT_MAX - 1 );
+
+// 0.9.141: controllo indisponibili per campionato (solo amministratori), per capire la copertura di API-Football (Serie B, Andrea).
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/calcio/prova-indisponibili', array(
+		'methods'             => 'GET',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_options' );
+		},
+		'args'                => array( 'lega' => array( 'type' => 'integer', 'default' => 136 ) ),
+		'callback'            => function ( $req ) {
+			$l = bnc_fd_league( (int) $req['lega'] );
+			if ( ! $l ) {
+				return new WP_Error( 'bnc_lega', 'Campionato non seguito.', array( 'status' => 404 ) );
+			}
+			$lg  = bnc_fd_get( '/leagues', array( 'id' => (int) $l['id'], 'season' => (int) $l['stagione'] ) );
+			$cov = ! is_wp_error( $lg ) && isset( $lg[0]['seasons'][0]['coverage'] ) ? $lg[0]['seasons'][0]['coverage'] : $lg;
+			$inj = bnc_fd_get( '/injuries', array( 'league' => (int) $l['id'], 'season' => (int) $l['stagione'] ) );
+			$ult = array();
+			if ( ! is_wp_error( $inj ) ) {
+				foreach ( array_slice( array_reverse( (array) $inj ), 0, 5 ) as $i ) {
+					$ult[] = array( 'data' => $i['fixture']['date'], 'squadra' => $i['team']['name'], 'giocatore' => $i['player']['name'], 'motivo' => $i['player']['reason'] );
+				}
+			}
+			return array( 'lega' => $l, 'copertura' => $cov, 'indisponibili' => is_wp_error( $inj ) ? $inj->get_error_message() : count( (array) $inj ), 'ultimi' => $ult );
+		},
+	) );
+} );

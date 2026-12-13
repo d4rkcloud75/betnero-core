@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.141
+- Controllo per amministratori /betnero/v1/calcio/prova-indisponibili?lega=136: copertura di API-Football e indisponibili del campionato (2 richieste a chiamata).
+
 ## 0.9.140
 - Pagine campionato, scheda Risultati: solo la giornata dell'ultimo risultato, non piu' gli ultimi 7 giorni (campionati con dati API-Football; per gli altri resta come prima).
 - Il calendario API-Football salva anche la giornata; dopo l'aggiornamento viene riletto una volta subito.
