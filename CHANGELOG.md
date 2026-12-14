@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.150
+- Pagina partita: la scheda Indisponibili si nasconde quando API-Football non da' nessun dato (Coppa Italia, Conference League, Serie B), invece di scrivere "Nessun indisponibile segnalato" per tutte e due le squadre.
+
 ## 0.9.149
 - Classifica dopo le partite: si rilegge ogni 15 minuti da 1h50 dopo il calcio d'inizio finche' non cambia davvero (sempre almeno fino a 2h30), al massimo per 6 ore. Prima ci si fermava a 2h30 anche se API-Football non l'aveva ancora aggiornata (Atalanta-Genoa).
 

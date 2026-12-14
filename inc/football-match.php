@@ -493,6 +493,9 @@ function bnc_fdm_tab_form( $fx ) {
 }
 
 function bnc_fdm_tab_injuries( $inj, $hid, $home, $away ) {
+	if ( ! $inj ) {
+		return ''; // 0.9.150: nessun dato (Coppa Italia, Conference, Serie B non coperte da API-Football): scheda nascosta invece di "Nessun indisponibile"
+	}
 	$by = array( 'h' => array(), 'a' => array() );
 	foreach ( (array) $inj as $i ) {
 		$side          = (int) $i['team']['id'] === $hid ? 'h' : 'a';
