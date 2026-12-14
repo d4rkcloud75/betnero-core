@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.147
+- Pagina partita: il riquadro delle altre partite si chiama sempre "Prossime partite di <campionato>" (tolto il confronto dei turni della 0.9.146).
+
 ## 0.9.146
 - Pagina partita, riquadro "Altre partite della giornata": il titolo resta cosi' solo se tutte le partite mostrate sono dello stesso turno della partita della pagina; altrimenti diventa "Prossime partite di <campionato>" (Andrea). Turno dal calendario della Serie A, per gli altri campionati da API-Football.
 
