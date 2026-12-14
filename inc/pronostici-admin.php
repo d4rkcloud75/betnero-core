@@ -478,13 +478,12 @@ function bnc_pronostici_save() {
 	$vals   = bnc_yoast_event_values( $ev, $sel );
 	$casa   = $vals['bn_casa'];
 	$ospite = $vals['bn_ospite'];
-	$titolo = 'Pronostico ' . $casa . '-' . $ospite . ': quote e analisi';
+	$titolo = bnc_pronostico_titolo( $casa, $ospite ); // 0.9.144: formula di Francesco
 	$seo    = bnc_pronostici_seo_defaults( $vals, (string) $ev['sport'] ); // 0.9.46: testi adattati allo sport
 
 	$data = array(
 		'post_type'    => 'post',
 		'post_title'   => $titolo,
-		'post_name'    => sanitize_title( $titolo ),
 		'post_content' => $testo,
 		'post_excerpt' => bnc_pronostici_excerpt( $testo ),
 		'post_status'  => $stato,
@@ -493,6 +492,7 @@ function bnc_pronostici_save() {
 		$data['ID'] = $post_id;
 		$id         = wp_update_post( $data, true );
 	} else {
+		$data['post_name']   = sanitize_title( 'Pronostico ' . $casa . '-' . $ospite . ' quote e analisi' ); // indirizzo come prima; i pronostici gia' pubblicati non lo cambiano
 		$data['post_author'] = get_current_user_id();
 		$id                  = wp_insert_post( $data, true );
 	}
@@ -651,3 +651,23 @@ add_action( 'admin_bar_menu', function ( $bar ) {
 		'href'  => bnc_pronostici_url( 0, array( 'bnc_nuovo' => '1', 'bnc_evento' => (int) $ev['id'] ) ),
 	) );
 }, 81 );
+
+/** 0.9.144: titolo (H1) dei pronostici, formula di Francesco del 14/12. */
+function bnc_pronostico_titolo( $casa, $ospite ) {
+	return 'Quote e Bonus Scommesse ' . $casa . '-' . $ospite . ': Pronostico e Analisi';
+}
+
+// 0.9.144: una volta sola, i pronostici col titolo vecchio prendono il nuovo (l'indirizzo resta lo stesso).
+add_action( 'init', function () {
+	if ( get_option( 'bnc_pron_titoli_144' ) ) {
+		return;
+	}
+	update_option( 'bnc_pron_titoli_144', 1, false );
+	global $wpdb;
+	$rows = $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'post' AND post_title LIKE 'Pronostico %: quote e analisi'" ); // phpcs:ignore WordPress.DB
+	foreach ( (array) $rows as $r ) {
+		if ( preg_match( '/^Pronostico (.+)-(.+): quote e analisi$/u', $r->post_title, $m ) ) {
+			wp_update_post( array( 'ID' => (int) $r->ID, 'post_title' => bnc_pronostico_titolo( $m[1], $m[2] ) ) );
+		}
+	}
+} );

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.144
+- Pronostici: nuovo titolo (H1) "Quote e Bonus Scommesse Casa-Ospite: Pronostico e Analisi" (Francesco). I pronostici gia' creati col titolo "Pronostico Casa-Ospite: quote e analisi" vengono aggiornati una volta sola; l'indirizzo delle pagine non cambia, nemmeno risalvando.
+
 ## 0.9.143
 - Barra laterale degli articoli: lo stile del blocco Gutenkit Blog Posts si carica solo se l'articolo usa quel blocco nel testo. Prima, negli articoli con altri blocchi Gutenkit, l'elenco della barra finiva su 3 colonne strette (segnalazione di Francesco).
 
