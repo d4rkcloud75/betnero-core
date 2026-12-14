@@ -125,6 +125,11 @@ function bnc_clean_assets_dequeue() {
 				$removed['css'][] = $h;
 			}
 		}
+		// 0.9.143: lo stile del blocco Gutenkit Blog Posts solo se l'articolo lo usa nel testo. Altrimenti
+		// l'elenco nella barra laterale cambiava aspetto (3 colonne strette) solo negli articoli con altri blocchi Gutenkit.
+		if ( false === stripos( bnc_clean_assets_content(), 'gutenkit/blog-posts' ) ) {
+			wp_dequeue_style( 'gutenkit-blog-posts-style' );
+		}
 		if ( ! is_user_logged_in() ) {
 			wp_dequeue_style( 'dashicons' ); // Serve solo alla barra di amministrazione.
 		}

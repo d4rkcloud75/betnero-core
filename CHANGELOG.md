@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.143
+- Barra laterale degli articoli: lo stile del blocco Gutenkit Blog Posts si carica solo se l'articolo usa quel blocco nel testo. Prima, negli articoli con altri blocchi Gutenkit, l'elenco della barra finiva su 3 colonne strette (segnalazione di Francesco).
+
 ## 0.9.142
 - Pagina partita, riquadri delle quote migliori in alto (1 X 2): logo del bookmaker al posto del nome, come nelle tabelle.
 
