@@ -671,3 +671,28 @@ add_action( 'init', function () {
 		}
 	}
 } );
+
+/** 0.9.145: titolo scritto a mano ("Quote e Bonus Scommesse – Pronostico Casa-Ospite | Torneo") nel formato nuovo, '' se non corrisponde. */
+function bnc_pronostico_titolo_da_mano( $t ) {
+	$t = html_entity_decode( (string) $t, ENT_QUOTES, 'UTF-8' );
+	if ( ! preg_match( '/^Quote e Bonus Scommesse\s*(?:–|—|-)\s*Pronostico\s+(.+?)(?:\s*\|.*|\s+(?:Champions League|Europa League|Conference League|Nations League|Serie A|Serie B|Coppa Italia))?\s*$/iu', $t, $m ) || false === strpos( $m[1], '-' ) ) {
+		return '';
+	}
+	return 'Quote e Bonus Scommesse ' . trim( $m[1] ) . ': Pronostico e Analisi';
+}
+
+// 0.9.145: una volta sola, anche i pronostici scritti a mano prendono il titolo nuovo (Andrea). L'indirizzo resta lo stesso.
+add_action( 'init', function () {
+	if ( get_option( 'bnc_pron_titoli_145' ) ) {
+		return;
+	}
+	update_option( 'bnc_pron_titoli_145', 1, false );
+	global $wpdb;
+	$rows = $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'post' AND post_title LIKE 'Quote e Bonus Scommesse%Pronostico %'" ); // phpcs:ignore WordPress.DB
+	foreach ( (array) $rows as $r ) {
+		$nuovo = bnc_pronostico_titolo_da_mano( $r->post_title );
+		if ( '' !== $nuovo && $nuovo !== $r->post_title ) {
+			wp_update_post( array( 'ID' => (int) $r->ID, 'post_title' => $nuovo ) );
+		}
+	}
+} );

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.145
+- Pronostici scritti a mano ("Quote e Bonus Scommesse – Pronostico Casa-Ospite | Torneo"): aggiornati una volta sola al titolo nuovo "Quote e Bonus Scommesse Casa-Ospite: Pronostico e Analisi" (Andrea). L'indirizzo non cambia.
+
 ## 0.9.144
 - Pronostici: nuovo titolo (H1) "Quote e Bonus Scommesse Casa-Ospite: Pronostico e Analisi" (Francesco). I pronostici gia' creati col titolo "Pronostico Casa-Ospite: quote e analisi" vengono aggiornati una volta sola; l'indirizzo delle pagine non cambia, nemmeno risalvando.
 
