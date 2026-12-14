@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.146
+- Pagina partita, riquadro "Altre partite della giornata": il titolo resta cosi' solo se tutte le partite mostrate sono dello stesso turno della partita della pagina; altrimenti diventa "Prossime partite di <campionato>" (Andrea). Turno dal calendario della Serie A, per gli altri campionati da API-Football.
+
 ## 0.9.145
 - Pronostici scritti a mano ("Quote e Bonus Scommesse – Pronostico Casa-Ospite | Torneo"): aggiornati una volta sola al titolo nuovo "Quote e Bonus Scommesse Casa-Ospite: Pronostico e Analisi" (Andrea). L'indirizzo non cambia.
 

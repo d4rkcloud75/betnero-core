@@ -625,7 +625,24 @@ function bnc_match_others( $ev ) {
 		return '';
 	}
 	$books = bnc_odds_shown_books();
-	$h     = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><h2>Altre partite della giornata</h2><span>' . esc_html( ( array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' )[ (string) $ev['sport'] ] ?? '⚽' ) . ' ' . ( function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] ) ) ) . '</span></div>';
+	$lname = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
+	// 0.9.146 (Andrea): "della giornata" solo se tutte le partite mostrate sono dello stesso turno di questa, altrimenti "Prossime partite di ...".
+	$turno = function ( $e ) {
+		if ( function_exists( 'bnc_cal_is_sa' ) && bnc_cal_is_sa( $e ) ) {
+			return bnc_cal_round( $e ) ? 'g' . bnc_cal_round( $e ) : '';
+		}
+		$f = function_exists( 'bnc_fdm_fixture_for' ) ? bnc_fdm_fixture_for( $e ) : null;
+		return $f && ! empty( $f['round'] ) ? 'r' . $f['round'] : '';
+	};
+	$cur  = $turno( $ev );
+	$same = '' !== $cur;
+	foreach ( $rows as $r ) {
+		if ( $same && $turno( $r ) !== $cur ) {
+			$same = false;
+		}
+	}
+	$titolo = $same ? 'Altre partite della giornata' : 'Prossime partite di ' . $lname;
+	$h      = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><h2>' . esc_html( $titolo ) . '</h2><span>' . esc_html( ( array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' )[ (string) $ev['sport'] ] ?? '⚽' ) . ' ' . $lname ) . '</span></div>';
 	foreach ( $rows as $r ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
