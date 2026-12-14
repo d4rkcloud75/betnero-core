@@ -96,7 +96,7 @@ function bnc_odds_table_rows( $a ) {
 		// 0.9.137: anche le partite in corso, ma solo quelle con il risultato live (filtrate sotto).
 		$live = ! $a['risultati'] && function_exists( 'bnc_live_for_ev' );
 		if ( ! $a['risultati'] ) { // 0.9.94: solo partite in programma, niente iniziate con quote prepartita (Andrea)
-			$where .= " AND status = 'pending'";
+			$where .= $live ? " AND status IN ('pending','live')" : " AND status = 'pending'"; // 0.9.148: a partita iniziata il fornitore passa a 'live' e la riga spariva
 			$from   = gmdate( 'Y-m-d H:i:s', time() - ( $live ? 3 * HOUR_IN_SECONDS : 0 ) );
 		}
 		if ( $a['giorno'] >= 0 ) { // 0.9.95: un solo giorno del calendario, tutte le partite (tetto 300 per sport)

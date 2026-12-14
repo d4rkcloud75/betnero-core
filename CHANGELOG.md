@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.148
+- Tabelle per sport intero (pagina Calcio): le partite in corso ricompaiono con LIVE, minuto e risultato. Quando il fornitore delle quote segnava la partita come iniziata, la riga veniva esclusa.
+
 ## 0.9.147
 - Pagina partita: il riquadro delle altre partite si chiama sempre "Prossime partite di <campionato>" (tolto il confronto dei turni della 0.9.146).
 
