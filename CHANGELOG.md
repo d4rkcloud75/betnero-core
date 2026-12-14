@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.149
+- Classifica dopo le partite: si rilegge ogni 15 minuti da 1h50 dopo il calcio d'inizio finche' non cambia davvero (sempre almeno fino a 2h30), al massimo per 6 ore. Prima ci si fermava a 2h30 anche se API-Football non l'aveva ancora aggiornata (Atalanta-Genoa).
+
 ## 0.9.148
 - Tabelle per sport intero (pagina Calcio): le partite in corso ricompaiono con LIVE, minuto e risultato. Quando il fornitore delle quote segnava la partita come iniziata, la riga veniva esclusa.
 

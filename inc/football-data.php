@@ -261,7 +261,7 @@ function bnc_fd_fetch_standings( $l, &$all ) {
 /**
  * 0.9.129: classifica aggiornata dopo ogni partita. Ogni 10 minuti (con le quote)
  * guarda se nel campionato c'e' una partita iniziata da almeno 1h50: la classifica
- * si rilegge (una richiesta) ogni 15 minuti finche' non sono passate 2h30 (0.9.136).
+ * si rilegge (una richiesta) ogni 15 minuti finche' non cambia, al massimo per 6 ore (0.9.149).
  */
 function bnc_fd_after_match() {
 	if ( '' === bnc_fd_key() || ! function_exists( 'bnc_nav_fd_ids' ) ) {
@@ -285,7 +285,8 @@ function bnc_fd_after_match() {
 		}
 		$m    = isset( $mark[ $id ] ) && is_array( $mark[ $id ] ) ? $mark[ $id ] : array( 'k' => isset( $mark[ $id ] ) ? (string) $mark[ $id ] : '', 't' => 0 ); // prima della 0.9.136 il segno era solo l'orario
 		$kts  = strtotime( $k . ' UTC' );
-		$todo = $m['k'] < $k || ( (int) $m['t'] < $kts + 150 * MINUTE_IN_SECONDS && time() - (int) $m['t'] >= 15 * MINUTE_IN_SECONDS );
+		// 0.9.149: si continua ogni 15 minuti finche' la classifica cambia davvero, fino a 6 ore dal calcio d'inizio (Andrea: alle 2h30 API-Football a volte non l'ha ancora aggiornata).
+		$todo = $m['k'] < $k || ( ( empty( $m['ok'] ) || time() < $kts + 150 * MINUTE_IN_SECONDS ) && time() < $kts + 6 * HOUR_IN_SECONDS && time() - (int) $m['t'] >= 15 * MINUTE_IN_SECONDS ); // fino a 2h30 sempre, per le partite allo stesso orario
 		if ( ! $todo ) {
 			continue;
 		}
@@ -295,8 +296,9 @@ function bnc_fd_after_match() {
 		}
 		$prima = isset( $all[ $id ]['righe'] ) ? $all[ $id ]['righe'] : null;
 		bnc_fd_fetch_standings( $l, $all ); // anche se fallisce si segna: si riprova al giro dopo i 15 minuti, poi resta l'aggiornamento di due volte al giorno
-		$changed     = $changed || ( isset( $all[ $id ]['righe'] ) && $all[ $id ]['righe'] !== $prima );
-		$mark[ $id ] = array( 'k' => $k, 't' => time() );
+		$diff        = isset( $all[ $id ]['righe'] ) && $all[ $id ]['righe'] !== $prima;
+		$changed     = $changed || $diff;
+		$mark[ $id ] = array( 'k' => $k, 't' => time(), 'ok' => $diff || ( $m['k'] === $k && ! empty( $m['ok'] ) ) );
 	}
 	if ( null !== $all ) {
 		update_option( 'bnc_fd_standings', $all, false );
