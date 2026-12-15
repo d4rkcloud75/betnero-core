@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.165
+
+- Pagine partita (file Miglioramenti di Andrea): il breadcrumb passa da sport e campionato, per esempio Home » Scommesse » Scommesse Calcio » Serie A » Quote Parma-Atalanta, anche nei dati strutturati BreadcrumbList. Prima era solo Home » Quote Parma-Atalanta.
+
 ## 0.9.164
 
 - Schedina: gli esiti aggiunti prima della 0.9.157 (o da una pagina rimasta in cache) non avevano il link al bookmaker. Ora link e logo si ricavano dal nome del bookmaker, quindi ogni quota ha il pulsante "Gioca".

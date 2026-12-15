@@ -320,9 +320,25 @@ add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	$t = bnc_match_title();
 	if ( '' !== $t && $links ) {
 		$links[ count( $links ) - 1 ]['text'] = $t;
+		// 0.9.165 (Andrea, file Miglioramenti): il percorso passa da sport e campionato, es. Home » Scommesse » Scommesse Calcio » Serie A » Quote Parma-Atalanta.
+		$ev = bnc_match_current();
+		if ( $ev && count( $links ) <= 2 ) {
+			$mid  = array();
+			$base = BNC_EV_ROOT;
+			foreach ( array( $base, $base . '/' . bnc_ev_sport_slug( $ev ), $base . '/' . bnc_ev_sport_slug( $ev ) . '/' . bnc_ev_league_slug( $ev ) ) as $i => $path ) {
+				$pg = get_page_by_path( $path );
+				if ( $pg && 'publish' === $pg->post_status ) {
+					$mid[] = array( 'url' => get_permalink( $pg ), 'text' => $pg->post_title, 'id' => $pg->ID );
+				} elseif ( 2 === $i && ! empty( $ev['league_slug'] ) ) {
+					$lp    = bnc_ev_league_page( $ev ); // campionato senza pagina: la pagina automatica
+					$mid[] = array( 'url' => $lp[0], 'text' => $lp[1] );
+				}
+			}
+			array_splice( $links, count( $links ) - 1, 0, $mid );
+		}
 	}
 	return $links;
-} );
+}, 5 ); // prima del tema, che accorcia le voci con 'id'
 /*
  * 0.9.31: partita inesistente o cancellata: 410 (Gone) invece del 404, come i
  * pronostici vecchi di inc/seo-crawl.php.
