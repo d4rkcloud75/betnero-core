@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.159
+
+- Controllo bet builder per gli amministratori (`/wp-json/betnero/v1/quote/prova-sgp`, con `?evento=` facoltativo): quali bookmaker odds-api.io copre per le quote combinate della stessa partita e quali esiti dei nostri bookmaker si possono combinare. Nessun cambiamento visibile agli utenti.
+
 ## 0.9.158
 
 - Nuovo blocco **Single CTA** (Betnero): un solo operatore con la grafica della classifica (logo, bonus, badge, voto, Vai al sito, Leggi la recensione, 18+ T&C), senza posizione e senza parere dell'esperto. Nelle impostazioni si sceglie Casino o Scommesse e poi l'operatore.

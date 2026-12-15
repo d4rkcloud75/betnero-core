@@ -168,3 +168,28 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+// 0.9.159: controllo bet builder (solo amministratori). Quali bookmaker odds-api.io copre per il calcio
+// e, con ?evento=<id odds-api>, quali esiti dei nostri bookmaker si possono combinare in quella partita.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/quote/prova-sgp', array(
+		'methods'             => 'GET',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_options' );
+		},
+		'args'                => array( 'evento' => array( 'type' => 'integer', 'default' => 0 ) ),
+		'callback'            => function ( $req ) {
+			$books = array_slice( array_map( 'strval', array_keys( bnc_odds_shown_books() ) ), 0, 8 );
+			$out   = array( 'nostri' => $books, 'bookmakers' => bnc_odds_get( '/sgp/bookmakers', array( 'sport' => 'football' ) ) );
+			if ( $req['evento'] ) {
+				$out['esiti'] = bnc_odds_get( '/sgp/legs', array( 'eventId' => (int) $req['evento'], 'bookmakers' => implode( ',', $books ), 'limit' => 200 ) );
+			}
+			foreach ( $out as $k => $v ) {
+				if ( is_wp_error( $v ) ) {
+					$out[ $k ] = 'Errore: ' . $v->get_error_message();
+				}
+			}
+			return $out;
+		},
+	) );
+} );
