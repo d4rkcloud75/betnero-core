@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.152
+- Loghi con le iniziali (squadre senza stemma, es. KuPS): cerchio allineato al nome della squadra e sigla centrata nel cerchio.
+
 ## 0.9.151
 - Tabelle quote: squadre a 13px normali (non piu' 15px in grassetto, 14px da telefono), data e ora a 12px leggere (non piu' 13px in grassetto).
 
