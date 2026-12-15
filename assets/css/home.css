@@ -183,3 +183,13 @@
 	.bnk-d { display: none; }
 	.bnk-m { display: inline; }
 }
+
+/* 0.9.158: Single CTA, la scheda senza la colonna della posizione */
+.bnk-single .bnk-main { grid-template-columns: 160px minmax(0, 1fr) 170px 190px; }
+@container (max-width: 940px) {
+	.bnk-single .bnk-main { grid-template-columns: 130px minmax(0, 1fr) 170px; }
+}
+@container (max-width: 640px) {
+	.bnk-single .bnk-main { grid-template-columns: 1fr; }
+	.bnk-single .bnk-logo { justify-self: center; }
+}

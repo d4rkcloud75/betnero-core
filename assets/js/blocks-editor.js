@@ -96,8 +96,11 @@
 		useEffect( function () {
 			wp.apiFetch( { path: '/wp/v2/bn-operatori?per_page=100&orderby=title&order=asc&_fields=id,title,bn_tipo' } ).then( setOps ).catch( function () { setOps( [] ); } );
 		}, [] );
-		var options = [ { label: 'Quello collegato a questa pagina', value: 0 } ];
+		var options = [ { label: props.tipo ? '(scegli)' : 'Quello collegato a questa pagina', value: 0 } ];
 		( ops || [] ).forEach( function ( o ) {
+			if ( props.tipo && ( o.bn_tipo === 'scommesse' ? 'scommesse' : 'casino' ) !== props.tipo ) {
+				return;
+			}
 			options.push( { label: o.title.rendered + ( o.bn_tipo === 'scommesse' ? ' (bookmaker)' : ' (casino)' ), value: o.id } );
 		} );
 		return el( SelectControl, { label: 'Operatore', value: props.value, options: options, onChange: function ( v ) { props.onChange( parseInt( v, 10 ) || 0 ); } } );
@@ -122,6 +125,25 @@
 					)
 				),
 				el( 'div', { key: 'p' }, preview( 'betnero/scheda-operatore', a ) )
+			];
+		},
+		save: function () { return null; }
+	} );
+	wp.blocks.registerBlockType( 'betnero/single-cta', {
+		title: 'Single CTA',
+		icon: 'megaphone',
+		category: 'betnero',
+		description: 'Un operatore con la grafica della classifica: logo, bonus, voto, Vai al sito.',
+		edit: function ( props ) {
+			var a = props.attributes;
+			return [
+				el( InspectorControls, { key: 'i' },
+					el( PanelBody, { title: 'Impostazioni' },
+						el( SelectControl, { label: 'Tipo', value: a.tipo, options: [ { label: 'Casino', value: 'casino' }, { label: 'Scommesse', value: 'scommesse' } ], onChange: function ( v ) { props.setAttributes( { tipo: v, operatore: 0 } ); } } ),
+						el( OperatorSelect, { tipo: a.tipo, value: a.operatore, onChange: set( props, 'operatore' ) } )
+					)
+				),
+				el( 'div', { key: 'p' }, preview( 'betnero/single-cta', a ) )
 			];
 		},
 		save: function () { return null; }

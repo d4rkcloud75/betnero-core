@@ -57,6 +57,18 @@ add_action( 'init', function () {
 		'render_callback' => 'bnc_render_podio',
 	) );
 
+	// 0.9.158: un solo operatore, con la grafica della classifica (senza posizione e parere).
+	register_block_type( 'betnero/single-cta', $common + array(
+		'title'           => 'Single CTA',
+		'attributes'      => array(
+			'tipo'      => array( 'type' => 'string', 'default' => 'casino' ),
+			'operatore' => array( 'type' => 'number', 'default' => 0 ),
+			'align'     => array( 'type' => 'string' ),
+			'className' => array( 'type' => 'string' ),
+		),
+		'render_callback' => 'bnc_render_single_cta',
+	) );
+
 	register_block_type( 'betnero/numeri', $common + array(
 		'title'           => 'Numeri del sito',
 		'attributes'      => array(
@@ -87,7 +99,7 @@ function bnc_is_yes( $v ) {
 }
 
 /** Una scheda della classifica. */
-function bnc_classifica_card( $op, $n ) {
+function bnc_classifica_card( $op, $n, $parere = true ) {
 	$ok     = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 	$casino = 'casino' === $op['tipo'];
 	$nd     = $casino && bnc_is_yes( $op['nd'] );
@@ -106,7 +118,7 @@ function bnc_classifica_card( $op, $n ) {
 	$pay_tok  = $casino ? implode( ' ', (array) $op['pagamenti'] ) : '';
 	$h  = '<article class="bnk-op' . ( 1 === $n ? ' bnk-top' : '' ) . '" data-nd="' . ( $nd ? 1 : 0 ) . '" data-spid="' . ( $spid ? 1 : 0 ) . '" data-tipo="' . esc_attr( $tipo_tok ) . '" data-pay="' . esc_attr( $pay_tok ) . '">';
 	$h .= '<div class="bnk-main">';
-	$h .= '<span class="bnk-rank">' . (int) $n . '</span>';
+	$h .= $n > 0 ? '<span class="bnk-rank">' . (int) $n . '</span>' : '';
 	$h .= '<span class="bnk-logo">' . bnc_logo( $op ) . '</span>';
 	$h .= '<div class="bnk-bonus">' . bnc_bonus_html( $op['bonus'] ) . ( $badges ? '<div class="bnk-badges">' . $badges . '</div>' : '' ) . '</div>';
 	if ( $r > 0 ) {
@@ -117,10 +129,22 @@ function bnc_classifica_card( $op, $n ) {
 	}
 	$h .= '<div class="bnk-cta">' . bnc_go_button( $op, 'Vai al sito', 'bnk-go' ) . $rev . '</div>';
 	$h .= '</div>';
-	if ( $op['parere'] ) {
-		$h .= '<div class="bnk-foot"><div class="bnk-parere">' . bnc_parere_html( $op['parere'] ) . '</div><span class="bnk-tc">18+ · T&amp;C</span></div>';
+	$par = $parere && $op['parere'];
+	if ( $par || ! $parere ) { // 0.9.158: senza parere (Single CTA) resta la riga 18+
+		$h .= '<div class="bnk-foot"><div class="bnk-parere">' . ( $par ? bnc_parere_html( $op['parere'] ) : '' ) . '</div><span class="bnk-tc">18+ · T&amp;C</span></div>';
 	}
 	return $h . '</article>';
+}
+
+function bnc_render_single_cta( $a ) {
+	$id = (int) ( $a['operatore'] ?? 0 );
+	if ( ! $id || BNC_POST_TYPE !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
+		return current_user_can( 'edit_posts' ) ? '<p class="bnk-empty">Single CTA: scegli il tipo e l\'operatore nelle impostazioni del blocco.</p>' : '';
+	}
+	wp_enqueue_style( 'betnero-tables' );
+	$align = ! empty( $a['align'] ) ? ' align' . $a['align'] : '';
+	$cls   = ! empty( $a['className'] ) ? ' ' . $a['className'] : '';
+	return '<div class="bnk bnk-single' . esc_attr( $align . $cls ) . '">' . bnc_classifica_card( bnc_operator( $id ), 0, false ) . '</div>';
 }
 
 /**
