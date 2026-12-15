@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.164
+
+- Schedina: gli esiti aggiunti prima della 0.9.157 (o da una pagina rimasta in cache) non avevano il link al bookmaker. Ora link e logo si ricavano dal nome del bookmaker, quindi ogni quota ha il pulsante "Gioca".
+
 ## 0.9.163
 
 - /blog/pronostici/ (file Miglioramenti di Andrea): sopra le schede degli articoli, tab a pillola verso le pagine quote dei campionati (Quote Serie A, Quote Champions, Quote E. League, Quote Serie B, Quote P. League, Quote Liga, Quote Bundesliga), con il nome completo nel title. Al massimo 7 e solo campionati con partite nei prossimi 14 giorni: quando le coppe sono ferme entrano Ligue 1 e le altre; durante uno Slam il tennis passa davanti alla Bundesliga. Su mobile scorrono in orizzontale.

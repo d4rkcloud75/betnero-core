@@ -14,6 +14,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'betnero-schedina', BETNERO_CORE_URL . 'assets/css/schedina.css', array(), BETNERO_CORE_VERSION );
 	wp_enqueue_script( 'betnero-schedina', BETNERO_CORE_URL . 'assets/js/schedina.js', array(), BETNERO_CORE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+	// 0.9.164: link e logo di ogni bookmaker per nome, cosi' anche gli esiti salvati prima della 0.9.157 (o da pagine in cache) hanno il pulsante "Gioca".
+	$map = array();
+	foreach ( bnc_odds_shown_books() as $op ) {
+		$a = bnc_sch_op_attrs( $op );
+		if ( '' !== $a && preg_match( '/data-g="([^"]*)"/', $a, $g ) ) {
+			$map[ bnc_odds_book_label( $op['name'] ) ] = array( 'g' => html_entity_decode( $g[1] ), 'gb' => false !== strpos( $a, 'data-gb' ) ? 1 : 0, 'l' => preg_match( '/data-l="([^"]*)"/', $a, $l ) ? html_entity_decode( $l[1] ) : '' );
+		}
+	}
+	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';', 'before' );
 } );
 
 /**

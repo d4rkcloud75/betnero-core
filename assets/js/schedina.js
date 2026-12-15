@@ -138,6 +138,12 @@
 		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
 		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
 		list.forEach( function ( x, i ) {
+			var o = ( window.bnsBooks || {} )[ x.b ];
+			if ( o && ! x.g ) { // 0.9.164: esiti senza link (salvati prima della 0.9.157): link e logo dal nome del bookmaker
+				x.g = o.g;
+				x.gb = o.gb;
+				x.l = x.l || o.l;
+			}
 			var started = x.t && x.t * 1000 < Date.now(), bk = x.l ? '<img src="' + esc( x.l ) + '" alt="' + esc( x.b ) + '" loading="lazy">' : '<b>' + esc( x.b ) + '</b>';
 			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>Esito <b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
 			h += x.g && ! started
