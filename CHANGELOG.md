@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.162
+
+- Prossime partite su mobile: "Quote scommesse" su una riga sua sopra le squadre, e i nomi possono andare a capo (con la 0.9.161 si tagliavano con i puntini).
+
 ## 0.9.161
 
 - Prossime partite (file Miglioramenti di Andrea): il link della partita ora dice "Quote scommesse Casa – Ospite", con "Quote scommesse" in piccolo davanti alle squadre, anche su mobile.

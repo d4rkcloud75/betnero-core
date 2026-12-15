@@ -718,3 +718,8 @@ a.bnf-match:hover { color: #036AA9 !important; }
 
 /* 0.9.161 (Andrea): anchor descrittiva in Prossime partite, "Quote scommesse" piccolo davanti alle squadre */
 .bnm-om-m .bnm-om-pre { font-size: 11px; font-weight: 600; color: #5D6676; margin-right: 2px; }
+/* 0.9.162: su mobile "Quote scommesse" va su una riga sua e le squadre possono andare a capo, cosi' i nomi non si tagliano */
+@media (max-width: 760px) {
+	.bnm-om-m .bnm-om-pre { display: block; }
+	.bnm-om-m strong { white-space: normal; }
+}
