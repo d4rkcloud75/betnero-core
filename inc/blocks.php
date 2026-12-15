@@ -119,12 +119,22 @@ add_filter( 'block_categories_all', function ( $cats ) {
  * Dati FAQ strutturati (schema.org FAQPage) dai blocchi Dettagli con stile
  * "FAQ Betnero", solo se nella pagina non ci sono gia' FAQ di Yoast.
  */
+/** 0.9.178: domande e risposte stampate da PHP (FAQ campionato, Radar), unite nello stesso FAQPage. */
+function bnc_faq_extra( $q = null, $a = null ) {
+	static $items = array();
+	if ( null !== $q && '' !== trim( (string) $q ) && '' !== trim( (string) $a ) ) {
+		$items[ trim( (string) $q ) ] = trim( wp_strip_all_tags( (string) $a ) );
+	}
+	return $items;
+}
+
 add_action( 'wp_footer', function () {
 	if ( ! is_singular() ) {
 		return;
 	}
-	$post = get_post();
-	if ( ! $post || false === strpos( $post->post_content, 'is-style-bn-faq' ) || has_block( 'yoast/faq-block', $post ) ) {
+	$post  = get_post();
+	$extra = bnc_faq_extra();
+	if ( ! $post || ( false === strpos( $post->post_content, 'is-style-bn-faq' ) && ! $extra ) || has_block( 'yoast/faq-block', $post ) ) {
 		return;
 	}
 	// 0.4.7: se la pagina ha gia' un FAQPage scritto a mano (plugin Betnero Schema Markup), non se ne aggiunge un secondo.
@@ -155,6 +165,9 @@ add_action( 'wp_footer', function () {
 		if ( $q && $a && '?' === mb_substr( $q, -1 ) ) {
 			$items[] = array( '@type' => 'Question', 'name' => $q, 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $a ) );
 		}
+	}
+	foreach ( $extra as $q => $a ) {
+		$items[] = array( '@type' => 'Question', 'name' => $q, 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $a ) );
 	}
 	if ( $items ) {
 		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $items ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";

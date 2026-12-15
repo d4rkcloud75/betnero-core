@@ -167,9 +167,25 @@
 		document.body.appendChild( pill );
 		document.body.appendChild( drawer );
 	}
-	function open( on ) {
+	/* 0.9.178: su schermi larghi il cassetto e' una colonna laterale: la pagina resta usabile e la colonna resta aperta tra le pagine */
+	function side() {
+		return !! ( window.matchMedia && window.matchMedia( '(min-width: 1280px)' ).matches );
+	}
+	function sideSync() {
+		var sd = side() && ! drawer.hidden;
+		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden && ! sd );
+		document.documentElement.classList.toggle( 'bns-side', sd );
+	}
+	function open( on, quiet ) {
+		var was = ! drawer.hidden;
 		drawer.hidden = ! on || ! list.length;
-		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden );
+		sideSync();
+		try {
+			sessionStorage.setItem( 'bns_side', drawer.hidden ? '0' : '1' );
+		} catch ( e ) {}
+		if ( quiet || was === ! drawer.hidden ) {
+			return;
+		}
 		if ( ! drawer.hidden ) {
 			var x = drawer.querySelector( '.bns-x' );
 			if ( x ) {
@@ -560,9 +576,16 @@
 		render();
 		if ( fromUrl() ) {
 			open( true );
+		} else if ( side() && list.length ) {
+			try {
+				if ( '1' === sessionStorage.getItem( 'bns_side' ) ) {
+					open( true, true );
+				}
+			} catch ( e ) {}
 		}
 		place();
 		window.addEventListener( 'resize', place );
+		window.addEventListener( 'resize', sideSync );
 		window.addEventListener( 'scroll', place, { passive: true } );
 		setInterval( place, 1500 ); // la barra dell'offerta compare dopo qualche secondo
 		// le tabelle si ricaricano via REST: rimetto le spunte sui pulsanti nuovi

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.178
+
+- Schedina su desktop (da 1280 px): il cassetto diventa una colonna laterale a destra, senza velo scuro; la pagina si stringe e resta scorrevole e cliccabile. Se è aperta, resta aperta cambiando pagina (nella stessa scheda del browser) finché non si chiude. Su telefono e tablet resta il cassetto di prima.
+- Dati strutturati FAQPage per le domande frequenti stampate da PHP: quelle della pagina campionato (prima non avevano i dati strutturati) e quelle nuove del Radar, uniti in un solo FAQPage con le eventuali FAQ Betnero della pagina. Nessun FAQPage se la pagina ne ha già uno scritto a mano o il blocco FAQ di Yoast.
+- Blocco Radar: sezione "Domande frequenti sul Radar quote" (calo, quota reale, valore, bookmaker fermo, schedina, nessuna vincita garantita e 18+), con interruttore nel blocco. Testi in bozza da rileggere con Andrea e Francesco.
+
 ## 0.9.177
 
 - Copertura Live e Cash-Out nel cassetto della schedina (riquadro apribile). Puntata e vincita potenziale già compilate dalla schedina (modificabili), si scrivono la quota live dell'esito opposto e, se c'è, l'offerta di Cash-Out. Calcolo: copertura = vincita potenziale / quota live, risultato uguale comunque finisca (vincita meno copertura meno puntata), confronto con Cash-Out meno puntata e quale conviene. Suggerisce l'ultima partita della schedina e il suo esito opposto (1 diventa X2, 2 diventa 1X, X diventa 12).

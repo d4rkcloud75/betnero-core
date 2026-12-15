@@ -359,7 +359,8 @@
 					el( PanelBody, { title: 'Impostazioni' },
 						el( TextControl, { label: 'Campionato (slug, es. italy-serie-a, italy-serie-b)', value: a.campionato, onChange: set( props, 'campionato' ) } ),
 						el( RangeControl, { label: 'Quante partite mostrare', value: a.limite, min: 1, max: 30, onChange: function ( v ) { props.setAttributes( { limite: v || 10 } ); } } ),
-						el( TextControl, { label: 'Titolo (vuoto = automatico)', value: a.titolo, onChange: set( props, 'titolo' ) } )
+						el( TextControl, { label: 'Titolo (vuoto = automatico)', value: a.titolo, onChange: set( props, 'titolo' ) } ),
+						el( ToggleControl, { label: 'Domande frequenti sul Radar (anche nei dati strutturati)', checked: false !== a.faq, onChange: set( props, 'faq' ) } )
 					)
 				),
 				el( 'div', { key: 'p' }, preview( 'betnero/radar', a ) )

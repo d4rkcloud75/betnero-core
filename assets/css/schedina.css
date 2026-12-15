@@ -139,3 +139,10 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-cop summary strong { font-size: 14px; }
 .bns-cop summary strong::after { content: ' ▾'; color: #036AA9; }
 .bns-cop[open] summary strong::after { content: ' ▴'; }
+
+/* 0.9.178: su desktop largo il cassetto diventa una colonna laterale, senza velo e senza bloccare la pagina */
+@media (min-width: 1280px) {
+	html.bns-side body { margin-right: 400px; }
+	html.bns-side .bns-drawer { left: auto; width: 400px; background: none; }
+	html.bns-side .bns-panel { box-shadow: -4px 0 16px rgba(16,24,40,.12); }
+}

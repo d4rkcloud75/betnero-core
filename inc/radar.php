@@ -186,6 +186,7 @@ add_action( 'init', function () {
 			'campionato' => array( 'type' => 'string', 'default' => 'italy-serie-a' ),
 			'limite'     => array( 'type' => 'number', 'default' => 10 ),
 			'titolo'     => array( 'type' => 'string', 'default' => '' ),
+			'faq'        => array( 'type' => 'boolean', 'default' => true ),
 			'className'  => array( 'type' => 'string' ),
 		),
 		'render_callback' => 'bnc_radar_block',
@@ -298,13 +299,39 @@ function bnc_radar_render( $a ) {
 }
 
 function bnc_radar_block( $a ) {
+	$raw   = is_array( $a ) ? $a : array();
 	$a     = bnc_radar_attrs( $a );
 	$inner = bnc_radar_render( $a );
 	if ( '' === $inner ) {
 		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in arrivo con quote per questo campionato. Controlla lo slug (es. italy-serie-a, italy-serie-b).</p>' : '';
 	}
 	wp_enqueue_script( 'betnero-quote' );
-	return '<div class="bnq-live" data-top="' . esc_attr( wp_json_encode( $a ) ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/radar/blocco' ) ) . '">' . $inner . '</div>';
+	$faq = ! isset( $raw['faq'] ) || $raw['faq'] ? bnc_radar_faq() : ''; // 0.9.178: fuori dalla parte che si ricarica
+	return '<div class="bnq-live" data-top="' . esc_attr( wp_json_encode( $a ) ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/radar/blocco' ) ) . '">' . $inner . '</div>' . $faq;
+}
+
+/**
+ * 0.9.178: domande frequenti del Radar e della schedina, anche nei dati strutturati FAQPage.
+ * Testi in bozza, da rileggere con Andrea e Francesco.
+ */
+function bnc_radar_faq() {
+	$qa = array(
+		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2 dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
+		array( 'Cosa vuol dire che una quota è in calo?', 'Che la quota media dei nostri bookmaker è scesa rispetto alla prima quota rilevata (apertura). Di solito succede quando i bookmaker ritengono quell\'esito più probabile di prima, per le giocate ricevute o per notizie sulla partita.' ),
+		array( 'Cos\'è la quota reale?', 'È la quota senza il margine del bookmaker. Si ricava dalle quote medie di 1, X e 2 togliendo la parte che i bookmaker trattengono, e serve a stimare la probabilità di ogni esito.' ),
+		array( 'Cosa significa "Valore"?', 'Che il bookmaker con la quota più alta paga più della quota reale stimata. Non è una vincita sicura: vuol dire solo che quella quota è più alta di quanto indichi la media del mercato.' ),
+		array( 'Cosa vuol dire "fermo da" alcune ore?', 'Che quel bookmaker non ha cambiato la sua quota da qualche ora, mentre la media degli altri è scesa. Finché non la aggiorna, la sua quota può restare più alta.' ),
+		array( 'Come funziona la schedina?', 'Con il "+" accanto a una quota aggiungi l\'esito alla schedina, salvata solo nel tuo browser. Nel cassetto trovi quota totale, vincita potenziale, bonus multipla dei bookmaker, Bet-Check, Copertura Live e la condivisione su WhatsApp, Telegram, Facebook e X.' ),
+		array( 'Il Radar garantisce una vincita?', 'No. Quote e stime aiutano a capire il mercato, ma il risultato di una partita resta incerto. Il gioco è vietato ai minori di 18 anni: gioca solo somme che puoi permetterti di perdere.' ),
+	);
+	$h = '<section class="bnm-faq bnr-faq"><h2 class="bnm-h2">Domande frequenti sul Radar quote</h2>';
+	foreach ( $qa as $x ) {
+		$h .= '<details><summary>' . esc_html( $x[0] ) . '</summary><p>' . esc_html( $x[1] ) . '</p></details>';
+		if ( function_exists( 'bnc_faq_extra' ) ) {
+			bnc_faq_extra( $x[0], $x[1] );
+		}
+	}
+	return $h . '</section>';
 }
 
 add_action( 'rest_api_init', function () {

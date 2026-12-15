@@ -156,6 +156,7 @@ function bnc_league_faq( $slug, $label ) {
 	$h = '<section class="bnm-faq"><h2 class="bnm-h2">Domande frequenti sulle quote ' . esc_html( $label ) . '</h2>';
 	foreach ( $qa as $i => $x ) {
 		$h .= '<details' . ( 0 === $i ? ' open' : '' ) . '><summary>' . esc_html( $x[0] ) . '</summary><p>' . esc_html( $x[1] ) . '</p></details>';
+		bnc_faq_extra( $x[0], $x[1] ); // 0.9.178: anche nei dati strutturati FAQPage
 	}
 	return $h . '</section>';
 }
