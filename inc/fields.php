@@ -60,6 +60,9 @@ function bnc_fields() {
 		'multipla_quota'    => array( 'label' => 'Quota minima', 'type' => 'text', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'La quota minima della giocata. Esempi: "1,20", "1,25 (1,20 fascia mattino)".' ),
 		'multipla_iniziale' => array( 'label' => 'Bonus iniziale', 'type' => 'text', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'La maggiorazione di partenza. Esempio: "+6% (4 ev.) / +11% (5 ev.)".' ),
 		'multipla_massimo'  => array( 'label' => 'Bonus massimo', 'type' => 'text', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'Esempio: "Fino a +500%". Compilato, il bookmaker entra nella tabella dei bonus multipla.' ),
+		// 0.9.172: numeri per il calcolo del bonus nella schedina (file di Andrea dell'11/12)
+		'multipla_qmin'     => array( 'label' => 'Quota minima per evento (calcolo)', 'type' => 'number', 'tipo' => $sport, 'group' => 'multipla', 'step' => '0.01', 'min' => 1, 'help' => 'Solo il numero, serve al calcolo nella schedina. Esempio: 1,25.' ),
+		'multipla_scala'    => array( 'label' => 'Scala del bonus', 'type' => 'scala', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'Una riga per numero di eventi: eventi = percentuale. Esempio: 5 = 4,5 (vuol dire +4,5% con 5 eventi). Vuota, il bookmaker non compare nel calcolo della schedina.' ),
 		'multipla_live'     => array( 'label' => 'Valido anche live', 'type' => 'yesno', 'tipo' => $sport, 'group' => 'multipla' ),
 		'multipla_live_nota' => array( 'label' => 'Nota sul live', 'type' => 'text', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'Compare sotto il Sì/No. Esempio: "Pre-match".' ),
 		'multipla_nota'     => array( 'label' => 'Caratteristica chiave', 'type' => 'text', 'tipo' => $sport, 'group' => 'multipla', 'help' => 'Una riga sola: è la colonna "Caratteristica" della tabella.' ),
@@ -155,6 +158,10 @@ function bnc_sanitize( $key, $value ) {
 		case 'html':
 		case 'rich':
 			return wp_kses_post( (string) $value );
+		case 'scala':
+			return implode( "\n", array_map( function ( $r ) {
+				return $r[0] . ' = ' . $r[1];
+			}, bnc_multipla_scala_parse( $value ) ) );
 		default:
 			return sanitize_text_field( (string) $value );
 	}
@@ -171,4 +178,21 @@ function bnc_set( $post_id, $key, $value ) {
 		return;
 	}
 	update_post_meta( $post_id, '_bn_' . $key, $value );
+}
+
+/**
+ * 0.9.172: righe "eventi = percentuale" della scala del bonus multipla => [ [eventi, percentuale], ... ] in ordine.
+ * Accetta anche "5: 4,5%" o "5 4.5".
+ */
+function bnc_multipla_scala_parse( $value ) {
+	$out = array();
+	preg_match_all( '/^\s*(\d{1,2})\s*[=:;\s]\s*(\d+(?:[.,]\d+)?)\s*%?\s*$/m', (string) $value, $m, PREG_SET_ORDER );
+	foreach ( $m as $r ) {
+		$n = (int) $r[1];
+		if ( $n >= 2 && $n <= 40 ) {
+			$out[ $n ] = array( $n, (string) ( 0 + str_replace( ',', '.', $r[2] ) ) );
+		}
+	}
+	ksort( $out );
+	return array_values( $out );
 }

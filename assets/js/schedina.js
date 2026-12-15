@@ -84,6 +84,11 @@
 			} else if ( t.closest( '.bns-rm' ) ) {
 				list.splice( parseInt( t.closest( '.bns-rm' ).dataset.i, 10 ), 1 );
 				save();
+			} else if ( t.closest( '.bns-mbsum' ) ) {
+				var mb = drawer.querySelector( '.bns-mb' );
+				if ( mb ) {
+					mb.scrollIntoView( { behavior: 'smooth', block: 'start' } );
+				}
 			} else if ( t.closest( '.bns-clear' ) ) {
 				list = [];
 				save();
@@ -119,7 +124,57 @@
 		if ( s && w ) {
 			var v = parseFloat( String( s.value ).replace( ',', '.' ) ) || 0;
 			w.textContent = fmt( v * total() ) + ' €';
+			drawer.querySelectorAll( '.bns-mb-eur' ).forEach( function ( el ) {
+				el.textContent = '+' + fmt( v * total() * parseFloat( el.dataset.p ) / 100 ) + ' €';
+			} );
 		}
+	}
+
+	/* 0.9.172: bonus multipla di ogni bookmaker (scala in Operatori), da 2 eventi in su */
+	function pctAt( sc, n ) {
+		var p = 0;
+		sc.forEach( function ( r ) {
+			if ( r[ 0 ] <= n ) {
+				p = r[ 1 ];
+			}
+		} );
+		return p;
+	}
+	function bonusRows() {
+		var books = window.bnsBooks || {}, rows = [];
+		Object.keys( books ).forEach( function ( k ) {
+			var o = books[ k ], sc = o.s;
+			if ( ! sc || ! sc.length ) {
+				return;
+			}
+			var n = list.filter( function ( x ) { return x.q >= ( o.mq || 1 ); } ).length, p = pctAt( sc, n ), nx = null;
+			for ( var i = 0; i < sc.length; i++ ) {
+				if ( sc[ i ][ 0 ] > n && sc[ i ][ 1 ] > p ) {
+					nx = sc[ i ];
+					break;
+				}
+			}
+			rows.push( { k: k, o: o, n: n, p: p, nx: nx, min: sc[ 0 ][ 0 ] } );
+		} );
+		return rows.sort( function ( a, b ) { return b.p - a.p || ( a.nx && b.nx ? a.nx[ 0 ] - b.nx[ 0 ] : 0 ); } );
+	}
+	function bonusHtml() {
+		var rows = bonusRows();
+		if ( list.length < 2 || ! rows.length ) {
+			return '';
+		}
+		var h = '<div class="bns-mb"><div class="bns-mb-h"><strong>Bonus multipla</strong><small>quanto aggiunge ogni bookmaker alla vincita</small></div><ul>';
+		rows.forEach( function ( r ) {
+			var pc = function ( v ) { return v.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%'; },
+				nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>',
+				tip = r.nx ? 'Con ' + ( r.nx[ 0 ] - r.n ) + ( 1 === r.nx[ 0 ] - r.n ? ' evento' : ' eventi' ) + ' in più: +' + pc( r.nx[ 1 ] ) : '',
+				q = r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '';
+			h += '<li class="' + ( r.p ? 'is-on' : '' ) + '">' + ( r.o.g ? '<a class="bns-mb-bk" href="' + esc( r.o.g ) + '" rel="nofollow sponsored noopener"' + ( r.o.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( r.k ) + '">' + nm + '</a>' : '<span class="bns-mb-bk">' + nm + '</span>' );
+			h += '<span class="bns-mb-tx">' + ( r.p ? '<b>+' + pc( r.p ) + '</b> con ' + r.n + ' eventi validi' : ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + q ) + ( tip && r.p ? '<small>' + esc( tip ) + '</small>' : '' ) + '</span>';
+			h += r.p ? '<strong class="bns-mb-eur" data-p="' + r.p + '"></strong>' : '<span></span>';
+			h += '</li>';
+		} );
+		return h + '</ul><p class="bns-note">Calcolo indicativo sulle quote della schedina: il bonus vale solo giocando tutti gli eventi sullo stesso bookmaker, che può avere quote diverse. Gli eventi sotto la quota minima non contano.</p></div>';
 	}
 	function render() {
 		mark();
@@ -151,11 +206,15 @@
 				: '<div class="bns-go is-off"><span class="bns-bk">' + ( x.b ? bk : '' ) + '</span><strong>' + fmt( x.q ) + '</strong></div>';
 			h += '</li>';
 		} );
-		h += '</ul><p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '</ul>' + bonusHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
 		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
 		h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		var best = n > 1 ? bonusRows()[ 0 ] : null;
+		if ( best ) { // 0.9.172: il bonus migliore sempre in vista, il dettaglio nel riquadro sopra
+			h += '<button type="button" class="bns-row bns-mbsum">' + ( best.p ? '<span>Bonus multipla fino a <b>+' + best.p.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%</b> su ' + esc( best.k ) + '</span><strong class="bns-mb-eur" data-p="' + best.p + '"></strong>' : '<span>Bonus multipla: aggiungi altri eventi</span><strong>Dettagli</strong>' ) + '</button>';
+		}
 		h += '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
 		var was = ! drawer.hidden;
 		drawer.innerHTML = h;

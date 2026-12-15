@@ -21,6 +21,16 @@ add_action( 'wp_enqueue_scripts', function () {
 		if ( '' !== $a && preg_match( '/data-g="([^"]*)"/', $a, $g ) ) {
 			$map[ bnc_odds_book_label( $op['name'] ) ] = array( 'g' => html_entity_decode( $g[1] ), 'gb' => false !== strpos( $a, 'data-gb' ) ? 1 : 0, 'l' => preg_match( '/data-l="([^"]*)"/', $a, $l ) ? html_entity_decode( $l[1] ) : '' );
 		}
+		// 0.9.172: scala del bonus multipla (Operatori > Bonus multipla) per il calcolo nel cassetto
+		$scala = bnc_multipla_scala_parse( bnc_get( $op['id'], 'multipla_scala' ) );
+		if ( $scala ) {
+			$k                = bnc_odds_book_label( $op['name'] );
+			$map[ $k ]        = isset( $map[ $k ] ) ? $map[ $k ] : array();
+			$map[ $k ]['mq']  = (float) bnc_get( $op['id'], 'multipla_qmin' );
+			$map[ $k ]['s']   = array_map( function ( $r ) {
+				return array( $r[0], (float) $r[1] );
+			}, $scala );
+		}
 	}
 	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';', 'before' );
 } );

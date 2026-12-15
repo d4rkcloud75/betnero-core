@@ -136,6 +136,9 @@ function bnc_render_input( $post, $key, $f, $value, $name, $id ) {
 				'quicktags'     => true,
 			) );
 			break;
+		case 'scala':
+			echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="8" class="regular-text" style="font-family:monospace">' . esc_textarea( (string) $value ) . '</textarea>';
+			break;
 		default:
 			echo '<input type="text" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="regular-text">';
 	}

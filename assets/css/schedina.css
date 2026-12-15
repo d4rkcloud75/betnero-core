@@ -62,3 +62,21 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 	.bns-pill { right: 12px; padding: 9px 14px 9px 9px; font-size: 13px; }
 	.bns-add { width: 22px; height: 22px; font-size: 15px; top: -6px; right: -6px; }
 }
+
+/* 0.9.172: bonus multipla nel cassetto */
+.bns-mb { border: 1px solid #E6E9EF; border-radius: 12px; padding: 10px 12px; background: #F7F9FC; display: flex; flex-direction: column; gap: 8px; }
+.bns-mb-h { display: flex; flex-direction: column; }
+.bns-mb-h strong { font-size: 14px; }
+.bns-mb-h small { font-size: 11px; color: #5D6676; }
+.bns-mb ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.bns-mb li { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 8px; font-size: 13px; color: #5D6676; }
+.bns-mb li.is-on { color: #1D2939; }
+.bns-mb-bk { display: flex; align-items: center; height: 28px; background: #fff; border: 1px solid #E6E9EF; border-radius: 8px; padding: 2px 6px; }
+.bns-mb-bk img { max-width: 100%; max-height: 22px; object-fit: contain; }
+.bns-mb-bk b { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bns-mb-tx { display: flex; flex-direction: column; line-height: 1.3; }
+.bns-mb-tx small { font-size: 11px; color: #5D6676; }
+.bns-mb-tx b { color: #067647; }
+.bns-mb-eur { color: #067647; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bns-mbsum { width: 100%; border: 1px dashed #A6D4B8; background: #ECFDF3; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; color: #1D2939; cursor: pointer; text-align: left; }
+.bns-mbsum b, .bns-mbsum strong { color: #067647; }

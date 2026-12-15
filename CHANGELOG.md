@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.172
+- Operatori > Bonus multipla: nuovi campi "Quota minima per evento (calcolo)" e "Scala del bonus" (una riga per numero di eventi: eventi = percentuale).
+- Schedina: da 2 eventi in su compare il riquadro Bonus multipla con la percentuale e l'importo di ogni bookmaker, quanti eventi mancano e quanto si guadagna con un evento in più; nel piede della schedina il bonus migliore sempre in vista.
+
 ## 0.9.171
 - eventi-sitemap.xml: le partite della Serie A seguono la stessa regola degli altri campionati principali (solo partite con le quote, dal giorno prima in avanti) invece di tutta la stagione. Le pagine del calendario restano online.
 
