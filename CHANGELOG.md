@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.177
+
+- Copertura Live e Cash-Out nel cassetto della schedina (riquadro apribile). Puntata e vincita potenziale già compilate dalla schedina (modificabili), si scrivono la quota live dell'esito opposto e, se c'è, l'offerta di Cash-Out. Calcolo: copertura = vincita potenziale / quota live, risultato uguale comunque finisca (vincita meno copertura meno puntata), confronto con Cash-Out meno puntata e quale conviene. Suggerisce l'ultima partita della schedina e il suo esito opposto (1 diventa X2, 2 diventa 1X, X diventa 12).
+
 ## 0.9.176
 
 - Condivisione della schedina nel cassetto: WhatsApp, Telegram, Facebook, X e "Copia link". Il link è la pagina corrente con `?bns=` (la schedina codificata: partite, esiti, quote, bookmaker). Chi lo apre ritrova la schedina nel cassetto aperto, il parametro sparisce dall'indirizzo; se ha già una sua schedina, gli chiede se sostituirla. Link e loghi dei bookmaker vengono sempre dal sito, non dal link. Nel testo di WhatsApp e Telegram gli eventi con esito e quota e "18+ Gioca responsabilmente".

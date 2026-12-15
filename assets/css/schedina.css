@@ -123,3 +123,19 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-sfb { background: #1877f2; }
 .bns-sx { background: #000; }
 .bns-sb, .bns-bcgo, .bns-bcsw { font-family: inherit; }
+
+/* 0.9.177: Copertura Live e Cash-Out */
+.bns-cop { background: #fff; border: 1px solid #dbe7f0; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
+.bns-cop summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; }
+.bns-cop summary small { color: #6b7280; font-size: 11px; }
+.bns-copi { margin: 8px 0; }
+.bns-copf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bns-copf label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #374151; }
+.bns-copf input { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 15px; }
+.bns-copr p { margin: 8px 0 0; }
+.bns-copv { padding: 6px 8px; border-radius: 6px; background: #e8f5ee; color: #0f5132; }
+.bns-cop .bns-note { margin: 8px 0 0; }
+.bns-cop summary::-webkit-details-marker { display: none; }
+.bns-cop summary strong { font-size: 14px; }
+.bns-cop summary strong::after { content: ' ▾'; color: #036AA9; }
+.bns-cop[open] summary strong::after { content: ' ▴'; }

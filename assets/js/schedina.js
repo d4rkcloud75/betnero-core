@@ -1,6 +1,6 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, bc = null, bcSig = '', bcBusy = false;
+	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, bc = null, bcSig = '', bcBusy = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
 
 	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
 	function loadConti() {
@@ -154,6 +154,9 @@
 		drawer.addEventListener( 'input', function ( e ) {
 			if ( e.target.classList.contains( 'bns-stake' ) ) {
 				win();
+			} else if ( e.target.dataset.cop ) {
+				cop[ e.target.dataset.cop ] = e.target.value;
+				copCalc();
 			}
 		} );
 		document.addEventListener( 'keydown', function ( e ) {
@@ -185,6 +188,7 @@
 			if ( fb && rt ) {
 				fb.innerHTML = 'Di cui <b>' + fmt( v * rt ) + ' €</b> in Saldo Reale e <b>' + fmt( v * ( total() - rt ) ) + ' €</b> in Fun Bonus';
 			}
+			copCalc();
 			drawer.querySelectorAll( '.bns-mb-eur' ).forEach( function ( el ) {
 				el.textContent = '+' + fmt( v * total() * parseFloat( el.dataset.p ) / 100 ) + ' €';
 			} );
@@ -392,6 +396,65 @@
 			window.prompt( 'Copia il link', url );
 		}
 	}
+	/* 0.9.177: Copertura Live e Cash-Out. Copertura = vincita potenziale / quota live dell'esito opposto:
+	   cosi' si incassa lo stesso comunque finisca l'ultima partita. Poi il confronto con l'offerta di Cash-Out. */
+	function num( v ) {
+		v = String( v ).trim();
+		return parseFloat( v.indexOf( ',' ) > -1 ? v.replace( /\./g, '' ).replace( ',', '.' ) : v ) || 0; // 1.312,74 come 1312.74
+	}
+	function copDef() {
+		var st = drawer && drawer.querySelector( '.bns-stake' ), v = st ? num( st.value ) : 10;
+		return { s: v, w: Math.round( v * total() * 100 ) / 100 };
+	}
+	function copLast() {
+		var l = null;
+		list.forEach( function ( x ) {
+			if ( ! x.bo && ! x.c && ( ! l || ( x.t || 0 ) >= ( l.t || 0 ) ) ) {
+				l = x;
+			}
+		} );
+		return l;
+	}
+	function copHtml() {
+		var d = copDef(), l = copLast(), opp = l ? { 1: 'X2', X: '12', 2: '1X' }[ l.es ] : '',
+			f = function ( k, lab, v, ph ) {
+				return '<label><span>' + lab + '</span><input type="text" inputmode="decimal" data-cop="' + k + '" value="' + esc( v ) + '" placeholder="' + esc( ph ) + '"></label>';
+			};
+		return '<details class="bns-cop"' + ( copOpen ? ' open' : '' ) + '><summary><strong>Copertura Live e Cash-Out</strong><small>schedina in corso? confronta le due uscite</small></summary>'
+			+ '<p class="bns-copi">Quando manca solo l\'ultima partita' + ( l && opp ? ' (per esempio <b>' + esc( l.m ) + '</b>, esito opposto <b>' + opp + '</b>)' : '' ) + ', scrivi la quota live dell\'esito opposto e l\'offerta di Cash-Out del tuo bookmaker.</p><div class="bns-copf">'
+			+ f( 's', 'Puntata giocata (€)', '' !== cop.s ? cop.s : fmt( d.s ), '' )
+			+ f( 'w', 'Vincita potenziale (€)', '' !== cop.w ? cop.w : fmt( d.w ), '' )
+			+ f( 'q', 'Quota live esito opposto', cop.q, 'es. 2,40' )
+			+ f( 'o', 'Offerta Cash-Out (€)', cop.o, 'facoltativa' )
+			+ '</div><div class="bns-copr"></div><p class="bns-note">Le quote live cambiano in pochi secondi: rifai il calcolo prima di giocare. La copertura si gioca a parte, anche su un altro bookmaker.</p></details>';
+	}
+	function copCalc() {
+		var box = drawer && drawer.querySelector( '.bns-copr' );
+		if ( ! box ) {
+			return;
+		}
+		var d = copDef();
+		[ 's', 'w' ].forEach( function ( k ) { // senza modifiche dell'utente seguono puntata e quota della schedina
+			var el = drawer.querySelector( '[data-cop="' + k + '"]' );
+			if ( el && '' === cop[ k ] && document.activeElement !== el ) {
+				el.value = fmt( d[ k ] );
+			}
+		} );
+		var S = '' !== cop.s ? num( cop.s ) : d.s, W = '' !== cop.w ? num( cop.w ) : d.w, q = num( cop.q ), o = num( cop.o ),
+			eur = function ( v ) { return ( v < 0 ? '−' : '+' ) + fmt( Math.abs( v ) ) + ' €'; }, h = '';
+		if ( S > 0 && W > S && q > 1 ) {
+			var C = W / q, hedge = W - S - C;
+			h += '<p>Copertura: punta <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano <b>' + fmt( W - C ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
+			if ( o > 0 ) {
+				var co = o - S, diff = hedge - co;
+				h += '<p>Cash-Out: <b>' + eur( co ) + '</b> rispetto alla puntata iniziale.</p>';
+				h += '<p class="bns-copv">' + ( Math.abs( diff ) < 0.01 ? 'Le due uscite si equivalgono.' : ( diff > 0 ? 'Conviene la <b>copertura</b>: ' : 'Conviene il <b>Cash-Out</b>: ' ) + fmt( Math.abs( diff ) ) + ' € in più.' ) + '</p>';
+			}
+		} else if ( cop.q ) {
+			h = '<p class="bns-fuori">Servono puntata, vincita potenziale più alta della puntata e una quota live maggiore di 1.</p>';
+		}
+		box.innerHTML = h;
+	}
 	function contiHtml() {
 		var keys = Object.keys( window.bnsBooks || {} );
 		if ( ! keys.length ) {
@@ -437,6 +500,8 @@
 		}
 		var stake = drawer.querySelector( '.bns-stake' ), sv = stake ? stake.value : '10', h = '', dc = drawer.querySelector( '.bns-conti' );
 		contiOpen = !! ( dc && dc.open );
+		var dk = drawer.querySelector( '.bns-cop' );
+		copOpen = !! ( dk && dk.open );
 		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
 		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
 		list.forEach( function ( x, i ) {
@@ -456,7 +521,7 @@
 			}
 			h += '</li>';
 		} );
-		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + shareHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + copHtml() + shareHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
 		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
