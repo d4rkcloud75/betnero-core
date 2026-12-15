@@ -1,6 +1,33 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer;
+	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false;
+
+	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
+	function loadConti() {
+		try {
+			var c = JSON.parse( localStorage.getItem( 'bn_conti' ) || '[]' );
+			return Array.isArray( c ) ? c : [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+	// quota da mostrare: la migliore tra i conti dell'utente; se nessuno di quelli ce l'ha, la migliore in assoluto (regola salvagente)
+	function eff( x ) {
+		if ( ! conti.length || ! x.a ) {
+			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: conti.length > 0 && conti.indexOf( x.b ) < 0 };
+		}
+		var best = null;
+		conti.forEach( function ( k ) {
+			if ( x.a[ k ] > 1 && ( ! best || x.a[ k ] > best.q ) ) {
+				best = { q: x.a[ k ], b: k };
+			}
+		} );
+		if ( ! best ) {
+			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: true };
+		}
+		var o = ( window.bnsBooks || {} )[ best.b ] || {};
+		return { q: best.q, b: best.b, g: o.g || '', gb: o.gb || 0, l: o.l || '', fuori: false };
+	}
 
 	function load() {
 		try {
@@ -26,7 +53,7 @@
 		return d.innerHTML;
 	}
 	function total() {
-		return list.reduce( function ( t, x ) { return t * x.q; }, 1 );
+		return list.reduce( function ( t, x ) { return t * eff( x ).q; }, 1 );
 	}
 	function find( ev ) {
 		for ( var i = 0; i < list.length; i++ ) {
@@ -45,6 +72,11 @@
 		}
 		e.preventDefault();
 		var d = b.dataset, i = find( d.ev ), it = { ev: d.ev, es: d.es, q: parseFloat( d.q ), b: d.b, m: d.m, u: d.u, t: parseInt( d.t, 10 ) || 0, g: d.g || '', gb: d.gb ? 1 : 0, l: d.l || '' };
+		if ( d.a ) {
+			try {
+				it.a = JSON.parse( d.a );
+			} catch ( err ) {}
+		}
 		if ( i > -1 && list[ i ].es === d.es ) {
 			list.splice( i, 1 );
 		} else if ( i > -1 ) {
@@ -89,6 +121,17 @@
 				if ( mb ) {
 					mb.scrollIntoView( { behavior: 'smooth', block: 'start' } );
 				}
+			} else if ( t.closest( '.bns-ct' ) ) {
+				var k = t.closest( '.bns-ct' ).dataset.k, j = conti.indexOf( k );
+				if ( j > -1 ) {
+					conti.splice( j, 1 );
+				} else {
+					conti.push( k );
+				}
+				try {
+					localStorage.setItem( KC, JSON.stringify( conti ) );
+				} catch ( err ) {}
+				render();
 			} else if ( t.closest( '.bns-clear' ) ) {
 				list = [];
 				save();
@@ -147,7 +190,7 @@
 			if ( ! sc || ! sc.length ) {
 				return;
 			}
-			var n = list.filter( function ( x ) { return x.q >= ( o.mq || 1 ); } ).length, p = pctAt( sc, n ), nx = null;
+			var n = list.filter( function ( x ) { return eff( x ).q >= ( o.mq || 1 ); } ).length, p = pctAt( sc, n ), nx = null;
 			for ( var i = 0; i < sc.length; i++ ) {
 				if ( sc[ i ][ 0 ] > n && sc[ i ][ 1 ] > p ) {
 					nx = sc[ i ];
@@ -157,6 +200,18 @@
 			rows.push( { k: k, o: o, n: n, p: p, nx: nx, min: sc[ 0 ][ 0 ] } );
 		} );
 		return rows.sort( function ( a, b ) { return b.p - a.p || ( a.nx && b.nx ? a.nx[ 0 ] - b.nx[ 0 ] : 0 ); } );
+	}
+	function contiHtml() {
+		var keys = Object.keys( window.bnsBooks || {} );
+		if ( ! keys.length ) {
+			return '';
+		}
+		var h = '<details class="bns-conti"' + ( conti.length || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + ( conti.length ? conti.length + ( 1 === conti.length ? ' scelto: quote solo da questo' : ' scelti: quote migliori solo tra questi' ) : 'scegli i tuoi bookmaker' ) + '</small></summary><div class="bns-cts">';
+		keys.sort().forEach( function ( k ) {
+			var on = conti.indexOf( k ) > -1;
+			h += '<button type="button" class="bns-ct' + ( on ? ' is-on' : '' ) + '" data-k="' + esc( k ) + '" aria-pressed="' + ( on ? 'true' : 'false' ) + '">' + ( on ? '✓ ' : '' ) + esc( k ) + '</button>';
+		} );
+		return h + '</div></details>';
 	}
 	function bonusHtml() {
 		var rows = bonusRows();
@@ -189,7 +244,8 @@
 			open( false );
 			return;
 		}
-		var stake = drawer.querySelector( '.bns-stake' ), sv = stake ? stake.value : '10', h = '';
+		var stake = drawer.querySelector( '.bns-stake' ), sv = stake ? stake.value : '10', h = '', dc = drawer.querySelector( '.bns-conti' );
+		contiOpen = !! ( dc && dc.open );
 		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
 		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
 		list.forEach( function ( x, i ) {
@@ -199,14 +255,17 @@
 				x.gb = o.gb;
 				x.l = x.l || o.l;
 			}
-			var started = x.t && x.t * 1000 < Date.now(), bk = x.l ? '<img src="' + esc( x.l ) + '" alt="' + esc( x.b ) + '" loading="lazy">' : '<b>' + esc( x.b ) + '</b>';
+			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
 			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>Esito <b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
-			h += x.g && ! started
-				? '<a class="bns-go" href="' + esc( x.g ) + '" rel="nofollow sponsored noopener"' + ( x.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( x.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + fmt( x.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
-				: '<div class="bns-go is-off"><span class="bns-bk">' + ( x.b ? bk : '' ) + '</span><strong>' + fmt( x.q ) + '</strong></div>';
+			h += y.g && ! started
+				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
+				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + fmt( y.q ) + '</strong></div>';
+			if ( y.fuori ) {
+				h += '<small class="bns-fuori">Nessuno dei tuoi conti ha questa quota: mostriamo la migliore.</small>';
+			}
 			h += '</li>';
 		} );
-		h += '</ul>' + bonusHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '</ul>' + bonusHtml() + contiHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
 		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
@@ -251,6 +310,10 @@
 		} ).observe( document.body, { childList: true, subtree: true } );
 		// schedina cambiata in un'altra scheda del browser
 		window.addEventListener( 'storage', function ( e ) {
+			if ( KC === e.key ) {
+				conti = loadConti();
+				render();
+			}
 			if ( KEY === e.key ) {
 				list = load();
 				render();

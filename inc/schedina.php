@@ -39,7 +39,7 @@ add_action( 'wp_enqueue_scripts', function () {
  * Pulsante "+" per aggiungere un esito alla schedina.
  * $ev: riga partita (id, home, away, start, league_name, sport, league_slug); $es: 1, X o 2; $book: nome da mostrare.
  */
-function bnc_sch_btn( $ev, $es, $quota, $book, $op = null ) {
+function bnc_sch_btn( $ev, $es, $quota, $book, $op = null, $tutte = array() ) {
 	if ( $quota <= 1 || empty( $ev['id'] ) ) {
 		return '';
 	}
@@ -49,7 +49,22 @@ function bnc_sch_btn( $ev, $es, $quota, $book, $op = null ) {
 		. ' data-ev="' . (int) $ev['id'] . '" data-es="' . esc_attr( $es ) . '" data-q="' . esc_attr( round( (float) $quota, 2 ) ) . '"'
 		. ' data-b="' . esc_attr( $book ) . '" data-m="' . esc_attr( $m ) . '" data-u="' . esc_url( $u ) . '"'
 		. ' data-t="' . esc_attr( strtotime( $ev['start'] . ' UTC' ) ) . '"'
-		. bnc_sch_op_attrs( $op ) . '>+</button>';
+		. bnc_sch_op_attrs( $op ) . bnc_sch_all_attr( $tutte ) . '>+</button>';
+}
+
+/** 0.9.173: quote di tutti i bookmaker per l'esito (nome API => quota), per "Ho gia' un conto su". */
+function bnc_sch_all_attr( $tutte ) {
+	static $books = null;
+	if ( null === $books ) {
+		$books = bnc_odds_shown_books();
+	}
+	$out = array();
+	foreach ( (array) $tutte as $name => $q ) {
+		if ( (float) $q > 1 && isset( $books[ $name ] ) ) {
+			$out[ bnc_odds_book_label( $books[ $name ]['name'] ) ] = round( (float) $q, 2 );
+		}
+	}
+	return count( $out ) > 1 ? ' data-a="' . esc_attr( wp_json_encode( $out ) ) . '"' : '';
 }
 
 /** 0.9.157: link e logo del bookmaker della quota, per il pulsante "Gioca" nella schedina. */

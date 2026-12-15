@@ -82,6 +82,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 			'reale'    => round( $reale, 2 ),
 			'max'      => round( $v[ $max_b ], 2 ),
 			'max_book' => $max_b,
+			'tutte'    => $v, // 0.9.173: per "Ho gia' un conto su" nella schedina
 			'valore'   => round( $valore, 1 ),
 			'ritardo'  => $ritardo,
 		);
@@ -268,7 +269,7 @@ function bnc_radar_render( $a ) {
 			$h  .= '<strong>' . esc_html( bnc_odds_fmt( $x['media'] ) ) . '</strong>';
 			$h  .= '<span class="bnr-ap">' . ( $x['apertura'] && abs( $x['calo'] ) >= 0.5 ? esc_html( 'apertura ' . bnc_odds_fmt( $x['apertura'] ) . ' · ' . bnc_radar_pct( $x['calo'] ) ) : 'stabile' ) . '</span>';
 			$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
-			$h  .= bnc_sch_btn( $it, $e, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '', isset( $books[ $x['max_book'] ] ) ? $books[ $x['max_book'] ] : null ); // 0.9.125: schedina
+			$h  .= bnc_sch_btn( $it, $e, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '', isset( $books[ $x['max_book'] ] ) ? $books[ $x['max_book'] ] : null, isset( $x['tutte'] ) ? $x['tutte'] : array() ); // 0.9.125: schedina
 			if ( $x['valore'] >= $sog['valore'] ) {
 				$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
 			}

@@ -80,3 +80,16 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-mb-eur { color: #067647; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bns-mbsum { width: 100%; border: 1px dashed #A6D4B8; background: #ECFDF3; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; color: #1D2939; cursor: pointer; text-align: left; }
 .bns-mbsum b, .bns-mbsum strong { color: #067647; }
+
+/* 0.9.173: Ho gia' un conto su */
+.bns-conti { border: 1px solid #E6E9EF; border-radius: 12px; background: #fff; padding: 8px 12px; }
+.bns-conti summary { cursor: pointer; display: flex; flex-direction: column; list-style: none; }
+.bns-conti summary::-webkit-details-marker { display: none; }
+.bns-conti summary strong { font-size: 14px; }
+.bns-conti summary strong::after { content: ' ▾'; color: #036AA9; }
+.bns-conti[open] summary strong::after { content: ' ▴'; }
+.bns-conti summary small { font-size: 11px; color: #5D6676; }
+.bns-cts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bns-ct { border: 1px solid #CFD6E2; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; color: #1D2939; }
+.bns-ct.is-on { background: #036AA9; border-color: #036AA9; color: #fff; }
+.bns-fuori { display: block; font-size: 11px; color: #B54708; margin-top: 4px; }

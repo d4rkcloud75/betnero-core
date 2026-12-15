@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.173
+- Schedina: "Ho già un conto su…". L'utente sceglie i bookmaker dove è registrato (salvati nel browser) e ogni evento mostra la quota migliore solo tra quelli; se nessuno ha la quota resta la migliore in assoluto, con un avviso. Quota totale, vincita e bonus multipla seguono le quote scelte.
+- I pulsanti "+" di tabelle quote, pagina partita e Radar portano le quote di tutti i bookmaker dell'esito.
+
 ## 0.9.172
 - Operatori > Bonus multipla: nuovi campi "Quota minima per evento (calcolo)" e "Scala del bonus" (una riga per numero di eventi: eventi = percentuale).
 - Schedina: da 2 eventi in su compare il riquadro Bonus multipla con la percentuale e l'importo di ogni bookmaker, quanti eventi mancano e quanto si guadagna con un evento in più; nel piede della schedina il bonus migliore sempre in vista.
