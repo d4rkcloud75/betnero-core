@@ -100,7 +100,14 @@ add_action( 'transition_post_status', function ( $new, $old, $post ) {
 			return;
 		}
 		$done[ $id ] = 1;
-		bnc_indexnow_send( array( get_permalink( $id ) ) );
+		// 0.9.179: l'editor salva in due richieste e i salvataggi ravvicinati sono frequenti: stesso indirizzo al massimo ogni 10 minuti
+		$url  = get_permalink( $id );
+		$lock = 'bnc_inow_' . md5( (string) $url );
+		if ( ! $url || get_transient( $lock ) ) {
+			return;
+		}
+		set_transient( $lock, 1, 10 * MINUTE_IN_SECONDS );
+		bnc_indexnow_send( array( $url ) );
 	} );
 }, 10, 3 );
 

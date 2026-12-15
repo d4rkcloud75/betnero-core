@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.179
+
+- IndexNow: lo stesso articolo o pagina si invia al massimo una volta ogni 10 minuti. Prima ogni salvataggio partiva due volte (l'editor salva in due richieste) e ogni salvataggio ravvicinato ripartiva da capo.
+
 ## 0.9.178
 
 - Schedina su desktop (da 1280 px): il cassetto diventa una colonna laterale a destra, senza velo scuro; la pagina si stringe e resta scorrevole e cliccabile. Se è aperta, resta aperta cambiando pagina (nella stessa scheda del browser) finché non si chiude. Su telefono e tablet resta il cassetto di prima.
