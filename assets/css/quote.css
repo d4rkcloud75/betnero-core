@@ -46,10 +46,10 @@
 .bnq-day-t { font-size: 12px; font-weight: 700; color: var(--bnq-muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 4px; }
 .bnq-mt { display: grid; grid-template-columns: 56px minmax(0, 1fr) 22px 246px; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--bnq-line); }
 .bnq-day-t + .bnq-mt { border-top: 0; }
-.bnq-st { font-size: 13px; font-weight: 700; color: var(--bnq-ink); text-align: center; }
+.bnq-st { font-size: 12px; font-weight: 300; color: var(--bnq-ink); text-align: center; }
 .bnq-st.is-live { color: #C62828; font-size: 11px; }
 .bnq-st.is-ft { color: var(--bnq-muted); font-size: 11px; }
-.bnq-teams2 { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px; min-width: 0; }
+.bnq-teams2 { display: flex; flex-direction: column; gap: 4px; font-weight: 400; font-size: 13px; min-width: 0; }
 .bnq-teams2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bnq-sc { display: flex; flex-direction: column; gap: 4px; text-align: center; font-variant-numeric: tabular-nums; }
 .bnq-sc b { font-size: 15px; }
@@ -67,7 +67,6 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 @media (max-width: 640px) {
 	.bnq-mt { grid-template-columns: 58px minmax(0, 1fr) auto; row-gap: 8px; }
 	.bnq-o3 { grid-column: 1 / -1; }
-	.bnq-teams2 { font-size: 14px; }
 	/* 0.9.118: da telefono le squadre su una riga (riunione del 10/12); da desktop la colonna e' troppo stretta */
 	.bnq-teams2 { flex-direction: row; align-items: center; gap: 6px; }
 	.bnq-teams2 > span { flex: 0 1 auto; min-width: 0; }

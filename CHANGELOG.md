@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.151
+- Tabelle quote: squadre a 13px normali (non piu' 15px in grassetto, 14px da telefono), data e ora a 12px leggere (non piu' 13px in grassetto).
+
 ## 0.9.150
 - Pagina partita: la scheda Indisponibili si nasconde quando API-Football non da' nessun dato (Coppa Italia, Conference League, Serie B), invece di scrivere "Nessun indisponibile segnalato" per tutte e due le squadre.
 
