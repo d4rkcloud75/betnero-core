@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.166
+
+- IndexNow (file Miglioramenti di Andrea): ogni ora gli indirizzi nuovi di eventi-sitemap.xml (stesse regole della sitemap, solo campionati in Allow nel robots.txt) vengono segnalati a api.indexnow.org; articoli e pagine quando vengono pubblicati o aggiornati (tranne i noindex). Chiave servita su /<chiave>.txt. Stato per gli amministratori su /wp-json/betnero/v1/seo/indexnow (?invia=1 per lanciare subito).
+
 ## 0.9.165
 
 - Pagine partita (file Miglioramenti di Andrea): il breadcrumb passa da sport e campionato, per esempio Home » Scommesse » Scommesse Calcio » Serie A » Quote Parma-Atalanta, anche nei dati strutturati BreadcrumbList. Prima era solo Home » Quote Parma-Atalanta.
