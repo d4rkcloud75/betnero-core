@@ -107,6 +107,9 @@ function bnc_ms_box( $ev ) {
 /* Schema SportsEvent: Google capisce quale delle due sfide e' imminente. */
 add_action( 'wp_head', function () {
 	$ev = get_query_var( 'bn_partita' ) ? bnc_match_current() : null;
+	if ( ! $ev && is_singular( 'post' ) && bnc_ev_post_on_event( get_queried_object_id() ) ) { // 0.9.183: anche il pronostico che sta all'indirizzo della partita
+		$ev = bnc_odds_event( (int) get_post_meta( get_queried_object_id(), '_bn_quote_evento', true ) );
+	}
 	if ( ! $ev ) {
 		return;
 	}

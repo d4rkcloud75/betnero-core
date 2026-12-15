@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.183
+- Schema SportsEvent anche sui pronostici che stanno all'indirizzo della partita (es. Roma-Juventus).
+
 ## 0.9.182
 - Pagine partita (Andrea, 15/12): title, H1 e description secondo lo stato. Senza quote "Calendario e Precedenti Casa-Ospite (data)", con le quote "Quote e Bonus Scommesse Casa-Ospite (data) | Torneo", finita "Risultato e Statistiche Casa-Ospite (risultato)".
 - Riquadro in cima che rimanda all'altra sfida tra le stesse squadre a campi invertiti, secondo il suo stato; "Match concluso" mostra il risultato e il ritorno.
