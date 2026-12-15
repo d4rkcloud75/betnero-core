@@ -620,10 +620,12 @@ function bnc_bonus_slider( $ops, $title, $id ) {
 function bnc_match_others( $ev ) {
 	global $wpdb;
 	$t    = bnc_odds_table();
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ORDER BY start ASC LIMIT 6", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ORDER BY start ASC LIMIT 7", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	if ( ! $rows ) {
 		return '';
 	}
+	$more  = count( $rows ) > 6; // 0.9.156: al massimo 6 partite, poi "Vedi tutte" verso la pagina del campionato (call con Andrea)
+	$rows  = array_slice( $rows, 0, 6 );
 	$books = bnc_odds_shown_books();
 	$lname = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
 	$titolo = 'Prossime partite di ' . $lname; // 0.9.147: sempre cosi' (Carmelo), niente piu' "Altre partite della giornata"
@@ -665,6 +667,10 @@ function bnc_match_others( $ev ) {
 			$h .= '<a class="bnq-go" href="' . esc_url( bnc_match_url( $r ) ) . '">Quote</a>';
 		}
 		$h  .= '</div>';
+	}
+	$lp = $more && function_exists( 'bnc_ev_league_page' ) ? bnc_ev_league_page( $ev ) : null;
+	if ( $lp ) {
+		$h .= '<a class="bnm-om-all" href="' . esc_url( $lp[0] ) . '">Vedi tutte le partite di ' . esc_html( $lname ) . '</a>';
 	}
 	return $h . '</section>';
 }

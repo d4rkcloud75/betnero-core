@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.156
+- Prossime partite (pagina partita): al massimo 6 partite; se ce ne sono di piu', in fondo il link "Vedi tutte le partite di <campionato>" verso la pagina del campionato.
+
 ## 0.9.155
 - Tabelle dei mercati da telefono (anche Altri mercati): scorrendo fino in fondo, lo sfondo grigio della riga dei loghi e le linee arrivano fino all'ultimo bookmaker, che non resta piu' tagliato a meta'.
 
