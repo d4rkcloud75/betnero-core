@@ -152,17 +152,6 @@ function bnc_cal_round( $ev ) {
 	return (int) ( $rounds[ bnc_ev_slug( $ev ) ] ?? 0 );
 }
 
-/** 0.9.111: title e description delle partite in attesa di quote. */
-function bnc_cal_waiting_seo( $ev ) {
-	$home = bnc_odds_team( $ev['home'] );
-	$away = bnc_odds_team( $ev['away'] );
-	$g    = bnc_cal_round( $ev );
-	return array(
-		'_yoast_wpseo_title'    => 'Quote ' . $home . ' - ' . $away . ' | Serie A (' . wp_date( 'j F Y', strtotime( $ev['start'] . ' UTC' ) ) . ')',
-		'_yoast_wpseo_metadesc' => 'Scopri data, precedenti e prossime quote scommesse per ' . $home . ' - ' . $away . ' (' . ( $g ? $g . 'ª giornata di ' : '' ) . 'Serie A). Confronto bookmaker ADM.',
-	);
-}
-
 /**
  * Paragrafo dalla scheda della partita: giornata e mercati; con le quote attive anche la favorita,
  * la quota piu' alta, il bookmaker e la probabilita' (tolto il margine). Solo senza pronostico.

@@ -269,8 +269,8 @@ function bnc_match_seo( $key ) {
 	if ( ! $ev || ! function_exists( 'bnc_ev_seo' ) || ! function_exists( 'bnc_yoast_event_values' ) ) {
 		return '';
 	}
-	$seo = function_exists( 'bnc_cal_waiting' ) && bnc_cal_waiting( $ev ) ? bnc_cal_waiting_seo( $ev ) : bnc_ev_seo( bnc_yoast_event_values( $ev, '' ) );
-	return $seo[ $key ];
+	$head = bnc_ms_head( $ev ); // 0.9.182: secondo lo stato della partita (inc/match-state.php)
+	return '_yoast_wpseo_title' === $key ? $head[0] : $head[2];
 }
 add_filter( 'pre_get_document_title', function ( $t ) {
 	$m = bnc_match_seo( '_yoast_wpseo_title' );
@@ -471,7 +471,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		return '<span' . ( $src ? ' class="has-img"' : '' ) . '>' . ( $src ? '<img src="' . esc_url( $src ) . '" alt="" width="34" height="34" decoding="async">' : esc_html( $ini( $n ) ) ) . '</span>';
 	};
 	$h .= '<span class="bnm-crests" aria-hidden="true">' . $crest( $home ) . $crest( $away ) . '</span>';
-	$h .= '<h1 class="bnm-title">Quote ' . esc_html( $home . '-' . $away ) . '</h1>';
+	$h .= '<h1 class="bnm-title">' . esc_html( bnc_ms_head( $ev )[1] ) . '</h1>';
 	// 0.9.111: Serie A senza quote: l'orario e' provvisorio, solo la data.
 	$when = bnc_cal_waiting( $ev ) ? wp_date( 'l j F Y', $ts ) . ' · orario da confermare' : wp_date( 'l j F · H:i', $ts );
 	$h .= '<div class="bnm-meta"><strong>' . esc_html( ucfirst( $when ) ) . '</strong><span>' . esc_html( bnc_odds_league_label( $ev['league_name'] ) ) . '</span></div></div>';
@@ -514,14 +514,9 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		$h .= '</div>';
 	}
 	$h .= '</div><div class="bnm-hero-foot"><span>' . esc_html( $started ? 'Quote non più attive' : ( $n_books ? sprintf( 'Quote di %d bookmaker ADM%s', $n_books, $upd ? ', aggiornate alle ' . $upd : '' ) : 'Quote non ancora disponibili' ) ) . '</span><span>18+ · Gioca responsabilmente</span></div></section>';
-	// 0.9.52: partita finita (la pagina resta online): riquadro "Match concluso" con il rimando al torneo.
-	if ( ! $cancelled && ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ) && function_exists( 'bnc_ev_league_page' ) ) {
-		$lega = bnc_odds_league_label( $ev['league_name'] );
-		list( $lp_url ) = bnc_ev_league_page( $ev );
-		$h .= '<section class="bnm-done" aria-label="Match concluso"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>'
-			. '<div><strong>Match concluso</strong><span>Le quote di questa partita non sono più attive. Scopri le quote attive delle prossime partite di ' . esc_html( $lega ) . '.</span></div>'
-			. '<a href="' . esc_url( $lp_url ) . '">Quote ' . esc_html( $lega ) . ' &rsaquo;</a></section>';
-	}
+	// 0.9.52 / 0.9.182: riquadro "Match concluso" o rimando all'altra sfida tra le stesse squadre.
+	$box = bnc_ms_box( $ev );
+	$h  .= $box;
 	// 0.9.34: partita iniziata o finita, le quote restano ma non si possono piu' giocare.
 	$h .= $cancelled ? '<p class="bnq-note">' . esc_html( 'Partita annullata o rinviata: le quote non sono più valide.' ) . '</p>' : ( $started && $n_books ? '<p class="bnq-note">' . esc_html( ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote raccolte fino all\'inizio, non più giocabili.' ) . '</p>' : '' ); // 0.9.69: finita / iniziata
 
@@ -545,7 +540,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		if ( $per_articolo ) {
 			return '';
 		}
-		$h .= ( $ts > time() ? '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p>' : '' ) . $auto . $widget; // 0.9.111: il paragrafo sotto l'avviso
+		$h .= ( $ts > time() && empty( $box ) ? '<p class="bnq-note">Quote non ancora disponibili per questa partita.</p>' : '' ) . $auto . $widget; // 0.9.111: il paragrafo sotto l'avviso
 		if ( bnc_cal_is_sa( $ev ) ) {
 			$ops = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
 			$h  .= ( $ops ? bnc_bonus_slider( $ops, 'Tutti i bonus a confronto', 'confronto' ) : '' ) . bnc_match_others( $ev ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p>';

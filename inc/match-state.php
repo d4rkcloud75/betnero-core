@@ -1,0 +1,128 @@
+<?php
+/**
+ * 0.9.182 (Andrea, 15/12): andata e ritorno tra le stesse squadre non devono contendersi le ricerche.
+ * - Title, H1 e description cambiano con lo stato della partita: senza quote "Calendario e Precedenti",
+ *   con le quote "Quote e Bonus Scommesse" con la data, finita "Risultato e Statistiche".
+ * - Riquadro in cima che rimanda all'altra sfida (stesse squadre a campi invertiti) secondo il suo stato.
+ * - Schema SportsEvent con la data d'inizio.
+ *
+ * @package betnero-core
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** 'futura' (senza quote), 'attiva' (quote, anche in corso), 'finita', 'annullata'. */
+function bnc_ms_state( $ev ) {
+	$ts = strtotime( $ev['start'] . ' UTC' );
+	if ( 'cancelled' === $ev['status'] ) {
+		return 'annullata';
+	}
+	if ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ) {
+		return 'finita';
+	}
+	if ( $ts <= time() ) {
+		return 'attiva';
+	}
+	return empty( $ev['odds'] ) || 2 === bnc_odds_stale( $ev ) ? 'futura' : 'attiva';
+}
+
+/** L'altra sfida della stagione tra le stesse squadre, a campi invertiti (la piu' vicina, entro 330 giorni). */
+function bnc_ms_other( $ev ) {
+	static $cache = array();
+	if ( ! array_key_exists( $ev['id'], $cache ) ) {
+		global $wpdb;
+		$t  = bnc_odds_table();
+		$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$t} WHERE league_slug = %s AND home = %s AND away = %s AND status <> 'cancelled' AND ABS( TIMESTAMPDIFF( DAY, start, %s ) ) < 330 ORDER BY ABS( TIMESTAMPDIFF( SECOND, start, %s ) ) LIMIT 1", $ev['league_slug'], $ev['away'], $ev['home'], $ev['start'], $ev['start'] ) ); // phpcs:ignore WordPress.DB
+		$cache[ $ev['id'] ] = $id ? bnc_odds_event( $id ) : null;
+	}
+	return $cache[ $ev['id'] ];
+}
+
+/** Title, H1 e description della pagina partita secondo lo stato. */
+function bnc_ms_head( $ev ) {
+	$home = bnc_odds_team( $ev['home'] );
+	$away = bnc_odds_team( $ev['away'] );
+	$ts   = strtotime( $ev['start'] . ' UTC' );
+	$lega = bnc_odds_league_label( $ev['league_name'] );
+	$day  = ucwords( wp_date( 'j F Y', $ts ) );
+	$st   = bnc_ms_state( $ev );
+	if ( 'futura' === $st ) {
+		$g = function_exists( 'bnc_cal_round' ) ? bnc_cal_round( $ev ) : 0;
+		$t = 'Calendario e Precedenti ' . $home . '-' . $away . ' (' . $day . ')';
+		return array( $t, $t, 'Data, precedenti e statistiche di ' . $home . ' - ' . $away . ' (' . ( $g ? $g . 'ª giornata di ' : '' ) . $lega . '). Le quote dei bookmaker ADM arrivano circa due settimane prima della partita.' );
+	}
+	if ( 'finita' === $st ) {
+		$sc = '' !== (string) $ev['score'] ? (string) $ev['score'] : $day;
+		$t  = 'Risultato e Statistiche ' . $home . '-' . $away . ' (' . $sc . ')';
+		return array( $t, $t, 'Risultato, statistiche e quote finali di ' . $home . ' - ' . $away . ' del ' . $day . ', ' . $lega . '.' );
+	}
+	$seo = bnc_ev_seo( bnc_yoast_event_values( $ev, '' ) );
+	return array( 'Quote e Bonus Scommesse ' . $home . '-' . $away . ' (' . ucwords( wp_date( 'j F', $ts ) ) . ') | ' . $lega, 'Quote ' . $home . '-' . $away, $seo['_yoast_wpseo_metadesc'] );
+}
+
+/** Riquadro in cima: rimando all'altra sfida, o "Match concluso". Vuoto con le quote attive. */
+function bnc_ms_box( $ev ) {
+	$st = bnc_ms_state( $ev );
+	if ( 'futura' !== $st && 'finita' !== $st ) {
+		return '';
+	}
+	$o    = bnc_ms_other( $ev );
+	$os   = $o ? bnc_ms_state( $o ) : '';
+	$on   = $o ? bnc_odds_team( $o['home'] ) . '-' . bnc_odds_team( $o['away'] ) : '';
+	$oday = $o ? wp_date( 'l j F Y', strtotime( $o['start'] . ' UTC' ) ) : '';
+	$lega = bnc_odds_league_label( $ev['league_name'] );
+	list( $lp ) = bnc_ev_league_page( $ev );
+	$btn  = array( $lp, 'Quote ' . $lega );
+	if ( 'futura' === $st ) {
+		if ( 'attiva' === $os ) {
+			$k   = 'Cerchi la partita di ' . $oday . '?';
+			$txt = esc_html( $on . ' ha già le quote dei bookmaker ADM e i bonus' . ( bnc_match_post( $o['id'] ) ? ', con il nostro pronostico.' : '.' ) );
+			$btn = array( bnc_match_url( $o ), 'Quote ' . $on );
+		} else {
+			$k   = 'Quote in arrivo';
+			$txt = esc_html( ( 'finita' === $os ? $on . ' del ' . wp_date( 'j F Y', strtotime( $o['start'] . ' UTC' ) ) . ' è finita' . ( '' !== (string) $o['score'] ? ' ' . $o['score'] : '' ) . '. ' : '' ) . 'Le quote di questa partita arrivano circa due settimane prima del calcio d\'inizio. Nel frattempo qui sotto trovi precedenti e statistiche.' );
+		}
+		$icon = '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>';
+	} else {
+		$k = 'Match concluso' . ( '' !== (string) $ev['score'] ? ' ' . $ev['score'] : '' );
+		if ( $o && strtotime( $o['start'] . ' UTC' ) > time() ) {
+			if ( 'attiva' === $os ) {
+				$txt = esc_html( 'Il ritorno è alle porte: ' . $on . ' si gioca ' . $oday . ' e ha già le quote dei bookmaker ADM.' );
+				$btn = array( bnc_match_url( $o ), 'Quote ' . $on );
+			} else {
+				$txt = esc_html( 'Le quote di questa partita non sono più attive. La prossima sfida ' ) . '<a href="' . esc_url( bnc_match_url( $o ) ) . '">' . esc_html( $on ) . '</a>' . esc_html( ' si gioca ' . $oday . '. Vuoi scommettere oggi? Guarda le quote della prossima giornata di ' . $lega . '.' );
+			}
+		} else {
+			$txt = esc_html( 'Le quote di questa partita non sono più attive. Scopri le quote attive delle prossime partite di ' . $lega . '.' );
+		}
+		$icon = '<circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path>';
+	}
+	return '<section class="bnm-done" aria-label="' . esc_attr( $k ) . '"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $icon . '</svg>'
+		. '<div><strong>' . esc_html( $k ) . '</strong><span>' . $txt . '</span></div>'
+		. '<a href="' . esc_url( $btn[0] ) . '">' . esc_html( $btn[1] ) . ' &rsaquo;</a></section>';
+}
+
+/* Schema SportsEvent: Google capisce quale delle due sfide e' imminente. */
+add_action( 'wp_head', function () {
+	$ev = get_query_var( 'bn_partita' ) ? bnc_match_current() : null;
+	if ( ! $ev ) {
+		return;
+	}
+	$ts   = strtotime( $ev['start'] . ' UTC' );
+	$home = bnc_odds_team( $ev['home'] );
+	$away = bnc_odds_team( $ev['away'] );
+	$d    = array(
+		'@context'    => 'https://schema.org',
+		'@type'       => 'SportsEvent',
+		'name'        => $home . ' - ' . $away,
+		'url'         => bnc_match_url( $ev ),
+		'startDate'   => function_exists( 'bnc_cal_waiting' ) && bnc_cal_waiting( $ev ) ? wp_date( 'Y-m-d', $ts ) : wp_date( 'c', $ts ), // orario non ancora confermato: solo il giorno
+		'eventStatus' => 'https://schema.org/' . ( 'cancelled' === $ev['status'] ? 'EventCancelled' : 'EventScheduled' ),
+		'homeTeam'    => array( '@type' => 'SportsTeam', 'name' => $home ),
+		'awayTeam'    => array( '@type' => 'SportsTeam', 'name' => $away ),
+		'superEvent'  => array( '@type' => 'SportsEvent', 'name' => bnc_odds_league_label( $ev['league_name'] ) ),
+	);
+	echo '<script type="application/ld+json">' . wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+} );

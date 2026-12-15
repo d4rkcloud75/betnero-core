@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.182
+- Pagine partita (Andrea, 15/12): title, H1 e description secondo lo stato. Senza quote "Calendario e Precedenti Casa-Ospite (data)", con le quote "Quote e Bonus Scommesse Casa-Ospite (data) | Torneo", finita "Risultato e Statistiche Casa-Ospite (risultato)".
+- Riquadro in cima che rimanda all'altra sfida tra le stesse squadre a campi invertiti, secondo il suo stato; "Match concluso" mostra il risultato e il ritorno.
+- Schema SportsEvent con la data d'inizio.
+- Tolta bnc_cal_waiting_seo, sostituita da bnc_ms_head (inc/match-state.php).
+
 ## 0.9.181
 - Trasferimento: si possono scrivere anche i titoli social di Yoast (Facebook e X) di una pagina.
 
