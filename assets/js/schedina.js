@@ -144,6 +144,8 @@
 				betCheck();
 			} else if ( t.closest( '.bns-bcsw' ) ) {
 				swapAlt( t.closest( '.bns-bcsw' ).dataset.ev );
+			} else if ( t.closest( '.bns-shc' ) ) {
+				copyLink( t.closest( '.bns-shc' ) );
 			} else if ( t.closest( '.bns-clear' ) ) {
 				list = [];
 				save();
@@ -318,6 +320,78 @@
 		}
 		return h + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p></div>';
 	}
+	/* 0.9.176: condivisione. La schedina viaggia nel link (?bns=...), chi lo apre la ritrova nel cassetto */
+	var SK = [ 'ev', 'es', 'q', 'b', 'm', 'u', 't', 'c', 'bo', 'mg', 'a' ];
+	function shareUrl() {
+		var rows = list.map( function ( x ) { return SK.map( function ( k ) { return undefined === x[ k ] ? 0 : x[ k ]; } ); } ),
+			code = btoa( unescape( encodeURIComponent( JSON.stringify( rows ) ) ) ).replace( /\+/g, '-' ).replace( /\//g, '_' ).replace( /=+$/, '' );
+		return location.origin + location.pathname + '?bns=' + code;
+	}
+	function fromUrl() {
+		var m = /[?&]bns=([A-Za-z0-9_-]+)/.exec( location.search );
+		if ( ! m ) {
+			return false;
+		}
+		var got = [];
+		try {
+			var b = m[ 1 ].replace( /-/g, '+' ).replace( /_/g, '/' );
+			JSON.parse( decodeURIComponent( escape( atob( b + '==='.slice( ( b.length + 3 ) % 4 ) ) ) ) ).slice( 0, MAX ).forEach( function ( r ) {
+				var x = {};
+				SK.forEach( function ( k, i ) {
+					if ( r[ i ] ) {
+						x[ k ] = r[ i ];
+					}
+				} );
+				x.q = parseFloat( x.q );
+				if ( x.ev && x.es && x.q > 1 ) {
+					x.m = String( x.m || '' );
+					x.es = String( x.es );
+					x.u = /^https?:\/\//.test( x.u || '' ) ? x.u : ''; // solo link veri
+					if ( x.mg ) {
+						x.bo = 1;
+						x.mg = parseFloat( x.mg ) || 0;
+					}
+					got.push( x );
+				}
+			} );
+		} catch ( e ) {}
+		try {
+			history.replaceState( null, '', location.pathname + location.search.replace( /[?&]bns=[^&]*/, '' ).replace( /^&/, '?' ) + location.hash );
+		} catch ( e ) {}
+		if ( ! got.length || ( list.length && ! window.confirm( 'Vuoi sostituire la tua schedina con quella condivisa (' + got.length + ( 1 === got.length ? ' evento' : ' eventi' ) + ')?' ) ) ) {
+			return false;
+		}
+		list = got;
+		save();
+		return true;
+	}
+	function shareText() {
+		return 'La mia schedina su Betnero: ' + list.length + ( 1 === list.length ? ' evento' : ' eventi' ) + ', quota ' + fmt( total() ) + '\n'
+			+ list.map( function ( x ) { return x.m + ': ' + x.es + ' (' + fmt( eff( x ).q ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
+	}
+	function shareHtml() {
+		var u = encodeURIComponent( shareUrl() ), tx = encodeURIComponent( shareText() ),
+			l = [
+				[ 'swa', 'WhatsApp', 'https://wa.me/?text=' + tx + '%0A' + u ],
+				[ 'stg', 'Telegram', 'https://t.me/share/url?url=' + u + '&text=' + tx ],
+				[ 'sfb', 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + u ],
+				[ 'sx', 'X', 'https://x.com/intent/tweet?text=' + encodeURIComponent( 'La mia schedina su Betnero: quota ' + fmt( total() ) + ' #schedina' ) + '&url=' + u ]
+			];
+		return '<div class="bns-sh"><strong>Condividi la schedina</strong><div class="bns-shs">'
+			+ l.map( function ( a ) { return '<a class="bns-sb bns-' + a[ 0 ] + '" href="' + esc( a[ 2 ] ) + '" target="_blank" rel="noopener nofollow">' + a[ 1 ] + '</a>'; } ).join( '' )
+			+ '<button type="button" class="bns-sb bns-shc">Copia link</button></div></div>';
+	}
+	function copyLink( btn ) {
+		var url = shareUrl(), done = function () {
+			btn.textContent = 'Link copiato';
+			setTimeout( function () { btn.textContent = 'Copia link'; }, 2000 );
+		};
+		if ( navigator.clipboard && window.isSecureContext ) {
+			navigator.clipboard.writeText( url ).then( done, function () { window.prompt( 'Copia il link', url ); } );
+		} else {
+			window.prompt( 'Copia il link', url );
+		}
+	}
 	function contiHtml() {
 		var keys = Object.keys( window.bnsBooks || {} );
 		if ( ! keys.length ) {
@@ -382,7 +456,7 @@
 			}
 			h += '</li>';
 		} );
-		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + shareHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
 		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
@@ -419,6 +493,9 @@
 	function start() {
 		build();
 		render();
+		if ( fromUrl() ) {
+			open( true );
+		}
 		place();
 		window.addEventListener( 'resize', place );
 		window.addEventListener( 'scroll', place, { passive: true } );

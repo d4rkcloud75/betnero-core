@@ -112,3 +112,14 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-bcgo { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 8px; background: #036AA9; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
 .bns-bcsw { display: inline-block; margin-left: 4px; padding: 2px 8px; border: 1px solid #036AA9; border-radius: 999px; background: #fff; color: #036AA9; font-size: 12px; font-weight: 700; cursor: pointer; }
 .bns-bc .bns-note { margin: 6px 0 0; }
+
+/* 0.9.176: condivisione */
+.bns-sh { margin: 0 0 10px; font-size: 13px; }
+.bns-shs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.bns-sb { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border: 0; border-radius: 999px; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; background: #4b5563; }
+.bns-sb:hover, .bns-sb:focus { color: #fff; opacity: .9; }
+.bns-swa { background: #1e8e4e; }
+.bns-stg { background: #1d7fb8; }
+.bns-sfb { background: #1877f2; }
+.bns-sx { background: #000; }
+.bns-sb, .bns-bcgo, .bns-bcsw { font-family: inherit; }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.176
+
+- Condivisione della schedina nel cassetto: WhatsApp, Telegram, Facebook, X e "Copia link". Il link è la pagina corrente con `?bns=` (la schedina codificata: partite, esiti, quote, bookmaker). Chi lo apre ritrova la schedina nel cassetto aperto, il parametro sparisce dall'indirizzo; se ha già una sua schedina, gli chiede se sostituirla. Link e loghi dei bookmaker vengono sempre dal sito, non dal link. Nel testo di WhatsApp e Telegram gli eventi con esito e quota e "18+ Gioca responsabilmente".
+
 ## 0.9.175
 
 - Bet-Check di base nella schedina (`inc/betcheck.php`, REST `betnero/v1/schedina/check`): pulsante "Controlla la schedina". Dalle quote salvate calcola la probabilità di ogni esito senza margine (media 1X2 dei bookmaker, probabilità normalizzate) e la probabilità che la schedina vinca.
