@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.161
+
+- Prossime partite (file Miglioramenti di Andrea): il link della partita ora dice "Quote scommesse Casa – Ospite", con "Quote scommesse" in piccolo davanti alle squadre, anche su mobile.
+
 ## 0.9.160
 
 - Partite in evidenza (richieste di Andrea, file Miglioramenti): nei pronostici mostra prima le partite dello stesso campionato e mai la partita del pronostico stesso; se non bastano, pesca come prima dagli altri tornei principali. La partita (squadre e loghi) ora e' cliccabile. Il pulsante dice "Quote scommesse Casa – Ospite" al posto di "Vedi le quote" (resta "Leggi il pronostico" quando c'e' il pronostico).

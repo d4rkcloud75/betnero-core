@@ -715,3 +715,6 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 a.bnf-match { font-weight: 700; color: inherit !important; text-decoration: none !important; }
 a.bnf-match:hover { color: #036AA9 !important; }
 .bnf-go { padding: 10px 12px; line-height: 1.3; }
+
+/* 0.9.161 (Andrea): anchor descrittiva in Prossime partite, "Quote scommesse" piccolo davanti alle squadre */
+.bnm-om-m .bnm-om-pre { font-size: 11px; font-weight: 600; color: #5D6676; margin-right: 2px; }
