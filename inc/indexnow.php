@@ -53,7 +53,7 @@ function bnc_indexnow_send( $urls ) {
 	) );
 	$code = is_wp_error( $res ) ? $res->get_error_message() : (int) wp_remote_retrieve_response_code( $res );
 	$log  = (array) get_option( 'bnc_indexnow_log', array() );
-	array_unshift( $log, array( 'quando' => current_time( 'mysql' ), 'indirizzi' => count( $urls ), 'esito' => $code, 'esempio' => $urls[0] ) );
+	array_unshift( $log, array( 'quando' => current_time( 'mysql' ), 'indirizzi' => count( $urls ), 'esito' => $code, 'risposta' => is_wp_error( $res ) ? '' : substr( wp_strip_all_tags( (string) wp_remote_retrieve_body( $res ) ), 0, 500 ), 'esempio' => $urls[0] ) ); // 0.9.167: anche il messaggio di IndexNow
 	update_option( 'bnc_indexnow_log', array_slice( $log, 0, 20 ), false );
 	return $code;
 }
