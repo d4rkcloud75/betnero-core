@@ -868,9 +868,11 @@ function bnc_featured_render( $a ) {
 		}
 		$pid = (int) $r['post_id'] ? (int) $r['post_id'] : ( function_exists( 'bnc_match_post' ) ? (int) bnc_match_post( (int) $ev['id'] ) : 0 );
 		$r['post_id'] = $pid;
+		$murl  = $pid ? get_permalink( $pid ) : bnc_match_url( $ev );
+		$mname = bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] );
 		$icons = array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' );
 		$lgn   = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
-		$h .= '<div class="bnf-card"><span class="bnf-lg">' . esc_html( ( isset( $icons[ $ev['sport'] ] ) ? $icons[ $ev['sport'] ] : '⚽' ) . ' ' . $lgn ) . '</span><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><strong class="bnf-match"><span class="bnf-t">' . bnc_team_badge( $ev['home'], $ev['sport'] ) . esc_html( bnc_odds_team( $ev['home'] ) ) . '</span>–<span class="bnf-t">' . esc_html( bnc_odds_team( $ev['away'] ) ) . bnc_team_badge( $ev['away'], $ev['sport'] ) . '</span></strong><div class="bnf-odds">';
+		$h .= '<div class="bnf-card"><span class="bnf-lg">' . esc_html( ( isset( $icons[ $ev['sport'] ] ) ? $icons[ $ev['sport'] ] : '⚽' ) . ' ' . $lgn ) . '</span><span class="bnf-when">' . esc_html( ucfirst( wp_date( 'l j/n · H:i', strtotime( $ev['start'] . ' UTC' ) ) ) ) . '</span><a class="bnf-match" href="' . esc_url( $murl ) . '"><span class="bnf-t">' . bnc_team_badge( $ev['home'], $ev['sport'] ) . esc_html( bnc_odds_team( $ev['home'] ) ) . '</span>–<span class="bnf-t">' . esc_html( bnc_odds_team( $ev['away'] ) ) . bnc_team_badge( $ev['away'], $ev['sport'] ) . '</span></a><div class="bnf-odds">';
 		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;
@@ -889,9 +891,7 @@ function bnc_featured_render( $a ) {
 			$in    = '<span>' . $o . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong>' . ( '' !== $blogo ? '<span class="bnf-bk"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<em>' . esc_html( $bop ? bnc_odds_book_label( $bop['name'] ) : '' ) . '</em>' );
 			$h .= ( $bop && $bop['go_url'] ) ? '<a href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $bop['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
 		}
-		$h .= (int) $r['post_id']
-			? '</div><a class="bnf-go" href="' . esc_url( get_permalink( (int) $r['post_id'] ) ) . '">Leggi il pronostico</a></div>'
-			: '</div><a class="bnf-go" href="' . esc_url( bnc_match_url( $ev ) ) . '">Vedi le quote</a></div>';
+		$h .= '</div><a class="bnf-go" href="' . esc_url( $murl ) . '">' . esc_html( $pid ? 'Leggi il pronostico' : 'Quote scommesse ' . $mname ) . '</a></div>';
 	}
 	return $h . '</div></section>';
 }
@@ -926,6 +926,12 @@ function bnc_is_tip_post( $post_id ) {
 	return (bool) get_post_meta( $post_id, '_bn_quote_evento', true ) || has_category( 'pronostici', $post_id );
 }
 
+/** 0.9.160 (Andrea): nei pronostici, Partite in evidenza come nella pagina partita: stesso campionato, senza la partita stessa. */
+function bnc_featured_args_for_post( $pid ) {
+	$ev = bnc_odds_event( (int) get_post_meta( $pid, '_bn_quote_evento', true ) );
+	return $ev ? array( 'limite' => 3, 'sport' => (string) $ev['sport'], 'lega' => (string) $ev['league_slug'], 'escludi' => (int) $ev['id'] ) : array( 'limite' => 3 );
+}
+
 add_filter( 'render_block_core/template-part', function ( $html, $block ) {
 	if ( empty( $block['attrs']['slug'] ) || 'sidebar' !== $block['attrs']['slug'] || ! is_singular( 'post' ) ) {
 		return $html;
@@ -936,7 +942,7 @@ add_filter( 'render_block_core/template-part', function ( $html, $block ) {
 	}
 	wp_enqueue_style( 'betnero-quote' );
 	wp_enqueue_style( 'betnero-tables' );
-	$inner = '<div class="bnm-only-desktop">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . '</div>' . bnc_featured_render( array( 'limite' => 3 ) ) . bnc_latest_tips_render( array() );
+	$inner = '<div class="bnm-only-desktop">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . '</div>' . bnc_featured_render( bnc_featured_args_for_post( $pid ) ) . bnc_latest_tips_render( array() );
 	return '<aside class="wp-block-template-part bnm-aside-post" aria-label="Colonna laterale">' . $inner . '</aside>';
 }, 20, 2 );
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.160
+
+- Partite in evidenza (richieste di Andrea, file Miglioramenti): nei pronostici mostra prima le partite dello stesso campionato e mai la partita del pronostico stesso; se non bastano, pesca come prima dagli altri tornei principali. La partita (squadre e loghi) ora e' cliccabile. Il pulsante dice "Quote scommesse Casa – Ospite" al posto di "Vedi le quote" (resta "Leggi il pronostico" quando c'e' il pronostico).
+
 ## 0.9.159
 
 - Controllo bet builder per gli amministratori (`/wp-json/betnero/v1/quote/prova-sgp`, con `?evento=` facoltativo): quali bookmaker odds-api.io copre per le quote combinate della stessa partita e quali esiti dei nostri bookmaker si possono combinare. Nessun cambiamento visibile agli utenti.

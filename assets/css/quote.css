@@ -710,3 +710,8 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 @keyframes bnq-pulse { 0%, 100% { opacity: 1; transform: scale( 1 ); } 50% { opacity: .35; transform: scale( .7 ); } }
 @media (prefers-reduced-motion: reduce) { .bnq-lv i { animation: none; } }
 .bnq-ht { font-size: 9.5px; }
+
+/* 0.9.160: in Partite in evidenza la partita e' un link; il pulsante ha il testo lungo "Quote scommesse Casa – Ospite" */
+a.bnf-match { font-weight: 700; color: inherit !important; text-decoration: none !important; }
+a.bnf-match:hover { color: #036AA9 !important; }
+.bnf-go { padding: 10px 12px; line-height: 1.3; }
