@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.171
+- eventi-sitemap.xml: le partite della Serie A seguono la stessa regola degli altri campionati principali (solo partite con le quote, dal giorno prima in avanti) invece di tutta la stagione. Le pagine del calendario restano online.
+
 ## 0.9.170
 - FAQ "Ogni quanto si aggiornano le quote?" (pagine partita e campionato) e nota delle quote a partita iniziata: niente più "calcio d'inizio" o "fischio d'inizio", testo valido per tutti gli sport.
 

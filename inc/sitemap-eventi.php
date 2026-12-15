@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 0.9.107 (Andrea): indirizzi di eventi-sitemap.xml => ultima modifica. Solo indirizzi in 200, indicizzabili
  * e non bloccati dal robots.txt:
  * 1. pagine automatiche dei campionati principali (le pagine WordPress dei campionati sono gia' in page-sitemap);
- * 2. tutte le partite della Serie A della stagione (anche quelle del calendario senza quote);
- * 3. partite degli altri campionati principali in Allow nel robots.txt, solo se ancora online:
- *    dall'ultimo giorno in avanti (le partite si cancellano 4 giorni dopo l'inizio).
+ * 2. partite dei campionati principali in Allow nel robots.txt, Serie A compresa (0.9.171, Carmelo:
+ *    come gli altri campionati, non piu' tutta la stagione): solo quelle con le quote, dal giorno prima in avanti.
+ *    Le pagine del calendario della Serie A restano online, solo fuori dalla sitemap.
  * Fuori le partite annullate e quelle con un pronostico: l'articolo e' gia' nella sitemap degli articoli.
  */
 function bnc_sitemap_eventi_urls() {
@@ -43,14 +43,13 @@ function bnc_sitemap_eventi_urls() {
 	// 2. e 3. partite
 	$pron = "SELECT CAST(m1.meta_value AS UNSIGNED) FROM {$wpdb->postmeta} m1 JOIN {$wpdb->postmeta} m2 ON m2.post_id = m1.post_id AND m2.meta_key = '_bn_ev_pagina' AND m2.meta_value = '1' JOIN {$wpdb->posts} p ON p.ID = m1.post_id AND p.post_status = 'publish' WHERE m1.meta_key = '_bn_quote_evento'";
 	$cols = 'id, sport, league_slug, league_name, home, away, start, updated, odds_updated';
-	$sa   = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE league_slug = 'italy-serie-a' AND status <> 'cancelled' AND start >= %s AND id NOT IN ( {$pron} ) ORDER BY start ASC", '' !== bnc_cal_from() ? bnc_cal_from() : '1970-01-01' ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	$oth  = array();
-	$rest = array_values( array_diff( $princ, array( 'italy-serie-a' ) ) );
+	$rest = array_values( $princ );
 	if ( $rest ) {
 		$in  = implode( ',', array_fill( 0, count( $rest ), '%s' ) );
 		$oth = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE league_slug IN ({$in}) AND status NOT IN ('cancelled','calendario') AND start >= %s AND id NOT IN ( {$pron} ) ORDER BY start ASC", array_merge( $rest, array( gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	}
-	foreach ( array_merge( $sa, $oth ) as $r ) {
+	foreach ( $oth as $r ) {
 		$u = bnc_ev_url( $r );
 		if ( ! isset( $out[ $u ] ) && bnc_sitemap_allowed( $u ) ) {
 			$out[ $u ] = $mod( $r );
