@@ -258,7 +258,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnb-head { display: flex; flex-direction: column; gap: 2px; padding: 0 14px; }
 .bnb-head strong { font-size: 20px; line-height: 1.25; }
 .bnb-head span { font-size: 12px; color: #5D6676; }
-.bnb-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 14px 4px; -webkit-overflow-scrolling: touch; }
+.bnb-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 14px 4px; scroll-padding-inline: 14px; -webkit-overflow-scrolling: touch; } /* 0.9.153: lo scatto delle schede rispetta il margine (prima la prima scheda finiva contro il bordo) */
 .bnb-card { flex: 0 0 250px; scroll-snap-align: start; background: #fff; border-radius: 10px; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .bnb-n { align-self: flex-start; width: 24px; height: 24px; border-radius: 999px; background: #036AA9; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .bnb-logo img { max-width: 120px; max-height: 40px; width: auto; height: auto; object-fit: contain; display: block; }

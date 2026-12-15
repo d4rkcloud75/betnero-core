@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.153
+- Tutti i bonus a confronto: le schede dei bookmaker non finiscono piu' contro il bordo del box, partono allineate al titolo.
+
 ## 0.9.152
 - Loghi con le iniziali (squadre senza stemma, es. KuPS): cerchio allineato al nome della squadra e sigla centrata nel cerchio.
 
