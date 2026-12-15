@@ -209,14 +209,17 @@ function bnc_boost_render( $items, $titolo = 'Quote maggiorate', $with_match = t
 	}
 	$h = '<div class="bnq bnq-boost"><p class="bnq-title">' . esc_html( $titolo ) . '</p><div class="bnq-bl">';
 	foreach ( $items as $b ) {
-		$ev    = ( $with_match && $b['evento'] ) ? bnc_odds_event( $b['evento'] ) : null;
+		$evr   = $b['evento'] ? bnc_odds_event( $b['evento'] ) : null;
+		$ev    = $with_match ? $evr : null;
+		// 0.9.174: "+" per mettere la maggiorata in schedina (solo se collegata a una partita)
+		$add   = $evr && function_exists( 'bnc_sch_btn' ) ? bnc_sch_btn( $evr, $b['testo'], $b['maggiorata'], bnc_odds_book_label( $b['op']['name'] ), $b['op'], array(), $b['normale'] ) : '';
 		$h    .= '<div class="bnq-bi"><div class="bnq-logo">' . bnc_logo( $b['op'] ) . '</div><div class="bnq-bt">';
 		$h    .= '<strong>' . esc_html( $b['testo'] ) . '</strong>';
 		if ( $ev ) {
 			$h .= '<span>' . esc_html( bnc_odds_team( $ev['home'] ) . ' - ' . bnc_odds_team( $ev['away'] ) . ', ' . wp_date( 'j/m H:i', strtotime( $ev['start'] . ' UTC' ) ) ) . '</span>';
 		}
 		$h .= '<span class="bnq-bs">Valida fino alle ' . esc_html( wp_date( 'H:i \d\e\l j/m', $b['scadenza'] ) ) . ( '' !== $b['note'] ? ' &middot; ' . esc_html( $b['note'] ) : '' ) . '</span></div>';
-		$h .= '<div class="bnq-bq">' . ( $b['normale'] > 0 ? '<s>' . esc_html( bnc_odds_fmt( $b['normale'] ) ) . '</s>' : '' ) . '<strong>' . esc_html( bnc_odds_fmt( $b['maggiorata'] ) ) . '</strong></div>';
+		$h .= '<div class="bnq-bq">' . ( $b['normale'] > 0 ? '<s>' . esc_html( bnc_odds_fmt( $b['normale'] ) ) . '</s>' : '' ) . '<strong>' . esc_html( bnc_odds_fmt( $b['maggiorata'] ) ) . '</strong>' . $add . '</div>';
 		$h .= '<div class="bnq-bgo">' . bnc_go_button( $b['op'], 'Gioca', 'bnt-btn bnt-go' ) . '</div></div>';
 	}
 	return $h . '</div><p class="bnq-adm">18+ | Gioca responsabilmente | Offerte dei bookmaker, valide fino alla scadenza indicata e alle loro condizioni</p></div>';

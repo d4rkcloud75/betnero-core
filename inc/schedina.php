@@ -37,9 +37,10 @@ add_action( 'wp_enqueue_scripts', function () {
 
 /**
  * Pulsante "+" per aggiungere un esito alla schedina.
+ * $normale (0.9.174): solo per le quote maggiorate, la quota normale (0 se non indicata), per Saldo Reale e Fun Bonus.
  * $ev: riga partita (id, home, away, start, league_name, sport, league_slug); $es: 1, X o 2; $book: nome da mostrare.
  */
-function bnc_sch_btn( $ev, $es, $quota, $book, $op = null, $tutte = array() ) {
+function bnc_sch_btn( $ev, $es, $quota, $book, $op = null, $tutte = array(), $normale = null ) {
 	if ( $quota <= 1 || empty( $ev['id'] ) ) {
 		return '';
 	}
@@ -49,7 +50,8 @@ function bnc_sch_btn( $ev, $es, $quota, $book, $op = null, $tutte = array() ) {
 		. ' data-ev="' . (int) $ev['id'] . '" data-es="' . esc_attr( $es ) . '" data-q="' . esc_attr( round( (float) $quota, 2 ) ) . '"'
 		. ' data-b="' . esc_attr( $book ) . '" data-m="' . esc_attr( $m ) . '" data-u="' . esc_url( $u ) . '"'
 		. ' data-t="' . esc_attr( strtotime( $ev['start'] . ' UTC' ) ) . '"'
-		. bnc_sch_op_attrs( $op ) . bnc_sch_all_attr( $tutte ) . '>+</button>';
+		. bnc_sch_op_attrs( $op ) . bnc_sch_all_attr( $tutte )
+		. ( null !== $normale ? ' data-mg="' . esc_attr( round( (float) $normale, 2 ) ) . '"' : '' ) . '>+</button>';
 }
 
 /** 0.9.173: quote di tutti i bookmaker per l'esito (nome API => quota), per "Ho gia' un conto su". */

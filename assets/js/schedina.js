@@ -55,6 +55,10 @@
 	function total() {
 		return list.reduce( function ( t, x ) { return t * eff( x ).q; }, 1 );
 	}
+	// 0.9.174: quota totale con le quote normali al posto delle maggiorate (0 se una maggiorata non ha la quota normale)
+	function realTotal() {
+		return list.reduce( function ( t, x ) { return t * ( x.bo ? ( x.mg > 1 ? x.mg : 0 ) : eff( x ).q ); }, 1 );
+	}
 	function find( ev ) {
 		for ( var i = 0; i < list.length; i++ ) {
 			if ( String( list[ i ].ev ) === String( ev ) ) {
@@ -72,6 +76,10 @@
 		}
 		e.preventDefault();
 		var d = b.dataset, i = find( d.ev ), it = { ev: d.ev, es: d.es, q: parseFloat( d.q ), b: d.b, m: d.m, u: d.u, t: parseInt( d.t, 10 ) || 0, g: d.g || '', gb: d.gb ? 1 : 0, l: d.l || '' };
+		if ( undefined !== d.mg ) { // 0.9.174: quota maggiorata, con la quota normale (0 se non indicata)
+			it.bo = 1;
+			it.mg = parseFloat( d.mg ) || 0;
+		}
 		if ( d.a ) {
 			try {
 				it.a = JSON.parse( d.a );
@@ -167,6 +175,10 @@
 		if ( s && w ) {
 			var v = parseFloat( String( s.value ).replace( ',', '.' ) ) || 0;
 			w.textContent = fmt( v * total() ) + ' €';
+			var fb = drawer.querySelector( '.bns-fb' ), rt = realTotal();
+			if ( fb && rt ) {
+				fb.innerHTML = 'Di cui <b>' + fmt( v * rt ) + ' €</b> in Saldo Reale e <b>' + fmt( v * ( total() - rt ) ) + ' €</b> in Fun Bonus';
+			}
 			drawer.querySelectorAll( '.bns-mb-eur' ).forEach( function ( el ) {
 				el.textContent = '+' + fmt( v * total() * parseFloat( el.dataset.p ) / 100 ) + ' €';
 			} );
@@ -255,13 +267,13 @@
 				x.gb = o.gb;
 				x.l = x.l || o.l;
 			}
-			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
-			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>Esito <b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
+			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
+			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
 			h += y.g && ! started
-				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
-				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + fmt( y.q ) + '</strong></div>';
+				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
+				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
 			if ( y.fuori ) {
-				h += '<small class="bns-fuori">Nessuno dei tuoi conti ha questa quota: mostriamo la migliore.</small>';
+				h += '<small class="bns-fuori">' + ( x.bo ? 'Quota maggiorata solo su ' + esc( x.b ) + ', che non è tra i tuoi conti.' : 'Nessuno dei tuoi conti ha questa quota: mostriamo la migliore.' ) + '</small>';
 			}
 			h += '</li>';
 		} );
@@ -270,6 +282,9 @@
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
 		h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		if ( list.some( function ( x ) { return x.bo; } ) ) { // 0.9.174: trasparenza sulle quote maggiorate
+			h += '<p class="bns-fbx">' + ( realTotal() ? '<span class="bns-fb"></span>' : '' ) + '<small>Sulle quote maggiorate la parte in più di solito si incassa in Fun Bonus, da rigiocare: controlla le condizioni del bookmaker.</small></p>';
+		}
 		var best = n > 1 ? bonusRows()[ 0 ] : null;
 		if ( best ) { // 0.9.172: il bonus migliore sempre in vista, il dettaglio nel riquadro sopra
 			h += '<button type="button" class="bns-row bns-mbsum">' + ( best.p ? '<span>Bonus multipla fino a <b>+' + best.p.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%</b> su ' + esc( best.k ) + '</span><strong class="bns-mb-eur" data-p="' + best.p + '"></strong>' : '<span>Bonus multipla: aggiungi altri eventi</span><strong>Dettagli</strong>' ) + '</button>';

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.174
+
+- Quote maggiorate in schedina: nelle quote maggiorate collegate a una partita c'è il "+" per metterle in schedina. In schedina hanno l'etichetta "Maggiorata", la quota normale barrata e si giocano solo sul loro bookmaker (avviso se non è tra i propri conti).
+- Trasparenza: con almeno una maggiorata, sotto la vincita potenziale la divisione tra Saldo Reale (calcolato con le quote normali) e Fun Bonus (la parte in più), con la nota di controllare le condizioni del bookmaker. Se una maggiorata non ha la quota normale, solo la nota.
+
 ## 0.9.173
 - Schedina: "Ho già un conto su…". L'utente sceglie i bookmaker dove è registrato (salvati nel browser) e ogni evento mostra la quota migliore solo tra quelli; se nessuno ha la quota resta la migliore in assoluto, con un avviso. Quota totale, vincita e bonus multipla seguono le quote scelte.
 - I pulsanti "+" di tabelle quote, pagina partita e Radar portano le quote di tutti i bookmaker dell'esito.
