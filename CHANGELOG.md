@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.169
+- Testo dinamico Serie A: posizione al femminile per le squadre femminili ("l'Inter, 2ª in graduatoria"). Sulle partite finite la frase "alla luce di questo risultato" compare solo se la classifica attuale è quella subito dopo la partita; altrimenti una frase neutra sulla classifica di oggi.
+
 ## 0.9.168
 - Serie A: testo dinamico in 3 paragrafi sulle pagine partita secondo lo script di Andrea (pre partita e partita finita), con correzioni: favorita decisa dalle quote, vincente e perdente, accordo di genere, conteggio reale dei precedenti, articoli corretti. Durante il live resta il paragrafo breve.
 

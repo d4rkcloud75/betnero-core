@@ -406,7 +406,11 @@ function bnc_cal_dyn_text( $ev, $tables, $books, $started ) {
 		$cl = function ( $t, $s ) {
 			return '<strong>' . (int) $s['pt'] . ' punti (' . (int) $s['pos'] . 'º posto)</strong>';
 		};
-		if ( 'draw' === $k ) {
+		// shortcut: la classifica salvata è quella di oggi; vale come "dopo la partita" solo se entrambe hanno giocato esattamente $g gare (un recupero rimasto indietro la esclude).
+		$ultima = $g && (int) ( $sh['g'] ?? 0 ) === $g && (int) ( $sa['g'] ?? 0 ) === $g;
+		if ( ! $ultima ) {
+			$p3 = 'Oggi in classifica ' . esc_html( $H['il'] ) . ' occupa il <strong>' . (int) $sh['pos'] . 'º posto con ' . (int) $sh['pt'] . ' punti</strong>, ' . esc_html( $A['il'] ) . ' il <strong>' . (int) $sa['pos'] . 'º con ' . (int) $sa['pt'] . ' punti</strong>.';
+		} elseif ( 'draw' === $k ) {
 			$p3 = 'Alla luce di questo risultato, ' . esc_html( $H['il'] ) . ' sale a quota ' . $cl( $H, $sh ) . ' e ' . esc_html( $A['il'] ) . ' a quota ' . $cl( $A, $sa ) . '.';
 		} else {
 			list( $W, $sw, $L, $sl ) = 'home' === $k ? array( $H, $sh, $A, $sa ) : array( $A, $sa, $H, $sh );
@@ -454,7 +458,7 @@ function bnc_cal_dyn_text( $ev, $tables, $books, $started ) {
 		} else {
 			$ass = ''; // dati sugli indisponibili non ancora letti: meglio niente che una frase sbagliata
 		}
-		$p[] = 'Osservando la classifica del campionato, ' . esc_html( $H['il'] ) . ' occupa attualmente il <strong>' . (int) $sh['pos'] . 'º posto con ' . (int) $sh['pt'] . ' punti</strong> ' . ( 0 === strpos( $tf_h, 'è' ) ? 'ed ' : 'e ' ) . esc_html( $tf_h ) . '. Di fronte ci sarà ' . esc_html( $A['il'] ) . ', <strong>' . (int) $sa['pos'] . 'º in graduatoria a quota ' . (int) $sa['pt'] . ' punti</strong>, che ' . esc_html( $tf_a ) . '.' . ( '' !== $ass ? ' ' . esc_html( $ass ) : '' );
+		$p[] = 'Osservando la classifica del campionato, ' . esc_html( $H['il'] ) . ' occupa attualmente il <strong>' . (int) $sh['pos'] . 'º posto con ' . (int) $sh['pt'] . ' punti</strong> ' . ( 0 === strpos( $tf_h, 'è' ) ? 'ed ' : 'e ' ) . esc_html( $tf_h ) . '. Di fronte ci sarà ' . esc_html( $A['il'] ) . ', <strong>' . (int) $sa['pos'] . ( $A['f'] ? 'ª' : 'º' ) . ' in graduatoria a quota ' . (int) $sa['pt'] . ' punti</strong>, che ' . esc_html( $tf_a ) . '.' . ( '' !== $ass ? ' ' . esc_html( $ass ) : '' );
 
 		$h2h    = bnc_cal_h2h( bnc_odds_team( $ev['home'] ), bnc_odds_team( $ev['away'] ) );
 		$same_h = function ( $name ) use ( $ev ) {
