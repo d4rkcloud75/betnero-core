@@ -1,6 +1,6 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false;
+	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, bc = null, bcSig = '', bcBusy = false;
 
 	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
 	function loadConti() {
@@ -140,6 +140,10 @@
 					localStorage.setItem( KC, JSON.stringify( conti ) );
 				} catch ( err ) {}
 				render();
+			} else if ( t.closest( '.bns-bcgo' ) ) {
+				betCheck();
+			} else if ( t.closest( '.bns-bcsw' ) ) {
+				swapAlt( t.closest( '.bns-bcsw' ).dataset.ev );
 			} else if ( t.closest( '.bns-clear' ) ) {
 				list = [];
 				save();
@@ -213,6 +217,107 @@
 		} );
 		return rows.sort( function ( a, b ) { return b.p - a.p || ( a.nx && b.nx ? a.nx[ 0 ] - b.nx[ 0 ] : 0 ); } );
 	}
+	/* 0.9.175: Bet-Check di base. Probabilita' stimate dal sito (quote medie senza margine), avvisi scritti qui */
+	function bcCode( x ) {
+		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : '' ) );
+	}
+	function sig() {
+		return list.filter( bcCode ).map( function ( x ) { return x.ev + ':' + bcCode( x ); } ).join( ',' );
+	}
+	function betCheck() {
+		var s = sig();
+		if ( ! s || ! window.bnsCheck || bcBusy ) {
+			return;
+		}
+		bcBusy = true;
+		render();
+		fetch( window.bnsCheck + ( window.bnsCheck.indexOf( '?' ) > -1 ? '&' : '?' ) + 's=' + encodeURIComponent( s ) )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) {
+				bc = {};
+				( j.e || [] ).forEach( function ( e ) { bc[ e.ev ] = e; } );
+				bcSig = s;
+			} )
+			.catch( function () { bc = null; bcSig = 'err'; } )
+			.then( function () {
+				bcBusy = false;
+				render();
+			} );
+	}
+	function swapAlt( ev ) {
+		var i = find( ev ), r = bc && bc[ ev ];
+		if ( i < 0 || ! r || ! r.alt ) {
+			return;
+		}
+		var x = list[ i ], o = ( window.bnsBooks || {} )[ r.alt.b ] || {};
+		list[ i ] = { ev: x.ev, es: r.alt.es, c: r.alt.c, q: r.alt.q, b: r.alt.b, a: r.alt.a, m: x.m, u: x.u, t: x.t, g: o.g || '', gb: o.gb || 0, l: o.l || '' };
+		save();
+		betCheck();
+	}
+	function pc0( v ) {
+		return ( v * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: v < 0.1 ? 1 : 0 } ) + '%';
+	}
+	function bcHtml() {
+		var s = sig(), h = '<div class="bns-bc"><div class="bns-mb-h"><strong>Bet-Check</strong><small>controllo statistico della schedina</small></div>';
+		if ( ! s ) {
+			return '';
+		}
+		if ( bcBusy ) {
+			return h + '<p class="bns-bcwait">Controllo in corso…</p></div>';
+		}
+		if ( bcSig !== s || ! bc ) {
+			return h + ( 'err' === bcSig ? '<p class="bns-fuori">Controllo non riuscito, riprova.</p>' : '' ) + '<button type="button" class="bns-bcgo">Controlla la schedina</button></div>';
+		}
+		var rows = list.map( function ( x ) { return { x: x, r: bcCode( x ) ? bc[ x.ev ] : null }; } ),
+			ok = rows.filter( function ( o ) { return o.r && o.r.p > 0; } ),
+			skip = rows.length - ok.length, w = [], prob = 1;
+		ok.forEach( function ( o ) { prob *= o.r.p; } );
+		if ( ok.length ) {
+			h += '<p class="bns-bcp">Probabilità stimata che ' + ( skip ? 'questi ' + ok.length + ' eventi vincano' : ( 1 === ok.length ? "l'evento vinca" : 'la schedina vinca' ) ) + ': <b>' + pc0( prob ) + '</b>' + ( prob < 0.5 ? ' <small>(circa 1 su ' + Math.round( 1 / prob ).toLocaleString( 'it-IT' ) + ')</small>' : '' ) + '</p>';
+		}
+		// evento piu' rischioso, con l'alternativa piu' prudente presa dalle quote vere
+		var low = null;
+		ok.forEach( function ( o ) {
+			if ( ! low || o.r.p < low.r.p ) {
+				low = o;
+			}
+		} );
+		if ( low && ( ok.length > 1 || low.r.alt ) ) {
+			var a = low.r.alt;
+			w.push( ( ok.length > 1 ? 'Evento più rischioso: ' : '' ) + '<b>' + esc( low.x.m ) + '</b>, ' + esc( low.x.c ? low.x.es : 'esito ' + low.x.es ) + ' (' + pc0( low.r.p ) + ').' + ( a ? ' Più prudente: <b>' + esc( a.es ) + '</b> a ' + fmt( a.q ) + ' su ' + esc( a.b ) + ' (' + pc0( a.p ) + '). <button type="button" class="bns-bcsw" data-ev="' + esc( low.x.ev ) + '">Sostituisci</button>' : '' ) );
+		}
+		// partite dello stesso turno: stesso campionato, a meno di 4 giorni
+		var lg = {};
+		ok.forEach( function ( o ) {
+			( lg[ o.r.lg ] = lg[ o.r.lg ] || [] ).push( o.r.t );
+		} );
+		Object.keys( lg ).forEach( function ( k ) {
+			var t = lg[ k ].sort();
+			if ( t.length > 2 && t[ t.length - 1 ] - t[ 0 ] < 4 * 86400 ) {
+				w.push( t.length + ' partite della stessa giornata di ' + esc( k ) + ': la stima le tratta come indipendenti, ma una giornata storta può colpirle insieme.' );
+			}
+		} );
+		// stessa squadra in piu' partite
+		var sq = {};
+		ok.forEach( function ( o ) {
+			[ o.r.h, o.r.a ].forEach( function ( n ) { sq[ n ] = ( sq[ n ] || 0 ) + 1; } );
+		} );
+		Object.keys( sq ).forEach( function ( n ) {
+			if ( sq[ n ] > 1 ) {
+				w.push( '<b>' + esc( n ) + '</b> è in ' + sq[ n ] + ' partite della schedina: i risultati sono legati.' );
+			}
+		} );
+		if ( ok.length > 1 && prob < 0.05 ) {
+			w.push( 'Quota totale alta per ' + ok.length + ' eventi: togliere l\'evento più rischioso alza molto la probabilità.' );
+		}
+		if ( skip ) {
+			w.push( skip + ( 1 === skip ? ' evento non controllato' : ' eventi non controllati' ) + ' (quote maggiorate o senza quote 1X2 di più bookmaker).' );
+		}
+		if ( w.length ) {
+			h += '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>';
+		}
+		return h + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p></div>';
+	}
 	function contiHtml() {
 		var keys = Object.keys( window.bnsBooks || {} );
 		if ( ! keys.length ) {
@@ -277,7 +382,7 @@
 			}
 			h += '</li>';
 		} );
-		h += '</ul>' + bonusHtml() + contiHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
 		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
 		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';

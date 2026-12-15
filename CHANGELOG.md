@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.175
+
+- Bet-Check di base nella schedina (`inc/betcheck.php`, REST `betnero/v1/schedina/check`): pulsante "Controlla la schedina". Dalle quote salvate calcola la probabilità di ogni esito senza margine (media 1X2 dei bookmaker, probabilità normalizzate) e la probabilità che la schedina vinca.
+- Avvisi: evento più rischioso con alternativa più prudente dalle quote vere (1 diventa doppia chance 1X, 2 diventa X2, X diventa Under 2,5) e pulsante "Sostituisci"; partite della stessa giornata dello stesso campionato (3 o più); stessa squadra in più partite; quota totale alta (probabilità sotto il 5%). Le quote maggiorate e gli eventi senza 1X2 di più bookmaker restano fuori dal calcolo, e lo dice.
+
 ## 0.9.174
 
 - Quote maggiorate in schedina: nelle quote maggiorate collegate a una partita c'è il "+" per metterle in schedina. In schedina hanno l'etichetta "Maggiorata", la quota normale barrata e si giocano solo sul loro bookmaker (avviso se non è tra i propri conti).

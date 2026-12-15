@@ -32,7 +32,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			}, $scala );
 		}
 	}
-	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';', 'before' );
+	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';', 'before' );
 } );
 
 /**

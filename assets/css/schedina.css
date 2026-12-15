@@ -101,3 +101,14 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-fb { display: block; }
 .bns-fbx small { display: block; color: #6b7280; font-size: 11px; }
 .bnq-bq .bns-add { margin-top: 6px; }
+
+/* 0.9.175: Bet-Check */
+.bns-bc { background: #fff; border: 1px solid #dbe7f0; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.4; }
+.bns-bc ul { margin: 6px 0 0; padding: 0 0 0 18px; }
+.bns-bc li { margin: 0 0 6px; }
+.bns-bcp { margin: 6px 0 0; }
+.bns-bcp small { color: #6b7280; }
+.bns-bcwait { margin: 6px 0 0; color: #6b7280; }
+.bns-bcgo { display: block; width: 100%; margin-top: 8px; padding: 9px 12px; border: 0; border-radius: 8px; background: #036AA9; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+.bns-bcsw { display: inline-block; margin-left: 4px; padding: 2px 8px; border: 1px solid #036AA9; border-radius: 999px; background: #fff; color: #036AA9; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bns-bc .bns-note { margin: 6px 0 0; }
