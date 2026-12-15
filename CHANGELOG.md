@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.181
+- Trasferimento: si possono scrivere anche i titoli social di Yoast (Facebook e X) di una pagina.
+
 ## 0.9.180
 
 - Pagine partita: un solo `<link rel="canonical">`. Da quando sono indicizzate Yoast stampava anche il suo, uguale al nostro; ora resta solo quello del plugin (indirizzo della partita).

@@ -21,14 +21,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Chiavi trasferibili: tutte quelle di Betnero (_bn_...), il modello di pagina,
- * titolo SEO e meta description di Yoast, e il segnale di Elementor (da togliere
+ * titolo SEO, meta description e titoli social di Yoast, e il segnale di Elementor (da togliere
  * sulle pagine convertite in blocchi).
  */
 function bnc_transfer_key_ok( $key ) {
 	if ( 0 === strpos( $key, '_bn_' ) ) {
 		return true;
 	}
-	return in_array( $key, array( '_wp_page_template', '_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_elementor_edit_mode' ), true );
+	return in_array( $key, array( '_wp_page_template', '_yoast_wpseo_title', '_yoast_wpseo_metadesc', '_yoast_wpseo_opengraph-title', '_yoast_wpseo_twitter-title', '_elementor_edit_mode' ), true );
 }
 
 function bnc_transfer_options() {
