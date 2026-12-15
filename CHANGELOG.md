@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.157
+- Schedina: per ogni quota il logo del bookmaker che la offre e il pulsante "Gioca" con il suo link (stessa scheda o nuova scheda come impostato nell'operatore).
+- Schedina ridisegnata: testata blu, una scheda per partita, quota totale, puntata e vincita potenziale fisse in fondo.
+- Schedina sotto la barra di amministrazione di WordPress, non piu' coperta.
+
 ## 0.9.156
 - Prossime partite (pagina partita): al massimo 6 partite; se ce ne sono di piu', in fondo il link "Vedi tutte le partite di <campionato>" verso la pagina del campionato.
 

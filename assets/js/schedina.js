@@ -44,7 +44,7 @@
 			return;
 		}
 		e.preventDefault();
-		var d = b.dataset, i = find( d.ev ), it = { ev: d.ev, es: d.es, q: parseFloat( d.q ), b: d.b, m: d.m, u: d.u, t: parseInt( d.t, 10 ) || 0 };
+		var d = b.dataset, i = find( d.ev ), it = { ev: d.ev, es: d.es, q: parseFloat( d.q ), b: d.b, m: d.m, u: d.u, t: parseInt( d.t, 10 ) || 0, g: d.g || '', gb: d.gb ? 1 : 0, l: d.l || '' };
 		if ( i > -1 && list[ i ].es === d.es ) {
 			list.splice( i, 1 );
 		} else if ( i > -1 ) {
@@ -135,16 +135,22 @@
 			return;
 		}
 		var stake = drawer.querySelector( '.bns-stake' ), sv = stake ? stake.value : '10', h = '';
-		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span>' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><ul class="bns-list">';
+		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
+		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
 		list.forEach( function ( x, i ) {
-			var started = x.t && x.t * 1000 < Date.now();
-			h += '<li><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : esc( x.m ) ) + '<span>Esito ' + esc( x.es ) + ( x.b ? ' · migliore su ' + esc( x.b ) : '' ) + ( started ? ' · <em>iniziata</em>' : '' ) + '</span></div><strong>' + fmt( x.q ) + '</strong><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></li>';
+			var started = x.t && x.t * 1000 < Date.now(), bk = x.l ? '<img src="' + esc( x.l ) + '" alt="' + esc( x.b ) + '" loading="lazy">' : '<b>' + esc( x.b ) + '</b>';
+			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>Esito <b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
+			h += x.g && ! started
+				? '<a class="bns-go" href="' + esc( x.g ) + '" rel="nofollow sponsored noopener"' + ( x.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( x.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + fmt( x.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
+				: '<div class="bns-go is-off"><span class="bns-bk">' + ( x.b ? bk : '' ) + '</span><strong>' + fmt( x.q ) + '</strong></div>';
+			h += '</li>';
 		} );
-		h += '</ul><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
-		h += '<label class="bns-row"><span>Puntata</span><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"> €</label>';
-		h += '<div class="bns-row"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
-		h += '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
-		h += '<button type="button" class="bns-clear">Svuota la schedina</button><p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div>';
+		h += '</ul><p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
+		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
+		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
+		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
+		h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		h += '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
 		var was = ! drawer.hidden;
 		drawer.innerHTML = h;
 		win();

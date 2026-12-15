@@ -20,7 +20,7 @@ add_action( 'wp_enqueue_scripts', function () {
  * Pulsante "+" per aggiungere un esito alla schedina.
  * $ev: riga partita (id, home, away, start, league_name, sport, league_slug); $es: 1, X o 2; $book: nome da mostrare.
  */
-function bnc_sch_btn( $ev, $es, $quota, $book ) {
+function bnc_sch_btn( $ev, $es, $quota, $book, $op = null ) {
 	if ( $quota <= 1 || empty( $ev['id'] ) ) {
 		return '';
 	}
@@ -29,5 +29,15 @@ function bnc_sch_btn( $ev, $es, $quota, $book ) {
 	return '<button type="button" class="bns-add" aria-label="' . esc_attr( 'Aggiungi alla schedina: ' . $m . ', ' . $es ) . '"'
 		. ' data-ev="' . (int) $ev['id'] . '" data-es="' . esc_attr( $es ) . '" data-q="' . esc_attr( round( (float) $quota, 2 ) ) . '"'
 		. ' data-b="' . esc_attr( $book ) . '" data-m="' . esc_attr( $m ) . '" data-u="' . esc_url( $u ) . '"'
-		. ' data-t="' . esc_attr( strtotime( $ev['start'] . ' UTC' ) ) . '">+</button>';
+		. ' data-t="' . esc_attr( strtotime( $ev['start'] . ' UTC' ) ) . '"'
+		. bnc_sch_op_attrs( $op ) . '>+</button>';
+}
+
+/** 0.9.157: link e logo del bookmaker della quota, per il pulsante "Gioca" nella schedina. */
+function bnc_sch_op_attrs( $op ) {
+	if ( ! is_array( $op ) || empty( $op['go_url'] ) ) {
+		return '';
+	}
+	$logo = ! empty( $op['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $op['logo_id'], 'medium' ) : ( ! empty( $op['logo_url'] ) ? (string) $op['logo_url'] : '' );
+	return ' data-g="' . esc_url( $op['go_url'] ) . '"' . ( ! empty( $op['go_blank'] ) ? ' data-gb="1"' : '' ) . ( '' !== $logo ? ' data-l="' . esc_url( $logo ) . '"' : '' );
 }
