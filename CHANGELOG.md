@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.168
+- Serie A: testo dinamico in 3 paragrafi sulle pagine partita secondo lo script di Andrea (pre partita e partita finita), con correzioni: favorita decisa dalle quote, vincente e perdente, accordo di genere, conteggio reale dei precedenti, articoli corretti. Durante il live resta il paragrafo breve.
+
 ## 0.9.167
 
 - IndexNow: nel registro degli invii anche il messaggio che IndexNow restituisce, per capire il 403 "chiave non valida" del primo invio.

@@ -176,6 +176,11 @@ function bnc_cal_text( $ev, $tables, $books, $home, $away, $started ) {
 		$t = 'La sfida ' . $home . ' - ' . $away . ', valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A, è in programma nel weekend del ' . wp_date( 'j F Y', strtotime( $ev['start'] . ' UTC' ) ) . ' (data e orario definitivi soggetti a conferma da parte della Lega). Le quote 1X2, Under/Over e Gol/NoGol dei principali bookmaker con licenza ADM saranno disponibili su questa pagina circa due settimane prima del calcio d\'inizio: nel frattempo puoi consultare lo storico dei precedenti tra le due squadre.';
 		return '<p class="bnm-auto">' . esc_html( $t ) . '</p>';
 	}
+	// 0.9.168 (Andrea, file Miglioramenti): tre paragrafi dai dati della partita, prima e dopo il fischio d'inizio.
+	$dyn = bnc_cal_dyn_text( $ev, $tables, $books, $started );
+	if ( '' !== $dyn ) {
+		return $dyn;
+	}
 	$t = 'Confronta le migliori quote scommesse per ' . $home . ' - ' . $away . ', sfida valida per ' . ( $g ? 'la ' . $g . 'ª giornata di ' : 'la ' ) . 'Serie A. Analizza le lavagne dei principali bookmaker ADM per i mercati 1X2, Under/Over 2.5 e Gol/NoGol e scopri le probabilità calcolate sulle migliori quote di mercato.';
 	$ml     = $tables['ML']['lines'][''] ?? array();
 	if ( ! $started && ! empty( $ml['home'] ) && ! empty( $ml['draw'] ) && ! empty( $ml['away'] ) ) {
@@ -266,4 +271,216 @@ function bnc_cal_history( $ev, $home, $away ) {
 		$h .= '<section class="bnm-next"><h2 class="bnm-h2">Il prossimo turno delle due squadre</h2><div>' . $box . '</div></section>';
 	}
 	return $h;
+}
+
+/* ---------- 0.9.168: testo dinamico della Serie A (script di Andrea dell'11/12, con le correzioni concordate) ---------- */
+
+/** Articoli delle squadre di Serie A 2026/27 (le altre: "il"). */
+function bnc_cal_team( $raw ) {
+	$n = bnc_odds_team( $raw );
+	$map = array( 'AC Milan' => 'Milan', 'FC Internazionale' => 'Inter', 'Inter Milan' => 'Inter', 'AS Roma' => 'Roma', 'SS Lazio' => 'Lazio', 'SSC Napoli' => 'Napoli', 'ACF Fiorentina' => 'Fiorentina', 'Atalanta BC' => 'Atalanta', 'Juventus FC' => 'Juventus' );
+	$n = $map[ $n ] ?? $n;
+	if ( in_array( $n, array( 'Inter', 'Atalanta', 'Udinese' ), true ) ) {
+		return array( 'n' => $n, 'il' => "l'" . $n, 'Il' => "L'" . $n, 'del' => "dell'" . $n, 'per' => "per l'" . $n, 'f' => true );
+	}
+	if ( in_array( $n, array( 'Juventus', 'Roma', 'Lazio', 'Fiorentina' ), true ) ) {
+		return array( 'n' => $n, 'il' => 'la ' . $n, 'Il' => 'La ' . $n, 'del' => 'della ' . $n, 'per' => 'per la ' . $n, 'f' => true );
+	}
+	return array( 'n' => $n, 'il' => 'il ' . $n, 'Il' => 'Il ' . $n, 'del' => 'del ' . $n, 'per' => 'per il ' . $n, 'f' => false );
+}
+
+/** Riga di classifica (API-Football) di una squadra: pos, pt, forma. */
+function bnc_cal_standing( $raw ) {
+	$all  = (array) get_option( 'bnc_fd_standings', array() );
+	$want = bnc_fdm_norm( $raw );
+	foreach ( (array) ( $all[135]['righe'] ?? array() ) as $r ) {
+		$x = bnc_fdm_norm( $r['nome'] );
+		if ( '' !== $x && ( $x === $want || 0 === strpos( $x, $want ) || 0 === strpos( $want, $x ) ) ) {
+			return $r;
+		}
+	}
+	return null;
+}
+
+/** Migliore quota 1X2 per esito: [ 'home' => [quota, bookmaker], ... ]. */
+function bnc_cal_best_1x2( $tables, $books ) {
+	$ml  = $tables['ML']['lines'][''] ?? array();
+	$out = array();
+	foreach ( array( 'home', 'draw', 'away' ) as $k ) {
+		if ( empty( $ml[ $k ] ) ) {
+			return array();
+		}
+		$q         = max( $ml[ $k ] );
+		$bk        = array_search( $q, $ml[ $k ], true );
+		$out[ $k ] = array( $q, isset( $books[ $bk ] ) ? bnc_odds_book_label( $books[ $bk ]['name'] ) : '' );
+	}
+	return $out;
+}
+
+function bnc_cal_q( $b ) {
+	return '<strong>' . esc_html( bnc_odds_fmt( $b[0] ) . ( '' !== $b[1] ? ' su ' . $b[1] : '' ) ) . '</strong>';
+}
+
+function bnc_cal_link_bonus( $multipla ) {
+	return $multipla
+		? '<a href="' . esc_url( home_url( '/promozioni/bonus-multipla.html' ) ) . '">bonus multipla</a>'
+		: '<a href="' . esc_url( home_url( '/promozioni/bonus-scommesse-sportive.html' ) ) . '">bonus scommesse</a>';
+}
+
+function bnc_cal_dyn_text( $ev, $tables, $books, $started ) {
+	$score = (string) ( $ev['score'] ?? '' );
+	$done  = 'settled' === ( $ev['status'] ?? '' ) && preg_match( '/^(\d+)-(\d+)$/', $score, $gol );
+	if ( $started && ! $done ) {
+		return ''; // in corso: resta il paragrafo breve
+	}
+	$best = bnc_cal_best_1x2( $tables, $books );
+	$sh   = bnc_cal_standing( $ev['home'] );
+	$sa   = bnc_cal_standing( $ev['away'] );
+	if ( ! $sh || ! $sa || ( ! $done && ! $best ) ) {
+		return '';
+	}
+	$H   = bnc_cal_team( $ev['home'] );
+	$A   = bnc_cal_team( $ev['away'] );
+	$g   = bnc_cal_round( $ev );
+	$sa_link = '<a href="' . esc_url( home_url( '/scommesse-sportive/calcio/serie-a.html' ) ) . '">Serie A</a>';
+	$giorn   = $g ? 'la ' . $g . 'ª giornata di ' . $sa_link : 'la ' . $sa_link;
+	$o       = function ( $t, $f ) {
+		return $t['f'] ? substr( $f, 0, -1 ) . 'a' : $f; // favorito/favorita, imposto/imposta
+	};
+	$fx  = function_exists( 'bnc_fdm_fixture_for' ) ? bnc_fdm_fixture_for( $ev ) : null;
+	$fd  = $fx ? bnc_fdm_data( $fx ) : null;
+	$hid = $fx ? (int) $fx['home']['id'] : 0;
+	$p   = array();
+
+	if ( $done ) {
+		$gh = (int) $gol[1];
+		$ga = (int) $gol[2];
+		if ( $gh > $ga ) {
+			$sint = esc_html( $H['il'] ) . ' ha superato ' . esc_html( $A['il'] );
+			$k    = 'home';
+			$seg  = '1';
+		} elseif ( $ga > $gh ) {
+			$sint = esc_html( $A['il'] ) . ' si è ' . $o( $A, 'imposto' ) . ' sul campo ' . esc_html( $H['del'] );
+			$k    = 'away';
+			$seg  = '2';
+		} else {
+			$sint = esc_html( $H['il'] ) . ' e ' . esc_html( $A['il'] ) . ' hanno pareggiato';
+			$k    = 'draw';
+			$seg  = 'X';
+		}
+		$qv   = $best ? (float) $best[ $k ][0] : 0;
+		$p[]  = 'Risultato finale e riepilogo quote per <strong>' . esc_html( $H['n'] . ' - ' . $A['n'] ) . '</strong>, sfida valida per ' . $giorn . '. Al termine dei novanta minuti, ' . $sint . ' per <strong>' . $gh . '-' . $ga . '</strong>, premiando gli scommettitori che avevano puntato sul segno <strong>' . $seg . '</strong>' . ( $best ? ' (quotato fino a ' . bnc_cal_q( $best[ $k ] ) . ' prima del fischio d\'inizio)' : '' ) . '.';
+
+		$fix   = $fd['fixture'] ?? null;
+		$marc  = array();
+		$stats = array();
+		foreach ( (array) ( $fix['events'] ?? array() ) as $e ) {
+			if ( 'Goal' === ( $e['type'] ?? '' ) && 'Missed Penalty' !== ( $e['detail'] ?? '' ) && ! empty( $e['player']['name'] ) ) {
+				$marc[ $e['player']['name'] ][] = (int) $e['time']['elapsed'] . ( ! empty( $e['time']['extra'] ) ? '+' . (int) $e['time']['extra'] : '' ) . "'" . ( 'Own Goal' === $e['detail'] ? ' aut.' : ( 'Penalty' === $e['detail'] ? ' rig.' : '' ) );
+			}
+		}
+		foreach ( (array) ( $fix['statistics'] ?? array() ) as $t ) {
+			foreach ( (array) $t['statistics'] as $st ) {
+				$stats[ (int) $t['team']['id'] === $hid ? 'h' : 'a' ][ $st['type'] ] = $st['value'];
+			}
+		}
+		$p2 = '';
+		if ( $marc ) {
+			$l = array();
+			foreach ( $marc as $who => $mins ) {
+				$l[] = $who . ' (' . implode( ', ', $mins ) . ')';
+			}
+			$p2 = 'A decidere l\'incontro ' . ( count( $l ) > 1 || count( reset( $marc ) ) > 1 ? 'sono state le reti di ' : 'è stata la rete di ' ) . '<strong>' . esc_html( implode( ', ', $l ) ) . '</strong>.';
+		} elseif ( 0 === $gh + $ga ) {
+			$p2 = 'La gara si è chiusa senza reti nei novanta minuti regolamentari.';
+		}
+		$ts_h = $stats['h']['Total Shots'] ?? null;
+		$ts_a = $stats['a']['Total Shots'] ?? null;
+		$xg_h = $stats['h']['expected_goals'] ?? null;
+		$xg_a = $stats['a']['expected_goals'] ?? null;
+		if ( null !== $ts_h && null !== $ts_a && null !== $xg_h && null !== $xg_a ) {
+			$p2 .= ' Sul piano statistico, ' . esc_html( $H['il'] ) . ' ha prodotto <strong>' . (int) $ts_h . ' tiri totali (' . esc_html( $xg_h ) . ' gol attesi xG)</strong> contro i <strong>' . (int) $ts_a . ' tiri (' . esc_html( $xg_a ) . ' xG)</strong> ' . esc_html( $A['del'] ) . '.';
+		}
+		$p[] = ltrim( $p2 . ' Per quanto riguarda i principali mercati sui gol, il match si è concluso con gli esiti <strong>' . ( $gh + $ga >= 3 ? 'Over 2.5' : 'Under 2.5' ) . '</strong> e <strong>' . ( $gh > 0 && $ga > 0 ? 'Goal' : 'NoGoal' ) . '</strong>, consultabili nel dettaglio nelle tabelle riepilogative delle quote di chiusura qui sotto.' );
+
+		$cl = function ( $t, $s ) {
+			return '<strong>' . (int) $s['pt'] . ' punti (' . (int) $s['pos'] . 'º posto)</strong>';
+		};
+		if ( 'draw' === $k ) {
+			$p3 = 'Alla luce di questo risultato, ' . esc_html( $H['il'] ) . ' sale a quota ' . $cl( $H, $sh ) . ' e ' . esc_html( $A['il'] ) . ' a quota ' . $cl( $A, $sa ) . '.';
+		} else {
+			list( $W, $sw, $L, $sl ) = 'home' === $k ? array( $H, $sh, $A, $sa ) : array( $A, $sa, $H, $sh );
+			$p3 = 'Alla luce di questo risultato, ' . esc_html( $W['il'] ) . ' si porta a quota ' . $cl( $W, $sw ) . ', mentre ' . esc_html( $L['il'] ) . ' resta al <strong>' . (int) $sl['pos'] . 'º posto con ' . (int) $sl['pt'] . ' punti</strong>.';
+		}
+		$multi = $qv > 0 && $qv <= 1.75;
+		$p[]   = $p3 . ' Le quote di questa partita non sono più giocabili: scopri i prossimi impegni del campionato e ' . ( $multi ? 'combina più eventi in schedina con i migliori ' . bnc_cal_link_bonus( true ) . '.' : 'confronta i migliori ' . bnc_cal_link_bonus( false ) . ' disponibili per il prossimo turno.' );
+	} else {
+		$sum = 1 / $best['home'][0] + 1 / $best['draw'][0] + 1 / $best['away'][0];
+		$fav = $best['home'][0] <= $best['away'][0] ? 'home' : 'away';
+		list( $F, $U, $uk ) = 'home' === $fav ? array( $H, $A, 'away' ) : array( $A, $H, 'home' );
+		$p[] = 'Confronta le migliori quote scommesse per <strong>' . esc_html( $H['n'] . ' - ' . $A['n'] ) . '</strong>, sfida valida per ' . $giorn . '. Analizzando le quote offerte dai principali bookmaker ADM, ' . esc_html( $F['il'] ) . ' parte ' . $o( $F, 'favorito' ) . ' con una quota massima di ' . bnc_cal_q( $best[ $fav ] ) . ' (equivalente a circa il ' . (int) round( 1 / $best[ $fav ][0] / $sum * 100 ) . '% di probabilità di successo), mentre ' . ( 'away' === $uk ? 'il colpaccio esterno ' : 'il successo casalingo ' ) . esc_html( $U['del'] ) . ' tocca quota ' . bnc_cal_q( $best[ $uk ] ) . '.';
+
+		$forma = function ( $s ) {
+			return implode( '', array_map( function ( $c ) {
+				return array( 'W' => 'V', 'D' => 'N', 'L' => 'P' )[ $c ] ?? '';
+			}, bnc_fd_form5( $s['forma'] ) ) );
+		};
+		$fh = $forma( $sh );
+		$fa = $forma( $sa );
+		$vh = substr_count( $fh, 'V' );
+		$ph = substr_count( $fh, 'P' );
+		$va = substr_count( $fa, 'V' );
+		$pa = substr_count( $fa, 'P' );
+		$tf_h = $vh >= 3 ? 'attraversa un ottimo momento di forma con ' . $vh . ' vittorie nelle ultime 5 giornate'
+			: ( $ph >= 3 ? 'è ' . $o( $H, 'chiamato' ) . ' al riscatto dopo aver incassato ' . $ph . ' sconfitte negli ultimi 5 turni' : 'arriva all\'appuntamento con un rendimento altalenante nelle ultime cinque uscite (' . $fh . ')' );
+		$tf_a = $va >= 3 ? 'si presenta in grande fiducia forte di ' . $va . ' successi nelle ultime 5 gare'
+			: ( $pa >= 3 ? 'sta vivendo una fase complessa con ' . $pa . ' ko nelle ultime 5 partite disputate' : 'ha raccolto risultati discontinui nel periodo recente (' . $fa . ')' );
+		$inj = array( 'h' => array(), 'a' => array() );
+		foreach ( (array) ( $fd['injuries'] ?? array() ) as $i ) {
+			if ( 'Missing Fixture' === ( $i['player']['type'] ?? '' ) && ! empty( $i['player']['name'] ) ) {
+				$inj[ (int) $i['team']['id'] === $hid ? 'h' : 'a' ][] = $i['player']['name'];
+			}
+		}
+		$ih = implode( ', ', array_slice( array_unique( $inj['h'] ), 0, 4 ) );
+		$ia = implode( ', ', array_slice( array_unique( $inj['a'] ), 0, 4 ) );
+		if ( $fd && '' !== $ih && '' !== $ia ) {
+			$ass = 'Sul fronte delle formazioni, i padroni di casa devono rinunciare a ' . $ih . ', mentre tra gli ospiti ' . ( false !== strpos( $ia, ',' ) ? 'restano indisponibili ' : 'resta indisponibile ' ) . $ia . '.';
+		} elseif ( $fd && '' !== $ia ) {
+			$ass = 'Sul fronte delle formazioni, gli ospiti dovranno fare i conti con l\'indisponibilità di ' . $ia . '.';
+		} elseif ( $fd && '' !== $ih ) {
+			$ass = 'Per quanto riguarda le scelte di formazione, i padroni di casa devono rinunciare a ' . $ih . '.';
+		} elseif ( $fd ) {
+			$ass = 'Entrambi gli allenatori arrivano alla sfida senza particolari emergenze legate agli infortuni.';
+		} else {
+			$ass = ''; // dati sugli indisponibili non ancora letti: meglio niente che una frase sbagliata
+		}
+		$p[] = 'Osservando la classifica del campionato, ' . esc_html( $H['il'] ) . ' occupa attualmente il <strong>' . (int) $sh['pos'] . 'º posto con ' . (int) $sh['pt'] . ' punti</strong> ' . ( 0 === strpos( $tf_h, 'è' ) ? 'ed ' : 'e ' ) . esc_html( $tf_h ) . '. Di fronte ci sarà ' . esc_html( $A['il'] ) . ', <strong>' . (int) $sa['pos'] . 'º in graduatoria a quota ' . (int) $sa['pt'] . ' punti</strong>, che ' . esc_html( $tf_a ) . '.' . ( '' !== $ass ? ' ' . esc_html( $ass ) : '' );
+
+		$h2h    = bnc_cal_h2h( bnc_odds_team( $ev['home'] ), bnc_odds_team( $ev['away'] ) );
+		$same_h = function ( $name ) use ( $ev ) {
+			$x = bnc_fdm_norm( $name );
+			$y = bnc_fdm_norm( $ev['home'] );
+			return '' !== $x && '' !== $y && ( $x === $y || 0 === strpos( $x, $y ) || 0 === strpos( $y, $x ) );
+		};
+		$wh  = 0;
+		$wa  = 0;
+		$dr  = 0;
+		foreach ( $h2h as $m ) {
+			if ( $m['gol'][0] === $m['gol'][1] ) {
+				$dr++;
+			} elseif ( ( $m['gol'][0] > $m['gol'][1] ) === $same_h( $m['h'] ) ) {
+				$wh++;
+			} else {
+				$wa++;
+			}
+		}
+		$n   = count( $h2h );
+		$pl  = function ( $x, $one, $many ) {
+			return 1 === $x ? '1 ' . $one : $x . ' ' . $many;
+		};
+		$p3  = $n ? ( 1 === $n ? 'Nell\'unico precedente recente tra le due squadre il bilancio registra ' : 'Negli ultimi ' . $n . ' scontri diretti tra le due squadre il bilancio registra ' ) . '<strong>' . esc_html( $pl( $wh, 'vittoria', 'vittorie' ) . ' ' . $H['per'] ) . '</strong>, ' . esc_html( $pl( $dr, 'pareggio', 'pareggi' ) ) . ' e ' . esc_html( $pl( $wa, 'successo', 'successi' ) . ' ' . $A['per'] ) . '. ' : '';
+		$multi = $best['home'][0] <= 1.5 || $best['away'][0] <= 1.5;
+		$p[]   = $p3 . 'Oltre al classico esito finale 1X2, nelle tabelle qui sotto puoi confrontare in tempo reale i mercati sui gol come Under/Over 2.5 e Goal/NoGoal, ' . ( $multi ? 'ideale anche per combinare più eventi in schedina sfruttando i migliori ' . bnc_cal_link_bonus( true ) . ' disponibili.' : 'confrontando anche le offerte di benvenuto nella sezione dedicata ai ' . bnc_cal_link_bonus( false ) . '.' );
+	}
+	return '<div class="bnm-auto-dyn"><p class="bnm-auto">' . implode( '</p><p class="bnm-auto">', $p ) . '</p></div>';
 }
