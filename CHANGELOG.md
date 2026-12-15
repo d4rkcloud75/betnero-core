@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.163
+
+- /blog/pronostici/ (file Miglioramenti di Andrea): sopra le schede degli articoli, tab a pillola verso le pagine quote dei campionati (Quote Serie A, Quote Champions, Quote E. League, Quote Serie B, Quote P. League, Quote Liga, Quote Bundesliga), con il nome completo nel title. Al massimo 7 e solo campionati con partite nei prossimi 14 giorni: quando le coppe sono ferme entrano Ligue 1 e le altre; durante uno Slam il tennis passa davanti alla Bundesliga. Su mobile scorrono in orizzontale.
+
 ## 0.9.162
 
 - Prossime partite su mobile: "Quote scommesse" su una riga sua sopra le squadre, e i nomi possono andare a capo (con la 0.9.161 si tagliavano con i puntini).
