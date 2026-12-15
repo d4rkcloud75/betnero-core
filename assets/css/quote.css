@@ -195,6 +195,8 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-tab { min-width: 0; }
 .bnm-tr { display: grid; gap: 6px; align-items: center; padding: 6px 16px; border-bottom: 1px solid var(--m-line); }
 .bnm-th { padding: 8px 16px; background: #F1F6FB; font-size: 11px; font-weight: 800; color: var(--m-blue); text-transform: uppercase; letter-spacing: .04em; }
+/* 0.9.155: con molti bookmaker la tabella e' piu' larga del box: la si allarga al contenuto, cosi' sfondo grigio dei loghi e linee arrivano fino all'ultimo */
+.bnm-scroll > .bnm-tab { width: min-content; min-width: 100%; }
 .bnm-logo { display: flex; align-items: center; justify-content: center; height: 30px; }
 .bnm-logo img { max-width: 100%; max-height: 22px; width: auto; height: auto; object-fit: contain; display: block; }
 .bnm-out { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }

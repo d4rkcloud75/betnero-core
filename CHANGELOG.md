@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.155
+- Tabelle dei mercati da telefono (anche Altri mercati): scorrendo fino in fondo, lo sfondo grigio della riga dei loghi e le linee arrivano fino all'ultimo bookmaker, che non resta piu' tagliato a meta'.
+
 ## 0.9.154
 - Partite in evidenza: stemma e nome di ogni squadra restano insieme. Con nomi lunghi va a capo la squadra intera, non il solo logo.
 
