@@ -141,6 +141,11 @@ add_filter( 'wp_robots', function ( $r ) {
 	return $r;
 } );
 
+// 0.9.180: le pagine partita ora sono indicizzate e Yoast stampava un secondo canonical: resta solo il nostro (bnc_match_url).
+add_filter( 'wpseo_canonical', function ( $c ) {
+	return get_query_var( 'bn_partita' ) ? false : $c;
+} );
+
 // 0.8.2: Yoast non stampa il canonical sulle pagine noindex; Andrea lo vuole sulla pagina stessa.
 // 0.9.32: vale anche per le pagine partita, con l'indirizzo della partita (bnc_match_url),
 // non quello ricavato da REQUEST_URI. Yoast il suo canonical non lo stampa piu' (pagina noindex),

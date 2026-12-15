@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.180
+
+- Pagine partita: un solo `<link rel="canonical">`. Da quando sono indicizzate Yoast stampava anche il suo, uguale al nostro; ora resta solo quello del plugin (indirizzo della partita).
+
 ## 0.9.179
 
 - IndexNow: lo stesso articolo o pagina si invia al massimo una volta ogni 10 minuti. Prima ogni salvataggio partiva due volte (l'editor salva in due richieste) e ogni salvataggio ravvicinato ripartiva da capo.
