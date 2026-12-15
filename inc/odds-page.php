@@ -523,7 +523,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 			. '<a href="' . esc_url( $lp_url ) . '">Quote ' . esc_html( $lega ) . ' &rsaquo;</a></section>';
 	}
 	// 0.9.34: partita iniziata o finita, le quote restano ma non si possono piu' giocare.
-	$h .= $cancelled ? '<p class="bnq-note">' . esc_html( 'Partita annullata o rinviata: le quote non sono più valide.' ) . '</p>' : ( $started && $n_books ? '<p class="bnq-note">' . esc_html( ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote fino al calcio d\'inizio, non più giocabili.' ) . '</p>' : '' ); // 0.9.69: finita / iniziata
+	$h .= $cancelled ? '<p class="bnq-note">' . esc_html( 'Partita annullata o rinviata: le quote non sono più valide.' ) . '</p>' : ( $started && $n_books ? '<p class="bnq-note">' . esc_html( ( 'settled' === $ev['status'] || $ts < time() - 3 * HOUR_IN_SECONDS ? 'La partita è finita' : 'La partita è iniziata' ) . ': queste sono le quote raccolte fino all\'inizio, non più giocabili.' ) . '</p>' : '' ); // 0.9.69: finita / iniziata
 
 	// 0.9.29: widget con i dati di API-Football (precedenti, forma, formazioni, eventi, statistiche...).
 	// Non piu' sotto la testata: va dopo i mercati completi, prima di "Altri mercati" (mail di Francesco del 27/11).
@@ -708,7 +708,7 @@ function bnc_match_faq( $ev, $tables, $books, $home, $away, $n_books ) {
 			$qa[] = array( 'Quali sono le quote migliori per ' . $home . '-' . $away . '?', 'Tra i ' . $n_books . ' bookmaker ADM che confrontiamo, le quote più alte sull\'esito finale sono: ' . implode( '; ', $best ) . '.' );
 		}
 	}
-	$qa[] = array( 'Ogni quanto si aggiornano le quote?', 'Le quote si aggiornano in automatico ogni 10 minuti fino al fischio d\'inizio. Dopo l\'inizio restano visibili le quote fino al calcio d\'inizio, segnate come non più attive e non più giocabili.' );
+	$qa[] = array( 'Ogni quanto si aggiornano le quote?', 'Le quote si aggiornano in automatico ogni 10 minuti fino all\'inizio della partita. Dopo l\'inizio restano visibili quelle raccolte fino a quel momento, segnate come non più attive e non più giocabili.' );
 	$qa[] = array( 'Come si calcolano le probabilità?', 'Partiamo dalle quote migliori di ogni esito, calcoliamo la probabilità che esprimono e togliamo il margine dei bookmaker, così le percentuali sommano 100.' );
 	$qa[] = array( 'Dove posso scommettere su ' . $home . '-' . $away . '?', 'Sui bookmaker con concessione ADM che trovi nei bonus a confronto qui sopra: ognuno offre un bonus di benvenuto diverso.' );
 	$h = '<section class="bnm-faq"><h2 class="bnm-h2">Domande frequenti su ' . esc_html( $home . '-' . $away ) . '</h2>';

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.170
+- FAQ "Ogni quanto si aggiornano le quote?" (pagine partita e campionato) e nota delle quote a partita iniziata: niente più "calcio d'inizio" o "fischio d'inizio", testo valido per tutti gli sport.
+
 ## 0.9.169
 - Testo dinamico Serie A: posizione al femminile per le squadre femminili ("l'Inter, 2ª in graduatoria"). Sulle partite finite la frase "alla luce di questo risultato" compare solo se la classifica attuale è quella subito dopo la partita; altrimenti una frase neutra sulla classifica di oggi.
 

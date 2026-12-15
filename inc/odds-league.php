@@ -148,7 +148,7 @@ function bnc_league_faq( $slug, $label ) {
 	}, array_values( bnc_odds_shown_books() ) );
 	$qa    = array(
 		array( 'Dove trovo le quote più alte per la ' . $label . '?', 'Nella scheda Partite: per ogni partita mostriamo la quota più alta di ogni esito tra i nostri bookmaker' . ( $n ? ' (ora ' . $n . ' partite in programma)' : '' ) . '. Il pulsante "Quote" apre tutti i mercati della partita.' ),
-		array( 'Ogni quanto si aggiornano le quote?', 'In automatico ogni 10 minuti fino al fischio d\'inizio.' ),
+		array( 'Ogni quanto si aggiornano le quote?', 'In automatico ogni 10 minuti fino all\'inizio di ogni partita.' ),
 		array( 'Quali bookmaker confrontate?', $books ? 'Solo bookmaker con concessione ADM: ' . implode( ', ', $books ) . '.' : 'Solo bookmaker con concessione ADM.' ),
 		array( 'Che differenza c\'è tra quota normale e quota maggiorata?', 'La quota maggiorata è un\'offerta del bookmaker su un esito preciso, più alta del normale e valida fino a una scadenza. Le quote più alte sono invece quote normali sopra la media degli altri bookmaker.' ),
 		array( 'Dove trovo la classifica della ' . $label . '?', 'Nella scheda Classifica, con la forma delle ultime 5 partite (la più recente a destra). La classifica si aggiorna pochi minuti dopo la fine di ogni partita.' ),
