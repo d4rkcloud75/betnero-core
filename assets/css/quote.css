@@ -229,6 +229,10 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnf-card { background: #fff; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
 .bnf-when { font-size: 11px; color: #036AA9; font-weight: 700; }
 .bnf-match { font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+/* 0.9.154: stemma e nome restano insieme; con nomi lunghi va a capo la squadra intera, non il solo logo */
+.bnf-t { display: inline-flex; align-items: center; }
+.bnf-t .bn-crest { margin: 0 6px 0 0; }
+.bnf-t + .bnf-t .bn-crest { margin: 0 0 0 6px; } /* stemma dell'ospite dopo il nome */
 .bnf-odds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .bnf-odds a, .bnf-odds span.is-off { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 48px; border-radius: 6px; border: 1px solid #CFE2F1; background: #EEF5FB; text-decoration: none !important; line-height: 1.1; color: #1D2433 !important; }
 .bnf-odds span span, .bnf-odds a span { font-size: 10px; color: #5D6676; }

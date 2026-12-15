@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.154
+- Partite in evidenza: stemma e nome di ogni squadra restano insieme. Con nomi lunghi va a capo la squadra intera, non il solo logo.
+
 ## 0.9.153
 - Tutti i bonus a confronto: le schede dei bookmaker non finiscono piu' contro il bordo del box, partono allineate al titolo.
 
