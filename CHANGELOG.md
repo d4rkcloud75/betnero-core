@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.186
+- Caroselli di articoli (blocco Query, es. "Articoli sulle Slot" in sidebar): escluso l'articolo che si sta leggendo (Francesco, 16/12). Il suo filtro nel functions.php del tema si perdeva a ogni aggiornamento del tema.
+
 ## 0.9.185
 - Schema SportsEvent: se API-Football non ha ancora lo stadio di una partita (es. Milan-Como, Sassuolo-Parma) si usa lo stadio di casa della squadra che gioca in casa.
 

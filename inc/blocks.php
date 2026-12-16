@@ -210,3 +210,13 @@ add_filter( 'render_block_core/details', function ( $html, $block ) {
 	wp_enqueue_script( 'betnero-faq' ); // Dalla 0.3.4: tutti i blocchi Dettagli si aprono animati.
 	return $html;
 }, 10, 2 );
+
+/* 0.9.186 (Francesco, 16/12): i caroselli di articoli (blocco Query) non mostrano l'articolo o la pagina che si sta leggendo.
+   Nella core e non nel functions.php del tema, che si sovrascrive a ogni aggiornamento. */
+add_filter( 'query_loop_block_query_vars', function ( $query ) {
+	$id = is_singular() ? get_queried_object_id() : 0;
+	if ( $id ) {
+		$query['post__not_in'] = array_merge( (array) ( $query['post__not_in'] ?? array() ), array( $id ) );
+	}
+	return $query;
+}, 20 );
