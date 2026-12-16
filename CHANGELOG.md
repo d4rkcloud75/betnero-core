@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.191
+- Pagina partita: Risultato esatto mostrava una sola riga "odds" (righe "labelled" dell'API): ora una riga per risultato ("2-1", "0-0"...), anche con il "+" della schedina.
+- Handicap europeo: la X porta la linea, es. "X · Pareggio (-1)", cosi' le linee non si confondono nella schedina.
+
 ## 0.9.190
 - Pagina partita (Andrea): il "+" della schedina su tutti i mercati e tutte le linee, non solo sull'1X2. Esiti con lo stesso nome del Radar ("1", "Over 2,5", "Goal", "1X"); gli altri col nome del mercato ("Risultato esatto: 2-1").
 

@@ -114,6 +114,12 @@ function bnc_match_tables( $ev, $books ) {
 					continue;
 				}
 				$line = isset( $row['hdp'] ) ? (string) (float) $row['hdp'] : '';
+				if ( isset( $row['label'], $row['odds'] ) && is_scalar( $row['odds'] ) ) { // 0.9.190: righe "labelled" (Risultato esatto: label "2-1", odds 8.5)
+					if ( (float) $row['odds'] > 1 ) {
+						$out[ $kn ]['lines'][ $line ][ (string) $row['label'] ][ $bname ] = (float) $row['odds'];
+					}
+					continue;
+				}
 				foreach ( $row as $ok => $ov ) {
 					if ( in_array( strtolower( (string) $ok ), array( 'hdp', 'updatedat', 'max', 'label' ), true ) || ! is_scalar( $ov ) || (float) $ov <= 1 ) {
 						continue;
@@ -763,8 +769,8 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 			$okl  = strtolower( (string) $ok );
 			$lab  = bnc_match_out_label( $ok, $home, $away );
 			if ( '' !== (string) $l ) {
-				if ( in_array( $okl, array( 'home', 'away' ), true ) ) {
-					$lab .= ' (' . bnc_match_line( 'home' === $okl ? $l : - (float) $l, true ) . ')';
+				if ( in_array( $okl, array( 'home', 'away', 'draw' ), true ) ) { // 0.9.190: anche la X dell'Handicap europeo, con la linea della squadra di casa
+					$lab .= ' (' . bnc_match_line( 'away' === $okl ? - (float) $l : $l, true ) . ')';
 				} elseif ( in_array( $okl, array( 'over', 'under', 'exactly' ), true ) ) {
 					$lab .= ' ' . bnc_match_line( $l );
 				}
