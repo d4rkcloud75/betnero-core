@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.185
+- Schema SportsEvent: se API-Football non ha ancora lo stadio di una partita (es. Milan-Como, Sassuolo-Parma) si usa lo stadio di casa della squadra che gioca in casa.
+
 ## 0.9.184
 - Schema SportsEvent (Search Console di Andrea, 16/12): aggiunto lo stadio (location) dal calendario di API-Football; tolto superEvent, che Google leggeva come un secondo evento senza data e senza luogo, sostituito da organizer. Aggiunti description, endDate (inizio + 2 ore), performer e image (stemmi).
 - Il calendario della Serie A e quello dei prossimi giorni salvano lo stadio di ogni partita; dopo l'aggiornamento la lettura dei dati calcio parte subito, una volta.

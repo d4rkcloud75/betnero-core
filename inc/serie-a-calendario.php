@@ -79,6 +79,7 @@ function bnc_cal_sync() {
 		}
 		if ( ! empty( $f['fixture']['venue']['name'] ) ) {
 			$venues[ bnc_ev_slug( array( 'home' => $hn, 'away' => $an ) ) ] = array( (string) $f['fixture']['venue']['name'], (string) ( $f['fixture']['venue']['city'] ?? '' ) );
+			$venues[ 'casa:' . bnc_ev_slug( array( 'home' => $hn, 'away' => '' ) ) ] = $venues[ bnc_ev_slug( array( 'home' => $hn, 'away' => $an ) ) ]; // 0.9.185: stadio di casa, se API-Football non l'ha ancora scritto per una partita
 		}
 	}
 	update_option( 'bnc_cal_teams', $teams, false );

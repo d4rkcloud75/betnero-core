@@ -111,7 +111,7 @@ function bnc_ms_venue( $ev ) {
 		return $f['venue'];
 	}
 	$v = (array) get_option( 'bnc_cal_venues', array() );
-	return $v[ bnc_ev_slug( $ev ) ] ?? null;
+	return $v[ bnc_ev_slug( $ev ) ] ?? $v[ 'casa:' . bnc_ev_slug( array( 'home' => $ev['home'], 'away' => '' ) ) ] ?? null;
 }
 
 // 0.9.184: gli stadi si salvano dalla prossima lettura dei dati calcio: la prima volta subito.
