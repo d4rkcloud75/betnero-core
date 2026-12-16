@@ -49,6 +49,7 @@ function bnc_fdm_sync_fixtures() {
 				'st'    => (string) $f['fixture']['status']['short'],
 				'gol'   => array( $f['goals']['home'], $f['goals']['away'] ),
 				'round' => isset( $f['league']['round'] ) ? (string) $f['league']['round'] : '', // 0.9.140: giornata, per i Risultati
+				'venue' => array( (string) ( $f['fixture']['venue']['name'] ?? '' ), (string) ( $f['fixture']['venue']['city'] ?? '' ) ), // 0.9.184: stadio, per lo schema SportsEvent
 			);
 		}
 	}

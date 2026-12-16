@@ -104,7 +104,25 @@ function bnc_ms_box( $ev ) {
 		. '<a href="' . esc_url( $btn[0] ) . '">' . esc_html( $btn[1] ) . ' &rsaquo;</a></section>';
 }
 
-/* Schema SportsEvent: Google capisce quale delle due sfide e' imminente. */
+/** Stadio [nome, citta'] dal calendario di API-Football, o null. */
+function bnc_ms_venue( $ev ) {
+	$f = function_exists( 'bnc_fdm_fixture_for' ) ? bnc_fdm_fixture_for( $ev ) : null;
+	if ( ! empty( $f['venue'][0] ) ) {
+		return $f['venue'];
+	}
+	$v = (array) get_option( 'bnc_cal_venues', array() );
+	return $v[ bnc_ev_slug( $ev ) ] ?? null;
+}
+
+// 0.9.184: gli stadi si salvano dalla prossima lettura dei dati calcio: la prima volta subito.
+add_action( 'init', function () {
+	if ( false === get_option( 'bnc_cal_venues', false ) && '' !== bnc_fd_key() && ! get_transient( 'bnc_ms_venues_try' ) ) {
+		set_transient( 'bnc_ms_venues_try', 1, HOUR_IN_SECONDS );
+		wp_schedule_single_event( time() + 30, 'bnc_fd_sync' );
+	}
+} );
+
+/* Schema SportsEvent: Google capisce quale delle due sfide e' imminente. 0.9.184: campi chiesti da Search Console. */
 add_action( 'wp_head', function () {
 	$ev = get_query_var( 'bn_partita' ) ? bnc_match_current() : null;
 	if ( ! $ev && is_singular( 'post' ) && bnc_ev_post_on_event( get_queried_object_id() ) ) { // 0.9.183: anche il pronostico che sta all'indirizzo della partita
@@ -113,19 +131,36 @@ add_action( 'wp_head', function () {
 	if ( ! $ev ) {
 		return;
 	}
-	$ts   = strtotime( $ev['start'] . ' UTC' );
-	$home = bnc_odds_team( $ev['home'] );
-	$away = bnc_odds_team( $ev['away'] );
-	$d    = array(
+	$ts    = strtotime( $ev['start'] . ' UTC' );
+	$home  = bnc_odds_team( $ev['home'] );
+	$away  = bnc_odds_team( $ev['away'] );
+	$day   = function_exists( 'bnc_cal_waiting' ) && bnc_cal_waiting( $ev ); // orario non ancora confermato: solo il giorno
+	$team  = function ( $n ) {
+		$t   = array( '@type' => 'SportsTeam', 'name' => $n );
+		$img = function_exists( 'bnc_fd_crest' ) ? bnc_fd_crest( $n ) : '';
+		return $img ? $t + array( 'logo' => $img ) : $t;
+	};
+	$d = array(
 		'@context'    => 'https://schema.org',
 		'@type'       => 'SportsEvent',
 		'name'        => $home . ' - ' . $away,
+		'description' => bnc_ms_head( $ev )[2],
 		'url'         => bnc_match_url( $ev ),
-		'startDate'   => function_exists( 'bnc_cal_waiting' ) && bnc_cal_waiting( $ev ) ? wp_date( 'Y-m-d', $ts ) : wp_date( 'c', $ts ), // orario non ancora confermato: solo il giorno
+		'startDate'   => $day ? wp_date( 'Y-m-d', $ts ) : wp_date( 'c', $ts ),
+		'endDate'     => $day ? wp_date( 'Y-m-d', $ts ) : wp_date( 'c', $ts + 2 * HOUR_IN_SECONDS ), // durata di una partita, recupero compreso
 		'eventStatus' => 'https://schema.org/' . ( 'cancelled' === $ev['status'] ? 'EventCancelled' : 'EventScheduled' ),
-		'homeTeam'    => array( '@type' => 'SportsTeam', 'name' => $home ),
-		'awayTeam'    => array( '@type' => 'SportsTeam', 'name' => $away ),
-		'superEvent'  => array( '@type' => 'SportsEvent', 'name' => bnc_odds_league_label( $ev['league_name'] ) ),
+		'homeTeam'    => $team( $home ),
+		'awayTeam'    => $team( $away ),
+		'performer'   => array( $team( $home ), $team( $away ) ),
+		'organizer'   => array( '@type' => 'SportsOrganization', 'name' => bnc_odds_league_label( $ev['league_name'] ) ), // non superEvent: Google lo leggeva come un secondo evento senza data
 	);
+	$v = bnc_ms_venue( $ev );
+	if ( $v ) {
+		$d['location'] = array( '@type' => 'Place', 'name' => $v[0], 'address' => array( '@type' => 'PostalAddress', 'addressLocality' => $v[1] ) );
+	}
+	$img = array_values( array_filter( array( $d['homeTeam']['logo'] ?? '', $d['awayTeam']['logo'] ?? '' ) ) );
+	if ( $img ) {
+		$d['image'] = $img;
+	}
 	echo '<script type="application/ld+json">' . wp_json_encode( $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 } );

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.184
+- Schema SportsEvent (Search Console di Andrea, 16/12): aggiunto lo stadio (location) dal calendario di API-Football; tolto superEvent, che Google leggeva come un secondo evento senza data e senza luogo, sostituito da organizer. Aggiunti description, endDate (inizio + 2 ore), performer e image (stemmi).
+- Il calendario della Serie A e quello dei prossimi giorni salvano lo stadio di ogni partita; dopo l'aggiornamento la lettura dei dati calcio parte subito, una volta.
+
 ## 0.9.183
 - Schema SportsEvent anche sui pronostici che stanno all'indirizzo della partita (es. Roma-Juventus).
 

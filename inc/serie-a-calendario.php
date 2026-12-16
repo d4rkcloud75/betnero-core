@@ -68,6 +68,7 @@ function bnc_cal_sync() {
 	// 0.9.108: squadre (nome delle quote => id di API-Football, per i precedenti) e giornata di ogni partita.
 	$teams  = array();
 	$rounds = array();
+	$venues = array(); // 0.9.184: stadio di ogni partita, per lo schema SportsEvent
 	foreach ( $fx as $f ) {
 		$hn = $names[ (int) $f['teams']['home']['id'] ] ?? (string) $f['teams']['home']['name'];
 		$an = $names[ (int) $f['teams']['away']['id'] ] ?? (string) $f['teams']['away']['name'];
@@ -76,9 +77,13 @@ function bnc_cal_sync() {
 		if ( preg_match( '/(\d+)\s*$/', (string) ( $f['league']['round'] ?? '' ), $rm ) ) {
 			$rounds[ bnc_ev_slug( array( 'home' => $hn, 'away' => $an ) ) ] = (int) $rm[1];
 		}
+		if ( ! empty( $f['fixture']['venue']['name'] ) ) {
+			$venues[ bnc_ev_slug( array( 'home' => $hn, 'away' => $an ) ) ] = array( (string) $f['fixture']['venue']['name'], (string) ( $f['fixture']['venue']['city'] ?? '' ) );
+		}
 	}
 	update_option( 'bnc_cal_teams', $teams, false );
 	update_option( 'bnc_cal_rounds', $rounds, false );
+	update_option( 'bnc_cal_venues', $venues, false );
 
 	$wpdb->query( "DELETE FROM {$t} WHERE status = 'calendario'" ); // phpcs:ignore WordPress.DB
 	$n = 0;
