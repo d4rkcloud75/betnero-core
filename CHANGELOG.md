@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.187
+- Pagine partita senza quote: tolto il riquadro "BONUS Scommetti su Casa-Ospite"; torna da solo quando arrivano le quote (Andrea, 16/12).
+- FAQ del Radar: aggiunte "Ho già un conto su…", Saldo Reale e Fun Bonus, Copertura Live e Cash-Out (dal manuale, riscritte come funziona la schedina).
+
 ## 0.9.186
 - Caroselli di articoli (blocco Query, es. "Articoli sulle Slot" in sidebar): escluso l'articolo che si sta leggendo (Francesco, 16/12). Il suo filtro nel functions.php del tema si perdeva a ogni aggiornamento del tema.
 
