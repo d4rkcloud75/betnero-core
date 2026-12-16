@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.189
+- Radar: aggiunto Under/Over 1,5 (Andrea). bnc_odds_price accetta la linea dell'Under/Over; mercati del Radar descritti in bnc_radar_mercati() con chiavi uniche nello storico.
+
 ## 0.9.188
 - Radar: oltre all'1X2 segue Under/Over 2,5, Goal/No Goal e Doppia chance, con schede per mercato; filtri e conteggi per mercato; quota reale della Doppia chance normalizzata su 2. Lo storico salva anche questi mercati (colonna esito varchar(5)).
 - Schedina, "Ho già un conto su…" (Andrea): i bookmaker segnati si mettono da parte e si mostra la quota migliore tra gli altri operatori; se nessun altro ha l'esito, o sono segnati tutti, la migliore tra i conti dell'utente. FAQ aggiornate.

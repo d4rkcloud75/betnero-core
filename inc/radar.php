@@ -27,22 +27,38 @@ function bnc_radar_soglie() {
 }
 
 /**
- * 0.9.188 (Andrea): mercati del Radar. esiti = chiavi di bnc_odds_markets(), tot = somma delle probabilita'
- * reali (1 per i mercati a esiti esclusivi, 2 per la Doppia chance, dove ogni risultato copre due esiti).
+ * 0.9.188 (Andrea): mercati del Radar. esiti = chiave nello storico (unica tra i mercati) => [ etichetta, esito API ];
+ * api = mercato di bnc_odds_markets(), linea = linea dell'Under/Over; tot = somma delle probabilita' reali
+ * (1 per i mercati a esiti esclusivi, 2 per la Doppia chance, dove ogni risultato copre due esiti).
  */
 function bnc_radar_mercati() {
 	return array(
-		'1x2' => array( 'nome' => '1X2', 'esiti' => array( '1', 'X', '2' ), 'tot' => 1 ),
-		'uo'  => array( 'nome' => 'Under/Over 2,5', 'esiti' => array( 'over', 'under' ), 'tot' => 1 ),
-		'gg'  => array( 'nome' => 'Goal/No Goal', 'esiti' => array( 'yes', 'no' ), 'tot' => 1 ),
-		'dc'  => array( 'nome' => 'Doppia chance', 'esiti' => array( '1X', 'X2', '12' ), 'tot' => 2 ),
+		'1x2'  => array( 'nome' => '1X2', 'api' => '1x2', 'tot' => 1, 'esiti' => array( '1' => array( '1', '1' ), 'X' => array( 'X', 'X' ), '2' => array( '2', '2' ) ) ),
+		'uo'   => array( 'nome' => 'Under/Over 2,5', 'api' => 'uo', 'linea' => 2.5, 'tot' => 1, 'esiti' => array( 'over' => array( 'Over 2,5', 'over' ), 'under' => array( 'Under 2,5', 'under' ) ) ),
+		'uo15' => array( 'nome' => 'Under/Over 1,5', 'api' => 'uo', 'linea' => 1.5, 'tot' => 1, 'esiti' => array( 'o15' => array( 'Over 1,5', 'over' ), 'u15' => array( 'Under 1,5', 'under' ) ) ),
+		'gg'   => array( 'nome' => 'Goal/No Goal', 'api' => 'gg', 'tot' => 1, 'esiti' => array( 'yes' => array( 'Goal', 'yes' ), 'no' => array( 'No Goal', 'no' ) ) ),
+		'dc'   => array( 'nome' => 'Doppia chance', 'api' => 'dc', 'tot' => 2, 'esiti' => array( '1X' => array( '1X', '1X' ), 'X2' => array( 'X2', 'X2' ), '12' => array( '12', '12' ) ) ),
 	);
 }
 
 /** Etichetta di un esito, es. "Over 2,5", "Goal", "1X". */
 function bnc_radar_lbl( $mkt, $e ) {
-	$m = bnc_odds_markets();
-	return isset( $m[ $mkt ]['out'][ $e ] ) ? $m[ $mkt ]['out'][ $e ] : (string) $e;
+	$m = bnc_radar_mercati();
+	return isset( $m[ $mkt ]['esiti'][ $e ] ) ? $m[ $mkt ]['esiti'][ $e ][0] : (string) $e;
+}
+
+/** Quote di un bookmaker per tutti gli esiti del Radar: [ chiave => quota ]. Usata anche dallo storico. */
+function bnc_radar_quote_book( $markets ) {
+	$out = array();
+	foreach ( bnc_radar_mercati() as $def ) {
+		foreach ( $def['esiti'] as $k => $e ) {
+			$q = bnc_odds_price( $markets, $def['api'], $e[1], isset( $def['linea'] ) ? $def['linea'] : 2.5 );
+			if ( $q > 1 ) {
+				$out[ (string) $k ] = $q;
+			}
+		}
+	}
+	return $out;
 }
 
 /**
@@ -53,7 +69,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 	$mercati = array();
 	$segnali = array();
 	foreach ( bnc_radar_mercati() as $mk => $def ) {
-		$c = bnc_radar_calcola_mercato( $def['esiti'], $def['tot'], $now, $open, $last_ts, $time );
+		$c = bnc_radar_calcola_mercato( array_map( 'strval', array_keys( $def['esiti'] ) ), $def['tot'], $now, $open, $last_ts, $time );
 		if ( $c ) {
 			$mercati[ $mk ] = $c['esiti'];
 			foreach ( $c['segnali'] as $sg ) {
@@ -164,13 +180,9 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 		$now  = array();
 		foreach ( $books as $b ) {
 			if ( ! empty( $odds[ $b ] ) ) {
-				foreach ( bnc_radar_mercati() as $mk => $def ) {
-					foreach ( $def['esiti'] as $e ) {
-						$q = bnc_odds_price( $odds[ $b ], $mk, $e );
-						if ( $q > 1 ) {
-							$now[ $b ][ $e ] = $q;
-						}
-					}
+				$q = bnc_radar_quote_book( $odds[ $b ] );
+				if ( $q ) {
+					$now[ $b ] = $q;
 				}
 			}
 		}
@@ -261,7 +273,7 @@ function bnc_radar_testo( $items, $nome ) {
 	$m = function ( $it ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
-	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
+	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
 	if ( $calo && $calo[2]['calo'] <= -1 ) {
 		$t .= sprintf( ' Il calo più forte è sul %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
 	} else {
@@ -378,7 +390,7 @@ function bnc_radar_block( $a ) {
  */
 function bnc_radar_faq() {
 	$qa = array(
-		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2, Under/Over 2,5, Goal/No Goal e Doppia chance dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
+		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
 		array( 'Cosa vuol dire che una quota è in calo?', 'Che la quota media dei nostri bookmaker è scesa rispetto alla prima quota rilevata (apertura). Di solito succede quando i bookmaker ritengono quell\'esito più probabile di prima, per le giocate ricevute o per notizie sulla partita.' ),
 		array( 'Cos\'è la quota reale?', 'È la quota senza il margine del bookmaker. Si ricava dalle quote medie di tutti gli esiti di un mercato (per esempio 1, X e 2, oppure Over e Under) togliendo la parte che i bookmaker trattengono, e serve a stimare la probabilità di ogni esito.' ),
 		array( 'Cosa significa "Valore"?', 'Che il bookmaker con la quota più alta paga più della quota reale stimata. Non è una vincita sicura: vuol dire solo che quella quota è più alta di quanto indichi la media del mercato.' ),

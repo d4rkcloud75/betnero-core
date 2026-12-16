@@ -557,7 +557,7 @@ function bnc_odds_dc_key( $k ) {
  * Quota di un esito per un bookmaker. $odds = elenco dei mercati del bookmaker.
  * Restituisce un float o 0 se manca.
  */
-function bnc_odds_price( $odds, $mkt, $out ) {
+function bnc_odds_price( $odds, $mkt, $out, $linea = 2.5 ) { // 0.9.188: $linea per l'Under/Over (Radar 1,5)
 	$out     = (string) $out; // 0.6.2: le chiavi "1", "2" e "12" arrivano come numeri dagli array PHP
 	$markets = bnc_odds_markets();
 	if ( ! isset( $markets[ $mkt ] ) || ! is_array( $odds ) ) {
@@ -570,7 +570,7 @@ function bnc_odds_price( $odds, $mkt, $out ) {
 		}
 		foreach ( (array) $m['odds'] as $row ) {
 			if ( 'uo' === $mkt ) {
-				if ( ! isset( $row['hdp'] ) || abs( (float) $row['hdp'] - 2.5 ) > 0.001 ) {
+				if ( ! isset( $row['hdp'] ) || abs( (float) $row['hdp'] - (float) $linea ) > 0.001 ) {
 					continue;
 				}
 				$v = isset( $row[ $out ] ) ? $row[ $out ] : ( 'over' === $out && isset( $row['home'] ) ? $row['home'] : ( 'under' === $out && isset( $row['away'] ) ? $row['away'] : 0 ) );

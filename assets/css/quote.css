@@ -659,7 +659,7 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-mercati button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--bnq-muted); padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 .bnr-mercati button[aria-pressed="true"] { color: var(--bnq-blue); border-bottom-color: var(--bnq-blue); }
 .bnr-mk { display: none; }
-.bnr[data-m="1x2"] .bnr-mk[data-m="1x2"], .bnr[data-m="uo"] .bnr-mk[data-m="uo"], .bnr[data-m="gg"] .bnr-mk[data-m="gg"], .bnr[data-m="dc"] .bnr-mk[data-m="dc"] { display: block; }
+.bnr[data-m="1x2"] .bnr-mk[data-m="1x2"], .bnr[data-m="uo"] .bnr-mk[data-m="uo"], .bnr[data-m="gg"] .bnr-mk[data-m="gg"], .bnr[data-m="dc"] .bnr-mk[data-m="dc"], .bnr[data-m="uo15"] .bnr-mk[data-m="uo15"] { display: block; }
 .bnr-esiti.is-2 { grid-template-columns: repeat(2, 1fr); }
 .bnr-list { display: grid; gap: 10px; }
 .bnr-card { background: #fff; border-radius: 10px; padding: 10px 12px; }

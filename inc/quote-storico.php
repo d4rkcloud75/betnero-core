@@ -98,16 +98,14 @@ function bnc_storico_save( $ev_id, $books ) {
 	$now = current_time( 'mysql', true );
 	$n   = 0;
 	foreach ( $books as $book => $markets ) {
-		foreach ( bnc_radar_mercati() as $mk => $def ) { // 0.9.188: tutti i mercati del Radar
-			foreach ( $def['esiti'] as $out ) {
-				$q = round( bnc_odds_price( $markets, $mk, $out ), 2 );
-				$k = $book . '|' . $out;
-				if ( $q <= 1 || ( isset( $last[ $k ] ) && abs( $last[ $k ] - $q ) < 0.001 ) ) {
-					continue;
-				}
-				$wpdb->insert( $t, array( 'ev' => $ev_id, 'book' => substr( (string) $book, 0, 60 ), 'esito' => (string) $out, 'quota' => $q, 'ts' => $now ) ); // phpcs:ignore WordPress.DB
-				$n++;
+		foreach ( bnc_radar_quote_book( $markets ) as $out => $q ) { // 0.9.188: tutti i mercati del Radar
+			$q = round( $q, 2 );
+			$k = $book . '|' . $out;
+			if ( isset( $last[ $k ] ) && abs( $last[ $k ] - $q ) < 0.001 ) {
+				continue;
 			}
+			$wpdb->insert( $t, array( 'ev' => $ev_id, 'book' => substr( (string) $book, 0, 60 ), 'esito' => (string) $out, 'quota' => $q, 'ts' => $now ) ); // phpcs:ignore WordPress.DB
+			$n++;
 		}
 	}
 	return $n;
