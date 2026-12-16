@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.188
+- Radar: oltre all'1X2 segue Under/Over 2,5, Goal/No Goal e Doppia chance, con schede per mercato; filtri e conteggi per mercato; quota reale della Doppia chance normalizzata su 2. Lo storico salva anche questi mercati (colonna esito varchar(5)).
+- Schedina, "Ho già un conto su…" (Andrea): i bookmaker segnati si mettono da parte e si mostra la quota migliore tra gli altri operatori; se nessun altro ha l'esito, o sono segnati tutti, la migliore tra i conti dell'utente. FAQ aggiornate.
+
 ## 0.9.187
 - Pagine partita senza quote: tolto il riquadro "BONUS Scommetti su Casa-Ospite"; torna da solo quando arrivano le quote (Andrea, 16/12).
 - FAQ del Radar: aggiunte "Ho già un conto su…", Saldo Reale e Fun Bonus, Copertura Live e Cash-Out (dal manuale, riscritte come funziona la schedina).

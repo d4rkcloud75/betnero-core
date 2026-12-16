@@ -654,6 +654,13 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-filtri button span { color: var(--bnq-muted); font-weight: 400; }
 .bnr-filtri button[aria-pressed="true"] { background: var(--bnq-blue); border-color: var(--bnq-blue); color: #fff; }
 .bnr-filtri button[aria-pressed="true"] span { color: #fff; }
+/* 0.9.188: mercati del Radar */
+.bnr-mercati { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 10px; border-bottom: 2px solid #CFE2F1; }
+.bnr-mercati button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--bnq-muted); padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.bnr-mercati button[aria-pressed="true"] { color: var(--bnq-blue); border-bottom-color: var(--bnq-blue); }
+.bnr-mk { display: none; }
+.bnr[data-m="1x2"] .bnr-mk[data-m="1x2"], .bnr[data-m="uo"] .bnr-mk[data-m="uo"], .bnr[data-m="gg"] .bnr-mk[data-m="gg"], .bnr[data-m="dc"] .bnr-mk[data-m="dc"] { display: block; }
+.bnr-esiti.is-2 { grid-template-columns: repeat(2, 1fr); }
 .bnr-list { display: grid; gap: 10px; }
 .bnr-card { background: #fff; border-radius: 10px; padding: 10px 12px; }
 .bnr-card[hidden], .bnr-vuoto[hidden] { display: none; }
@@ -686,6 +693,8 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-vuoto { font-size: 13px; color: var(--bnq-muted); margin: 8px 0 0; }
 @media (max-width: 640px) {
 	.bnr-filtri { flex-wrap: nowrap; gap: 4px; overflow-x: auto; }
+	.bnr-mercati { flex-wrap: nowrap; overflow-x: auto; }
+	.bnr-mercati button { flex: 0 0 auto; padding: 6px 9px; font-size: 13px; }
 	.bnr-filtri button { flex: 0 0 auto; padding: 5px 9px; font-size: 12px; }
 	.bnr-es strong { font-size: 16px; }
 	.bnr-ap, .bnr-re { font-size: 10px; }

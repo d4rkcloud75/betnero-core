@@ -39,22 +39,38 @@
 		box.style.opacity = '.5';
 		load( box );
 	} );
-	// 0.9.121: filtri del Radar (Tutti, In calo, Valore, Crolli forti)
-	document.addEventListener( 'click', function ( e ) {
-		var b = e.target.closest ? e.target.closest( '.bnr-filtri button[data-f]' ) : null;
-		if ( ! b ) {
-			return;
-		}
-		var box = b.closest( '.bnr' ), f = b.getAttribute( 'data-f' ), n = 0;
+	// 0.9.121: filtri del Radar (Tutti, In calo, Valore, Crolli forti); 0.9.188: per mercato (1X2, Under/Over, Goal/No Goal, Doppia chance)
+	function radar( box ) {
+		var m = box.getAttribute( 'data-m' ) || '1x2', b = box.querySelector( '.bnr-filtri button[aria-pressed="true"]' ), f = b ? b.getAttribute( 'data-f' ) : 'tutti', n = 0, cnt = {};
+		try {
+			cnt = JSON.parse( box.getAttribute( 'data-n' ) || '{}' )[ m ] || {};
+		} catch ( e ) {}
 		box.querySelectorAll( '.bnr-filtri button' ).forEach( function ( x ) {
-			x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' );
+			var s = x.querySelector( 'span' );
+			if ( s ) {
+				s.textContent = cnt[ x.getAttribute( 'data-f' ) ] || 0;
+			}
 		} );
 		box.querySelectorAll( '.bnr-card' ).forEach( function ( c ) {
-			var ok = 'tutti' === f || ( ' ' + c.getAttribute( 'data-s' ) + ' ' ).indexOf( ' ' + f + ' ' ) > -1;
+			var s = ' ' + c.getAttribute( 'data-s' ) + ' ', ok = s.indexOf( ' m-' + m + ' ' ) > -1 && ( 'tutti' === f || s.indexOf( ' ' + m + '-' + f + ' ' ) > -1 );
 			c.hidden = ! ok;
 			n += ok ? 1 : 0;
 		} );
 		box.querySelector( '.bnr-vuoto' ).hidden = n > 0;
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var b = e.target.closest ? e.target.closest( '.bnr-filtri button[data-f], .bnr-mercati button[data-m]' ) : null;
+		if ( ! b ) {
+			return;
+		}
+		var box = b.closest( '.bnr' );
+		b.parentNode.querySelectorAll( 'button' ).forEach( function ( x ) {
+			x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' );
+		} );
+		if ( b.hasAttribute( 'data-m' ) ) {
+			box.setAttribute( 'data-m', b.getAttribute( 'data-m' ) );
+		}
+		radar( box );
 	} );
 	function start() {
 		document.querySelectorAll( '.bnq-live[data-post], .bnq-live[data-tab], .bnq-live[data-qm], .bnq-live[data-top]' ).forEach( load );

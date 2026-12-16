@@ -27,13 +27,48 @@ function bnc_radar_soglie() {
 }
 
 /**
- * Calcoli di una partita. $now e $open: [ book => [ esito => quota ] ]; $last_ts: [ book => [ esito => timestamp ultima variazione ] ].
+ * 0.9.188 (Andrea): mercati del Radar. esiti = chiavi di bnc_odds_markets(), tot = somma delle probabilita'
+ * reali (1 per i mercati a esiti esclusivi, 2 per la Doppia chance, dove ogni risultato copre due esiti).
+ */
+function bnc_radar_mercati() {
+	return array(
+		'1x2' => array( 'nome' => '1X2', 'esiti' => array( '1', 'X', '2' ), 'tot' => 1 ),
+		'uo'  => array( 'nome' => 'Under/Over 2,5', 'esiti' => array( 'over', 'under' ), 'tot' => 1 ),
+		'gg'  => array( 'nome' => 'Goal/No Goal', 'esiti' => array( 'yes', 'no' ), 'tot' => 1 ),
+		'dc'  => array( 'nome' => 'Doppia chance', 'esiti' => array( '1X', 'X2', '12' ), 'tot' => 2 ),
+	);
+}
+
+/** Etichetta di un esito, es. "Over 2,5", "Goal", "1X". */
+function bnc_radar_lbl( $mkt, $e ) {
+	$m = bnc_odds_markets();
+	return isset( $m[ $mkt ]['out'][ $e ] ) ? $m[ $mkt ]['out'][ $e ] : (string) $e;
+}
+
+/**
+ * Calcoli di una partita, per tutti i mercati del Radar. $now e $open: [ book => [ esito => quota ] ]; $last_ts: [ book => [ esito => timestamp ultima variazione ] ].
  * Separata dalle query per poterla provare da sola.
  */
 function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
+	$mercati = array();
+	$segnali = array();
+	foreach ( bnc_radar_mercati() as $mk => $def ) {
+		$c = bnc_radar_calcola_mercato( $def['esiti'], $def['tot'], $now, $open, $last_ts, $time );
+		if ( $c ) {
+			$mercati[ $mk ] = $c['esiti'];
+			foreach ( $c['segnali'] as $sg ) {
+				$segnali[] = $mk . '-' . $sg;
+			}
+		}
+	}
+	return isset( $mercati['1x2'] ) ? array( 'mercati' => $mercati, 'segnali' => $segnali ) : null; // 0.9.188: senza 1X2 la partita resta fuori, come prima
+}
+
+/** Calcoli di un mercato: servono tutti gli esiti per la quota reale. */
+function bnc_radar_calcola_mercato( $esiti, $tot, $now, $open, $last_ts, $time ) {
 	$sog = bnc_radar_soglie();
 	$avg = array();
-	foreach ( array( '1', 'X', '2' ) as $e ) {
+	foreach ( $esiti as $e ) {
 		$v = array();
 		foreach ( $now as $b => $q ) {
 			if ( ! empty( $q[ $e ] ) ) {
@@ -41,7 +76,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 			}
 		}
 		if ( ! $v ) {
-			return null; // serve l'1X2 completo per la quota reale
+			return null; // serve il mercato completo per la quota reale
 		}
 		$avg[ $e ] = $v;
 	}
@@ -53,7 +88,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 	$segnali = array();
 	foreach ( $avg as $e => $v ) {
 		$media = array_sum( $v ) / count( $v );
-		$reale = $media * $inv; // = 1 / probabilita' normalizzata
+		$reale = $media * $inv / $tot; // = 1 / probabilita' normalizzata
 		arsort( $v );
 		$max_b = key( $v );
 		$ap    = array();
@@ -101,7 +136,7 @@ function bnc_radar_calcola( $now, $open, $last_ts, $time ) {
 
 /** Dati del Radar di un campionato (slug locale, es. italy-serie-a). */
 function bnc_radar_dati( $slug, $fresh = false ) {
-	$key = 'bnc_radar2_' . md5( $slug );
+	$key = 'bnc_radar3_' . md5( $slug ); // 0.9.188: piu' mercati
 	if ( ! $fresh ) {
 		$c = get_transient( $key );
 		if ( is_array( $c ) ) {
@@ -129,10 +164,12 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 		$now  = array();
 		foreach ( $books as $b ) {
 			if ( ! empty( $odds[ $b ] ) ) {
-				foreach ( array( '1', 'X', '2' ) as $e ) {
-					$q = bnc_odds_price( $odds[ $b ], '1x2', $e );
-					if ( $q > 1 ) {
-						$now[ $b ][ $e ] = $q;
+				foreach ( bnc_radar_mercati() as $mk => $def ) {
+					foreach ( $def['esiti'] as $e ) {
+						$q = bnc_odds_price( $odds[ $b ], $mk, $e );
+						if ( $q > 1 ) {
+							$now[ $b ][ $e ] = $q;
+						}
 					}
 				}
 			}
@@ -212,7 +249,7 @@ function bnc_radar_testo( $items, $nome ) {
 	$calo = null;
 	$val  = null;
 	foreach ( $items as $it ) {
-		foreach ( $it['esiti'] as $e => $x ) {
+		foreach ( $it['mercati']['1x2'] as $e => $x ) { // il testo resta sull'1X2, il mercato principale
 			if ( $x['apertura'] && ( ! $calo || $x['calo'] < $calo[2]['calo'] ) ) {
 				$calo = array( $it, $e, $x );
 			}
@@ -224,7 +261,7 @@ function bnc_radar_testo( $items, $nome ) {
 	$m = function ( $it ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
-	$t = sprintf( 'Il Radar segue le quote 1X2 di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
+	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
 	if ( $calo && $calo[2]['calo'] <= -1 ) {
 		$t .= sprintf( ' Il calo più forte è sul %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
 	} else {
@@ -245,53 +282,78 @@ function bnc_radar_render( $a ) {
 	$books = bnc_odds_shown_books();
 	$nome  = bnc_odds_league_label( $items[0]['league_name'] );
 	$nome  = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $items[0]['league_name'], $items[0]['league_slug'] ) : $nome;
-	$cnt   = array( 'calo' => 0, 'valore' => 0, 'crollo' => 0 );
+	$mercati = bnc_radar_mercati();
+	$cnt     = array(); // 0.9.188: conteggi per mercato, il JS li mostra sul mercato scelto
+	foreach ( $mercati as $mk => $def ) {
+		$cnt[ $mk ] = array( 'tutti' => 0, 'calo' => 0, 'valore' => 0, 'crollo' => 0 );
+	}
 	foreach ( $items as $it ) {
+		foreach ( $it['mercati'] as $mk => $x ) {
+			$cnt[ $mk ]['tutti']++;
+		}
 		foreach ( $it['segnali'] as $sg ) {
-			$cnt[ $sg ]++;
+			list( $mk, $f ) = explode( '-', $sg, 2 );
+			$cnt[ $mk ][ $f ]++;
 		}
 	}
-	$h  = '<div class="bnq bnr"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : 'Radar quote ' . $nome ) . '</p>';
-	$h .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome ) ) . '</p>';
-	$h .= '<div class="bnr-filtri" role="group" aria-label="Filtra le partite">';
-	foreach ( array( 'tutti' => array( 'Tutti', count( $items ) ), 'calo' => array( 'In calo', $cnt['calo'] ), 'valore' => array( 'Valore', $cnt['valore'] ), 'crollo' => array( 'Crolli forti', $cnt['crollo'] ) ) as $k => $f ) {
-		$h .= '<button type="button" data-f="' . esc_attr( $k ) . '" aria-pressed="' . ( 'tutti' === $k ? 'true' : 'false' ) . '">' . esc_html( $f[0] ) . ' <span>' . (int) $f[1] . '</span></button>';
+	$sog = bnc_radar_soglie();
+	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : 'Radar quote ' . $nome ) . '</p>';
+	$h  .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome ) ) . '</p>';
+	$h  .= '<div class="bnr-mercati" role="group" aria-label="Scegli il mercato">';
+	foreach ( $mercati as $mk => $def ) {
+		if ( $cnt[ $mk ]['tutti'] ) {
+			$h .= '<button type="button" data-m="' . esc_attr( $mk ) . '" aria-pressed="' . ( '1x2' === $mk ? 'true' : 'false' ) . '">' . esc_html( $def['nome'] ) . '</button>';
+		}
+	}
+	$h .= '</div><div class="bnr-filtri" role="group" aria-label="Filtra le partite">';
+	foreach ( array( 'tutti' => 'Tutti', 'calo' => 'In calo', 'valore' => 'Valore', 'crollo' => 'Crolli forti' ) as $k => $f ) {
+		$h .= '<button type="button" data-f="' . esc_attr( $k ) . '" aria-pressed="' . ( 'tutti' === $k ? 'true' : 'false' ) . '">' . esc_html( $f ) . ' <span>' . (int) $cnt['1x2'][ $k ] . '</span></button>';
 	}
 	$h .= '</div><div class="bnr-list">';
 	foreach ( $items as $it ) {
-		$sog = bnc_radar_soglie();
-		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', $it['segnali'] ) ) . '">';
-		$h .= '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
-		$h .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
-		$h .= '<div class="bnr-esiti">';
-		foreach ( $it['esiti'] as $e => $x ) {
-			$cls = -$x['calo'] >= $sog['calo'] ? ' is-giu' : ( $x['calo'] >= $sog['calo'] ? ' is-su' : '' );
-			$h  .= '<div class="bnr-es' . $cls . '"><span class="bnr-lbl">' . esc_html( $e ) . '</span>';
-			$h  .= '<strong>' . esc_html( bnc_odds_fmt( $x['media'] ) ) . '</strong>';
-			$h  .= '<span class="bnr-ap">' . ( $x['apertura'] && abs( $x['calo'] ) >= 0.5 ? esc_html( 'apertura ' . bnc_odds_fmt( $x['apertura'] ) . ' · ' . bnc_radar_pct( $x['calo'] ) ) : 'stabile' ) . '</span>';
-			$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
-			$h  .= bnc_sch_btn( $it, $e, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '', isset( $books[ $x['max_book'] ] ) ? $books[ $x['max_book'] ] : null, isset( $x['tutte'] ) ? $x['tutte'] : array() ); // 0.9.125: schedina
-			if ( $x['valore'] >= $sog['valore'] ) {
-				$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
+		$has = array_map( function ( $mk ) {
+			return 'm-' . $mk;
+		}, array_keys( $it['mercati'] ) );
+		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', array_merge( $has, $it['segnali'] ) ) ) . '">';
+		$h  .= '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
+		$h  .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
+		foreach ( $it['mercati'] as $mk => $esiti ) {
+			$h .= '<div class="bnr-mk" data-m="' . esc_attr( $mk ) . '"><div class="bnr-esiti is-' . count( $esiti ) . '">';
+			foreach ( $esiti as $e => $x ) {
+				$lbl = bnc_radar_lbl( $mk, $e );
+				$cls = -$x['calo'] >= $sog['calo'] ? ' is-giu' : ( $x['calo'] >= $sog['calo'] ? ' is-su' : '' );
+				$h  .= '<div class="bnr-es' . $cls . '"><span class="bnr-lbl">' . esc_html( $lbl ) . '</span>';
+				$h  .= '<strong>' . esc_html( bnc_odds_fmt( $x['media'] ) ) . '</strong>';
+				$h  .= '<span class="bnr-ap">' . ( $x['apertura'] && abs( $x['calo'] ) >= 0.5 ? esc_html( 'apertura ' . bnc_odds_fmt( $x['apertura'] ) . ' · ' . bnc_radar_pct( $x['calo'] ) ) : 'stabile' ) . '</span>';
+				$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
+				$h  .= bnc_sch_btn( $it, $lbl, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '', isset( $books[ $x['max_book'] ] ) ? $books[ $x['max_book'] ] : null, isset( $x['tutte'] ) ? $x['tutte'] : array() ); // 0.9.125: schedina
+				if ( $x['valore'] >= $sog['valore'] ) {
+					$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
+				}
+				if ( $x['ritardo'] && isset( $books[ $x['ritardo']['book'] ] ) ) {
+					$h .= '<span class="bnr-tag is-rit">' . esc_html( sprintf( '%s fermo da %s h a %s', bnc_odds_book_label( $books[ $x['ritardo']['book'] ]['name'] ), number_format_i18n( $x['ritardo']['ore'], 0 ), bnc_odds_fmt( $x['ritardo']['quota'] ) ) ) . '</span>';
+				}
+				$h .= '</div>';
 			}
-			if ( $x['ritardo'] && isset( $books[ $x['ritardo']['book'] ] ) ) {
-				$h .= '<span class="bnr-tag is-rit">' . esc_html( sprintf( '%s fermo da %s h a %s', bnc_odds_book_label( $books[ $x['ritardo']['book'] ]['name'] ), number_format_i18n( $x['ritardo']['ore'], 0 ), bnc_odds_fmt( $x['ritardo']['quota'] ) ) ) . '</span>';
+			$h .= '</div><details class="bnr-conf"><summary>Confronta i bookmaker</summary><table><thead><tr><th>Bookmaker</th>';
+			foreach ( $esiti as $e => $x ) {
+				$h .= '<th>' . esc_html( bnc_radar_lbl( $mk, $e ) ) . '</th>';
 			}
-			$h .= '</div>';
+			$h .= '<th></th></tr></thead><tbody>';
+			foreach ( $it['quote'] as $b => $q ) {
+				if ( ! isset( $books[ $b ] ) || ! array_intersect_key( $q, $esiti ) ) {
+					continue;
+				}
+				$h .= '<tr><td>' . esc_html( bnc_odds_book_label( $books[ $b ]['name'] ) ) . '</td>';
+				foreach ( $esiti as $e => $x ) {
+					$best = isset( $q[ $e ] ) && abs( $q[ $e ] - $x['max'] ) < 0.001;
+					$h   .= '<td' . ( $best ? ' class="is-max"' : '' ) . '>' . ( isset( $q[ $e ] ) ? esc_html( bnc_odds_fmt( $q[ $e ] ) ) : '–' ) . '</td>';
+				}
+				$h .= '<td>' . bnc_go_button( $books[ $b ], 'Vai', 'bnr-go' ) . '</td></tr>';
+			}
+			$h .= '</tbody></table></details></div>';
 		}
-		$h .= '</div><details class="bnr-conf"><summary>Confronta i bookmaker</summary><table><thead><tr><th>Bookmaker</th><th>1</th><th>X</th><th>2</th><th></th></tr></thead><tbody>';
-		foreach ( $it['quote'] as $b => $q ) {
-			if ( ! isset( $books[ $b ] ) ) {
-				continue;
-			}
-			$h .= '<tr><td>' . esc_html( bnc_odds_book_label( $books[ $b ]['name'] ) ) . '</td>';
-			foreach ( array( '1', 'X', '2' ) as $e ) {
-				$best = isset( $q[ $e ] ) && abs( $q[ $e ] - $it['esiti'][ $e ]['max'] ) < 0.001;
-				$h   .= '<td' . ( $best ? ' class="is-max"' : '' ) . '>' . ( isset( $q[ $e ] ) ? esc_html( bnc_odds_fmt( $q[ $e ] ) ) : '–' ) . '</td>';
-			}
-			$h .= '<td>' . bnc_go_button( $books[ $b ], 'Vai', 'bnr-go' ) . '</td></tr>';
-		}
-		$h .= '</tbody></table></details></div>';
+		$h .= '</div>';
 	}
 	$h .= '</div><p class="bnr-vuoto" hidden>Nessuna partita con questo segnale, per ora.</p>';
 	$h .= '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale = quota senza il margine del bookmaker. Valore = quota più alta sopra la quota reale.</p>';
@@ -316,14 +378,14 @@ function bnc_radar_block( $a ) {
  */
 function bnc_radar_faq() {
 	$qa = array(
-		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2 dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
+		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2, Under/Over 2,5, Goal/No Goal e Doppia chance dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
 		array( 'Cosa vuol dire che una quota è in calo?', 'Che la quota media dei nostri bookmaker è scesa rispetto alla prima quota rilevata (apertura). Di solito succede quando i bookmaker ritengono quell\'esito più probabile di prima, per le giocate ricevute o per notizie sulla partita.' ),
-		array( 'Cos\'è la quota reale?', 'È la quota senza il margine del bookmaker. Si ricava dalle quote medie di 1, X e 2 togliendo la parte che i bookmaker trattengono, e serve a stimare la probabilità di ogni esito.' ),
+		array( 'Cos\'è la quota reale?', 'È la quota senza il margine del bookmaker. Si ricava dalle quote medie di tutti gli esiti di un mercato (per esempio 1, X e 2, oppure Over e Under) togliendo la parte che i bookmaker trattengono, e serve a stimare la probabilità di ogni esito.' ),
 		array( 'Cosa significa "Valore"?', 'Che il bookmaker con la quota più alta paga più della quota reale stimata. Non è una vincita sicura: vuol dire solo che quella quota è più alta di quanto indichi la media del mercato.' ),
 		array( 'Cosa vuol dire "fermo da" alcune ore?', 'Che quel bookmaker non ha cambiato la sua quota da qualche ora, mentre la media degli altri è scesa. Finché non la aggiorna, la sua quota può restare più alta.' ),
 		array( 'Come funziona la schedina?', 'Con il "+" accanto a una quota aggiungi l\'esito alla schedina, salvata solo nel tuo browser. Nel cassetto trovi quota totale, vincita potenziale, bonus multipla dei bookmaker, Bet-Check, Copertura Live e la condivisione su WhatsApp, Telegram, Facebook e X.' ),
 		// 0.9.187: le tre del manuale (Andrea, 16/12), riscritte come funziona la schedina.
-		array( 'Come funziona il filtro "Ho già un conto su…" nella schedina?', 'Scegli i bookmaker su cui hai già un conto: per ogni esito la schedina ti mostra la quota migliore solo tra quei bookmaker, così sai subito dove giocarla. Se nessuno dei tuoi conti ha quell\'esito, ti mostra la quota migliore in assoluto e te lo segnala. La scelta resta salvata solo nel tuo browser.' ),
+		array( 'Come funziona il filtro "Ho già un conto su…" nella schedina?', 'Segna i bookmaker su cui hai già un conto: la schedina li mette da parte e ti mostra quale altro operatore ADM offre la vincita più alta, così scopri dove conviene aprire un nuovo conto. Se nessun altro bookmaker ha quell\'esito, o se li segni tutti, ti mostra la quota migliore tra i tuoi conti. La scelta resta salvata solo nel tuo browser.' ),
 		array( 'Che differenza c\'è tra Saldo Reale e Fun Bonus nelle quote maggiorate?', 'Nelle quote maggiorate i bookmaker ADM pagano la vincita alla quota normale in Saldo Reale, cioè denaro prelevabile, mentre la differenza fino alla quota maggiorata arriva come Fun Bonus, da rigiocare secondo le regole del bookmaker. La schedina ti mostra i due importi separati prima che tu giochi.' ),
 		array( 'Quando conviene la Copertura Live al posto del Cash-Out?', 'Il Cash-Out offerto dal bookmaker di solito vale meno della vincita ancora in gioco, perché include un suo margine. Nella Copertura Live della schedina inserisci la quota live dell\'esito opposto e l\'offerta di Cash-Out: ti mostriamo quanto puntare per coprirti e se ti conviene di più la copertura o il Cash-Out.' ),
 		array( 'Il Radar garantisce una vincita?', 'No. Quote e stime aiutano a capire il mercato, ma il risultato di una partita resta incerto. Il gioco è vietato ai minori di 18 anni: gioca solo somme che puoi permetterti di perdere.' ),

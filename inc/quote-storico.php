@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNC_STORICO_DB', '1' );
+define( 'BNC_STORICO_DB', '2' ); // 0.9.188: esito varchar(5) per i mercati del Radar
 
 function bnc_storico_table() {
 	global $wpdb;
@@ -37,7 +37,7 @@ add_action( 'plugins_loaded', function () {
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		ev bigint(20) unsigned NOT NULL,
 		book varchar(60) NOT NULL DEFAULT '',
-		esito char(1) NOT NULL DEFAULT '',
+		esito varchar(5) NOT NULL DEFAULT '',
 		quota decimal(7,2) NOT NULL DEFAULT 0,
 		ts datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
 		PRIMARY KEY  (id),
@@ -98,14 +98,16 @@ function bnc_storico_save( $ev_id, $books ) {
 	$now = current_time( 'mysql', true );
 	$n   = 0;
 	foreach ( $books as $book => $markets ) {
-		foreach ( array( '1', 'X', '2' ) as $out ) {
-			$q = round( bnc_odds_price( $markets, '1x2', $out ), 2 );
-			$k = $book . '|' . $out;
-			if ( $q <= 1 || ( isset( $last[ $k ] ) && abs( $last[ $k ] - $q ) < 0.001 ) ) {
-				continue;
+		foreach ( bnc_radar_mercati() as $mk => $def ) { // 0.9.188: tutti i mercati del Radar
+			foreach ( $def['esiti'] as $out ) {
+				$q = round( bnc_odds_price( $markets, $mk, $out ), 2 );
+				$k = $book . '|' . $out;
+				if ( $q <= 1 || ( isset( $last[ $k ] ) && abs( $last[ $k ] - $q ) < 0.001 ) ) {
+					continue;
+				}
+				$wpdb->insert( $t, array( 'ev' => $ev_id, 'book' => substr( (string) $book, 0, 60 ), 'esito' => (string) $out, 'quota' => $q, 'ts' => $now ) ); // phpcs:ignore WordPress.DB
+				$n++;
 			}
-			$wpdb->insert( $t, array( 'ev' => $ev_id, 'book' => substr( (string) $book, 0, 60 ), 'esito' => $out, 'quota' => $q, 'ts' => $now ) ); // phpcs:ignore WordPress.DB
-			$n++;
 		}
 	}
 	return $n;

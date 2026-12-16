@@ -11,22 +11,30 @@
 			return [];
 		}
 	}
-	// quota da mostrare: la migliore tra i conti dell'utente; se nessuno di quelli ce l'ha, la migliore in assoluto (regola salvagente)
+	// 0.9.188 (Andrea): i bookmaker dove l'utente ha gia' un conto si mettono da parte e si mostra la quota migliore
+	// tra gli altri operatori ADM, per fargli scoprire dove aprire un nuovo conto. Se nessun altro ha l'esito
+	// (o li ha segnati tutti), la migliore tra i suoi conti.
 	function eff( x ) {
 		if ( ! conti.length || ! x.a ) {
-			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: conti.length > 0 && conti.indexOf( x.b ) < 0 };
+			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: false };
 		}
-		var best = null;
-		conti.forEach( function ( k ) {
-			if ( x.a[ k ] > 1 && ( ! best || x.a[ k ] > best.q ) ) {
-				best = { q: x.a[ k ], b: k };
+		var best = null, mio = null;
+		Object.keys( x.a ).forEach( function ( k ) {
+			var q = x.a[ k ], c = conti.indexOf( k ) > -1;
+			if ( q > 1 && ! c && ( ! best || q > best.q ) ) {
+				best = { q: q, b: k };
+			}
+			if ( q > 1 && c && ( ! mio || q > mio.q ) ) {
+				mio = { q: q, b: k };
 			}
 		} );
+		var tutti = conti.length >= Object.keys( window.bnsBooks || {} ).length, fuori = ! best && ! tutti;
+		best = best || mio;
 		if ( ! best ) {
-			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: true };
+			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: false };
 		}
 		var o = ( window.bnsBooks || {} )[ best.b ] || {};
-		return { q: best.q, b: best.b, g: o.g || '', gb: o.gb || 0, l: o.l || '', fuori: false };
+		return { q: best.q, b: best.b, g: o.g || '', gb: o.gb || 0, l: o.l || '', fuori: fuori };
 	}
 
 	function load() {
@@ -476,7 +484,7 @@
 		if ( ! keys.length ) {
 			return '';
 		}
-		var h = '<details class="bns-conti"' + ( conti.length || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + ( conti.length ? conti.length + ( 1 === conti.length ? ' scelto: quote solo da questo' : ' scelti: quote migliori solo tra questi' ) : 'scegli i tuoi bookmaker' ) + '</small></summary><div class="bns-cts">';
+		var h = '<details class="bns-conti"' + ( conti.length || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + ( conti.length ? conti.length + ( 1 === conti.length ? ' messo da parte: ' : ' messi da parte: ' ) + 'quote migliori sugli altri bookmaker' : 'segna i bookmaker dove sei già iscritto' ) + '</small></summary><div class="bns-cts">';
 		keys.sort().forEach( function ( k ) {
 			var on = conti.indexOf( k ) > -1;
 			h += '<button type="button" class="bns-ct' + ( on ? ' is-on' : '' ) + '" data-k="' + esc( k ) + '" aria-pressed="' + ( on ? 'true' : 'false' ) + '">' + ( on ? '✓ ' : '' ) + esc( k ) + '</button>';
@@ -533,7 +541,7 @@
 				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
 				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
 			if ( y.fuori ) {
-				h += '<small class="bns-fuori">' + ( x.bo ? 'Quota maggiorata solo su ' + esc( x.b ) + ', che non è tra i tuoi conti.' : 'Nessuno dei tuoi conti ha questa quota: mostriamo la migliore.' ) + '</small>';
+				h += '<small class="bns-fuori">' + 'Gli altri bookmaker non hanno questa quota: mostriamo la migliore tra i tuoi conti.' + '</small>';
 			}
 			h += '</li>';
 		} );
