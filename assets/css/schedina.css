@@ -101,6 +101,9 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-fb { display: block; }
 .bns-fbx small { display: block; color: #6b7280; font-size: 11px; }
 .bnq-bq .bns-add { margin-top: 6px; }
+/* 0.9.190: "+" nei mercati della pagina partita, accanto al nome dell'esito */
+.bnm-out strong { display: flex; align-items: center; gap: 6px; }
+.bnm-out .bns-add { position: static; flex: 0 0 auto; width: 22px; height: 22px; font-size: 15px; }
 
 /* 0.9.175: Bet-Check */
 .bns-bc { background: #fff; border: 1px solid #dbe7f0; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.4; }

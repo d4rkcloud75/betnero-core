@@ -576,7 +576,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	foreach ( $tables as $name => $tb ) {
 		$full            = count( $tb['books'] ) >= max( 1, $n_books );
 		// 0.9.27: i quattro mercati in cima all'articolo escono sempre aperti, anche se non li hanno tutti i bookmaker
-		$blocks[ $name ] = bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $per_articolo && in_array( $name, $primi, true ) );
+		$blocks[ $name ] = bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $per_articolo && in_array( $name, $primi, true ), $ev );
 		if ( in_array( $name, $primi, true ) ) {
 			continue;
 		}
@@ -717,7 +717,7 @@ function bnc_match_faq( $ev, $tables, $books, $home, $away, $n_books ) {
 }
 
 /** Un mercato: barra apribile, eventuali linee, tabella con i bookmaker in colonna. */
-function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $aperto = false ) {
+function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $aperto = false, $ev = null ) {
 	$known = bnc_match_markets();
 	$title = $known[ $name ][0];
 	$group = $known[ $name ][1];
@@ -771,7 +771,14 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 			}
 			$pct  = ( $sum > 0 && $max > 0 && count( $outs ) <= 3 ) ? (int) round( $inv[ $ok ] / $sum * 100 ) . '% · ' : '';
 			$bk   = $max ? array_search( $max, $vals, true ) : '';
-			$h   .= '<div class="bnm-tr" style="' . esc_attr( $grid ) . '"><span class="bnm-out"><strong>' . esc_html( $lab ) . '</strong>' . ( $full && $bk ? '<em>' . esc_html( $pct . 'migliore su ' . bnc_odds_book_label( $books[ $bk ]['name'] ) ) . '</em>' : '' ) . '</span>';
+			// 0.9.190 (Andrea): "+" della schedina su tutti i mercati, non solo sull'1X2 in cima.
+			$add = '';
+			if ( $ev && $bk && ! $started && function_exists( 'bnc_sch_btn' ) ) {
+				$ml  = array( 'home' => '1', 'draw' => 'X', 'away' => '2' );
+				$es  = 'ML' === $name && '' === (string) $l && isset( $ml[ $okl ] ) ? $ml[ $okl ] : ( in_array( $name, array( 'Totals', 'Both Teams To Score', 'Double Chance' ), true ) ? $lab : $title . ': ' . $lab ); // come nel Radar: "1", "Over 2,5", "Goal", "1X"; gli altri col nome del mercato
+				$add = bnc_sch_btn( $ev, $es, $max, bnc_odds_book_label( $books[ $bk ]['name'] ), $books[ $bk ], $vals );
+			}
+			$h   .= '<div class="bnm-tr" style="' . esc_attr( $grid ) . '"><span class="bnm-out"><strong>' . esc_html( $lab ) . $add . '</strong>' . ( $full && $bk ? '<em>' . esc_html( $pct . 'migliore su ' . bnc_odds_book_label( $books[ $bk ]['name'] ) ) . '</em>' : '' ) . '</span>';
 			foreach ( $cols as $b ) {
 				$v    = isset( $vals[ $b ] ) ? $vals[ $b ] : 0;
 				$best = $v > 0 && abs( $v - $max ) < 0.0001 && count( $vals ) > 1 && abs( $max - min( $vals ) ) > 0.0001; // tutte uguali: nessuna in verde

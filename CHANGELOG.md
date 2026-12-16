@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.190
+- Pagina partita (Andrea): il "+" della schedina su tutti i mercati e tutte le linee, non solo sull'1X2. Esiti con lo stesso nome del Radar ("1", "Over 2,5", "Goal", "1X"); gli altri col nome del mercato ("Risultato esatto: 2-1").
+
 ## 0.9.189
 - Radar: aggiunto Under/Over 1,5 (Andrea). bnc_odds_price accetta la linea dell'Under/Over; mercati del Radar descritti in bnc_radar_mercati() con chiavi uniche nello storico.
 
