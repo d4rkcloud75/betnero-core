@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.195
+- Registro dei segnali del Radar (base dell'archivio storico verificato, Andrea Fase 2 punto 4): a fine sync salva in una tabella nuova gli esiti con calo o valore oltre soglia, con il calo piu' forte e il valore piu' alto visti prima della partita. Le soglie si applicano in lettura. Nessuna uscita sul sito; controllo per gli amministratori su /wp-json/betnero/v1/radar/registro.
+
 ## 0.9.194
 - Radar da telefono (Andrea, Fase 1 punto 1): le partite scorrono in un carosello orizzontale (scroll-snap), una card per volta con la successiva che si intravede. Da computer resta l'elenco.
 

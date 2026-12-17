@@ -201,7 +201,10 @@ function bnc_radar_dati( $slug, $fresh = false ) {
 /** Chiamata a fine sync: rigenera la cache di tutti i campionati del Radar. */
 function bnc_radar_rigenera() {
 	foreach ( bnc_storico_leagues() as $slug ) {
-		bnc_radar_dati( $slug, true );
+		$d = bnc_radar_dati( $slug, true );
+		if ( function_exists( 'bnc_radar_registra' ) ) {
+			bnc_radar_registra( $d ); // 0.9.195: registro dei segnali
+		}
 	}
 }
 
