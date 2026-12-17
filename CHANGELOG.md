@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.202
+- Pagine Scommesse per sport: "Partite in evidenza" mostra le partite dello sport della pagina (Volley mostrava il calcio). Pagina Volley riconosciuta come pallavolo anche nel menu. Negli sport diversi dal calcio niente ripiego sulle partite di calcio: se non ce ne sono, il riquadro non compare (anche nelle pagine partita).
+- Commenti di versione corretti in betnero-core.php (match-state 0.9.182, registro 0.9.195).
+
 ## 0.9.201
 - Archivio storico del Radar (Andrea, Fase 2 punto 4): sotto le FAQ del blocco, i crolli oltre la soglia degli ultimi 30 giorni con risultato finale e percentuale di esiti usciti, in un <details> (nella pagina per Google). Spento finche' Andrea non da' l'ok (filtro bnc_radar_archivio); anteprima per gli amministratori su /wp-json/betnero/v1/radar/archivio.
 

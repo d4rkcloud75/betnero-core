@@ -348,7 +348,7 @@ function bnc_nav_bet_page() {
 	if ( has_block( 'betnero/quote-campionato', $id ) || has_block( 'betnero/pagina-partita', $id ) ) {
 		return $sp;
 	}
-	$map = array( 'calcio' => 'football', 'tennis' => 'tennis', 'basket' => 'basketball' );
+	$map = array( 'calcio' => 'football', 'tennis' => 'tennis', 'basket' => 'basketball', 'volley' => 'volleyball', 'pallavolo' => 'volleyball' ); // 0.9.202: anche la pallavolo
 	$sl  = basename( $uri );
 	$sp  = isset( $map[ $sl ] ) ? $map[ $sl ] : '';
 	return $sp;
@@ -373,7 +373,7 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 		$html = $tab . $html;
 	}
 	$hero = bnc_nav_cut_hero( $html );
-	$feat = bnc_featured_render( array( 'limite' => 3 ) );
+	$feat = bnc_featured_render( array( 'limite' => 3 ) + ( '' !== $sp ? array( 'sport' => $sp ) : array() ) ); // 0.9.202: le partite dello sport della pagina (Volley mostrava il calcio)
 	$h    = '<div class="bnm-page bns-bet"><div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
 	return $hero . bnc_nav_inject( $h, $sp, '' );

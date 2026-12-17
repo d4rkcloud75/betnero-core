@@ -865,8 +865,10 @@ function bnc_featured_render( $a ) {
 	if ( isset( $a['sport'] ) ) {
 		$where[] = ( in_array( $sport, array( '', 'football', 'soccer' ), true ) ? "q.sport IN ('', 'football', 'soccer')" : $wpdb->prepare( 'q.sport = %s', $sport ) ) . ' AND ' . bnc_odds_visible_sql();
 	}
-	$where[] = 'pron';
-	$where[] = "q.league_slug IN ('" . implode( "','", array_map( 'esc_sql', bnc_odds_principal_slugs() ) ) . "')";
+	if ( in_array( $sport, array( '', 'football', 'soccer' ), true ) ) { // 0.9.202: negli altri sport niente ripiego sul calcio, meglio il riquadro vuoto
+		$where[] = 'pron';
+		$where[] = "q.league_slug IN ('" . implode( "','", array_map( 'esc_sql', bnc_odds_principal_slugs() ) ) . "')";
+	}
 	$rows    = array();
 	foreach ( $where as $w ) {
 		if ( count( $rows ) >= $limit ) {
