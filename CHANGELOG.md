@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.198
+- Bet Builder: la stima dai risultati esatti si riallinea alle probabilita' di 1X2 e Under/Over 2,5 (la tabella dei bookmaker non ha i risultati larghi e sottostimava le vittorie nette: Lecce-Inter, 2 stimato a 1,45 contro 1,28). Numeri puliti nella risposta REST.
+
 ## 0.9.197
 - Bet Builder nella schedina: piu' esiti della stessa partita restano insieme (un esito nuovo dello stesso mercato sostituisce il vecchio) e formano una riga "Bet Builder" con la quota stimata dalle quote dei risultati esatti e dal margine medio dei bookmaker (REST /schedina/combo). Selezioni incompatibili segnalate. Quota totale, Bet-Check e bonus multipla contano il Bet Builder come un evento.
 

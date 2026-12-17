@@ -220,9 +220,42 @@ function bnc_bb_risultati( $ev ) {
 		}
 		$n++;
 	}
-	return $n ? array_map( function ( $v ) use ( $n ) {
+	if ( ! $n ) {
+		return array();
+	}
+	$ris = array_map( function ( $v ) use ( $n ) {
 		return $v / $n;
-	}, $sum ) : array();
+	}, $sum );
+	// 0.9.198: senza le righe "altro" la tabella sottostima i risultati larghi (Lecce-Inter: 2 al 65% contro il 74% dell'1X2).
+	// Si riallinea alle probabilita' dell'1X2 e dell'Under/Over 2,5, mercati completi, con qualche giro di adattamento proporzionale.
+	$fair = bnc_bc_fair( $ev );
+	$po   = bnc_bc_fair2( $ev, 'uo', 'over', 'under' );
+	for ( $i = 0; $i < 6; $i++ ) {
+		if ( $fair ) {
+			$tot = array( '1' => 0.0, 'X' => 0.0, '2' => 0.0 );
+			foreach ( $ris as $k => $v ) {
+				list( $h, $a ) = explode( '-', $k );
+				$tot[ $h > $a ? '1' : ( $h < $a ? '2' : 'X' ) ] += $v;
+			}
+			foreach ( $ris as $k => $v ) {
+				list( $h, $a ) = explode( '-', $k );
+				$r = $h > $a ? '1' : ( $h < $a ? '2' : 'X' );
+				$ris[ $k ] = $tot[ $r ] > 0 ? $v * $fair[ $r ] / $tot[ $r ] : $v;
+			}
+		}
+		if ( $po > 0 ) {
+			$ov = 0.0;
+			foreach ( $ris as $k => $v ) {
+				$ov += array_sum( explode( '-', $k ) ) > 2.5 ? $v : 0;
+			}
+			if ( $ov > 0 && $ov < 1 ) {
+				foreach ( $ris as $k => $v ) {
+					$ris[ $k ] = array_sum( explode( '-', $k ) ) > 2.5 ? $v * $po / $ov : $v * ( 1 - $po ) / ( 1 - $ov );
+				}
+			}
+		}
+	}
+	return $ris;
 }
 
 /** Margine medio dei bookmaker sull'1X2 della partita (0.05 = 5%). */
@@ -286,7 +319,7 @@ add_action( 'rest_api_init', function () {
 			} ) ) );
 			$ev  = bnc_odds_event( (int) $req['ev'] );
 			$res = $ev ? bnc_bb_stima( $ev, $codes ) : null;
-			$out = rest_ensure_response( $res ? $res : array( 'p' => null ) );
+			$out = rest_ensure_response( $res ? array_map( 'floatval', array_map( 'strval', $res ) ) : array( 'p' => null ) ); // strval: niente 0.15249999... nel JSON
 			$out->header( 'Cache-Control', 'public, max-age=300' );
 			return $out;
 		},
