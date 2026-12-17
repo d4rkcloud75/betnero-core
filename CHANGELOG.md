@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.201
+- Archivio storico del Radar (Andrea, Fase 2 punto 4): sotto le FAQ del blocco, i crolli oltre la soglia degli ultimi 30 giorni con risultato finale e percentuale di esiti usciti, in un <details> (nella pagina per Google). Spento finche' Andrea non da' l'ok (filtro bnc_radar_archivio); anteprima per gli amministratori su /wp-json/betnero/v1/radar/archivio.
+
 ## 0.9.200
 - Bet Builder: stima piu' prudente. Margine dell'1X2 una volta piu' 20% per ogni selezione oltre la prima (filtro bnc_bb_margine_extra), tarato sull'esempio Eurobet di Andrea (Lecce-Inter 2 + No Goal + Over 3,5: 7,78 da Eurobet, stima da 10,90 a circa 8,5).
 

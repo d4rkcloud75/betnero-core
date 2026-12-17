@@ -736,3 +736,12 @@ a.bnf-match:hover { color: #036AA9 !important; }
 	.bnm-om-m .bnm-om-pre { display: block; }
 	.bnm-om-m strong { white-space: normal; }
 }
+
+/* 0.9.201: archivio del Radar */
+.bnr-arch-s { margin: 0; font-size: 14px; line-height: 1.6; }
+.bnr-arch-l { list-style: none; margin: 0; padding: 0 14px 12px; display: grid; gap: 6px; }
+.bnr-arch-l li { display: grid; grid-template-columns: 1.3fr 1.4fr auto; gap: 8px; font-size: 13px; padding: 6px 0; border-top: 1px dashed #E6E9EF; }
+.bnr-arch-l li.is-ok b { color: #13834A; }
+.bnr-arch-l li.is-ko b { color: #B42318; }
+.bnr-arch-n { margin: 0; font-size: 12px; color: #5D6676; }
+@media (max-width: 640px) { .bnr-arch-l li { grid-template-columns: 1fr; gap: 2px; } }

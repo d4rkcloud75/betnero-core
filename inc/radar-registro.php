@@ -102,3 +102,77 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/* ---------- 0.9.201: archivio storico verificato (Andrea, Fase 2 punto 4), spento finche' Andrea non da' l'ok ---------- */
+
+/** Codice del Bet-Check (bnc_bb_vince) per una chiave esito del Radar. */
+function bnc_radar_reg_codice( $esito ) {
+	$m = array( 'over' => 'O', 'under' => 'U', 'o15' => 'O15', 'u15' => 'U15', 'yes' => 'GG', 'no' => 'NG' );
+	return isset( $m[ $esito ] ) ? $m[ $esito ] : (string) $esito;
+}
+
+/**
+ * Crolli forti (soglia attuale del Radar) delle partite finite negli ultimi $giorni, col risultato.
+ * Ogni riga: partita, esito, calo, risultato e se l'esito e' uscito (true/false).
+ */
+function bnc_radar_archivio_dati( $slug, $giorni = 30 ) {
+	global $wpdb;
+	$sog   = bnc_radar_soglie();
+	$where = $wpdb->prepare( 'r.calo <= %f AND r.start >= %s AND r.start < %s', - (float) $sog['crollo'], gmdate( 'Y-m-d H:i:s', time() - $giorni * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS ) );
+	if ( 'tutti' !== $slug ) {
+		$where .= $wpdb->prepare( ' AND r.league_slug = %s', $slug );
+	}
+	// il risultato e' nella copia locale finche' la partita c'e', poi nella sintesi dello storico
+	$rows = (array) $wpdb->get_results( 'SELECT r.*, COALESCE( NULLIF( s.score, \'\' ), IF( q.status = \'settled\', q.score, \'\' ) ) AS ris FROM ' . bnc_radar_reg_table() . ' r LEFT JOIN ' . bnc_storico_sintesi_table() . ' s ON s.ev = r.ev LEFT JOIN ' . bnc_odds_table() . " q ON q.id = r.ev WHERE {$where} ORDER BY r.start DESC", ARRAY_A ); // phpcs:ignore WordPress.DB
+	$out  = array();
+	foreach ( $rows as $r ) {
+		if ( ! preg_match( '/^\s*(\d+)\s*-\s*(\d+)\s*$/', (string) $r['ris'], $x ) ) {
+			continue; // risultato non ancora arrivato
+		}
+		$ok = bnc_bb_vince( bnc_radar_reg_codice( $r['esito'] ), (int) $x[1], (int) $x[2] );
+		if ( null === $ok ) {
+			continue;
+		}
+		$r['ris'] = (int) $x[1] . '-' . (int) $x[2];
+		$r['ok']  = $ok;
+		$out[]    = $r;
+	}
+	return $out;
+}
+
+/** Sezione dell'archivio, chiusa in un <details> ma nella pagina per Google. Vuota sotto le $min segnalazioni verificate. */
+function bnc_radar_archivio_html( $slug, $min = 5 ) {
+	$rows = bnc_radar_archivio_dati( $slug );
+	$n    = count( $rows );
+	if ( $n < $min || ! $n ) {
+		return '';
+	}
+	$ok  = count( array_filter( wp_list_pluck( $rows, 'ok' ) ) );
+	$pct = number_format_i18n( $ok / $n * 100, 0 ) . '%';
+	$sog = bnc_radar_soglie();
+	$h   = '<section class="bnm-faq bnr-arch"><h2 class="bnm-h2">Archivio del Radar: i crolli di quota e com\'è finita</h2>';
+	$h  .= '<p class="bnr-arch-s">' . esc_html( sprintf( 'Negli ultimi 30 giorni il Radar ha segnalato %d crolli di quota oltre il %d%% prima della partita: in %d casi l\'esito è poi uscito (%s).', $n, (int) $sog['crollo'], $ok, $pct ) ) . '</p>';
+	$h  .= '<details><summary>' . esc_html( sprintf( 'Vedi le %d segnalazioni', $n ) ) . '</summary><ul class="bnr-arch-l">';
+	foreach ( array_slice( $rows, 0, 40 ) as $r ) {
+		$h .= '<li class="' . ( $r['ok'] ? 'is-ok' : 'is-ko' ) . '"><span>' . esc_html( wp_date( 'j/n', strtotime( $r['start'] . ' UTC' ) ) . ' · ' . bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</span>'
+			. '<span>' . esc_html( bnc_radar_lbl( $r['mercato'], $r['esito'] ) . ' ' . bnc_radar_pct( (float) $r['calo'] ) . ' (da ' . bnc_odds_fmt( (float) $r['apertura'] ) . ' a ' . bnc_odds_fmt( (float) $r['quota_calo'] ) . ')' ) . '</span>'
+			. '<span>' . esc_html( 'Finale ' . str_replace( '-', ' - ', $r['ris'] ) ) . ' <b>' . ( $r['ok'] ? '✓' : '✗' ) . '</b></span></li>';
+	}
+	$h .= '</ul></details><p class="bnr-arch-n">Un calo di quota racconta cosa si aspetta il mercato, non garantisce il risultato. 18+ | Gioca responsabilmente</p></section>';
+	return $h;
+}
+
+/* Anteprima per gli amministratori: /wp-json/betnero/v1/radar/archivio?campionato=italy-serie-a (o tutti) */
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/radar/archivio', array(
+		'methods'             => 'GET',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_options' );
+		},
+		'callback'            => function ( $req ) {
+			$slug = sanitize_title( (string) $req['campionato'] );
+			$slug = $slug ? $slug : 'tutti';
+			return array( 'righe' => bnc_radar_archivio_dati( $slug ), 'html' => bnc_radar_archivio_html( $slug, 1 ) );
+		},
+	) );
+} );
