@@ -698,6 +698,10 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 	.bnr-filtri button { flex: 0 0 auto; padding: 5px 9px; font-size: 12px; }
 	.bnr-es strong { font-size: 16px; }
 	.bnr-ap, .bnr-re { font-size: 10px; }
+	/* 0.9.194 (Andrea, Fase 1 punto 1): da telefono le partite del Radar in un carosello orizzontale */
+	.bnr-list { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding: 0 2px 8px; scrollbar-width: thin; }
+	.bnr-card { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
+	.bnr-list:has(> .bnr-card:not([hidden]):only-child) .bnr-card { flex-basis: 100%; }
 }
 
 /* 0.9.126: loghi dei bookmaker in Partite in evidenza; da telefono Migliori bonus e Partite in evidenza a scorrimento */

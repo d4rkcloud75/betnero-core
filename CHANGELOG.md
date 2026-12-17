@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.194
+- Radar da telefono (Andrea, Fase 1 punto 1): le partite scorrono in un carosello orizzontale (scroll-snap), una card per volta con la successiva che si intravede. Da computer resta l'elenco.
+
 ## 0.9.193
 - Radar su piu' campionati (Andrea, pagina Scommesse Sportive): con campionato "tutti" il blocco unisce tutti i campionati del Radar, prima le partite con piu' segnali e poi le piu' vicine; ogni card mostra il campionato. Titolo "Radar quote calcio".
 
