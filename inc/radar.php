@@ -287,13 +287,27 @@ function bnc_radar_testo( $items, $nome ) {
 
 function bnc_radar_render( $a ) {
 	$a     = bnc_radar_attrs( $a );
-	$items = array_slice( bnc_radar_dati( $a['campionato'] ), 0, $a['limite'] );
+	$multi = 'tutti' === $a['campionato']; // 0.9.193: tutti i campionati del Radar insieme (pagina Scommesse Sportive)
+	if ( $multi ) {
+		$items = array();
+		foreach ( bnc_storico_leagues() as $slug ) {
+			$items = array_merge( $items, bnc_radar_dati( $slug ) );
+		}
+		usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine
+			return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
+		} );
+	} else {
+		$items = bnc_radar_dati( $a['campionato'] );
+	}
+	$items = array_slice( $items, 0, $a['limite'] );
 	if ( ! $items ) {
 		return '';
 	}
 	$books = bnc_odds_shown_books();
-	$nome  = bnc_odds_league_label( $items[0]['league_name'] );
-	$nome  = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $items[0]['league_name'], $items[0]['league_slug'] ) : $nome;
+	$lg    = function ( $it ) {
+		return function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $it['league_name'], $it['league_slug'] ) : bnc_odds_league_label( $it['league_name'] );
+	};
+	$nome  = $multi ? 'calcio' : $lg( $items[0] );
 	$mercati = bnc_radar_mercati();
 	$cnt     = array(); // 0.9.188: conteggi per mercato, il JS li mostra sul mercato scelto
 	foreach ( $mercati as $mk => $def ) {
@@ -309,7 +323,7 @@ function bnc_radar_render( $a ) {
 		}
 	}
 	$sog = bnc_radar_soglie();
-	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : 'Radar quote ' . $nome ) . '</p>';
+	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . $nome ) ) . '</p>';
 	$h  .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome ) ) . '</p>';
 	$h  .= '<div class="bnr-mercati" role="group" aria-label="Scegli il mercato">';
 	foreach ( $mercati as $mk => $def ) {
@@ -328,7 +342,7 @@ function bnc_radar_render( $a ) {
 		}, array_keys( $it['mercati'] ) );
 		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', array_merge( $has, $it['segnali'] ) ) ) . '">';
 		$h  .= '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
-		$h  .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
+		$h  .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . ( $multi ? '<span class="bnr-lg">' . esc_html( $lg( $it ) ) . '</span> · ' : '' ) . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
 		foreach ( $it['mercati'] as $mk => $esiti ) {
 			$h .= '<div class="bnr-mk" data-m="' . esc_attr( $mk ) . '"><div class="bnr-esiti is-' . count( $esiti ) . '">';
 			foreach ( $esiti as $e => $x ) {

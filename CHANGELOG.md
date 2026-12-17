@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.193
+- Radar su piu' campionati (Andrea, pagina Scommesse Sportive): con campionato "tutti" il blocco unisce tutti i campionati del Radar, prima le partite con piu' segnali e poi le piu' vicine; ogni card mostra il campionato. Titolo "Radar quote calcio".
+
 ## 0.9.192
 - Schedina, bonus multipla (Andrea, Fase 1 punto 7): quando a un bookmaker manca un solo evento per il bonus, il pulsante "+ Aggiungi un evento" ne aggiunge uno con un tap. Lo sceglie /schedina/suggerisci: partita dei campionati del Radar nei prossimi 3 giorni non gia' in schedina, esito 1X2 o doppia chance di quel bookmaker con la quota piu' bassa sopra la minima (almeno 1,25).
 
