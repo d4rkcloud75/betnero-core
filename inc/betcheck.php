@@ -278,7 +278,7 @@ function bnc_bb_margine( $ev ) {
 
 /**
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
- * e quota stimata col margine medio del bookmaker applicato a ogni selezione.
+ * e quota stimata col margine medio del bookmaker sull'1X2 piu' il margine del Bet Builder per ogni selezione oltre la prima.
  */
 function bnc_bb_stima( $ev, $codes ) {
 	$ris = bnc_bb_risultati( $ev );
@@ -304,7 +304,10 @@ function bnc_bb_stima( $ev, $codes ) {
 	}
 	return array(
 		'p' => round( $p, 4 ),
-		'q' => round( max( 1.01, 1 / $p / pow( 1 + bnc_bb_margine( $ev ), count( $codes ) ) ), 2 ),
+		// 0.9.200: margine dell'1X2 una volta, piu' un margine del Bet Builder per ogni selezione in piu'. 20% tarato su un esempio
+		// Eurobet (Lecce-Inter 2 + No Goal + Over 3,5 a 7,78, stima 8,5): con il solo margine dell'1X2 promettevamo 10,90.
+		// shortcut: tarato su un solo esempio, da rivedere con altri Bet Builder veri o con le quote di odds-api.io
+		'q' => round( max( 1.01, 1 / $p / ( 1 + bnc_bb_margine( $ev ) ) / pow( 1 + (float) apply_filters( 'bnc_bb_margine_extra', 0.2 ), count( $codes ) - 1 ) ), 2 ),
 	);
 }
 

@@ -655,7 +655,7 @@
 		}
 		h += '<div class="bns-go is-off"><span class="bns-bk">' + ( cb.q ? 'Quota stimata' : 'Quota come multipla' ) + '</span><strong>' + fmt( unitQ( u ) ) + '</strong></div>';
 		return h + '<small class="bns-bbn">' + ( cb.q
-			? 'Stima di Betnero dalle quote dei risultati esatti, con il margine medio dei bookmaker' + ( part ? ' (le selezioni di altri mercati sono moltiplicate a parte)' : '' ) + ': ogni bookmaker calcola la sua quota del Bet Builder.'
+			? 'Stima di Betnero dalle quote dei risultati esatti, con il margine che i bookmaker applicano di solito ai Bet Builder' + ( part ? ' (le selezioni di altri mercati sono moltiplicate a parte)' : '' ) + ': ogni bookmaker calcola la sua quota del Bet Builder.'
 			: 'Per queste selezioni non abbiamo una stima: la quota è quella di una multipla normale, il Bet Builder del bookmaker di solito paga meno.' ) + '</small></li>';
 	}
 	function render() {

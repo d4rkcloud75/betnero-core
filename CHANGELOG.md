@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.200
+- Bet Builder: stima piu' prudente. Margine dell'1X2 una volta piu' 20% per ogni selezione oltre la prima (filtro bnc_bb_margine_extra), tarato sull'esempio Eurobet di Andrea (Lecce-Inter 2 + No Goal + Over 3,5: 7,78 da Eurobet, stima da 10,90 a circa 8,5).
+
 ## 0.9.199
 - Bet Builder (Andrea, esempio Eurobet): le selezioni gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2, Over 1,5 con Goal...) sono segnalate e non contano nella stima. Riconosciute tutte le linee Under/Over (0,5...9,5) nella stima.
 - REST /schedina/combo: numeri corti nel JSON.
