@@ -1,6 +1,6 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, bc = null, bcSig = '', bcBusy = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
+	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, bc = null, bcSig = '', bcBusy = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
 
 	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
 	function loadConti() {
@@ -148,6 +148,8 @@
 					localStorage.setItem( KC, JSON.stringify( conti ) );
 				} catch ( err ) {}
 				render();
+			} else if ( t.closest( '.bns-mbadd' ) ) {
+				suggerisci( t.closest( '.bns-mbadd' ).dataset );
 			} else if ( t.closest( '.bns-bcgo' ) ) {
 				betCheck();
 			} else if ( t.closest( '.bns-bcsw' ) ) {
@@ -246,6 +248,30 @@
 			rows.push( { k: k, o: o, n: n, p: p, nx: nx, min: sc[ 0 ][ 0 ] } );
 		} );
 		return rows.sort( function ( a, b ) { return b.p - a.p || ( a.nx && b.nx ? a.nx[ 0 ] - b.nx[ 0 ] : 0 ); } );
+	}
+	/* 0.9.192: evento proposto dal sito per completare il bonus multipla di un bookmaker */
+	function suggerisci( d ) {
+		if ( sugBusy ) {
+			return;
+		}
+		sugBusy = d.k;
+		sugNo = '';
+		render();
+		fetch( window.bnsSug + ( window.bnsSug.indexOf( '?' ) > -1 ? '&' : '?' ) + 'b=' + encodeURIComponent( d.k ) + '&q=' + encodeURIComponent( d.q ) + '&x=' + list.map( function ( x ) { return x.ev; } ).join( ',' ) )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) {
+				var e = j && j.e;
+				if ( e && find( e.ev ) < 0 && list.length < MAX ) {
+					list.push( { ev: String( e.ev ), es: e.es, q: e.q, b: e.b, m: e.m, u: e.u, t: e.t, g: e.g || '', gb: e.gb ? 1 : 0, l: e.l || '', a: e.a || undefined } );
+				} else {
+					sugNo = d.k;
+				}
+			} )
+			.catch( function () { sugNo = d.k; } )
+			.then( function () {
+				sugBusy = '';
+				save();
+			} );
 	}
 	/* 0.9.175: Bet-Check di base. Probabilita' stimate dal sito (quote medie senza margine), avvisi scritti qui */
 	function bcCode( x ) {
@@ -503,7 +529,9 @@
 				tip = r.nx ? 'Con ' + ( r.nx[ 0 ] - r.n ) + ( 1 === r.nx[ 0 ] - r.n ? ' evento' : ' eventi' ) + ' in più: +' + pc( r.nx[ 1 ] ) : '',
 				q = r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '';
 			h += '<li class="' + ( r.p ? 'is-on' : '' ) + '">' + ( r.o.g ? '<a class="bns-mb-bk" href="' + esc( r.o.g ) + '" rel="nofollow sponsored noopener"' + ( r.o.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( r.k ) + '">' + nm + '</a>' : '<span class="bns-mb-bk">' + nm + '</span>' );
-			h += '<span class="bns-mb-tx">' + ( r.p ? '<b>+' + pc( r.p ) + '</b> con ' + r.n + ' eventi validi' : ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + q ) + ( tip && r.p ? '<small>' + esc( tip ) + '</small>' : '' ) + '</span>';
+			// 0.9.192 (Andrea, punto 7): manca un solo evento per il bonus, lo proponiamo noi con un tap
+			var add = ! r.p && 1 === r.min - r.n && window.bnsSug ? '<button type="button" class="bns-mbadd" data-k="' + esc( r.k ) + '" data-q="' + Math.max( 1.25, r.o.mq || 0 ) + '"' + ( sugBusy === r.k ? ' disabled>Cerco…' : '>+ Aggiungi un evento' ) + '</button>' + ( sugNo === r.k ? '<small>Nessun evento adatto per ora.</small>' : '' ) : '';
+			h += '<span class="bns-mb-tx">' + ( r.p ? '<b>+' + pc( r.p ) + '</b> con ' + r.n + ' eventi validi' : ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + q ) + ( tip && r.p ? '<small>' + esc( tip ) + '</small>' : '' ) + add + '</span>';
 			h += r.p ? '<strong class="bns-mb-eur" data-p="' + r.p + '"></strong>' : '<span></span>';
 			h += '</li>';
 		} );

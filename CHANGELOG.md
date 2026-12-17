@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.192
+- Schedina, bonus multipla (Andrea, Fase 1 punto 7): quando a un bookmaker manca un solo evento per il bonus, il pulsante "+ Aggiungi un evento" ne aggiunge uno con un tap. Lo sceglie /schedina/suggerisci: partita dei campionati del Radar nei prossimi 3 giorni non gia' in schedina, esito 1X2 o doppia chance di quel bookmaker con la quota piu' bassa sopra la minima (almeno 1,25).
+
 ## 0.9.191
 - Pagina partita: Risultato esatto mostrava una sola riga "odds" (righe "labelled" dell'API): ora una riga per risultato ("2-1", "0-0"...), anche con il "+" della schedina.
 - Handicap europeo: la X porta la linea, es. "X · Pareggio (-1)", cosi' le linee non si confondono nella schedina.

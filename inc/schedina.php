@@ -32,7 +32,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			}, $scala );
 		}
 	}
-	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';', 'before' );
+	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';', 'before' );
 } );
 
 /**
@@ -77,3 +77,92 @@ function bnc_sch_op_attrs( $op ) {
 	$logo = ! empty( $op['logo_id'] ) ? (string) wp_get_attachment_image_url( (int) $op['logo_id'], 'medium' ) : ( ! empty( $op['logo_url'] ) ? (string) $op['logo_url'] : '' );
 	return ' data-g="' . esc_url( $op['go_url'] ) . '"' . ( ! empty( $op['go_blank'] ) ? ' data-gb="1"' : '' ) . ( '' !== $logo ? ' data-l="' . esc_url( $logo ) . '"' : '' );
 }
+
+/**
+ * 0.9.192 (Andrea, Fase 1 punto 7): "Trova-soglie" del bonus multipla. Quando a un bookmaker manca un solo
+ * evento per il bonus, la schedina chiede qui un esito da aggiungere con un tap: partita dei campionati
+ * principali non ancora in schedina, nei prossimi 3 giorni, esito 1X2 o doppia chance di quel bookmaker
+ * con la quota piu' bassa sopra la minima (il piu' probabile che fa scattare il bonus).
+ */
+function bnc_sch_suggerisci( $book_label, $qmin, $esclusi ) {
+	global $wpdb;
+	$books = bnc_odds_shown_books();
+	$api   = '';
+	foreach ( $books as $name => $op ) {
+		if ( bnc_odds_book_label( $op['name'] ) === $book_label ) {
+			$api = $name;
+		}
+	}
+	$leagues = function_exists( 'bnc_storico_leagues' ) ? bnc_storico_leagues() : array();
+	if ( '' === $api || ! $leagues ) {
+		return null;
+	}
+	$in  = implode( ',', array_map( function ( $s ) use ( $wpdb ) {
+		return $wpdb->prepare( '%s', $s );
+	}, $leagues ) );
+	$evs = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, sport, league_slug, league_name, home, away, start, odds FROM ' . bnc_odds_table() . " WHERE status = 'pending' AND league_slug IN ({$in}) AND start > %s AND start < %s ORDER BY start ASC LIMIT 80", gmdate( 'Y-m-d H:i:s', time() + 30 * MINUTE_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() + 3 * DAY_IN_SECONDS ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$best = null;
+	foreach ( $evs as $ev ) {
+		if ( in_array( (int) $ev['id'], $esclusi, true ) ) {
+			continue;
+		}
+		$odds = json_decode( (string) $ev['odds'], true );
+		if ( empty( $odds[ $api ] ) ) {
+			continue;
+		}
+		foreach ( array( '1x2' => array( '1', 'X', '2' ), 'dc' => array( '1X', 'X2', '12' ) ) as $mk => $outs ) {
+			foreach ( $outs as $o ) {
+				$q = bnc_odds_price( $odds[ $api ], $mk, $o );
+				if ( $q >= $qmin && ( ! $best || $q < $best['q'] ) ) {
+					$best = array( 'ev' => $ev, 'mk' => $mk, 'es' => $o, 'q' => $q, 'odds' => $odds );
+				}
+			}
+		}
+	}
+	if ( ! $best ) {
+		return null;
+	}
+	$ev  = $best['ev'];
+	$all = array();
+	foreach ( $books as $name => $op ) {
+		$q = ! empty( $best['odds'][ $name ] ) ? bnc_odds_price( $best['odds'][ $name ], $best['mk'], $best['es'] ) : 0;
+		if ( $q > 1 ) {
+			$all[ bnc_odds_book_label( $op['name'] ) ] = round( $q, 2 );
+		}
+	}
+	$attrs = bnc_sch_op_attrs( $books[ $api ] );
+	$get   = function ( $k ) use ( $attrs ) {
+		return preg_match( '/data-' . $k . '="([^"]*)"/', $attrs, $m ) ? html_entity_decode( $m[1] ) : '';
+	};
+	return array(
+		'ev' => (int) $ev['id'],
+		'es' => $best['es'],
+		'q'  => round( $best['q'], 2 ),
+		'b'  => $book_label,
+		'm'  => bnc_odds_team( $ev['home'] ) . ' – ' . bnc_odds_team( $ev['away'] ),
+		'u'  => function_exists( 'bnc_ev_url' ) ? bnc_ev_url( $ev ) : '',
+		't'  => strtotime( $ev['start'] . ' UTC' ),
+		'g'  => $get( 'g' ),
+		'gb' => false !== strpos( $attrs, 'data-gb' ) ? 1 : 0,
+		'l'  => $get( 'l' ),
+		'a'  => count( $all ) > 1 ? $all : null,
+	);
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/schedina/suggerisci', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => array(
+			'b' => array( 'type' => 'string', 'required' => true ),
+			'q' => array( 'type' => 'number', 'default' => 1.25 ),
+			'x' => array( 'type' => 'string', 'default' => '' ),
+		),
+		'callback'            => function ( $req ) {
+			$x   = array_filter( array_map( 'intval', explode( ',', (string) $req['x'] ) ) );
+			$res = rest_ensure_response( array( 'e' => bnc_sch_suggerisci( sanitize_text_field( (string) $req['b'] ), max( 1.01, min( 3, (float) $req['q'] ) ), array_slice( $x, 0, 30 ) ) ) );
+			$res->header( 'Cache-Control', 'public, max-age=120' );
+			return $res;
+		},
+	) );
+} );

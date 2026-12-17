@@ -77,6 +77,9 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-mb-tx { display: flex; flex-direction: column; line-height: 1.3; }
 .bns-mb-tx small { font-size: 11px; color: #5D6676; }
 .bns-mb-tx b { color: #067647; }
+.bns-mbadd { align-self: flex-start; margin-top: 4px; border: 1px solid #036AA9; background: #fff; color: #036AA9; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.bns-mbadd:hover { background: #036AA9; color: #fff; }
+.bns-mbadd[disabled] { opacity: .6; cursor: wait; }
 .bns-mb-eur { color: #067647; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bns-mbsum { width: 100%; border: 1px dashed #A6D4B8; background: #ECFDF3; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; color: #1D2939; cursor: pointer; text-align: left; }
 .bns-mbsum b, .bns-mbsum strong { color: #067647; }
