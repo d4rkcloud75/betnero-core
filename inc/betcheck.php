@@ -162,3 +162,133 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/* ---------- 0.9.197: quota stimata del Bet Builder (piu' esiti della stessa partita) ---------- */
+
+/** L'esito $c (codice del Bet-Check) vince con il risultato $h-$a? null = codice sconosciuto. */
+function bnc_bb_vince( $c, $h, $a ) {
+	$r = $h > $a ? '1' : ( $h < $a ? '2' : 'X' );
+	$g = $h + $a;
+	switch ( $c ) {
+		case '1':
+		case 'X':
+		case '2':
+			return $c === $r;
+		case '1X':
+		case 'X2':
+		case '12':
+			return false !== strpos( $c, $r );
+		case 'O':
+			return $g > 2.5;
+		case 'U':
+			return $g < 2.5;
+		case 'O15':
+			return $g > 1.5;
+		case 'U15':
+			return $g < 1.5;
+		case 'GG':
+			return $h > 0 && $a > 0;
+		case 'NG':
+			return ! ( $h > 0 && $a > 0 );
+	}
+	return null;
+}
+
+/** Probabilita' di ogni risultato esatto: media tra i bookmaker delle probabilita' implicite normalizzate. [ "h-a" => p ] */
+function bnc_bb_risultati( $ev ) {
+	$sum = array();
+	$n   = 0;
+	foreach ( (array) $ev['odds'] as $list ) {
+		$inv = array();
+		foreach ( (array) $list as $m ) {
+			if ( ! isset( $m['name'] ) || 'correct score' !== strtolower( (string) $m['name'] ) || empty( $m['odds'] ) ) {
+				continue;
+			}
+			foreach ( (array) $m['odds'] as $row ) {
+				// shortcut: le righe "altro risultato" si scartano e si rinormalizza; pesano pochi punti % e abbassano un po' gli Over
+				if ( isset( $row['label'], $row['odds'] ) && (float) $row['odds'] > 1 && preg_match( '/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/', (string) $row['label'], $x ) ) {
+					$inv[ (int) $x[1] . '-' . (int) $x[2] ] = 1 / (float) $row['odds'];
+				}
+			}
+		}
+		if ( count( $inv ) < 10 ) { // pochi risultati: tabella incompleta, meglio non usarla
+			continue;
+		}
+		$t = array_sum( $inv );
+		foreach ( $inv as $k => $v ) {
+			$sum[ $k ] = ( isset( $sum[ $k ] ) ? $sum[ $k ] : 0 ) + $v / $t;
+		}
+		$n++;
+	}
+	return $n ? array_map( function ( $v ) use ( $n ) {
+		return $v / $n;
+	}, $sum ) : array();
+}
+
+/** Margine medio dei bookmaker sull'1X2 della partita (0.05 = 5%). */
+function bnc_bb_margine( $ev ) {
+	$m = array();
+	foreach ( (array) $ev['odds'] as $list ) {
+		$q = array();
+		foreach ( array( '1', 'X', '2' ) as $o ) {
+			$q[] = bnc_odds_price( $list, '1x2', $o );
+		}
+		if ( min( $q ) > 1 ) {
+			$m[] = 1 / $q[0] + 1 / $q[1] + 1 / $q[2] - 1;
+		}
+	}
+	return $m ? max( 0, array_sum( $m ) / count( $m ) ) : 0.06;
+}
+
+/**
+ * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
+ * e quota stimata col margine medio del bookmaker applicato a ogni selezione.
+ */
+function bnc_bb_stima( $ev, $codes ) {
+	$ris = bnc_bb_risultati( $ev );
+	if ( ! $ris || ! $codes ) {
+		return null;
+	}
+	$p = 0.0;
+	foreach ( $ris as $k => $v ) {
+		list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
+		$ok = true;
+		foreach ( $codes as $c ) {
+			if ( ! bnc_bb_vince( $c, $h, $a ) ) {
+				$ok = false;
+				break;
+			}
+		}
+		if ( $ok ) {
+			$p += $v;
+		}
+	}
+	if ( $p < 0.005 ) {
+		return array( 'p' => 0, 'q' => 0 );
+	}
+	return array(
+		'p' => round( $p, 4 ),
+		'q' => round( max( 1.01, 1 / $p / pow( 1 + bnc_bb_margine( $ev ), count( $codes ) ) ), 2 ),
+	);
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/schedina/combo', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => array(
+			'ev' => array( 'type' => 'integer', 'required' => true ),
+			's'  => array( 'type' => 'string', 'required' => true ), // "2.O.NG"
+		),
+		'callback'            => function ( $req ) {
+			$codes = array_values( array_unique( array_filter( array_slice( explode( '.', (string) $req['s'] ), 0, 10 ), function ( $c ) {
+				return null !== bnc_bb_vince( $c, 0, 0 );
+			} ) ) );
+			$ev  = bnc_odds_event( (int) $req['ev'] );
+			$res = $ev ? bnc_bb_stima( $ev, $codes ) : null;
+			$out = rest_ensure_response( $res ? $res : array( 'p' => null ) );
+			$out->header( 'Cache-Control', 'public, max-age=300' );
+			return $out;
+		},
+	) );
+} );

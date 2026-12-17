@@ -32,7 +32,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			}, $scala );
 		}
 	}
-	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';', 'before' );
+	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';window.bnsCombo=' . wp_json_encode( rest_url( 'betnero/v1/schedina/combo' ) ) . ';', 'before' );
 } );
 
 /**

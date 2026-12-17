@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.197
+- Bet Builder nella schedina: piu' esiti della stessa partita restano insieme (un esito nuovo dello stesso mercato sostituisce il vecchio) e formano una riga "Bet Builder" con la quota stimata dalle quote dei risultati esatti e dal margine medio dei bookmaker (REST /schedina/combo). Selezioni incompatibili segnalate. Quota totale, Bet-Check e bonus multipla contano il Bet Builder come un evento.
+
 ## 0.9.196
 - Bet-Check sugli altri mercati: oltre a 1X2 e Doppia chance (ora anche 12 e gli esiti aggiunti dalla pagina partita), controlla Under/Over 1,5 e 2,5 e Goal/No Goal. Alternativa piu' prudente anche per Over 2,5 e Goal (Over 1,5).
 - Radar (Andrea): di base 8 card, ordinate per rilevanza (prima le partite con piu' segnali) anche sul singolo campionato.
