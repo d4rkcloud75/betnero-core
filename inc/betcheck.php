@@ -191,6 +191,9 @@ function bnc_bb_vince( $c, $h, $a ) {
 		case 'NG':
 			return ! ( $h > 0 && $a > 0 );
 	}
+	if ( preg_match( '/^([OU])([0-9])5$/', (string) $c, $m ) ) { // 0.9.199: altre linee, O35 = Over 3,5
+		return 'O' === $m[1] ? $g > $m[2] + 0.5 : $g < $m[2] + 0.5;
+	}
 	return null;
 }
 
@@ -319,7 +322,8 @@ add_action( 'rest_api_init', function () {
 			} ) ) );
 			$ev  = bnc_odds_event( (int) $req['ev'] );
 			$res = $ev ? bnc_bb_stima( $ev, $codes ) : null;
-			$out = rest_ensure_response( $res ? array_map( 'floatval', array_map( 'strval', $res ) ) : array( 'p' => null ) ); // strval: niente 0.15249999... nel JSON
+			ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- il server ha 17: 1.29 usciva come 1.2900000000000000355...
+			$out = rest_ensure_response( $res ? $res : array( 'p' => null ) );
 			$out->header( 'Cache-Control', 'public, max-age=300' );
 			return $out;
 		},

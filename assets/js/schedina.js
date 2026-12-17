@@ -76,7 +76,7 @@
 		return u;
 	}
 	function cbSig( u ) {
-		var c = u.legs.map( bcCode ).filter( Boolean );
+		var red = ridondanti( u.legs ), c = u.legs.filter( function ( x, i ) { return ! red[ i ]; } ).map( bcCode ).filter( Boolean );
 		return c.length ? u.ev + ':' + c.sort().join( '.' ) : '';
 	}
 	// quota stimata dei mercati coperti dai risultati esatti, per le quote degli altri (presi come indipendenti); finche' non arriva, il prodotto
@@ -123,7 +123,7 @@
 	/* mercato di un esito: un esito nuovo dello stesso mercato e della stessa partita prende il posto del vecchio, uno di un altro mercato si aggiunge (Bet Builder, 0.9.197) */
 	function mkey( es ) {
 		var c = bcCode( { es: es } ), g = { 1: '1x2', X: '1x2', 2: '1x2', '1X': 'dc', X2: 'dc', 12: 'dc', O: 'uo', U: 'uo', O15: 'uo15', U15: 'uo15', GG: 'gg', NG: 'gg' };
-		return c ? g[ c ] : String( es ).split( ':' )[ 0 ];
+		return c ? g[ c ] || c.replace( /^[OU]/, 'uo' ) : String( es ).split( ':' )[ 0 ];
 	}
 	function findEs( ev, es, byMk ) {
 		for ( var i = 0; i < list.length; i++ ) {
@@ -334,7 +334,40 @@
 	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
 	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Doppia chance 1X': '1X', 'Doppia chance X2': 'X2', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
-		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || '' ) );
+		var m = /^(Over|Under) ([0-9]),5$/.exec( x.es || '' ); // 0.9.199: le altre linee, "Over 3,5" = O35 (solo per il Bet Builder)
+		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || ( m ? m[ 1 ][ 0 ] + m[ 2 ] + '5' : '' ) ) );
+	}
+	/* 0.9.199: l'esito $c vince col risultato h-a? Come bnc_bb_vince() sul server */
+	function vince( c, h, a ) {
+		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c );
+		if ( [ '1', 'X', '2', '1X', 'X2', '12' ].indexOf( c ) > -1 ) {
+			return c.indexOf( r ) > -1;
+		}
+		if ( 'GG' === c || 'NG' === c ) {
+			return ( h > 0 && a > 0 ) === ( 'GG' === c );
+		}
+		var o = { O: 'O25', U: 'U25', O15: 'O15', U15: 'U15' }[ c ] || c;
+		m = m || /^([OU])([0-9])5$/.exec( o );
+		return m ? ( 'O' === m[ 1 ] ? g > +m[ 2 ] : g <= +m[ 2 ] ) : true;
+	}
+	// selezioni del Bet Builder gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2): come Eurobet le segnaliamo e non contano nella stima
+	function ridondanti( legs ) {
+		var red = {};
+		legs.forEach( function ( l, i ) {
+			var c = bcCode( l ), al = legs.filter( function ( o, j ) { return j !== i && ! red[ j ] && bcCode( o ); } );
+			if ( ! c || ! al.length ) {
+				return;
+			}
+			for ( var h = 0; h < 10; h++ ) {
+				for ( var a = 0; a < 10; a++ ) {
+					if ( ! vince( c, h, a ) && al.every( function ( o ) { return vince( bcCode( o ), h, a ); } ) ) {
+						return;
+					}
+				}
+			}
+			red[ i ] = 1;
+		} );
+		return red;
 	}
 	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
 		return units().map( function ( u ) {
@@ -609,8 +642,9 @@
 	function bbHtml( u ) {
 		var x = u.legs[ 0 ], cb = combo[ cbSig( u ) ] || {}, started = x.t && x.t * 1000 < Date.now(), part = u.legs.some( function ( l ) { return ! bcCode( l ); } ),
 			h = '<li class="bns-it bns-bb"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small><span class="bns-bbt">Bet Builder</span> ' + u.legs.length + ' selezioni sulla stessa partita' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div></div><ul class="bns-bbl">';
+		var red = ridondanti( u.legs );
 		u.legs.forEach( function ( l, k ) {
-			h += '<li><b>' + esc( l.es ) + '</b><span>' + fmt( eff( l ).q ) + '</span><button type="button" class="bns-rm" data-i="' + u.idx[ k ] + '" aria-label="Togli ' + esc( l.es ) + '">×</button></li>';
+			h += '<li' + ( red[ k ] ? ' class="is-red"' : '' ) + '><b>' + esc( l.es ) + ( red[ k ] ? '<small>Già contenuta nelle altre selezioni: non cambia la vincita, puoi toglierla.</small>' : '' ) + '</b><span>' + fmt( eff( l ).q ) + '</span><button type="button" class="bns-rm" data-i="' + u.idx[ k ] + '" aria-label="Togli ' + esc( l.es ) + '">×</button></li>';
 		} );
 		h += '</ul>';
 		if ( cb.busy ) {

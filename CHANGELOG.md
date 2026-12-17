@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.199
+- Bet Builder (Andrea, esempio Eurobet): le selezioni gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2, Over 1,5 con Goal...) sono segnalate e non contano nella stima. Riconosciute tutte le linee Under/Over (0,5...9,5) nella stima.
+- REST /schedina/combo: numeri corti nel JSON.
+
 ## 0.9.198
 - Bet Builder: la stima dai risultati esatti si riallinea alle probabilita' di 1X2 e Under/Over 2,5 (la tabella dei bookmaker non ha i risultati larghi e sottostimava le vittorie nette: Lecce-Inter, 2 stimato a 1,45 contro 1,28). Numeri puliti nella risposta REST.
 

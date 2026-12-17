@@ -160,3 +160,5 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-bbl li b { flex: 1 1 auto; font-weight: 600; }
 .bns-bbl li span { color: #5D6676; font-variant-numeric: tabular-nums; }
 .bns-bbn { display: block; font-size: 11px; color: #5D6676; margin-top: 4px; line-height: 1.35; }
+.bns-bbl li.is-red b { color: #B54708; }
+.bns-bbl li small { display: block; font-weight: 400; font-size: 11px; }
