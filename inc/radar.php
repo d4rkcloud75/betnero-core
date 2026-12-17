@@ -236,7 +236,7 @@ add_action( 'init', function () {
 		'supports'        => array( 'html' => false ),
 		'attributes'      => array(
 			'campionato' => array( 'type' => 'string', 'default' => 'italy-serie-a' ),
-			'limite'     => array( 'type' => 'number', 'default' => 10 ),
+			'limite'     => array( 'type' => 'number', 'default' => 8 ), // 0.9.196 (Andrea): max 8 card
 			'titolo'     => array( 'type' => 'string', 'default' => '' ),
 			'faq'        => array( 'type' => 'boolean', 'default' => true ),
 			'className'  => array( 'type' => 'string' ),
@@ -249,7 +249,7 @@ function bnc_radar_attrs( $a ) {
 	$a = is_array( $a ) ? $a : array();
 	return array(
 		'campionato' => isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : 'italy-serie-a',
-		'limite'     => max( 1, min( 30, isset( $a['limite'] ) ? (int) $a['limite'] : 10 ) ),
+		'limite'     => max( 1, min( 30, isset( $a['limite'] ) ? (int) $a['limite'] : 8 ) ),
 		'titolo'     => isset( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : '',
 	);
 }
@@ -296,12 +296,12 @@ function bnc_radar_render( $a ) {
 		foreach ( bnc_storico_leagues() as $slug ) {
 			$items = array_merge( $items, bnc_radar_dati( $slug ) );
 		}
-		usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine
-			return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
-		} );
 	} else {
 		$items = bnc_radar_dati( $a['campionato'] );
 	}
+	usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine; 0.9.196 anche sul singolo campionato (Andrea: max 8 card per rilevanza)
+		return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
+	} );
 	$items = array_slice( $items, 0, $a['limite'] );
 	if ( ! $items ) {
 		return '';

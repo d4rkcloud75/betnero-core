@@ -274,8 +274,10 @@
 			} );
 	}
 	/* 0.9.175: Bet-Check di base. Probabilita' stimate dal sito (quote medie senza margine), avvisi scritti qui */
+	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
+	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
-		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : '' ) );
+		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || '' ) );
 	}
 	function sig() {
 		return list.filter( bcCode ).map( function ( x ) { return x.ev + ':' + bcCode( x ); } ).join( ',' );
@@ -340,7 +342,7 @@
 		} );
 		if ( low && ( ok.length > 1 || low.r.alt ) ) {
 			var a = low.r.alt;
-			w.push( ( ok.length > 1 ? 'Evento più rischioso: ' : '' ) + '<b>' + esc( low.x.m ) + '</b>, ' + esc( low.x.c ? low.x.es : 'esito ' + low.x.es ) + ' (' + pc0( low.r.p ) + ').' + ( a ? ' Più prudente: <b>' + esc( a.es ) + '</b> a ' + fmt( a.q ) + ' su ' + esc( a.b ) + ' (' + pc0( a.p ) + '). <button type="button" class="bns-bcsw" data-ev="' + esc( low.x.ev ) + '">Sostituisci</button>' : '' ) );
+			w.push( ( ok.length > 1 ? 'Evento più rischioso: ' : '' ) + '<b>' + esc( low.x.m ) + '</b>, ' + esc( [ '1', 'X', '2' ].indexOf( low.x.es ) > -1 ? 'esito ' + low.x.es : low.x.es ) + ' (' + pc0( low.r.p ) + ').' + ( a ? ' Più prudente: <b>' + esc( a.es ) + '</b> a ' + fmt( a.q ) + ' su ' + esc( a.b ) + ' (' + pc0( a.p ) + '). <button type="button" class="bns-bcsw" data-ev="' + esc( low.x.ev ) + '">Sostituisci</button>' : '' ) );
 		}
 		// partite dello stesso turno: stesso campionato, a meno di 4 giorni
 		var lg = {};
@@ -367,7 +369,7 @@
 			w.push( 'Quota totale alta per ' + ok.length + ' eventi: togliere l\'evento più rischioso alza molto la probabilità.' );
 		}
 		if ( skip ) {
-			w.push( skip + ( 1 === skip ? ' evento non controllato' : ' eventi non controllati' ) + ' (quote maggiorate o senza quote 1X2 di più bookmaker).' );
+			w.push( skip + ( 1 === skip ? ' evento non controllato' : ' eventi non controllati' ) + ' (quote maggiorate, mercati non coperti o senza quote di più bookmaker).' );
 		}
 		if ( w.length ) {
 			h += '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>';

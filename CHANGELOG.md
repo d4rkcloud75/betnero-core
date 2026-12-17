@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.196
+- Bet-Check sugli altri mercati: oltre a 1X2 e Doppia chance (ora anche 12 e gli esiti aggiunti dalla pagina partita), controlla Under/Over 1,5 e 2,5 e Goal/No Goal. Alternativa piu' prudente anche per Over 2,5 e Goal (Over 1,5).
+- Radar (Andrea): di base 8 card, ordinate per rilevanza (prima le partite con piu' segnali) anche sul singolo campionato.
+
 ## 0.9.195
 - Registro dei segnali del Radar (base dell'archivio storico verificato, Andrea Fase 2 punto 4): a fine sync salva in una tabella nuova gli esiti con calo o valore oltre soglia, con il calo piu' forte e il valore piu' alto visti prima della partita. Le soglie si applicano in lettura. Nessuna uscita sul sito; controllo per gli amministratori su /wp-json/betnero/v1/radar/registro.
 

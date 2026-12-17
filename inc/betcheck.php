@@ -45,29 +45,41 @@ function bnc_bc_fair( $ev ) {
 	}, $inv );
 }
 
-/** Probabilita' senza margine di Under e Over 2,5 (media dei bookmaker che le hanno entrambe). */
-function bnc_bc_fair_uo( $ev ) {
-	$su = 0.0;
-	$so = 0.0;
+/** 0.9.196: probabilita' senza margine di $a in un mercato a due esiti ($a contro $b), media dei bookmaker che li hanno entrambi. */
+function bnc_bc_fair2( $ev, $mk, $a, $b, $linea = 2.5 ) {
+	$sa = 0.0;
+	$sb = 0.0;
 	$n  = 0;
 	foreach ( (array) $ev['odds'] as $list ) {
-		$u = bnc_odds_price( $list, 'uo', 'under' );
-		$o = bnc_odds_price( $list, 'uo', 'over' );
-		if ( $u > 1 && $o > 1 ) {
-			$su += $u;
-			$so += $o;
+		$qa = bnc_odds_price( $list, $mk, $a, $linea );
+		$qb = bnc_odds_price( $list, $mk, $b, $linea );
+		if ( $qa > 1 && $qb > 1 ) {
+			$sa += $qa;
+			$sb += $qb;
 			$n++;
 		}
 	}
 	if ( ! $n ) {
 		return 0.0;
 	}
-	$iu = $n / $su;
-	$io = $n / $so;
-	return $iu / ( $iu + $io );
+	$ia = $n / $sa;
+	$ib = $n / $sb;
+	return $ia / ( $ia + $ib );
 }
 
-/** Controllo di una partita: $es = 1, X, 2, oppure 1X, X2, U (alternative gia' scelte nel Bet-Check, senza nuova alternativa). */
+/** 0.9.196: codici dei mercati a due esiti del Bet-Check => [ mercato, esito, esito opposto, linea ]. */
+function bnc_bc_due() {
+	return array(
+		'U'   => array( 'uo', 'under', 'over', 2.5 ),
+		'O'   => array( 'uo', 'over', 'under', 2.5 ),
+		'U15' => array( 'uo', 'under', 'over', 1.5 ),
+		'O15' => array( 'uo', 'over', 'under', 1.5 ),
+		'GG'  => array( 'gg', 'yes', 'no', 2.5 ),
+		'NG'  => array( 'gg', 'no', 'yes', 2.5 ),
+	);
+}
+
+/** Controllo di una partita: $es = 1, X, 2, 1X, X2, 12 o un codice di bnc_bc_due() (0.9.196). */
 function bnc_bc_event( $id, $es ) {
 	$ev = bnc_odds_event( $id );
 	if ( ! $ev ) {
@@ -82,38 +94,37 @@ function bnc_bc_event( $id, $es ) {
 		't'    => strtotime( $ev['start'] . ' UTC' ),
 		'p'    => 0,
 	);
+	$due  = bnc_bc_due();
 	$fair = bnc_bc_fair( $ev );
-	if ( ! $fair ) {
+	if ( isset( $due[ $es ] ) ) { // 0.9.196: Under/Over 1,5 e 2,5, Goal/No Goal
+		$d        = $due[ $es ];
+		$out['p'] = round( bnc_bc_fair2( $ev, $d[0], $d[1], $d[2], $d[3] ), 4 );
+	} elseif ( ! $fair ) {
 		return $out;
-	}
-	if ( ! in_array( $es, array( '1', 'X', '2' ), true ) ) {
-		$out['p'] = round( 'U' === $es ? bnc_bc_fair_uo( $ev ) : $fair[ $es[0] ] + $fair[ $es[1] ], 4 );
-		return $out;
-	}
-	$out['p'] = round( $fair[ $es ], 4 );
-
-	// alternativa piu' prudente
-	if ( '1' === $es || '2' === $es ) {
-		$mk  = 'dc';
-		$ok  = '1' === $es ? '1X' : 'X2';
-		$c   = $ok;
-		$alp = $fair[ $es ] + $fair['X'];
-		$lab = 'Doppia chance ' . $ok;
 	} else {
-		$mk  = 'uo';
-		$ok  = 'under';
-		$c   = 'U';
-		$alp = bnc_bc_fair_uo( $ev );
-		$lab = 'Under 2,5';
+		$out['p'] = round( 1 === strlen( $es ) ? $fair[ $es ] : $fair[ $es[0] ] + $fair[ $es[1] ], 4 );
 	}
+
+	// alternativa piu' prudente, solo per gli esiti scelti dall'utente (non per quelle gia' proposte qui)
+	if ( '1' === $es || '2' === $es ) {
+		$c   = '1' === $es ? '1X' : 'X2';
+		$alt = array( 'dc', $c, 2.5, $c, 'Doppia chance ' . $c, $fair[ $es ] + $fair['X'] );
+	} elseif ( 'X' === $es ) {
+		$alt = array( 'uo', 'under', 2.5, 'U', 'Under 2,5', bnc_bc_fair2( $ev, 'uo', 'under', 'over' ) );
+	} elseif ( 'O' === $es || 'GG' === $es ) { // con Goal o Over 2,5 escono almeno 2 gol: l'Over 1,5 e' sempre piu' probabile
+		$alt = array( 'uo', 'over', 1.5, 'O15', 'Over 1,5', bnc_bc_fair2( $ev, 'uo', 'over', 'under', 1.5 ) );
+	} else {
+		return $out;
+	}
+	list( $mk, $ok, $linea, $c, $lab, $alp ) = $alt;
 	$all = array();
 	foreach ( bnc_odds_shown_books() as $name => $op ) {
-		$q = bnc_odds_price( isset( $ev['odds'][ $name ] ) ? $ev['odds'][ $name ] : array(), $mk, $ok );
+		$q = bnc_odds_price( isset( $ev['odds'][ $name ] ) ? $ev['odds'][ $name ] : array(), $mk, $ok, $linea );
 		if ( $q > 1 ) {
 			$all[ bnc_odds_book_label( $op['name'] ) ] = round( $q, 2 );
 		}
 	}
-	if ( $all && $alp > $fair[ $es ] ) {
+	if ( $all && $alp > $out['p'] ) {
 		arsort( $all );
 		$out['alt'] = array(
 			'es' => $lab,
@@ -138,7 +149,7 @@ add_action( 'rest_api_init', function () {
 			$res = array();
 			foreach ( array_slice( explode( ',', (string) $req['s'] ), 0, 30 ) as $pair ) {
 				$p = explode( ':', $pair );
-				if ( 2 === count( $p ) && ctype_digit( $p[0] ) && in_array( $p[1], array( '1', 'X', '2', '1X', 'X2', 'U' ), true ) ) {
+				if ( 2 === count( $p ) && ctype_digit( $p[0] ) && ( in_array( $p[1], array( '1', 'X', '2', '1X', 'X2', '12' ), true ) || isset( bnc_bc_due()[ $p[1] ] ) ) ) {
 					$r = bnc_bc_event( (int) $p[0], $p[1] );
 					if ( $r ) {
 						$res[] = $r;
