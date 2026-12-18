@@ -71,7 +71,7 @@ function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi
 	$upd = (string) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(odds_updated) FROM {$t} WHERE league_slug = %s", $slug ) ); // phpcs:ignore WordPress.DB
 	$meta[] = 'quote di ' . $nb . ' bookmaker ADM' . ( $upd ? ', aggiornate alle ' . wp_date( 'd/m H:i', strtotime( $upd . ' UTC' ) ) : '' );
 
-	$partite = bnc_odds_table_render( array( 'modo' => 'auto', 'campionato' => $slug, 'giorni' => $giorni, 'risultati' => false, 'titolo' => 'Partite' ) );
+	$partite = bnc_odds_table_block( array( 'modo' => 'auto', 'campionato' => $slug, 'giorni' => $giorni, 'risultati' => false, 'titolo' => 'Partite' ) ); // 0.9.203: si ricarica dopo l'apertura, anche dalle pagine in cache (partite live)
 	$risult  = bnc_league_results( $slug );
 	$classif = ( $cl_id && function_exists( 'bnc_fd_standings_render' ) ) ? bnc_fd_standings_render( $cl_id ) : '';
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.203
+- Pagine campionato (Serie A e le altre): la scheda Partite si ricarica dopo l'apertura della pagina, come la tabella di Scommesse Sportive, e ogni minuto se c'e' una partita in corso. Prima restava ferma alla copia in cache (da mobile anche di ore: Andrea non vedeva Frosinone-Lazio finita e Lecce-Inter live).
+
 ## 0.9.202
 - Pagine Scommesse per sport: "Partite in evidenza" mostra le partite dello sport della pagina (Volley mostrava il calcio). Pagina Volley riconosciuta come pallavolo anche nel menu. Negli sport diversi dal calcio niente ripiego sulle partite di calcio: se non ce ne sono, il riquadro non compare (anche nelle pagine partita).
 - Commenti di versione corretti in betnero-core.php (match-state 0.9.182, registro 0.9.195).
