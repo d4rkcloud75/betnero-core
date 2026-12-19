@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.208
+
+- Supercoppa: indirizzo /calcio/supercoppa-italiana/ e nome "Supercoppa Italiana" al posto di "Super Cup Italia".
+- Bet Builder: quando gli esiti sono incompatibili l'avviso compare una volta sola (in cima), non anche in fondo.
+
 ## 0.9.207
 Correzioni dal documento di Andrea "Radar e bet builders correzioni".
 - Radar: nuova domanda nelle FAQ "Cos'è un crollo forte?" (soglie lette da bnc_radar_soglie).

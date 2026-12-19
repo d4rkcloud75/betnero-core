@@ -425,10 +425,13 @@ function bnc_odds_league_labels_it() {
 		'EuroLeague' => 'Eurolega',
 	);
 }
-add_filter( 'bnc_odds_league_label', function ( $label ) {
+add_filter( 'bnc_odds_league_label', function ( $label, $name = '' ) {
+	if ( 'Italy - Super Cup' === $name ) {
+		return 'Supercoppa Italiana'; // 0.9.208
+	}
 	$map = bnc_odds_league_labels_it();
 	return isset( $map[ $label ] ) ? $map[ $label ] : $label;
-}, 20 );
+}, 20, 2 );
 
 /**
  * 0.9.46: nome italiano dello sport, dal valore della colonna sport della tabella quote

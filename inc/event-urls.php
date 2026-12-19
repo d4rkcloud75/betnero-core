@@ -23,6 +23,7 @@ function bnc_ev_league_slugs() {
 		'italy-serie-a'                              => 'serie-a',
 		'italy-serie-b'                              => 'serie-b',
 		'italy-coppa-italia'                         => 'coppa-italia',
+		'italy-super-cup'                            => 'supercoppa-italiana', // 0.9.208: Inter-Lazio
 		'england-premier-league'                     => 'premier-league',
 		'spain-laliga'                               => 'liga',
 		'germany-bundesliga'                         => 'bundesliga',

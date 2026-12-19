@@ -690,7 +690,10 @@
 		if ( cb.busy ) {
 			return h + '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>…</strong></div></li>';
 		}
-		if ( cb.p === 0 || inc.tutti ) {
+		if ( inc.tutti ) {
+			return h + '</li>'; // 0.9.208: l'avviso e' gia' in cima
+		}
+		if ( cb.p === 0 ) {
 			return h + '<small class="bns-fuori">Queste selezioni non possono vincere insieme: togline una.</small></li>';
 		}
 		h += '<div class="bns-go is-off"><span class="bns-bk">' + ( cb.q ? 'Quota stimata' : 'Quota come multipla' ) + '</span><strong>' + fmt( unitQ( u ) ) + '</strong></div>';
