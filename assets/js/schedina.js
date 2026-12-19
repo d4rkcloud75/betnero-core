@@ -244,7 +244,7 @@
 	function sideSync() {
 		var sd = side() && ! drawer.hidden;
 		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden && ! sd );
-		document.documentElement.classList.toggle( 'bns-side', sd );
+		document.documentElement.classList.toggle( 'bns-col', sd );
 	}
 	function open( on, quiet ) {
 		var was = ! drawer.hidden;

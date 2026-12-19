@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.206
+- Schedina aperta su computer: la pagina si bloccava perche' la classe bns-side messa sulla pagina era la stessa del riquadro bonus laterale (overflow: hidden, sfondo blu). Classe rinominata in bns-col. Il difetto c'era dalla 0.9.178 sugli schermi da 1280px in su.
+
 ## 0.9.205
 - Schedina: da 641px in su (computer e tablet) e' un pannello a destra senza velo, la pagina sotto resta scorrevole e si possono aggiungere altre quote a schedina aperta (Andrea). Sotto i 1280px il pannello copre la parte destra della pagina; da 1280px la pagina si sposta come prima. Da telefono resta il pannello dal basso.
 - Prossime partite (pagina partita): 6 partite di riserva nascoste; quando quelle in elenco iniziano, entrano le successive, fino a 6 (prima su Benevento-Pisa ne restavano 2).

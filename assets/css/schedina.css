@@ -149,11 +149,11 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 /* 0.9.178: su desktop largo il cassetto diventa una colonna laterale, senza velo e senza bloccare la pagina */
 /* 0.9.205: da 641px la schedina e' un pannello a destra senza velo: la pagina sotto resta scorrevole e cliccabile */
 @media (min-width: 641px) {
-	html.bns-side .bns-drawer { left: auto; width: 400px; background: none; }
-	html.bns-side .bns-panel { box-shadow: -4px 0 16px rgba(16,24,40,.12); }
+	html.bns-col .bns-drawer { left: auto; width: 400px; background: none; }
+	html.bns-col .bns-panel { box-shadow: -4px 0 16px rgba(16,24,40,.12); }
 }
 @media (min-width: 1280px) {
-	html.bns-side body { margin-right: 400px; }
+	html.bns-col body { margin-right: 400px; }
 }
 
 /* 0.9.197: Bet Builder, piu' esiti della stessa partita */
