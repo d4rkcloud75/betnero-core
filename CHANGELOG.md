@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.207
+Correzioni dal documento di Andrea "Radar e bet builders correzioni".
+- Radar: nuova domanda nelle FAQ "Cos'è un crollo forte?" (soglie lette da bnc_radar_soglie).
+- Schedina, "Ho già un conto su": i bookmaker messi da parte non compaiono piu' tra i consigliati del bonus multipla (se li segni tutti restano tutti).
+- Schedina: a ogni aggiornamento (filtro conti, Bet-Check, rimozioni) resta nella posizione in cui era, senza saltare.
+- Bet-Check: finito il controllo la schedina si porta all'inizio del riquadro; nuovo pulsante "Chiudi" per tornare a prima.
+- Bet Builder: esiti incompatibili (1 con 0-3, 1 con 1-2) segnalati con "Gli esiti selezionati sono incompatibili" e icona rossa su ogni esito in conflitto, con il nome dell'esito con cui litiga, come Eurobet. Risultato esatto riconosciuto nel Bet Builder (codice R21 = 2-1, anche nella stima sul server): 1 + Over 2,5 + 2-1 segna 1 e Over 2,5 come gia' contenuti.
+- Pagina partita: il risultato esatto 1-2 era scritto "12" (scambiato per la doppia chance).
+
 ## 0.9.206
 - Schedina aperta su computer: la pagina si bloccava perche' la classe bns-side messa sulla pagina era la stessa del riquadro bonus laterale (overflow: hidden, sfondo blu). Classe rinominata in bns-col. Il difetto c'era dalla 0.9.178 sugli schermi da 1280px in su.
 

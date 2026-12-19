@@ -79,6 +79,9 @@ function bnc_match_out_label( $key, $home, $away ) {
 	if ( isset( $map[ $k ] ) ) {
 		return $map[ $k ];
 	}
+	if ( preg_match( '/^\d+\s*[-:]\s*\d+$/', (string) $key ) ) {
+		return (string) $key; // 0.9.207: risultato esatto "1-2", non la doppia chance "12" (Andrea)
+	}
 	$dc = bnc_odds_dc_key( $key );
 	return '' !== $dc ? $dc : (string) $key;
 }

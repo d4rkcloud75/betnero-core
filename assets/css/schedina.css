@@ -165,3 +165,13 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-bbn { display: block; font-size: 11px; color: #5D6676; margin-top: 4px; line-height: 1.35; }
 .bns-bbl li.is-red b { color: #B54708; }
 .bns-bbl li small { display: block; font-weight: 400; font-size: 11px; }
+
+/* 0.9.207: Bet-Check chiudibile */
+.bns-bc { position: relative; }
+.bns-bcx { position: absolute; top: 10px; right: 10px; border: 1px solid #CFE2F1; background: #fff; color: #036AA9; border-radius: 999px; padding: 4px 10px; font: 700 12px/1 inherit; cursor: pointer; }
+.bns-bcx:hover { background: #EEF5FB; }
+
+/* 0.9.207: Bet Builder, esiti incompatibili o gia' contenuti (icona rossa come Eurobet) */
+.bns-bbx { margin: 6px 0; padding: 8px 10px; border: 1px solid #E3C77A; background: #FEF6DD; border-radius: 8px; font-size: 13px; font-weight: 600; color: #1D2433; }
+.bns-bbi { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; background: #D92D20; color: #fff; font: 800 11px/1 inherit; font-style: normal; vertical-align: -2px; }
+.bns-bbl li.is-ko b { color: #B42318; }

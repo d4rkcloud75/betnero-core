@@ -1,6 +1,6 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, combo = {}, bc = null, bcSig = '', bcBusy = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
+	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
 
 	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
 	function loadConti() {
@@ -209,6 +209,10 @@
 				suggerisci( t.closest( '.bns-mbadd' ).dataset );
 			} else if ( t.closest( '.bns-bcgo' ) ) {
 				betCheck();
+			} else if ( t.closest( '.bns-bcx' ) ) { // 0.9.207: chiude il Bet-Check
+				bc = null;
+				bcSig = '';
+				render();
 			} else if ( t.closest( '.bns-bcsw' ) ) {
 				swapAlt( t.closest( '.bns-bcsw' ).dataset.ev );
 			} else if ( t.closest( '.bns-shc' ) ) {
@@ -293,9 +297,10 @@
 	}
 	function bonusRows() {
 		var books = window.bnsBooks || {}, rows = [];
+		var tutti = Object.keys( books ).every( function ( k ) { return conti.indexOf( k ) > -1; } );
 		Object.keys( books ).forEach( function ( k ) {
 			var o = books[ k ], sc = o.s;
-			if ( ! sc || ! sc.length ) {
+			if ( ! sc || ! sc.length || ( ! tutti && conti.indexOf( k ) > -1 ) ) { // 0.9.207 (Andrea): i conti messi da parte non sono consigliati
 				return;
 			}
 			var n = units().filter( function ( u ) { return unitQ( u ) >= ( o.mq || 1 ); } ).length, p = pctAt( sc, n ), nx = null;
@@ -337,12 +342,15 @@
 	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
 	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Doppia chance 1X': '1X', 'Doppia chance X2': 'X2', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
-		var m = /^(Over|Under) ([0-9]),5$/.exec( x.es || '' ); // 0.9.199: le altre linee, "Over 3,5" = O35 (solo per il Bet Builder)
-		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || ( m ? m[ 1 ][ 0 ] + m[ 2 ] + '5' : '' ) ) );
+		var m = /^(Over|Under) ([0-9]),5$/.exec( x.es || '' ), r = /^Risultato esatto: ([0-9])\s*-\s*([0-9])$/i.exec( x.es || '' ); // 0.9.199: le altre linee, "Over 3,5" = O35; 0.9.207: risultato esatto "2-1" = R21 (solo per il Bet Builder)
+		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || ( m ? m[ 1 ][ 0 ] + m[ 2 ] + '5' : ( r ? 'R' + r[ 1 ] + r[ 2 ] : '' ) ) ) );
 	}
 	/* 0.9.199: l'esito $c vince col risultato h-a? Come bnc_bb_vince() sul server */
 	function vince( c, h, a ) {
-		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c );
+		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c );
+		if ( rs ) {
+			return h === +rs[ 1 ] && a === +rs[ 2 ];
+		}
 		if ( [ '1', 'X', '2', '1X', 'X2', '12' ].indexOf( c ) > -1 ) {
 			return c.indexOf( r ) > -1;
 		}
@@ -372,9 +380,32 @@
 		} );
 		return red;
 	}
+	// 0.9.207 (Andrea): esiti che non possono uscire insieme (1 con 0-3), con il nome dell'esito in conflitto, come Eurobet
+	function insieme( cs ) {
+		for ( var h = 0; h < 10; h++ ) {
+			for ( var a = 0; a < 10; a++ ) {
+				if ( cs.every( function ( c ) { return vince( c, h, a ); } ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+	function incompatibili( legs ) {
+		var out = { tutti: false, con: {} }, cs = legs.map( bcCode );
+		legs.forEach( function ( l, i ) {
+			legs.forEach( function ( o, j ) {
+				if ( i !== j && cs[ i ] && cs[ j ] && ! insieme( [ cs[ i ], cs[ j ] ] ) ) {
+					( out.con[ i ] = out.con[ i ] || [] ).push( o.es );
+				}
+			} );
+		} );
+		out.tutti = cs.filter( Boolean ).length > 1 && ! insieme( cs.filter( Boolean ) );
+		return out;
+	}
 	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
 		return units().map( function ( u ) {
-			var x = u.legs.filter( bcCode )[ 0 ];
+			var x = u.legs.filter( function ( l ) { return bcCode( l ) && 'R' !== bcCode( l )[ 0 ]; } )[ 0 ]; // il Bet-Check non conosce i risultati esatti
 			return x ? u.ev + ':' + bcCode( x ) : '';
 		} ).filter( Boolean ).join( ',' );
 	}
@@ -395,6 +426,7 @@
 			.catch( function () { bc = null; bcSig = 'err'; } )
 			.then( function () {
 				bcBusy = false;
+				bcScroll = true;
 				render();
 			} );
 	}
@@ -422,6 +454,7 @@
 		if ( bcSig !== s || ! bc ) {
 			return h + ( 'err' === bcSig ? '<p class="bns-fuori">Controllo non riuscito, riprova.</p>' : '' ) + '<button type="button" class="bns-bcgo">Controlla la schedina</button></div>';
 		}
+		h = h.replace( '</small></div>', '</small><button type="button" class="bns-bcx" aria-label="Chiudi il Bet-Check">Chiudi</button></div>' );
 		var rows = units().map( function ( u ) {
 				if ( 1 === u.legs.length ) {
 					return { x: u.legs[ 0 ], r: bcCode( u.legs[ 0 ] ) ? bc[ u.ev ] : null };
@@ -645,15 +678,19 @@
 	function bbHtml( u ) {
 		var x = u.legs[ 0 ], cb = combo[ cbSig( u ) ] || {}, started = x.t && x.t * 1000 < Date.now(), part = u.legs.some( function ( l ) { return ! bcCode( l ); } ),
 			h = '<li class="bns-it bns-bb"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small><span class="bns-bbt">Bet Builder</span> ' + u.legs.length + ' selezioni sulla stessa partita' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div></div><ul class="bns-bbl">';
-		var red = ridondanti( u.legs );
+		var inc = incompatibili( u.legs ), red = inc.tutti ? {} : ridondanti( u.legs );
+		if ( inc.tutti ) {
+			h = h.replace( '<ul class="bns-bbl">', '<p class="bns-bbx">Gli esiti selezionati sono incompatibili: togline uno.</p><ul class="bns-bbl">' );
+		}
 		u.legs.forEach( function ( l, k ) {
-			h += '<li' + ( red[ k ] ? ' class="is-red"' : '' ) + '><b>' + esc( l.es ) + ( red[ k ] ? '<small>Già contenuta nelle altre selezioni: non cambia la vincita, puoi toglierla.</small>' : '' ) + '</b><span>' + fmt( eff( l ).q ) + '</span><button type="button" class="bns-rm" data-i="' + u.idx[ k ] + '" aria-label="Togli ' + esc( l.es ) + '">×</button></li>';
+			var ko = inc.con[ k ];
+			h += '<li' + ( red[ k ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + ( ko || red[ k ] ? '<i class="bns-bbi" aria-hidden="true">!</i>' : '' ) + esc( l.es ) + ( red[ k ] ? '<small>Già contenuta nelle altre selezioni: non cambia la vincita, puoi toglierla.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( eff( l ).q ) + '</span><button type="button" class="bns-rm" data-i="' + u.idx[ k ] + '" aria-label="Togli ' + esc( l.es ) + '">×</button></li>';
 		} );
 		h += '</ul>';
 		if ( cb.busy ) {
 			return h + '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>…</strong></div></li>';
 		}
-		if ( cb.p === 0 ) {
+		if ( cb.p === 0 || inc.tutti ) {
 			return h + '<small class="bns-fuori">Queste selezioni non possono vincere insieme: togline una.</small></li>';
 		}
 		h += '<div class="bns-go is-off"><span class="bns-bk">' + ( cb.q ? 'Quota stimata' : 'Quota come multipla' ) + '</span><strong>' + fmt( unitQ( u ) ) + '</strong></div>';
@@ -716,10 +753,19 @@
 			h += '<button type="button" class="bns-row bns-mbsum">' + ( best.p ? '<span>Bonus multipla fino a <b>+' + best.p.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%</b> su ' + esc( best.k ) + '</span><strong class="bns-mb-eur" data-p="' + best.p + '"></strong>' : '<span>Bonus multipla: aggiungi altri eventi</span><strong>Dettagli</strong>' ) + '</button>';
 		}
 		h += '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
-		var was = ! drawer.hidden;
+		var was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0;
 		drawer.innerHTML = h;
 		win();
 		drawer.hidden = ! was;
+		sb = drawer.querySelector( '.bns-body' );
+		if ( sb ) { // 0.9.207 (Andrea): la schedina resta dov'era a ogni aggiornamento
+			sb.scrollTop = st;
+			var bx = bcScroll && drawer.querySelector( '.bns-bc' );
+			if ( bx ) { // Bet-Check appena calcolato: si parte dal suo inizio
+				sb.scrollTop += bx.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
+			}
+		}
+		bcScroll = false;
 	}
 
 	/* il pulsante resta sopra la barra del menu da telefono e sopra la barra dell'offerta */

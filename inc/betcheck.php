@@ -191,6 +191,9 @@ function bnc_bb_vince( $c, $h, $a ) {
 		case 'NG':
 			return ! ( $h > 0 && $a > 0 );
 	}
+	if ( preg_match( '/^R([0-9])([0-9])$/', (string) $c, $m ) ) { // 0.9.207: risultato esatto, R21 = 2-1
+		return (int) $m[1] === (int) $h && (int) $m[2] === (int) $a;
+	}
 	if ( preg_match( '/^([OU])([0-9])5$/', (string) $c, $m ) ) { // 0.9.199: altre linee, O35 = Over 3,5
 		return 'O' === $m[1] ? $g > $m[2] + 0.5 : $g < $m[2] + 0.5;
 	}
