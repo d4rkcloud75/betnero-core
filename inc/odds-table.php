@@ -237,8 +237,20 @@ function bnc_odds_table_render( $a ) {
 			$score = array( (string) $lv['h'], (string) $lv['a'] );
 		}
 		$h .= '<div class="bnq-mt' . $more . '">' . $when . '<div class="bnq-teams2' . ( mb_strlen( bnc_odds_team( $r['home'] ) . bnc_odds_team( $r['away'] ) ) > 16 ? ' is-long' : '' ) . '"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
-		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] || ! empty( $lv ) ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div><div class="bnq-o3">';
-		foreach ( $outs as $ok => $ol ) {
+		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] || ! empty( $lv ) ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div>';
+		// 0.9.204: sport senza pareggio (tennis, pallavolo, basket...): due colonne se nessun bookmaker quota la X.
+		$ro = $outs;
+		if ( ! in_array( (string) $r['sport'], array( '', 'football', 'soccer' ), true ) ) {
+			$hx = false;
+			foreach ( $books as $name => $op ) {
+				$hx = $hx || bnc_odds_price( isset( $r['odds'][ $name ] ) ? $r['odds'][ $name ] : array(), '1x2', 'X' ) > 0;
+			}
+			if ( ! $hx ) {
+				unset( $ro['X'] );
+			}
+		}
+		$h .= '<div class="bnq-o3' . ( 2 === count( $ro ) ? ' is-2' : '' ) . '">';
+		foreach ( $ro as $ok => $ol ) {
 			$best = 0.0;
 			$bop  = null;
 			$all  = array();

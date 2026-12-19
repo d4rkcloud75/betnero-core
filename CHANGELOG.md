@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.204
+- Tabella partite: negli sport senza pareggio (tennis, pallavolo, basket e gli altri diversi dal calcio) due colonne, 1 e 2, piu' larghe, se nessun bookmaker quota la X (richiesta di Andrea). Il calcio resta a tre colonne.
+
 ## 0.9.203
 - Pagine campionato (Serie A e le altre): la scheda Partite si ricarica dopo l'apertura della pagina, come la tabella di Scommesse Sportive, e ogni minuto se c'e' una partita in corso. Prima restava ferma alla copia in cache (da mobile anche di ore: Andrea non vedeva Frosinone-Lazio finita e Lecce-Inter live).
 
