@@ -284,6 +284,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-om-all:hover { background: #F1F6FB; }
 .bnm-om-all::after { content: " \203A"; }
 .bnm-om-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 64px) 136px; gap: 6px; align-items: center; padding: 6px 16px; min-height: 54px; border-bottom: 1px solid #EEF0F4; }
+.bnm-om-row[hidden] { display: none; } /* 0.9.205: partite di riserva */
 .bnm-om-m { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .bnm-om-m span { font-size: 11px; color: #5D6676; }
 .bnm-om-m strong { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -169,6 +169,12 @@
 				}
 			}
 		} );
+		// 0.9.205: al posto delle partite iniziate entrano quelle di riserva, fino a 6
+		document.querySelectorAll( '.bnm-others-m' ).forEach( function ( sec ) {
+			sec.querySelectorAll( '.bnm-om-row' ).forEach( function ( row, i ) {
+				row.hidden = i >= 6;
+			} );
+		} );
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', run );

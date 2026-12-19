@@ -235,7 +235,10 @@
 		document.body.appendChild( drawer );
 	}
 	/* 0.9.178: su schermi larghi il cassetto e' una colonna laterale: la pagina resta usabile e la colonna resta aperta tra le pagine */
-	function side() {
+	function side() { // 0.9.205: da 641px in su la pagina resta scorrevole anche a schedina aperta (Andrea)
+		return !! ( window.matchMedia && window.matchMedia( '(min-width: 641px)' ).matches );
+	}
+	function wide() { // colonna che sposta la pagina e resta aperta tra le pagine
 		return !! ( window.matchMedia && window.matchMedia( '(min-width: 1280px)' ).matches );
 	}
 	function sideSync() {
@@ -739,7 +742,7 @@
 		render();
 		if ( fromUrl() ) {
 			open( true );
-		} else if ( side() && list.length ) {
+		} else if ( wide() && list.length ) {
 			try {
 				if ( '1' === sessionStorage.getItem( 'bns_side' ) ) {
 					open( true, true );

@@ -640,21 +640,21 @@ function bnc_bonus_slider( $ops, $title, $id ) {
 function bnc_match_others( $ev ) {
 	global $wpdb;
 	$t    = bnc_odds_table();
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ORDER BY start ASC LIMIT 7", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$t} WHERE league_slug = %s AND id <> %d AND status = 'pending' AND start > %s AND odds_updated IS NOT NULL AND odds NOT IN ('', '[]', '{}', 'null') ORDER BY start ASC LIMIT 13", $ev['league_slug'], (int) $ev['id'], gmdate( 'Y-m-d H:i:s' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	if ( ! $rows ) {
 		return '';
 	}
 	$more  = count( $rows ) > 6; // 0.9.156: al massimo 6 partite, poi "Vedi tutte" verso la pagina del campionato (call con Andrea)
-	$rows  = array_slice( $rows, 0, 6 );
+	$rows  = array_slice( $rows, 0, 12 ); // 0.9.205: 6 di riserva, nascoste: le mostra partita.js al posto di quelle gia' iniziate (pagine in cache)
 	$books = bnc_odds_shown_books();
 	$lname = function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $ev['league_name'], $ev['league_slug'] ) : bnc_odds_league_label( $ev['league_name'] );
 	$titolo = 'Prossime partite di ' . $lname; // 0.9.147: sempre cosi' (Carmelo), niente piu' "Altre partite della giornata"
 	$h      = '<section class="bnm-others-m' . ( in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? ' is-2' : '' ) . '"><div class="bnm-om-head"><h2>' . esc_html( $titolo ) . '</h2><span>' . esc_html( ( array( 'tennis' => '🎾', 'basketball' => '🏀', 'volleyball' => '🏐' )[ (string) $ev['sport'] ] ?? '⚽' ) . ' ' . $lname ) . '</span></div>';
-	foreach ( $rows as $r ) {
+	foreach ( $rows as $i => $r ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$stale     = 2 === bnc_odds_stale( $r );
-		$h        .= '<div class="bnm-om-row" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '"><small class="bnm-om-pre">Quote scommesse </small>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . ' – ' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
+		$h        .= '<div class="bnm-om-row" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"' . ( $i >= 6 ? ' hidden' : '' ) . '><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '"><small class="bnm-om-pre">Quote scommesse </small>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . ' – ' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
 		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;
