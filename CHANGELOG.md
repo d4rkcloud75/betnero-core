@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.210
+
+- Liste quote come Oddspedia: niente "+" sulle quote. Toccando una quota si apre un popup (in basso su mobile, al centro su desktop) con "Gioca su", "Aggiungi alla schedina", l'andamento della quota (grafico, apertura, piu' alta, piu' bassa) e il link a tutte le quote della partita. La quota in schedina resta bordata di verde.
+- Andamento dallo storico del Radar (nuovo endpoint /quote/andamento): fuori dai campionati del Radar il popup lo dice.
+- La riga della partita porta alla pagina della partita (o all'articolo, se c'e').
+- Pulsante "Quote" senza pronostico con sfondo e bordo azzurri, come "Mostra tutti".
+- Schedina (Carmelo): nella classifica "Dove giocare questa multipla" compaiono solo i bookmaker che quotano tutte le partite.
+
 ## 0.9.209
 
 - Schedina (Andrea): da 2 eventi in su la classifica "Dove giocare questa multipla". Per ogni bookmaker la multipla con le sue quote e il suo bonus, ordinata per vincita; le selezioni mostrano le quote del bookmaker scelto, in fondo "Vincita su" e "Gioca su". Primi 3 bookmaker e "Mostra tutti". Il riquadro Bonus multipla separato non c'e' piu'.

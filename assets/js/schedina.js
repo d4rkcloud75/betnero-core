@@ -160,6 +160,111 @@
 		save();
 	} );
 
+	/* 0.9.210: liste quote come Oddspedia. La quota apre un popup: Gioca, Aggiungi alla schedina, andamento della quota. La riga porta alla partita. */
+	var pop = null, popBtn = null;
+	function popClose() {
+		if ( pop ) {
+			pop.remove();
+			pop = popBtn = null;
+			document.removeEventListener( 'keydown', popKey );
+		}
+	}
+	function popKey( e ) {
+		if ( 'Escape' === e.key ) {
+			popClose();
+		}
+	}
+	function popSync() {
+		var b = pop && pop.querySelector( '.bnp-add' );
+		if ( b ) {
+			var on = findEs( popBtn.dataset.ev, popBtn.dataset.es ) > -1;
+			b.classList.toggle( 'is-sel', on );
+			b.textContent = on ? '✓ Nella schedina · togli' : '+ Aggiungi alla schedina';
+		}
+	}
+	function dt( t, ora ) {
+		var d = new Date( t * 1000 ), p = function ( n ) { return ( n < 10 ? '0' : '' ) + n; };
+		return p( d.getDate() ) + '/' + p( d.getMonth() + 1 ) + ( ora ? ', ' + p( d.getHours() ) + ':' + p( d.getMinutes() ) : '' );
+	}
+	function trend( pts, q ) {
+		var box = pop && pop.querySelector( '.bnp-tr' );
+		if ( ! box ) {
+			return;
+		}
+		if ( ! pts || ! pts.length ) {
+			box.innerHTML = '<h4>Andamento della quota</h4><p>Per questa quota non abbiamo ancora lo storico: lo registriamo per i campionati principali di calcio.</p>';
+			return;
+		}
+		var now = Math.floor( Date.now() / 1000 ), s = pts.concat( [ [ Math.max( now, pts[ pts.length - 1 ][ 0 ] ), q || pts[ pts.length - 1 ][ 1 ] ] ] ), hi = s[ 0 ], lo = s[ 0 ];
+		s.forEach( function ( x ) {
+			hi = x[ 1 ] > hi[ 1 ] ? x : hi;
+			lo = x[ 1 ] < lo[ 1 ] ? x : lo;
+		} );
+		var W = 340, H = 120, L = 34, T = 8, B = 20, t0 = s[ 0 ][ 0 ], t1 = Math.max( s[ s.length - 1 ][ 0 ], t0 + 1 ), pad = Math.max( ( hi[ 1 ] - lo[ 1 ] ) * 0.15, 0.02 ), y0 = lo[ 1 ] - pad, y1 = hi[ 1 ] + pad;
+		var X = function ( t ) { return L + ( t - t0 ) / ( t1 - t0 ) * ( W - L - 4 ); }, Y = function ( v ) { return T + ( y1 - v ) / ( y1 - y0 ) * ( H - T - B ); }, d = '';
+		s.forEach( function ( x, i ) { // a gradini: la quota resta uguale fino alla variazione successiva
+			d += i ? 'H' + X( x[ 0 ] ).toFixed( 1 ) + 'V' + Y( x[ 1 ] ).toFixed( 1 ) : 'M' + X( x[ 0 ] ).toFixed( 1 ) + ' ' + Y( x[ 1 ] ).toFixed( 1 );
+		} );
+		var g = '';
+		[ hi[ 1 ], ( hi[ 1 ] + lo[ 1 ] ) / 2, lo[ 1 ] ].forEach( function ( v ) {
+			g += '<line x1="' + L + '" x2="' + W + '" y1="' + Y( v ).toFixed( 1 ) + '" y2="' + Y( v ).toFixed( 1 ) + '" stroke="#E6E9EF"/><text x="' + ( L - 4 ) + '" y="' + ( Y( v ) + 4 ).toFixed( 1 ) + '" text-anchor="end" font-size="10" fill="#5D6676">' + fmt( v ) + '</text>';
+		} );
+		g += '<text x="' + L + '" y="' + ( H - 4 ) + '" font-size="10" fill="#5D6676">' + dt( t0 ) + '</text><text x="' + W + '" y="' + ( H - 4 ) + '" text-anchor="end" font-size="10" fill="#5D6676">oggi</text>';
+		var last = s[ s.length - 1 ], tile = function ( k, x ) { return '<div><small>' + k + '</small><strong>' + fmt( x[ 1 ] ) + '</strong><span>' + dt( x[ 0 ], 1 ) + '</span></div>'; };
+		box.innerHTML = '<h4>Andamento della quota<small>dal ' + dt( t0 ) + '</small></h4>'
+			+ '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Quota da ' + fmt( s[ 0 ][ 1 ] ) + ' a ' + fmt( last[ 1 ] ) + '">' + g
+			+ '<path d="' + d + '" fill="none" stroke="#036AA9" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + X( last[ 0 ] ).toFixed( 1 ) + '" cy="' + Y( last[ 1 ] ).toFixed( 1 ) + '" r="3.5" fill="#036AA9"/></svg>'
+			+ '<div class="bnp-ti">' + tile( 'Apertura', s[ 0 ] ) + tile( 'Più alta', hi ) + tile( 'Più bassa', lo ) + '</div>';
+	}
+	function popOpen( a, b ) {
+		popClose();
+		var d = b.dataset, q = parseFloat( d.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
+		popBtn = b;
+		pop = document.createElement( 'div' );
+		pop.className = 'bnp-bg';
+		pop.innerHTML = '<div class="bnp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
+			+ '<div class="bnp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnp-x" aria-label="Chiudi">×</button></div>'
+			+ '<a class="bnp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( d.l ? '<img src="' + esc( d.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( d.b ) + '</span>›</a>'
+			+ '<button type="button" class="bnp-add"></button>'
+			+ '<div class="bnp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
+			+ ( d.u ? '<a class="bnp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
+			+ '<p class="bnp-adm">18+ | Gioca responsabilmente</p></div>';
+		document.body.appendChild( pop );
+		popSync();
+		document.addEventListener( 'keydown', popKey );
+		pop.addEventListener( 'click', function ( e ) {
+			if ( e.target === pop || e.target.closest( '.bnp-x' ) ) {
+				popClose();
+			} else if ( e.target.closest( '.bnp-add' ) ) {
+				popBtn.click(); // stesso giro del "+": aggiunge, toglie o cambia esito
+				popSync();
+			} else if ( e.target.closest( '.bnp-go' ) ) {
+				setTimeout( popClose, 0 );
+			}
+		} );
+		pop.querySelector( '.bnp-x' ).focus();
+		if ( ! window.bnsTrend || ! window.fetch ) {
+			return trend( [], q );
+		}
+		var mine = pop;
+		fetch( window.bnsTrend + ( window.bnsTrend.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( d.ev ) + '&es=' + encodeURIComponent( d.es ) + '&b=' + encodeURIComponent( d.b ) )
+			.then( function ( r ) { return r.json(); } )
+			.then( function ( j ) { if ( pop === mine ) { trend( j && j.p, q ); } } )
+			.catch( function () { if ( pop === mine ) { trend( [], q ); } } );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		if ( ! e.target.closest || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey ) {
+			return;
+		}
+		var a = e.target.closest( '.bnq-ocw > a' ), b = a && a.parentNode.querySelector( '.bns-add' ), r;
+		if ( b ) {
+			e.preventDefault();
+			popOpen( a, b );
+		} else if ( ( r = e.target.closest( '.bnq-mt[data-href]' ) ) && ! e.target.closest( 'a,button,.bnq-oc,input' ) ) {
+			location.href = r.dataset.href;
+		}
+	} );
+
 	function mark() {
 		document.querySelectorAll( '.bns-add' ).forEach( function ( b ) {
 			var on = findEs( b.dataset.ev, b.dataset.es ) > -1;
@@ -167,6 +272,9 @@
 				b.classList.toggle( 'is-sel', on );
 				b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
 				b.textContent = on ? '✓' : '+';
+				if ( b.parentNode.classList.contains( 'bnq-ocw' ) ) { // 0.9.210: niente "+" nelle liste, la quota resta segnata
+					b.parentNode.classList.toggle( 'is-sel', on );
+				}
 			}
 		} );
 	}
@@ -338,7 +446,7 @@
 		if ( ! c ) {
 			return '';
 		}
-		var ok = rows.filter( function ( r ) { return r.t; } ), all = ok.concat( rows.filter( function ( r ) { return ! r.t; } ) ),
+		var ok = rows.filter( function ( r ) { return r.t; } ), all = ok, // 0.9.210 (Carmelo): chi non quota tutte le partite non compare
 			h = '<div class="bns-rk"><div class="bns-mb-h"><strong>Dove giocare questa multipla</strong><small>ogni bookmaker con le sue quote e il suo bonus, dalla vincita più alta</small></div><ol>';
 		( allBk ? all : ok.slice( 0, 3 ) ).forEach( function ( r, i ) {
 			var nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>', tx, add = '';
@@ -744,6 +852,7 @@
 	}
 	function render() {
 		mark();
+		popSync();
 		if ( ! pill ) {
 			return;
 		}

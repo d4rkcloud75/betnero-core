@@ -747,3 +747,9 @@ a.bnf-match:hover { color: #036AA9 !important; }
 .bnr-arch-l li.is-ko b { color: #B42318; }
 .bnr-arch-n { margin: 0; font-size: 12px; color: #5D6676; }
 @media (max-width: 640px) { .bnr-arch-l li { grid-template-columns: 1fr; gap: 2px; } }
+
+/* 0.9.210: "Quote" senza pronostico con lo sfondo e il bordo di "Mostra tutti"; riga partita cliccabile */
+.bnq-go:not(.is-tip):not(.is-off) { background: #EEF5FB; border-color: #CFE2F1; }
+.bnq-go:not(.is-tip):not(.is-off):hover { background: #E1EDF7; }
+.bnq-mt[data-href] { cursor: pointer; }
+.bnq-mt[data-href]:hover .bnq-teams2 span { color: #036AA9; }

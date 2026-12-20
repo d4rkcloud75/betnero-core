@@ -169,3 +169,51 @@ function bnc_storico_pulizia() {
 	}
 	return count( $evs );
 }
+
+/**
+ * 0.9.210: andamento di una quota per il popup delle liste quote.
+ * $es come nei pulsanti della schedina ("1", "Over 2,5", "Goal", "1X"), $b nome del bookmaker come in schedina.
+ * Ritorna i punti [timestamp, quota] (una riga a ogni variazione); vuoto fuori dai campionati del Radar.
+ */
+function bnc_storico_andamento( $ev, $es, $b ) {
+	global $wpdb;
+	$key = '';
+	foreach ( bnc_radar_mercati() as $def ) {
+		foreach ( $def['esiti'] as $k => $e ) {
+			if ( $e[0] === $es ) {
+				$key = (string) $k;
+			}
+		}
+	}
+	$api = '';
+	foreach ( bnc_odds_shown_books() as $name => $op ) {
+		if ( bnc_odds_book_label( $op['name'] ) === $b ) {
+			$api = (string) $name;
+		}
+	}
+	if ( '' === $key || '' === $api ) {
+		return array();
+	}
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT quota, ts FROM ' . bnc_storico_table() . ' WHERE ev = %d AND book = %s AND esito = %s ORDER BY id ASC', (int) $ev, $api, $key ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	return array_map( function ( $r ) {
+		return array( strtotime( $r['ts'] . ' UTC' ), (float) $r['quota'] );
+	}, $rows );
+}
+
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/quote/andamento', array(
+		'methods'             => 'GET',
+		'permission_callback' => '__return_true',
+		'args'                => array(
+			'ev' => array( 'type' => 'integer', 'required' => true ),
+			'es' => array( 'type' => 'string', 'required' => true ),
+			'b'  => array( 'type' => 'string', 'required' => true ),
+		),
+		'callback'            => function ( $req ) {
+			ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- come /schedina/combo
+			$out = rest_ensure_response( array( 'p' => bnc_storico_andamento( (int) $req['ev'], (string) $req['es'], (string) $req['b'] ) ) );
+			$out->header( 'Cache-Control', 'public, max-age=300' );
+			return $out;
+		},
+	) );
+} );

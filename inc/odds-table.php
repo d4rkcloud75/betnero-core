@@ -236,7 +236,10 @@ function bnc_odds_table_render( $a ) {
 		} elseif ( ! empty( $lv ) && 'settled' !== $r['status'] && 'cancelled' !== $r['status'] ) {
 			$score = array( (string) $lv['h'], (string) $lv['a'] );
 		}
-		$h .= '<div class="bnq-mt' . $more . '">' . $when . '<div class="bnq-teams2' . ( mb_strlen( bnc_odds_team( $r['home'] ) . bnc_odds_team( $r['away'] ) ) > 16 ? ' is-long' : '' ) . '"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
+		// 0.9.210: la riga porta alla pagina della partita (articolo se c'e'), come il pulsante a destra.
+		$pid  = function_exists( 'bnc_match_post' ) ? bnc_match_post( (int) $r['id'] ) : 0;
+		$href = $pid ? get_permalink( $pid ) : ( function_exists( 'bnc_match_url' ) ? bnc_match_url( $r ) : '' );
+		$h .= '<div class="bnq-mt' . $more . '"' . ( $href ? ' data-href="' . esc_url( $href ) . '"' : '' ) . '>' . $when . '<div class="bnq-teams2' . ( mb_strlen( bnc_odds_team( $r['home'] ) . bnc_odds_team( $r['away'] ) ) > 16 ? ' is-long' : '' ) . '"><span>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . '</span><span>' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</span>' . ( $multi ? '<em class="bnq-lg">' . esc_html( bnc_odds_league_label( $r['league_name'] ) ) . '</em>' : '' ) . '</div>';
 		$h .= '<div class="bnq-sc">' . ( 'settled' === $r['status'] || ! empty( $lv ) ? '<b>' . esc_html( trim( $score[0] ) ) . '</b><b>' . esc_html( trim( $score[1] ) ) . '</b>' : '' ) . '</div>';
 		// 0.9.204: sport senza pareggio (tennis, pallavolo, basket...): due colonne se nessun bookmaker quota la X.
 		$ro = $outs;
@@ -277,7 +280,6 @@ function bnc_odds_table_render( $a ) {
 		}
 		$h .= '</div>';
 		// 0.9.5: "Quote e pronostico" se c'e' l'articolo, altrimenti "Quote" (pagina partita).
-		$pid = function_exists( 'bnc_match_post' ) ? bnc_match_post( (int) $r['id'] ) : 0;
 		if ( $pid ) {
 			$h .= '<a class="bnq-go is-tip" href="' . esc_url( get_permalink( $pid ) ) . '">Quote e pronostico</a>';
 		} elseif ( function_exists( 'bnc_match_url' ) ) {
@@ -295,7 +297,7 @@ function bnc_odds_table_render( $a ) {
 	if ( $cut && count( $rows ) > $cut ) {
 		$h .= '<button type="button" class="bnq-moreb" onclick="this.closest(\'.bnq-tab\').classList.add(\'is-all\');this.remove()">Vedi più eventi (' . ( count( $rows ) - $cut ) . ')</button>';
 	}
-	$note = $latest ? 'Quote migliori tra i nostri bookmaker, aggiornate alle ' . wp_date( 'd/m H:i', $latest ) . '. Tocca una quota per andare sul sito. "Quote e pronostico" apre l\'articolo con le quote; "Quote" apre la pagina della partita con tutti i mercati.' : '';
+	$note = $latest ? 'Quote migliori tra i nostri bookmaker, aggiornate alle ' . wp_date( 'd/m H:i', $latest ) . '. Tocca una quota per giocarla, aggiungerla alla schedina o vederne l\'andamento. "Quote e pronostico" apre l\'articolo con le quote; "Quote" apre la pagina della partita con tutti i mercati.' : '';
 	return $h . ( $note ? '<p class="bnq-note">' . esc_html( $note ) . '</p>' : '' ) . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 }
 
