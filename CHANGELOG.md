@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.209
+
+- Schedina (Andrea): da 2 eventi in su la classifica "Dove giocare questa multipla". Per ogni bookmaker la multipla con le sue quote e il suo bonus, ordinata per vincita; le selezioni mostrano le quote del bookmaker scelto, in fondo "Vincita su" e "Gioca su". Primi 3 bookmaker e "Mostra tutti". Il riquadro Bonus multipla separato non c'e' piu'.
+- Bet-Check a fisarmonica, con i riquadri Probabilita', Valore bonus e Profilo, quota media per evento e differenza tra primo e ultimo bookmaker.
+- Condivisione con icone tonde; "Svuota la schedina" diventa un cestino nella testata, con conferma.
+
 ## 0.9.208
 
 - Supercoppa: indirizzo /calcio/supercoppa-italiana/ e nome "Supercoppa Italiana" al posto di "Super Cup Italia".

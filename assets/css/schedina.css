@@ -175,3 +175,58 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-bbx { margin: 6px 0; padding: 8px 10px; border: 1px solid #E3C77A; background: #FEF6DD; border-radius: 8px; font-size: 13px; font-weight: 600; color: #1D2433; }
 .bns-bbi { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; background: #D92D20; color: #fff; font: 800 11px/1 inherit; font-style: normal; vertical-align: -2px; }
 .bns-bbl li.is-ko b { color: #B42318; }
+
+/* 0.9.209 (Andrea): classifica dei bookmaker per la multipla, Bet-Check a fisarmonica, icone di condivisione, cestino in testata */
+.bns-clear { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; display: grid; place-items: center; text-decoration: none; }
+.bns-clear:hover { background: rgba(255,255,255,.3); }
+.bns-qdi { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #CFE2F1; border-radius: 10px; background: #EEF5FB; font-size: 13px; }
+.bns-qdi img { max-height: 18px; max-width: 90px; width: auto; height: auto; }
+.bns-qdi span { color: #5D6676; }
+.bns-q1 { align-self: center; font-size: 18px; font-weight: 800; color: #036AA9; font-variant-numeric: tabular-nums; }
+.bns-rk { background: #fff; border: 1px solid #E6E9EF; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bns-rk ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bns-rr { border: 1px solid #E6E9EF; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.bns-rr.is-on { border: 2px solid #036AA9; background: #EEF5FB; padding: 9px; }
+.bns-rr.is-off { opacity: .65; }
+.bns-rp { display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.bns-rp[disabled] { cursor: default; }
+.bns-rn { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: #F4F6F9; color: #1D2433; }
+.bns-rr.is-on .bns-rn { background: #036AA9; color: #fff; }
+.bns-rp .bns-mb-bk { width: 96px; flex: none; justify-content: center; height: 32px; box-sizing: border-box; }
+.bns-rv { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; }
+.bns-rv strong { font-size: 17px; font-weight: 800; color: #036AA9; font-variant-numeric: tabular-nums; }
+.bns-rv small { font-size: 11px; color: #5D6676; }
+.bns-rt { font-size: 13px; color: #5D6676; line-height: 1.35; }
+.bns-rt b { color: #067647; }
+.bns-rall { min-height: 40px; border: 1px solid #CFE2F1; border-radius: 12px; background: #EEF5FB; color: #036AA9; font: inherit; font-weight: 700; cursor: pointer; }
+.bns-rall:hover { border-color: #036AA9; }
+.bns-tot span small { display: block; font-size: 11px; color: #5D6676; font-weight: 400; }
+.bns-foot .bns-tot .bns-win { font-size: 22px; color: #036AA9; }
+.bns-pr { justify-content: flex-start; }
+.bns-play { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 10px; border-radius: 8px; background: #036AA9; color: #fff !important; font-weight: 800; text-decoration: none !important; white-space: nowrap; }
+.bns-play:hover { background: #02507F; }
+.bns-bc summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; }
+.bns-bc summary::-webkit-details-marker { display: none; }
+.bns-bc summary strong { font-size: 14px; }
+.bns-bc summary strong::after { content: ' ▾'; color: #036AA9; }
+.bns-bc[open] summary strong::after { content: ' ▴'; }
+.bns-bc summary small { color: #5D6676; font-size: 11px; }
+.bns-bct { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.bns-bct div { display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid #E6E9EF; border-radius: 10px; background: #F4F6F9; }
+.bns-bct span { font-size: 11px; color: #5D6676; }
+.bns-bct b { font-size: 15px; font-weight: 800; }
+.bns-ok { color: #067647; }
+.bns-pf { color: #8A4B08; }
+.bns-bcm { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 6px 0 0; font-size: 12px; color: #5D6676; }
+.bns-bcm b { color: #1D2433; }
+.bns-bcm .bns-ok { color: #067647; }
+.bns-shs { justify-content: space-between; gap: 4px; }
+.bns-sb { flex-direction: column; gap: 4px; height: auto; padding: 0; background: none !important; color: #1D2433 !important; font-size: 11px; font-weight: 600; }
+.bns-sb:hover, .bns-sb:focus { color: #036AA9 !important; opacity: 1; }
+.bns-sb i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: #4b5563; }
+.bns-swa i { background: #1e8e4e; }
+.bns-stg i { background: #1d7fb8; }
+.bns-sfb i { background: #1877f2; }
+.bns-sx i { background: #000; }
+.bns-bc, .bns-cop, .bns-conti { margin: 0; padding: 10px 12px; border: 1px solid #E6E9EF; border-radius: 12px; background: #fff; }
+.bns-sh { margin: 4px 0 0; }

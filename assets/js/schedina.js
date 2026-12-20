@@ -1,6 +1,6 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false;
+	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false, sel = '', allBk = false, bcOpen = false;
 
 	/* 0.9.173: "Ho gia' un conto su": bookmaker scelti dall'utente, salvati nel browser */
 	function loadConti() {
@@ -189,11 +189,12 @@
 			} else if ( t.closest( '.bns-rm' ) ) {
 				list.splice( parseInt( t.closest( '.bns-rm' ).dataset.i, 10 ), 1 );
 				save();
-			} else if ( t.closest( '.bns-mbsum' ) ) {
-				var mb = drawer.querySelector( '.bns-mb' );
-				if ( mb ) {
-					mb.scrollIntoView( { behavior: 'smooth', block: 'start' } );
-				}
+			} else if ( t.closest( '.bns-rp' ) ) {
+				sel = t.closest( '.bns-rp' ).dataset.k;
+				render();
+			} else if ( t.closest( '.bns-rall' ) ) {
+				allBk = ! allBk;
+				render();
 			} else if ( t.closest( '.bns-ct' ) ) {
 				var k = t.closest( '.bns-ct' ).dataset.k, j = conti.indexOf( k );
 				if ( j > -1 ) {
@@ -208,6 +209,7 @@
 			} else if ( t.closest( '.bns-mbadd' ) ) {
 				suggerisci( t.closest( '.bns-mbadd' ).dataset );
 			} else if ( t.closest( '.bns-bcgo' ) ) {
+				bcOpen = true;
 				betCheck();
 			} else if ( t.closest( '.bns-bcx' ) ) { // 0.9.207: chiude il Bet-Check
 				bc = null;
@@ -217,7 +219,7 @@
 				swapAlt( t.closest( '.bns-bcsw' ).dataset.ev );
 			} else if ( t.closest( '.bns-shc' ) ) {
 				copyLink( t.closest( '.bns-shc' ) );
-			} else if ( t.closest( '.bns-clear' ) ) {
+			} else if ( t.closest( '.bns-clear' ) && window.confirm( 'Vuoi svuotare la schedina?' ) ) {
 				list = [];
 				save();
 			}
@@ -279,8 +281,9 @@
 				fb.innerHTML = 'Di cui <b>' + fmt( v * rt ) + ' €</b> in Saldo Reale e <b>' + fmt( v * ( total() - rt ) ) + ' €</b> in Fun Bonus';
 			}
 			copCalc();
-			drawer.querySelectorAll( '.bns-mb-eur' ).forEach( function ( el ) {
-				el.textContent = '+' + fmt( v * total() * parseFloat( el.dataset.p ) / 100 ) + ' €';
+			drawer.querySelectorAll( '[data-t]' ).forEach( function ( el ) { // 0.9.209: vincite e bonus della classifica, scarto nel Bet-Check
+				var t = parseFloat( el.dataset.t ), p = parseFloat( el.dataset.p ) || 0;
+				el.textContent = ( el.dataset.b || el.dataset.s ? '+' : '' ) + fmt( v * t * ( el.dataset.b ? p / 100 : 1 + p / 100 ) ) + ' €';
 			} );
 		}
 	}
@@ -295,24 +298,68 @@
 		} );
 		return p;
 	}
-	function bonusRows() {
-		var books = window.bnsBooks || {}, rows = [];
+	/* 0.9.209 (Andrea): la multipla si gioca su un solo bookmaker. Per ognuno: le sue quote, il suo bonus, la vincita */
+	function bookQ( x, k ) {
+		return x.a && x.a[ k ] > 1 ? x.a[ k ] : ( x.b === k ? x.q : 0 );
+	}
+	function rank() {
+		var books = window.bnsBooks || {}, us = units(), rows = [];
 		var tutti = Object.keys( books ).every( function ( k ) { return conti.indexOf( k ) > -1; } );
 		Object.keys( books ).forEach( function ( k ) {
-			var o = books[ k ], sc = o.s;
-			if ( ! sc || ! sc.length || ( ! tutti && conti.indexOf( k ) > -1 ) ) { // 0.9.207 (Andrea): i conti messi da parte non sono consigliati
+			if ( ! tutti && conti.indexOf( k ) > -1 ) { // 0.9.207 (Andrea): i conti messi da parte non sono consigliati
 				return;
 			}
-			var n = units().filter( function ( u ) { return unitQ( u ) >= ( o.mq || 1 ); } ).length, p = pctAt( sc, n ), nx = null;
-			for ( var i = 0; i < sc.length; i++ ) {
-				if ( sc[ i ][ 0 ] > n && sc[ i ][ 1 ] > p ) {
-					nx = sc[ i ];
-					break;
+			var o = books[ k ], sc = o.s || [], t = 1, manca = 0, n = 0;
+			us.forEach( function ( u ) {
+				var q = u.legs.length > 1 ? unitQ( u ) : bookQ( u.legs[ 0 ], k ); // Bet Builder: la stima e' la stessa per tutti
+				if ( q > 1 ) {
+					t *= q;
+					n += q >= ( o.mq || 1 ) ? 1 : 0;
+				} else {
+					manca++;
 				}
-			}
-			rows.push( { k: k, o: o, n: n, p: p, nx: nx, min: sc[ 0 ][ 0 ] } );
+			} );
+			var p = manca ? 0 : pctAt( sc, n );
+			rows.push( { k: k, o: o, t: manca ? 0 : t, manca: manca, n: n, p: p, min: sc.length ? sc[ 0 ][ 0 ] : 0, w: manca ? 0 : t * ( 1 + p / 100 ) } );
 		} );
-		return rows.sort( function ( a, b ) { return b.p - a.p || ( a.nx && b.nx ? a.nx[ 0 ] - b.nx[ 0 ] : 0 ); } );
+		return rows.sort( function ( a, b ) { return b.w - a.w; } );
+	}
+	function cur( rows ) { // bookmaker scelto nella classifica (il primo, se l'utente non ne ha toccato un altro)
+		if ( units().length < 2 ) {
+			return null;
+		}
+		var ok = rows.filter( function ( r ) { return r.t; } );
+		return ok.filter( function ( r ) { return r.k === sel; } )[ 0 ] || ok[ 0 ] || null;
+	}
+	function pcx( v ) {
+		return v.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%';
+	}
+	function rankHtml( rows, c ) {
+		if ( ! c ) {
+			return '';
+		}
+		var ok = rows.filter( function ( r ) { return r.t; } ), all = ok.concat( rows.filter( function ( r ) { return ! r.t; } ) ),
+			h = '<div class="bns-rk"><div class="bns-mb-h"><strong>Dove giocare questa multipla</strong><small>ogni bookmaker con le sue quote e il suo bonus, dalla vincita più alta</small></div><ol>';
+		( allBk ? all : ok.slice( 0, 3 ) ).forEach( function ( r, i ) {
+			var nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>', tx, add = '';
+			if ( ! r.t ) {
+				tx = 'Non quota ' + ( 1 === r.manca ? 'una partita' : r.manca + ' partite' ) + ' della schedina';
+			} else if ( r.p ) {
+				tx = '<b>+' + pcx( r.p ) + '</b> con ' + r.n + ' eventi validi · <b data-t="' + r.t + '" data-p="' + r.p + '" data-b="1"></b>';
+			} else if ( r.min > r.n ) {
+				tx = ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + ' per il +' + pcx( r.o.s[ 0 ][ 1 ] ) + ( r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '' );
+				// 0.9.192 (Andrea, punto 7): manca un solo evento per il bonus, lo proponiamo noi con un tap
+				add = 1 === r.min - r.n && window.bnsSug ? '<button type="button" class="bns-mbadd" data-k="' + esc( r.k ) + '" data-q="' + Math.max( 1.25, r.o.mq || 0 ) + '"' + ( sugBusy === r.k ? ' disabled>Cerco…' : '>+ Aggiungi un evento' ) + '</button>' + ( sugNo === r.k ? '<small>Nessun evento adatto per ora.</small>' : '' ) : '';
+			} else {
+				tx = 'Nessun bonus multipla';
+			}
+			h += '<li class="bns-rr' + ( r === c ? ' is-on' : '' ) + ( r.t ? '' : ' is-off' ) + '"><button type="button" class="bns-rp" data-k="' + esc( r.k ) + '"' + ( r.t ? ' aria-pressed="' + ( r === c ? 'true' : 'false' ) + '"' : ' disabled' ) + '><span class="bns-rn">' + ( r.t ? i + 1 : '–' ) + '</span><span class="bns-mb-bk">' + nm + '</span><span class="bns-rv">' + ( r.t ? '<strong data-t="' + r.t + '" data-p="' + r.p + '"></strong><small>quota ' + fmt( r.t ) + '</small>' : '' ) + '</span></button><span class="bns-rt">' + tx + '</span>' + add + '</li>';
+		} );
+		h += '</ol>';
+		if ( all.length > 3 ) {
+			h += '<button type="button" class="bns-rall">' + ( allBk ? 'Mostra solo i primi 3' : 'Mostra tutti i ' + all.length + ' bookmaker' ) + '</button>';
+		}
+		return h + '<p class="bns-note">Con la quota migliore di ogni partita, anche di bookmaker diversi, la quota sarebbe <b>' + fmt( total() ) + '</b>: si ottiene solo giocando le partite in singola. Il bonus segue le regole del bookmaker: gli eventi sotto la quota minima non contano.</p></div>';
 	}
 	/* 0.9.192: evento proposto dal sito per completare il bonus multipla di un bookmaker */
 	function suggerisci( d ) {
@@ -440,21 +487,25 @@
 		save();
 		betCheck();
 	}
+	function n0() {
+		return Math.max( 1, units().length );
+	}
 	function pc0( v ) {
 		return ( v * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: v < 0.1 ? 1 : 0 } ) + '%';
 	}
-	function bcHtml() {
-		var s = sig(), h = '<div class="bns-bc"><div class="bns-mb-h"><strong>Bet-Check</strong><small>controllo statistico della schedina</small></div>';
+	function bcHtml( c, rk ) { // 0.9.209: a fisarmonica, con i riquadri di sintesi
+		var s = sig(), sub = 'controllo statistico della schedina', h = '', dt = function ( b ) {
+			return '<details class="bns-bc"' + ( bcOpen ? ' open' : '' ) + '><summary><strong>Bet-Check</strong><small>' + sub + '</small></summary>' + b + '</details>';
+		};
 		if ( ! s ) {
 			return '';
 		}
 		if ( bcBusy ) {
-			return h + '<p class="bns-bcwait">Controllo in corso…</p></div>';
+			return dt( '<p class="bns-bcwait">Controllo in corso…</p>' );
 		}
 		if ( bcSig !== s || ! bc ) {
-			return h + ( 'err' === bcSig ? '<p class="bns-fuori">Controllo non riuscito, riprova.</p>' : '' ) + '<button type="button" class="bns-bcgo">Controlla la schedina</button></div>';
+			return dt( ( 'err' === bcSig ? '<p class="bns-fuori">Controllo non riuscito, riprova.</p>' : '' ) + '<button type="button" class="bns-bcgo">Controlla la schedina</button>' );
 		}
-		h = h.replace( '</small></div>', '</small><button type="button" class="bns-bcx" aria-label="Chiudi il Bet-Check">Chiudi</button></div>' );
 		var rows = units().map( function ( u ) {
 				if ( 1 === u.legs.length ) {
 					return { x: u.legs[ 0 ], r: bcCode( u.legs[ 0 ] ) ? bc[ u.ev ] : null };
@@ -466,7 +517,14 @@
 			skip = rows.length - ok.length, w = [], prob = 1;
 		ok.forEach( function ( o ) { prob *= o.r.p; } );
 		if ( ok.length ) {
-			h += '<p class="bns-bcp">Probabilità stimata che ' + ( skip ? 'questi ' + ok.length + ' eventi vincano' : ( 1 === ok.length ? "l'evento vinca" : 'la schedina vinca' ) ) + ': <b>' + pc0( prob ) + '</b>' + ( prob < 0.5 ? ' <small>(circa 1 su ' + Math.round( 1 / prob ).toLocaleString( 'it-IT' ) + ')</small>' : '' ) + '</p>';
+			var T = c ? c.t : total(), okr = rk.filter( function ( r ) { return r.t; } ), last = okr[ okr.length - 1 ];
+			sub = 'probabilità stimata ' + pc0( prob ) + ( prob < 0.5 ? ' · circa 1 su ' + Math.round( 1 / prob ).toLocaleString( 'it-IT' ) : '' );
+			// profilo dalla probabilita' stimata: sopra 30% prudente, sopra 8% equilibrata, sotto ambiziosa
+			h += '<div class="bns-bct"><div><span>Probabilità</span><b>' + pc0( prob ) + '</b></div><div><span>Valore bonus</span>' + ( c && c.p ? '<b class="bns-ok" data-t="' + c.t + '" data-p="' + c.p + '" data-b="1"></b>' : '<b>nessuno</b>' ) + '</div><div><span>Profilo</span><b class="bns-pf">' + ( prob >= 0.3 ? 'Prudente' : ( prob >= 0.08 ? 'Equilibrata' : 'Ambiziosa' ) ) + '</b></div></div>';
+			h += '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( T, 1 / n0() ) ) + '</b></span>' + ( c && last && last !== okr[ 0 ] ? '<span>Primo e ultimo bookmaker: <b class="bns-ok" data-t="' + ( okr[ 0 ].w - last.w ) + '" data-s="1"></b></span>' : '' ) + '</p>';
+			if ( skip ) {
+				h += '<p class="bns-bcp">La probabilità riguarda solo ' + ( 1 === ok.length ? "l'evento controllato" : 'i ' + ok.length + ' eventi controllati' ) + '.</p>';
+			}
 		}
 		// evento piu' rischioso, con l'alternativa piu' prudente presa dalle quote vere
 		var low = null;
@@ -509,7 +567,7 @@
 		if ( w.length ) {
 			h += '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>';
 		}
-		return h + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p></div>';
+		return dt( h + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
 	}
 	/* 0.9.176: condivisione. La schedina viaggia nel link (?bns=...), chi lo apre la ritrova nel cassetto */
 	var SK = [ 'ev', 'es', 'q', 'b', 'm', 'u', 't', 'c', 'bo', 'mg', 'a' ];
@@ -562,7 +620,9 @@
 			+ us.map( function ( u ) { return u.legs[ 0 ].m + ': ' + ( u.legs.length > 1 ? 'Bet Builder ' : '' ) + u.legs.map( function ( x ) { return x.es; } ).join( ' + ' ) + ' (' + ( u.legs.length > 1 ? 'stima ' : '' ) + fmt( unitQ( u ) ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
 	}
 	function shareHtml() {
-		var u = encodeURIComponent( shareUrl() ), tx = encodeURIComponent( shareText() ),
+		var u = encodeURIComponent( shareUrl() ), tx = encodeURIComponent( shareText() ), ic = { // 0.9.209: icone tonde
+				swa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/>', stg: '<path d="M21 4L3 11.5l6 2 2 6.5 3.5-4.5 4.5 3.5zM9 13.5l8-6"/>', sfb: '<path d="M14.5 4h-1.5A3 3 0 0 0 10 7v14M7.5 11h7"/>', sx: '<path d="M4 4l16 16M20 4L4 20"/>', shc: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+			}, svg = function ( k ) { return '<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[ k ] + '</svg></i>'; },
 			l = [
 				[ 'swa', 'WhatsApp', 'https://wa.me/?text=' + tx + '%0A' + u ],
 				[ 'stg', 'Telegram', 'https://t.me/share/url?url=' + u + '&text=' + tx ],
@@ -570,13 +630,14 @@
 				[ 'sx', 'X', 'https://x.com/intent/tweet?text=' + encodeURIComponent( 'La mia schedina su Betnero: quota ' + fmt( total() ) + ' #schedina' ) + '&url=' + u ]
 			];
 		return '<div class="bns-sh"><strong>Condividi la schedina</strong><div class="bns-shs">'
-			+ l.map( function ( a ) { return '<a class="bns-sb bns-' + a[ 0 ] + '" href="' + esc( a[ 2 ] ) + '" target="_blank" rel="noopener nofollow">' + a[ 1 ] + '</a>'; } ).join( '' )
-			+ '<button type="button" class="bns-sb bns-shc">Copia link</button></div></div>';
+			+ l.map( function ( a ) { return '<a class="bns-sb bns-' + a[ 0 ] + '" href="' + esc( a[ 2 ] ) + '" target="_blank" rel="noopener nofollow">' + svg( a[ 0 ] ) + '<span>' + a[ 1 ] + '</span></a>'; } ).join( '' )
+			+ '<button type="button" class="bns-sb bns-shc">' + svg( 'shc' ) + '<span>Copia link</span></button></div></div>';
 	}
 	function copyLink( btn ) {
 		var url = shareUrl(), done = function () {
-			btn.textContent = 'Link copiato';
-			setTimeout( function () { btn.textContent = 'Copia link'; }, 2000 );
+			var sp = btn.querySelector( 'span' ) || btn;
+			sp.textContent = 'Link copiato';
+			setTimeout( function () { sp.textContent = 'Copia link'; }, 2000 );
 		};
 		if ( navigator.clipboard && window.isSecureContext ) {
 			navigator.clipboard.writeText( url ).then( done, function () { window.prompt( 'Copia il link', url ); } );
@@ -655,26 +716,6 @@
 		} );
 		return h + '</div></details>';
 	}
-	function bonusHtml() {
-		var rows = bonusRows();
-		if ( units().length < 2 || ! rows.length ) {
-			return '';
-		}
-		var h = '<div class="bns-mb"><div class="bns-mb-h"><strong>Bonus multipla</strong><small>quanto aggiunge ogni bookmaker alla vincita</small></div><ul>';
-		rows.forEach( function ( r ) {
-			var pc = function ( v ) { return v.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%'; },
-				nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>',
-				tip = r.nx ? 'Con ' + ( r.nx[ 0 ] - r.n ) + ( 1 === r.nx[ 0 ] - r.n ? ' evento' : ' eventi' ) + ' in più: +' + pc( r.nx[ 1 ] ) : '',
-				q = r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '';
-			h += '<li class="' + ( r.p ? 'is-on' : '' ) + '">' + ( r.o.g ? '<a class="bns-mb-bk" href="' + esc( r.o.g ) + '" rel="nofollow sponsored noopener"' + ( r.o.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( r.k ) + '">' + nm + '</a>' : '<span class="bns-mb-bk">' + nm + '</span>' );
-			// 0.9.192 (Andrea, punto 7): manca un solo evento per il bonus, lo proponiamo noi con un tap
-			var add = ! r.p && 1 === r.min - r.n && window.bnsSug ? '<button type="button" class="bns-mbadd" data-k="' + esc( r.k ) + '" data-q="' + Math.max( 1.25, r.o.mq || 0 ) + '"' + ( sugBusy === r.k ? ' disabled>Cerco…' : '>+ Aggiungi un evento' ) + '</button>' + ( sugNo === r.k ? '<small>Nessun evento adatto per ora.</small>' : '' ) : '';
-			h += '<span class="bns-mb-tx">' + ( r.p ? '<b>+' + pc( r.p ) + '</b> con ' + r.n + ' eventi validi' : ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + q ) + ( tip && r.p ? '<small>' + esc( tip ) + '</small>' : '' ) + add + '</span>';
-			h += r.p ? '<strong class="bns-mb-eur" data-p="' + r.p + '"></strong>' : '<span></span>';
-			h += '</li>';
-		} );
-		return h + '</ul><p class="bns-note">Calcolo indicativo sulle quote della schedina: il bonus vale solo giocando tutti gli eventi sullo stesso bookmaker, che può avere quote diverse. Gli eventi sotto la quota minima non contano.</p></div>';
-	}
 	function bbHtml( u ) {
 		var x = u.legs[ 0 ], cb = combo[ cbSig( u ) ] || {}, started = x.t && x.t * 1000 < Date.now(), part = u.legs.some( function ( l ) { return ! bcCode( l ); } ),
 			h = '<li class="bns-it bns-bb"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small><span class="bns-bbt">Bet Builder</span> ' + u.legs.length + ' selezioni sulla stessa partita' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div></div><ul class="bns-bbl">';
@@ -707,7 +748,7 @@
 			return;
 		}
 		comboFetch();
-		var us = units(), n = us.length, tot = total();
+		var us = units(), n = us.length, rows = n > 1 ? rank() : [], c = cur( rows ), tot = c ? c.t : total();
 		pill.hidden = ! n;
 		pill.innerHTML = '<span class="bns-n">' + n + '</span> Schedina <strong>' + fmt( tot ) + '</strong>';
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' evento' : ' eventi' ) + ', quota ' + fmt( tot ) );
@@ -719,8 +760,13 @@
 		contiOpen = !! ( dc && dc.open );
 		var dk = drawer.querySelector( '.bns-cop' );
 		copOpen = !! ( dk && dk.open );
+		var dbc = drawer.querySelector( '.bns-bc' );
+		bcOpen = dbc ? dbc.open : bcOpen;
 		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
-		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
+		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-clear" aria-label="Svuota la schedina" title="Svuota la schedina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
+		if ( c ) { // 0.9.209: le quote mostrate sono quelle del bookmaker scelto nella classifica
+			h += '<li class="bns-qdi">Quote di ' + ( c.o.l ? '<img src="' + esc( c.o.l ) + '" alt="' + esc( c.k ) + '" loading="lazy">' : '<b>' + esc( c.k ) + '</b>' ) + '<span>scelto nella classifica</span></li>';
+		}
 		us.forEach( function ( u ) {
 			var x = u.legs[ 0 ], i = u.idx[ 0 ];
 			if ( u.legs.length > 1 ) {
@@ -733,6 +779,11 @@
 				x.gb = o.gb;
 				x.l = x.l || o.l;
 			}
+			if ( c ) {
+				var qk = bookQ( x, c.k ), st0 = x.t && x.t * 1000 < Date.now();
+				h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( x.q > qk + 0.001 ? ' · migliore sul mercato ' + fmt( x.q ) : '' ) + ( st0 ? ' · <em>iniziata</em>' : '' ) + '</small></div><strong class="bns-q1">' + fmt( qk ) + '</strong><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div></li>';
+				return;
+			}
 			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
 			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
 			h += y.g && ! started
@@ -743,17 +794,18 @@
 			}
 			h += '</li>';
 		} );
-		h += '</ul>' + bcHtml() + bonusHtml() + contiHtml() + copHtml() + shareHtml() + '<p class="bns-note">Quote migliori dei nostri bookmaker, anche di bookmaker diversi: giocando tutta la schedina su un solo bookmaker la quota totale può cambiare. Le quote si aggiornano ogni 10 minuti.</p>';
-		h += '<button type="button" class="bns-clear">Svuota la schedina</button></div>';
-		h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
-		h += '<label class="bns-row"><span>Puntata</span><span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '"><i>€</i></span></label>';
-		h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		h += '</ul>' + rankHtml( rows, c ) + contiHtml() + bcHtml( c, rows ) + copHtml() + shareHtml() + '<p class="bns-note">Le quote si aggiornano ogni 10 minuti.</p></div>';
+		var inp = '<span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '" aria-label="Puntata in euro"><i>€</i></span>';
+		if ( c ) { // 0.9.209: vincita e pulsante del bookmaker scelto
+			h += '<div class="bns-foot"><div class="bns-tot"><span>Vincita su ' + esc( c.k ) + '<small>quota ' + fmt( c.t ) + ( c.p ? ' + bonus ' + pcx( c.p ) : '' ) + '</small></span><strong class="bns-win" data-t="' + c.t + '" data-p="' + c.p + '"></strong></div>';
+			h += '<div class="bns-row bns-pr"><span>Puntata</span>' + inp + ( c.o.g ? '<a class="bns-play" href="' + esc( c.o.g ) + '" rel="nofollow sponsored noopener"' + ( c.o.gb ? ' target="_blank"' : '' ) + '>Gioca su ' + esc( c.k ) + ' ›</a>' : '' ) + '</div>';
+		} else {
+			h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
+			h += '<label class="bns-row"><span>Puntata</span>' + inp + '</label>';
+			h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		}
 		if ( list.some( function ( x ) { return x.bo; } ) ) { // 0.9.174: trasparenza sulle quote maggiorate
 			h += '<p class="bns-fbx">' + ( realTotal() ? '<span class="bns-fb"></span>' : '' ) + '<small>Sulle quote maggiorate la parte in più di solito si incassa in Fun Bonus, da rigiocare: controlla le condizioni del bookmaker.</small></p>';
-		}
-		var best = n > 1 ? bonusRows()[ 0 ] : null;
-		if ( best ) { // 0.9.172: il bonus migliore sempre in vista, il dettaglio nel riquadro sopra
-			h += '<button type="button" class="bns-row bns-mbsum">' + ( best.p ? '<span>Bonus multipla fino a <b>+' + best.p.toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%</b> su ' + esc( best.k ) + '</span><strong class="bns-mb-eur" data-p="' + best.p + '"></strong>' : '<span>Bonus multipla: aggiungi altri eventi</span><strong>Dettagli</strong>' ) + '</button>';
 		}
 		h += '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
 		var was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0;
