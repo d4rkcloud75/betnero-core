@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.215
+
+- Archivio del Radar: l'elenco mostra tutte le segnalazioni dei 30 giorni, non solo le ultime 40 (il titolo diceva "Vedi le 60" e ne mostrava 40).
+
 ## 0.9.214
 
 - Podio operatori di nuovo come prima (Francesco): il popup delle quote della 0.9.210 usava le stesse classi (.bnp, .bnp-go) e lo rendeva bianco, senza titoli e piu' stretto. Le classi del popup ora sono .bnqp-*.

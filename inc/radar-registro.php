@@ -153,7 +153,7 @@ function bnc_radar_archivio_html( $slug, $min = 5 ) {
 	$h   = '<section class="bnm-faq bnr-arch"><h2 class="bnm-h2">Archivio del Radar: i crolli di quota e com\'è finita</h2>';
 	$h  .= '<p class="bnr-arch-s">' . esc_html( sprintf( 'Negli ultimi 30 giorni il Radar ha segnalato %d crolli di quota oltre il %d%% prima della partita: in %d casi l\'esito è poi uscito (%s).', $n, (int) $sog['crollo'], $ok, $pct ) ) . '</p>';
 	$h  .= '<details><summary>' . esc_html( sprintf( 'Vedi le %d segnalazioni', $n ) ) . '</summary><ul class="bnr-arch-l">';
-	foreach ( array_slice( $rows, 0, 40 ) as $r ) {
+	foreach ( $rows as $r ) { // 0.9.215: tutte, come dice "Vedi le N segnalazioni"
 		$h .= '<li class="' . ( $r['ok'] ? 'is-ok' : 'is-ko' ) . '"><span>' . esc_html( wp_date( 'j/n', strtotime( $r['start'] . ' UTC' ) ) . ' · ' . bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</span>'
 			. '<span>' . esc_html( bnc_radar_lbl( $r['mercato'], $r['esito'] ) . ' ' . bnc_radar_pct( (float) $r['calo'] ) . ' (da ' . bnc_odds_fmt( (float) $r['apertura'] ) . ' a ' . bnc_odds_fmt( (float) $r['quota_calo'] ) . ')' ) . '</span>'
 			. '<span>' . esc_html( 'Finale ' . str_replace( '-', ' - ', $r['ris'] ) ) . ' <b>' . ( $r['ok'] ? '✓' : '✗' ) . '</b></span></li>';
