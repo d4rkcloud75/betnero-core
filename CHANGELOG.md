@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.211
+
+- Menu Partita (Operatori > Pronostici e riquadro Quote): prima le partite da giocare, poi quelle finite nella settimana. Le finite riempivano il limite di 2000 righe e le partite dei campionati non principali piu' avanti nel tempo sparivano (Inter-Lazio di Supercoppa).
+
 ## 0.9.210
 
 - Liste quote come Oddspedia: niente "+" sulle quote. Toccando una quota si apre un popup (in basso su mobile, al centro su desktop) con "Gioca su", "Aggiungi alla schedina", l'andamento della quota (grafico, apertura, piu' alta, piu' bassa) e il link a tutte le quote della partita. La quota in schedina resta bordata di verde.

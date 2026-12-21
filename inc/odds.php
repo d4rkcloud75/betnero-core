@@ -732,7 +732,7 @@ function bnc_odds_event_rows( $sel_ev = 0 ) {
 	// phpcs:disable WordPress.DB
 	$rows = array_merge(
 		(array) $wpdb->get_results( "SELECT {$cols} FROM {$t} WHERE {$when} AND league_slug IN ({$princ}) ORDER BY start ASC LIMIT 1500", ARRAY_A ),
-		(array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE ( {$when} AND league_slug NOT IN ({$princ}) AND " . bnc_odds_visible_sql() . ' ) OR id = %d ORDER BY start ASC LIMIT 2000', (int) $sel_ev ), ARRAY_A )
+		(array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE ( {$when} AND league_slug NOT IN ({$princ}) AND " . bnc_odds_visible_sql() . ' ) OR id = %d ORDER BY status = \'settled\' ASC, start ASC LIMIT 2000', (int) $sel_ev ), ARRAY_A ) // 0.9.211: prima le partite da giocare, le finite della settimana riempivano il taglio (Supercoppa assente)
 	);
 	// phpcs:enable WordPress.DB
 	$rows = array_values( array_column( $rows, null, 'id' ) ); // la partita scelta puo' arrivare da tutte e due
