@@ -357,9 +357,6 @@
 	function side() { // 0.9.205: da 641px in su la pagina resta scorrevole anche a schedina aperta (Andrea)
 		return !! ( window.matchMedia && window.matchMedia( '(min-width: 641px)' ).matches );
 	}
-	function wide() { // colonna che sposta la pagina e resta aperta tra le pagine
-		return !! ( window.matchMedia && window.matchMedia( '(min-width: 1280px)' ).matches );
-	}
 	function sideSync() {
 		var sd = side() && ! drawer.hidden;
 		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden && ! sd );
@@ -369,9 +366,6 @@
 		var was = ! drawer.hidden;
 		drawer.hidden = ! on || ! list.length;
 		sideSync();
-		try {
-			sessionStorage.setItem( 'bns_side', drawer.hidden ? '0' : '1' );
-		} catch ( e ) {}
 		if ( quiet || was === ! drawer.hidden ) {
 			return;
 		}
@@ -951,14 +945,8 @@
 	function start() {
 		build();
 		render();
-		if ( fromUrl() ) {
+		if ( fromUrl() ) { // 0.9.220 (Carmelo): niente piu' riapertura automatica tra le pagine, con Velox arrivava al primo movimento del mouse e la pagina si stringeva
 			open( true );
-		} else if ( wide() && list.length ) {
-			try {
-				if ( '1' === sessionStorage.getItem( 'bns_side' ) ) {
-					open( true, true );
-				}
-			} catch ( e ) {}
 		}
 		place();
 		window.addEventListener( 'resize', place );

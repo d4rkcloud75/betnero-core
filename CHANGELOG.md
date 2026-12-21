@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.220
+
+- Schedina: su desktop non si riapre piu' da sola cambiando pagina. Con Velox compariva al primo movimento del mouse e la pagina si stringeva di colpo. Resta il pulsante "Schedina" in basso per aprirla.
+
 ## 0.9.219
 
 - Quote compatte a schedina aperta solo sugli schermi fino a 1440 px (Andrea). Sopra le quote restano come prima.
