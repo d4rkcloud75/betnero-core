@@ -154,6 +154,7 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 }
 @media (min-width: 1280px) {
 	html.bns-col body { margin-right: 400px; }
+	html.bns-col .bnm-cols .bnm-aside { display: none; } /* 0.9.217 (Andrea): a schedina aperta via i banner operatori, se no i nomi delle squadre spariscono */
 }
 
 /* 0.9.197: Bet Builder, piu' esiti della stessa partita */
@@ -233,6 +234,9 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 
 /* 0.9.210: liste quote, niente "+": la quota apre il popup (in basso su mobile, al centro su desktop) */
 .bnq-ocw .bns-add { display: none; }
+/* 0.9.217 (Andrea): niente "+" nemmeno nella pagina partita e nei moduli Prossime partite / Partite in evidenza: la quota apre il popup */
+.bns-add.is-pop, .bnm-out .bns-add:not(.is-sel) { display: none; }
+.bnf-odds a.is-sel, a.bnm-om-o.is-sel { box-shadow: inset 0 0 0 2px #13834A; }
 .bnq-ocw.is-sel .bnq-oc { box-shadow: inset 0 0 0 2px #13834A; }
 .bnqp-bg { position: fixed; inset: 0; z-index: 100000; background: rgba(16,24,40,.45); display: flex; align-items: flex-end; justify-content: center; }
 .bnqp { box-sizing: border-box; width: 100%; max-width: 440px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px 16px 0 0; padding: 16px 16px 20px; font-family: inherit; color: #1D2433; box-shadow: 0 -8px 30px rgba(16,24,40,.2); }

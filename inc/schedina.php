@@ -54,6 +54,14 @@ function bnc_sch_btn( $ev, $es, $quota, $book, $op = null, $tutte = array(), $no
 		. ( null !== $normale ? ' data-mg="' . esc_attr( round( (float) $normale, 2 ) ) . '"' : '' ) . '>+</button>';
 }
 
+/** 0.9.217: "+" nascosto accanto a una quota 1X2 che apre il popup (Prossime partite, Partite in evidenza). */
+function bnc_sch_pop( $ev, $o, $best, $bop, $all ) {
+	if ( ! $bop || ! function_exists( 'bnc_sch_btn' ) || strtotime( $ev['start'] . ' UTC' ) <= time() ) {
+		return '';
+	}
+	return str_replace( 'class="bns-add"', 'class="bns-add is-pop"', bnc_sch_btn( $ev, $o, $best, bnc_odds_book_label( $bop['name'] ), $bop, $all ) );
+}
+
 /** 0.9.173: quote di tutti i bookmaker per l'esito (nome API => quota), per "Ho gia' un conto su". */
 function bnc_sch_all_attr( $tutte ) {
 	static $books = null;

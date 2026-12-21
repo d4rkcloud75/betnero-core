@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.217
+
+- Schedina (Andrea): ogni esito resta con la sua quota migliore e il suo bookmaker anche quando se ne aggiungono altri. La quota del bookmaker primo in classifica compare solo come nota ("su Betsson 2,30").
+- Pagina partita: niente piu' "+" accanto agli esiti dei mercati. Ogni quota apre il popup con il bookmaker della cella, "Gioca su" e "Aggiungi alla schedina". Un esito gia' in schedina mostra la spunta.
+- Moduli Prossime partite e Partite in evidenza: le quote aprono lo stesso popup e si aggiungono alla schedina.
+- Desktop a schedina aperta: nascosta la colonna dei banner operatori, cosi' i nomi delle squadre restano leggibili.
+
 ## 0.9.216
 
 - robots.txt (Andrea): asterisco finale su tutte le righe Allow delle competizioni (/scommesse-sportive/.../*). Per Google e' equivalente a prima.

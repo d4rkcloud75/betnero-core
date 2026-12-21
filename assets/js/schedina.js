@@ -218,13 +218,13 @@
 	}
 	function popOpen( a, b ) {
 		popClose();
-		var d = b.dataset, q = parseFloat( d.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
+		var d = b.dataset, c = a.dataset.b ? a.dataset : d, q = parseFloat( c.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
 		popBtn = b;
 		pop = document.createElement( 'div' );
 		pop.className = 'bnqp-bg';
 		pop.innerHTML = '<div class="bnqp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
 			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
-			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( d.l ? '<img src="' + esc( d.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( d.b ) + '</span>›</a>'
+			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( c.b ) + '</span>›</a>'
 			+ '<button type="button" class="bnqp-add"></button>'
 			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
 			+ ( d.u ? '<a class="bnqp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
@@ -247,7 +247,7 @@
 			return trend( [], q );
 		}
 		var mine = pop;
-		fetch( window.bnsTrend + ( window.bnsTrend.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( d.ev ) + '&es=' + encodeURIComponent( d.es ) + '&b=' + encodeURIComponent( d.b ) )
+		fetch( window.bnsTrend + ( window.bnsTrend.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( d.ev ) + '&es=' + encodeURIComponent( d.es ) + '&b=' + encodeURIComponent( c.b ) )
 			.then( function ( r ) { return r.json(); } )
 			.then( function ( j ) { if ( pop === mine ) { trend( j && j.p, q ); } } )
 			.catch( function () { if ( pop === mine ) { trend( [], q ); } } );
@@ -256,7 +256,10 @@
 		if ( ! e.target.closest || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey ) {
 			return;
 		}
-		var a = e.target.closest( '.bnq-ocw > a' ), b = a && a.parentNode.querySelector( '.bns-add' ), r;
+		var a = e.target.closest( '.bnq-ocw > a, a.bnm-odd, .bnf-odds > a, a.bnm-om-o' ), r, b = ! a ? null // 0.9.217 (Andrea): tutte le quote aprono il popup
+			: a.classList.contains( 'bnm-odd' ) ? a.parentNode.querySelector( '.bnm-out .bns-add' )
+			: a.parentNode.classList.contains( 'bnq-ocw' ) ? a.parentNode.querySelector( '.bns-add' )
+			: a.nextElementSibling && a.nextElementSibling.classList.contains( 'is-pop' ) ? a.nextElementSibling : null;
 		if ( b ) {
 			e.preventDefault();
 			popOpen( a, b );
@@ -274,6 +277,8 @@
 				b.textContent = on ? '✓' : '+';
 				if ( b.parentNode.classList.contains( 'bnq-ocw' ) ) { // 0.9.210: niente "+" nelle liste, la quota resta segnata
 					b.parentNode.classList.toggle( 'is-sel', on );
+				} else if ( b.classList.contains( 'is-pop' ) && b.previousElementSibling ) {
+					b.previousElementSibling.classList.toggle( 'is-sel', on );
 				}
 			}
 		} );
@@ -409,6 +414,10 @@
 	/* 0.9.209 (Andrea): la multipla si gioca su un solo bookmaker. Per ognuno: le sue quote, il suo bonus, la vincita */
 	function bookQ( x, k ) {
 		return x.a && x.a[ k ] > 1 ? x.a[ k ] : ( x.b === k ? x.q : 0 );
+	}
+	function bkNote( x, c, y ) { // 0.9.217 (Andrea): ogni esito resta con la sua quota migliore; quella del bookmaker in classifica e' solo una nota
+		var qk = c && c.k !== y.b ? bookQ( x, c.k ) : 0;
+		return qk > 1 && Math.abs( qk - y.q ) > 0.001 ? ' · su ' + esc( c.k ) + ' ' + fmt( qk ) : '';
 	}
 	function rank() {
 		var books = window.bnsBooks || {}, us = units(), rows = [];
@@ -873,9 +882,6 @@
 		bcOpen = dbc ? dbc.open : bcOpen;
 		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
 		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-clear" aria-label="Svuota la schedina" title="Svuota la schedina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
-		if ( c ) { // 0.9.209: le quote mostrate sono quelle del bookmaker scelto nella classifica
-			h += '<li class="bns-qdi">Quote di ' + ( c.o.l ? '<img src="' + esc( c.o.l ) + '" alt="' + esc( c.k ) + '" loading="lazy">' : '<b>' + esc( c.k ) + '</b>' ) + '<span>scelto nella classifica</span></li>';
-		}
 		us.forEach( function ( u ) {
 			var x = u.legs[ 0 ], i = u.idx[ 0 ];
 			if ( u.legs.length > 1 ) {
@@ -888,13 +894,8 @@
 				x.gb = o.gb;
 				x.l = x.l || o.l;
 			}
-			if ( c ) {
-				var qk = bookQ( x, c.k ), st0 = x.t && x.t * 1000 < Date.now();
-				h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( x.q > qk + 0.001 ? ' · migliore sul mercato ' + fmt( x.q ) : '' ) + ( st0 ? ' · <em>iniziata</em>' : '' ) + '</small></div><strong class="bns-q1">' + fmt( qk ) + '</strong><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div></li>';
-				return;
-			}
 			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
-			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
+			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + bkNote( x, c, y ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
 			h += y.g && ! started
 				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
 				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';

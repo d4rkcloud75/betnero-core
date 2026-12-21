@@ -662,9 +662,11 @@ function bnc_match_others( $ev ) {
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;
 			$bop  = null;
+			$all  = array();
 			if ( ! $stale ) {
 				foreach ( $books as $name => $op ) {
 					$v = bnc_odds_price( isset( $r['odds'][ $name ] ) ? $r['odds'][ $name ] : array(), '1x2', $o );
+					$all[ $name ] = $v;
 					if ( $v > $best ) {
 						$best = $v;
 						$bop  = $op;
@@ -678,7 +680,7 @@ function bnc_match_others( $ev ) {
 			}
 			// 0.9.61: la quota migliore porta al bookmaker che la offre, come nella testata.
 			if ( $best > 0 && $bop && ! empty( $bop['go_url'] ) ) {
-				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Gioca su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>';
+				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Gioca su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>' . bnc_sch_pop( $r, $o, $best, $bop, $all ); // 0.9.217 (Andrea): la quota apre il popup, come nelle liste
 			} else {
 				$h .= '<span class="bnm-om-o">' . $in . '</span>';
 			}
@@ -793,7 +795,7 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 				$best = $v > 0 && abs( $v - $max ) < 0.0001 && count( $vals ) > 1 && abs( $max - min( $vals ) ) > 0.0001; // tutte uguali: nessuna in verde
 				$cls  = 'bnm-odd' . ( $best ? ' is-best' : '' );
 				$op   = $books[ $b ];
-				$h   .= ( $v > 0 && ! $started && $op['go_url'] ) ? '<a class="' . $cls . '" href="' . esc_url( $op['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $op['go_blank'] ? ' target="_blank"' : '' ) . ' title="' . esc_attr( $op['name'] ) . '">' . esc_html( bnc_odds_fmt( $v ) ) . '</a>' : '<span class="' . $cls . ( $v > 0 ? '' : ' is-off' ) . '">' . esc_html( bnc_odds_fmt( $v ) ) . '</span>';
+				$h   .= ( $v > 0 && ! $started && $op['go_url'] ) ? '<a class="' . $cls . '" href="' . esc_url( $op['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $op['go_blank'] ? ' target="_blank"' : '' ) . ' title="' . esc_attr( $op['name'] ) . '"' . ( $add ? ' data-q="' . esc_attr( round( (float) $v, 2 ) ) . '" data-b="' . esc_attr( bnc_odds_book_label( $op['name'] ) ) . '"' . bnc_sch_op_attrs( $op ) : '' ) . '>' . esc_html( bnc_odds_fmt( $v ) ) . '</a>' : '<span class="' . $cls . ( $v > 0 ? '' : ' is-off' ) . '">' . esc_html( bnc_odds_fmt( $v ) ) . '</span>';
 			}
 			$h .= '</div>';
 		}
@@ -909,9 +911,11 @@ function bnc_featured_render( $a ) {
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;
 			$bop  = null;
+			$all  = array();
 			if ( 2 !== bnc_odds_stale( $ev ) ) {
 				foreach ( $books as $name => $op ) {
 					$p = bnc_odds_price( isset( $ev['odds'][ $name ] ) ? $ev['odds'][ $name ] : array(), '1x2', $o );
+					$all[ $name ] = $p;
 					if ( $p > $best ) {
 						$best = $p;
 						$bop  = $op;
@@ -921,7 +925,7 @@ function bnc_featured_render( $a ) {
 			// 0.9.126: logo del bookmaker come nelle tabelle quote; senza logo resta il nome.
 			$blogo = $bop && ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
 			$in    = '<span>' . $o . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong>' . ( '' !== $blogo ? '<span class="bnf-bk"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<em>' . esc_html( $bop ? bnc_odds_book_label( $bop['name'] ) : '' ) . '</em>' );
-			$h .= ( $bop && $bop['go_url'] ) ? '<a href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $bop['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' : '<span class="is-off">' . $in . '</span>';
+			$h .= ( $bop && $bop['go_url'] ) ? '<a href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( $bop['go_blank'] ? ' target="_blank"' : '' ) . '>' . $in . '</a>' . bnc_sch_pop( $ev, $o, $best, $bop, $all ) : '<span class="is-off">' . $in . '</span>';
 		}
 		$h .= '</div><a class="bnf-go" href="' . esc_url( $murl ) . '">' . esc_html( $pid ? 'Leggi il pronostico' : 'Quote scommesse ' . $mname ) . '</a></div>';
 	}
