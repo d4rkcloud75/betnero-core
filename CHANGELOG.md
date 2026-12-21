@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.216
+
+- robots.txt (Andrea): asterisco finale su tutte le righe Allow delle competizioni (/scommesse-sportive/.../*). Per Google e' equivalente a prima.
+
 ## 0.9.215
 
 - Archivio del Radar: l'elenco mostra tutte le segnalazioni dei 30 giorni, non solo le ultime 40 (il titolo diceva "Vedi le 60" e ne mostrava 40).
