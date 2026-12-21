@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.224
+
+- "Sampdoria Genoa" / "Sampdoria Genova" diventa "Sampdoria" ovunque passino i nomi delle squadre (liste, pagine partita, schedina, popup, Radar).
+- Marcatori: anche qui i nomi delle squadre passano per la stessa pulizia.
+
 ## 0.9.223
 
 - Popup delle quote: dopo "Aggiungi alla schedina" (o "togli") si chiude da solo.

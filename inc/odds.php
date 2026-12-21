@@ -497,6 +497,8 @@ function bnc_odds_team( $name ) {
 		'Lazio Rome'    => 'Lazio',
 		'Juventus Turin' => 'Juventus',
 		'Hellas Verona' => 'Verona',
+		'Sampdoria Genoa'  => 'Sampdoria', // 0.9.224 (Carmelo)
+		'Sampdoria Genova' => 'Sampdoria',
 		'Paris Saint-Germain FC' => 'PSG',
 		'Paris Saint Germain' => 'PSG',
 	);

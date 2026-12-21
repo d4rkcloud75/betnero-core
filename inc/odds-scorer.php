@@ -128,7 +128,7 @@ function bnc_scorer_render( $a ) {
 	$h      = '<div class="bnq bnq-marc"><p class="bnq-head">' . esc_html( $titolo ) . '</p><div class="bnq-ml">';
 	foreach ( $items as $it ) {
 		$h .= '<div class="bnq-mr"><div class="bnq-mp"><strong>' . esc_html( $it['player'] ) . '</strong>';
-		$h .= '<span>' . esc_html( $it['home'] . ' - ' . $it['away'] . ', ' . wp_date( 'j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</span></div>';
+		$h .= '<span>' . esc_html( bnc_odds_team( $it['home'] ) . ' - ' . bnc_odds_team( $it['away'] ) . ', ' . wp_date( 'j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</span></div>';
 		$h .= '<span class="bnq-mq">' . esc_html( bnc_odds_fmt( $it['price'] ) ) . '</span>';
 		$h .= '<div class="bnq-mgo">' . bnc_go_button( $op, 'Gioca', 'bnt-btn bnt-go' ) . '</div></div>';
 	}
