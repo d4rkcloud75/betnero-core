@@ -248,7 +248,6 @@ function bnc_pronostici_form( $post_id ) {
 	$sel   = $post ? (string) get_post_meta( $post_id, '_bn_quote_scelta', true ) : '';
 	$thumb = $post ? (int) get_post_thumbnail_id( $post_id ) : 0;
 	$testo = $post ? $post->post_content : '';
-	$rows  = bnc_odds_event_rows( $ev_id );
 	$ev    = $ev_id ? bnc_odds_event( $ev_id ) : null;
 
 	wp_enqueue_media();
@@ -266,18 +265,8 @@ function bnc_pronostici_form( $post_id ) {
 	echo '<table class="form-table" role="presentation"><tbody>';
 
 	// Partita
-	echo '<tr><th scope="row"><label for="bnc-pr-evento"><strong>Partita</strong></label></th><td>';
-	echo bnc_odds_event_select( array( // phpcs:ignore WordPress.Security.EscapeOutput
-		'name'         => 'bnc_pr_evento',
-		'id'           => 'bnc-pr-evento',
-		'value'        => $ev_id,
-		'empty'        => 'Scegli la partita',
-		'rows'         => $rows,
-		'mostra_sport' => true, // 0.9.46: lo sport accanto a ogni partita
-	) );
-	if ( ! $rows ) {
-		echo '<p>Nessuna partita in programma nella copia locale delle quote. Aspetta il prossimo aggiornamento (ogni 10 minuti) o controlla <a href="' . esc_url( admin_url( 'edit.php?post_type=' . BNC_POST_TYPE . '&page=bnc-quote' ) ) . '">Operatori &gt; Quote</a>.</p>';
-	}
+	echo '<tr><th scope="row"><strong>Partita</strong></th><td>';
+	echo bnc_prf_html( $ev_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- 0.9.212: filtri al posto del menu a tendina
 	echo '<p class="description">Obbligatoria. Un solo pronostico per partita: se la partita ha gia\' un articolo collegato, salvando aggiorni quello.</p></td></tr>';
 
 	// Pronostico
@@ -364,7 +353,7 @@ function bnc_pronostici_form( $post_id ) {
 	echo '<a class="button-link" href="' . esc_url( bnc_pronostici_url() ) . '" style="margin-left:12px">Annulla</a>';
 	echo '</p></form></div>';
 
-	bnc_odds_event_select_script();
+	bnc_prf_script();
 	?>
 	<script>
 	( function () {

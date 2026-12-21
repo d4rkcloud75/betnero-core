@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.212
+
+- Operatori > Pronostici: la partita si sceglie con i filtri al posto del menu a tendina. Sport, campionato (principali in cima, con il numero di partite), ricerca squadra, quando (oggi, domani, prossimi 7 giorni, weekend, tutte o una data) e stato (da giocare, in corso, finite negli ultimi 7 giorni, senza pronostico). Elenco per giorno con lo stato del pronostico: se c'e' gia', "Modifica" apre quello. I filtri restano salvati nel browser. Nuovo endpoint /pronostici/partite (solo per chi scrive articoli).
+
 ## 0.9.211
 
 - Menu Partita (Operatori > Pronostici e riquadro Quote): prima le partite da giocare, poi quelle finite nella settimana. Le finite riempivano il limite di 2000 righe e le partite dei campionati non principali piu' avanti nel tempo sparivano (Inter-Lazio di Supercoppa).
