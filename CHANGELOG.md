@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.222
+
+- Copertura Live e Cash-Out: la vincita potenziale e' la stessa del piede della schedina (bookmaker scelto in classifica, bonus compreso), non piu' quella con le quote migliori di bookmaker diversi.
+
 ## 0.9.221
 
 - Pagine campionato: le partite in programma arrivano fino ai giorni impostati in Operatori > Quote (ora 14), non piu' solo 7. La prossima giornata di Serie A dopo la sosta compare subito.

@@ -763,8 +763,8 @@
 		return parseFloat( v.indexOf( ',' ) > -1 ? v.replace( /\./g, '' ).replace( ',', '.' ) : v ) || 0; // 1.312,74 come 1312.74
 	}
 	function copDef() {
-		var st = drawer && drawer.querySelector( '.bns-stake' ), v = st ? num( st.value ) : 10;
-		return { s: v, w: Math.round( v * total() * 100 ) / 100 };
+		var st = drawer && drawer.querySelector( '.bns-stake' ), v = st ? num( st.value ) : 10, c = cur( units().length > 1 ? rank() : [] ); // 0.9.222: stessa vincita del piede (bookmaker in classifica, bonus compreso)
+		return { s: v, w: Math.round( v * ( c ? c.w : total() ) * 100 ) / 100 };
 	}
 	function copLast() {
 		var l = null;
