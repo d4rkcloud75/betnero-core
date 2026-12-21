@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.219
+
+- Quote compatte a schedina aperta solo sugli schermi fino a 1440 px (Andrea). Sopra le quote restano come prima.
+
 ## 0.9.218
 
 - Desktop a schedina aperta (Andrea, proposta C): quote piu' compatte nelle liste, cosi' i nomi delle squadre si leggono anche su schermi da 1280 px con zoom al 100%. Il tasto Quote resta.
