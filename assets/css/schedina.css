@@ -154,7 +154,13 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 }
 @media (min-width: 1280px) {
 	html.bns-col body { margin-right: 400px; }
-	html.bns-col .bnm-cols .bnm-aside { display: none; } /* 0.9.217 (Andrea): a schedina aperta via i banner operatori, se no i nomi delle squadre spariscono */
+	html.bns-col .bnm-cols .bnm-aside { display: none; }
+	/* 0.9.218 (Andrea, proposta C): a schedina aperta quote piu' compatte, cosi' i nomi delle squadre restano leggibili anche a 1280 px */
+	html.bns-col .bnq-mt { grid-template-columns: 48px minmax(0,1fr) 16px 186px; }
+	html.bns-col .bnq-tab .bnq-mt { grid-template-columns: 48px minmax(0,1fr) 16px 186px 96px; }
+	html.bns-col .bnq-mt .bnq-o3 { gap: 4px; }
+	html.bns-col .bnq-mt .bnq-oc img { max-width: 52px; }
+	html.bns-col .bnq-mt > .bnq-go { font-size: 12px; padding: 0 6px; } /* 0.9.217 (Andrea): a schedina aperta via i banner operatori, se no i nomi delle squadre spariscono */
 }
 
 /* 0.9.197: Bet Builder, piu' esiti della stessa partita */

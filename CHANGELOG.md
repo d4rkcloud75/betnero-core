@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.218
+
+- Desktop a schedina aperta (Andrea, proposta C): quote piu' compatte nelle liste, cosi' i nomi delle squadre si leggono anche su schermi da 1280 px con zoom al 100%. Il tasto Quote resta.
+
 ## 0.9.217
 
 - Schedina (Andrea): ogni esito resta con la sua quota migliore e il suo bookmaker anche quando se ne aggiungono altri. La quota del bookmaker primo in classifica compare solo come nota ("su Betsson 2,30").
