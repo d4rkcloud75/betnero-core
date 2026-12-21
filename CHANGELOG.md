@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.223
+
+- Popup delle quote: dopo "Aggiungi alla schedina" (o "togli") si chiude da solo.
+
 ## 0.9.222
 
 - Copertura Live e Cash-Out: la vincita potenziale e' la stessa del piede della schedina (bookmaker scelto in classifica, bonus compreso), non piu' quella con le quote migliori di bookmaker diversi.

@@ -237,7 +237,7 @@
 				popClose();
 			} else if ( e.target.closest( '.bnqp-add' ) ) {
 				popBtn.click(); // stesso giro del "+": aggiunge, toglie o cambia esito
-				popSync();
+				popClose(); // 0.9.223 (Carmelo): fatto il tocco, il popup si chiude
 			} else if ( e.target.closest( '.bnqp-go' ) ) {
 				setTimeout( popClose, 0 );
 			}
