@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.221
+
+- Pagine campionato: le partite in programma arrivano fino ai giorni impostati in Operatori > Quote (ora 14), non piu' solo 7. La prossima giornata di Serie A dopo la sosta compare subito.
+
 ## 0.9.220
 
 - Schedina: su desktop non si riapre piu' da sola cambiando pagina. Con Velox compariva al primo movimento del mouse e la pagina si stringeva di colpo. Resta il pulsante "Schedina" in basso per aprirla.

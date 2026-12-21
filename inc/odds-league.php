@@ -46,6 +46,7 @@ function bnc_league_block( $a, $testo = '' ) { // 0.9.64: $testo = blocchi messi
 	$slug   = isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : 'italy-serie-a';
 	$cl_id  = isset( $a['classifica'] ) ? (int) $a['classifica'] : 0;
 	$giorni = max( 1, min( 14, isset( $a['giorni'] ) ? (int) $a['giorni'] : 7 ) );
+	$giorni = max( $giorni, min( 14, (int) bnc_odds_settings()['days'] ) ); // 0.9.221: almeno quanto si scarica da odds-api.io, se no la prossima giornata resta nascosta (Serie A dopo la sosta)
 	global $wpdb;
 	$t     = bnc_odds_table();
 	$lname = (string) $wpdb->get_var( $wpdb->prepare( "SELECT league_name FROM {$t} WHERE league_slug = %s ORDER BY start DESC LIMIT 1", $slug ) ); // phpcs:ignore WordPress.DB
