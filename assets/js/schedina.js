@@ -175,7 +175,7 @@
 		}
 	}
 	function popSync() {
-		var b = pop && pop.querySelector( '.bnp-add' );
+		var b = pop && pop.querySelector( '.bnqp-add' );
 		if ( b ) {
 			var on = findEs( popBtn.dataset.ev, popBtn.dataset.es ) > -1;
 			b.classList.toggle( 'is-sel', on );
@@ -187,7 +187,7 @@
 		return p( d.getDate() ) + '/' + p( d.getMonth() + 1 ) + ( ora ? ', ' + p( d.getHours() ) + ':' + p( d.getMinutes() ) : '' );
 	}
 	function trend( pts, q ) {
-		var box = pop && pop.querySelector( '.bnp-tr' );
+		var box = pop && pop.querySelector( '.bnqp-tr' );
 		if ( ! box ) {
 			return;
 		}
@@ -214,35 +214,35 @@
 		box.innerHTML = '<h4>Andamento della quota<small>dal ' + dt( t0 ) + '</small></h4>'
 			+ '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Quota da ' + fmt( s[ 0 ][ 1 ] ) + ' a ' + fmt( last[ 1 ] ) + '">' + g
 			+ '<path d="' + d + '" fill="none" stroke="#036AA9" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + X( last[ 0 ] ).toFixed( 1 ) + '" cy="' + Y( last[ 1 ] ).toFixed( 1 ) + '" r="3.5" fill="#036AA9"/></svg>'
-			+ '<div class="bnp-ti">' + tile( 'Apertura', s[ 0 ] ) + tile( 'Più alta', hi ) + tile( 'Più bassa', lo ) + '</div>';
+			+ '<div class="bnqp-ti">' + tile( 'Apertura', s[ 0 ] ) + tile( 'Più alta', hi ) + tile( 'Più bassa', lo ) + '</div>';
 	}
 	function popOpen( a, b ) {
 		popClose();
 		var d = b.dataset, q = parseFloat( d.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
 		popBtn = b;
 		pop = document.createElement( 'div' );
-		pop.className = 'bnp-bg';
-		pop.innerHTML = '<div class="bnp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
-			+ '<div class="bnp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnp-x" aria-label="Chiudi">×</button></div>'
-			+ '<a class="bnp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( d.l ? '<img src="' + esc( d.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( d.b ) + '</span>›</a>'
-			+ '<button type="button" class="bnp-add"></button>'
-			+ '<div class="bnp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
-			+ ( d.u ? '<a class="bnp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
-			+ '<p class="bnp-adm">18+ | Gioca responsabilmente</p></div>';
+		pop.className = 'bnqp-bg';
+		pop.innerHTML = '<div class="bnqp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
+			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
+			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( d.l ? '<img src="' + esc( d.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( d.b ) + '</span>›</a>'
+			+ '<button type="button" class="bnqp-add"></button>'
+			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
+			+ ( d.u ? '<a class="bnqp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
+			+ '<p class="bnqp-adm">18+ | Gioca responsabilmente</p></div>';
 		document.body.appendChild( pop );
 		popSync();
 		document.addEventListener( 'keydown', popKey );
 		pop.addEventListener( 'click', function ( e ) {
-			if ( e.target === pop || e.target.closest( '.bnp-x' ) ) {
+			if ( e.target === pop || e.target.closest( '.bnqp-x' ) ) {
 				popClose();
-			} else if ( e.target.closest( '.bnp-add' ) ) {
+			} else if ( e.target.closest( '.bnqp-add' ) ) {
 				popBtn.click(); // stesso giro del "+": aggiunge, toglie o cambia esito
 				popSync();
-			} else if ( e.target.closest( '.bnp-go' ) ) {
+			} else if ( e.target.closest( '.bnqp-go' ) ) {
 				setTimeout( popClose, 0 );
 			}
 		} );
-		pop.querySelector( '.bnp-x' ).focus();
+		pop.querySelector( '.bnqp-x' ).focus();
 		if ( ! window.bnsTrend || ! window.fetch ) {
 			return trend( [], q );
 		}

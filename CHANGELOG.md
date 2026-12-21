@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.214
+
+- Podio operatori di nuovo come prima (Francesco): il popup delle quote della 0.9.210 usava le stesse classi (.bnp, .bnp-go) e lo rendeva bianco, senza titoli e piu' stretto. Le classi del popup ora sono .bnqp-*.
+
 ## 0.9.213
 
 - robots.txt (Andrea): Allow /scommesse-sportive/calcio/supercoppa-italiana/ nella sezione Calcio, per far indicizzare le partite di Supercoppa.
