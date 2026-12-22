@@ -536,7 +536,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	// 0.9.9: box BONUS con ancora verso i bonus a confronto
 	// 0.9.187 (Andrea, 16/12): niente invito a scommettere finche' la partita non ha quote; torna da solo quando arrivano.
 	if ( 'futura' !== bnc_ms_state( $ev ) ) {
-		$h .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( $started ? 'Scommetti sulla ' . bnc_odds_league_label( $ev['league_name'] ) . ' con i bonus di benvenuto' : 'Scommetti su ' . $home . '-' . $away . ' con i bonus di benvenuto' ) . '</strong><span>' . esc_html( $started ? 'I bonus dei bookmaker ADM per le prossime partite' : 'I bonus dei bookmaker ADM delle quote qui sotto' ) . '</span></span><span class="bnm-bb-go">Vedi i bonus &darr;</span></a>';
+		$h .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( $started ? 'Bonus di benvenuto per la ' . bnc_odds_league_label( $ev['league_name'] ) : 'Bonus di benvenuto per ' . $home . '-' . $away ) . '</strong><span>' . esc_html( $started ? 'I bonus dei bookmaker ADM per le prossime partite' : 'I bonus dei bookmaker ADM delle quote qui sotto' ) . '</span></span><span class="bnm-bb-go">Vedi i bonus &darr;</span></a>';
 	}
 
 	// Articolo collegato
@@ -681,7 +681,7 @@ function bnc_match_others( $ev ) {
 			}
 			// 0.9.61: la quota migliore porta al bookmaker che la offre, come nella testata.
 			if ( $best > 0 && $bop && ! empty( $bop['go_url'] ) ) {
-				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Gioca su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>' . bnc_sch_pop( $r, $o, $best, $bop, $all ); // 0.9.217 (Andrea): la quota apre il popup, come nelle liste
+				$h .= '<a class="bnm-om-o" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Vai su ' . bnc_odds_book_label( $bop['name'] ) ) . '">' . $in . '</a>' . bnc_sch_pop( $r, $o, $best, $bop, $all ); // 0.9.217 (Andrea): la quota apre il popup, come nelle liste
 			} else {
 				$h .= '<span class="bnm-om-o">' . $in . '</span>';
 			}

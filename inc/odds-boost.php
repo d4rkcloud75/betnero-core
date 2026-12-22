@@ -220,7 +220,7 @@ function bnc_boost_render( $items, $titolo = 'Quote maggiorate', $with_match = t
 		}
 		$h .= '<span class="bnq-bs">Valida fino alle ' . esc_html( wp_date( 'H:i \d\e\l j/m', $b['scadenza'] ) ) . ( '' !== $b['note'] ? ' &middot; ' . esc_html( $b['note'] ) : '' ) . '</span></div>';
 		$h .= '<div class="bnq-bq">' . ( $b['normale'] > 0 ? '<s>' . esc_html( bnc_odds_fmt( $b['normale'] ) ) . '</s>' : '' ) . '<strong>' . esc_html( bnc_odds_fmt( $b['maggiorata'] ) ) . '</strong>' . $add . '</div>';
-		$h .= '<div class="bnq-bgo">' . bnc_go_button( $b['op'], 'Gioca', 'bnt-btn bnt-go' ) . '</div></div>';
+		$h .= '<div class="bnq-bgo">' . bnc_go_button( $b['op'], 'Vai al sito', 'bnt-btn bnt-go' ) . '</div></div>';
 	}
 	return $h . '</div><p class="bnq-adm">18+ | Gioca responsabilmente | Offerte dei bookmaker, valide fino alla scadenza indicata e alle loro condizioni</p></div>';
 }

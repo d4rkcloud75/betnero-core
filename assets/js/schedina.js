@@ -224,7 +224,7 @@
 		pop.className = 'bnqp-bg';
 		pop.innerHTML = '<div class="bnqp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
 			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
-			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Gioca su ' + esc( c.b ) + '</span>›</a>'
+			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Vai su ' + esc( c.b ) + '</span>›</a>'
 			+ '<button type="button" class="bnqp-add"></button>'
 			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
 			+ ( d.u ? '<a class="bnqp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
@@ -457,7 +457,7 @@
 			return '';
 		}
 		var ok = rows.filter( function ( r ) { return r.t; } ), all = ok, // 0.9.210 (Carmelo): chi non quota tutte le partite non compare
-			h = '<div class="bns-rk"><div class="bns-mb-h"><strong>Dove giocare questa multipla</strong><small>ogni bookmaker con le sue quote e il suo bonus, dalla vincita più alta</small></div><ol>';
+			h = '<div class="bns-rk"><div class="bns-mb-h"><strong>Confronto bookmaker per questa multipla</strong><small>ogni bookmaker con le sue quote e il suo bonus, dalla vincita più alta</small></div><ol>';
 		( allBk ? all : ok.slice( 0, 3 ) ).forEach( function ( r, i ) {
 			var nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>', tx, add = '';
 			if ( ! r.t ) {
@@ -793,7 +793,7 @@
 			+ f( 'w', 'Vincita potenziale (€)', '' !== cop.w ? cop.w : fmt( d.w ), '' )
 			+ f( 'q', 'Quota live esito opposto', cop.q, 'es. 2,40' )
 			+ f( 'o', 'Offerta Cash-Out (€)', cop.o, 'facoltativa' )
-			+ '</div><div class="bns-copr"></div><p class="bns-note">Le quote live cambiano in pochi secondi: rifai il calcolo prima di giocare. La copertura si gioca a parte, anche su un altro bookmaker.</p></details>';
+			+ '</div><div class="bns-copr"></div><p class="bns-note">Le quote live cambiano in pochi secondi: il calcolo vale solo per le quote inserite. La copertura è una giocata separata, anche su un altro bookmaker.</p></details>';
 	}
 	function copCalc() {
 		var box = drawer && drawer.querySelector( '.bns-copr' );
@@ -811,23 +811,23 @@
 			eur = function ( v ) { return ( v < 0 ? '−' : '+' ) + fmt( Math.abs( v ) ) + ' €'; }, h = '';
 		if ( S > 0 && W > S && q > 1 ) {
 			var C = W / q, hedge = W - S - C, co = o > 0 ? o - S : null, v, warn = false, pos = function ( x ) { return fmt( Math.abs( x ) ) + ' €'; };
-			h += '<p>Copertura: punta <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano <b>' + fmt( W - C ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
+			h += '<p>Copertura: servono <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano <b>' + fmt( W - C ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
 			if ( null !== co ) {
 				h += '<p>Cash-Out: <b>' + eur( co ) + '</b> rispetto alla puntata iniziale.</p>';
 			}
 			// 0.9.226 (Andrea): verde solo se c'e' un guadagno vero, giallo quando si perde comunque
 			if ( null === co ) {
 				warn = hedge <= 0;
-				v = warn ? 'Attenzione: copertura in perdita. A questa quota coprire genera una perdita certa di ' + eur( hedge ) + ' e richiede altri ' + pos( C ) + ': non conviene coprire.'
-					: 'Ottima copertura: blocchi un guadagno netto garantito di ' + eur( hedge ) + ' qualunque sia il risultato.';
+				v = warn ? 'Attenzione: copertura in perdita. A questa quota la copertura porta a una perdita di ' + eur( hedge ) + ' e richiede altri ' + pos( C ) + ': sconsigliata.'
+					: 'Copertura in attivo: saldo netto di ' + eur( hedge ) + ' con qualunque risultato.';
 			} else if ( co > 0 && co >= hedge ) {
-				v = 'Conviene il Cash-Out: incassi subito ' + eur( co - hedge ) + ' in più rispetto alla copertura (utile netto ' + eur( co ) + ') senza puntare altri soldi.';
+				v = 'Cash-Out più favorevole: ' + eur( co - hedge ) + ' rispetto alla copertura (saldo netto ' + eur( co ) + '), senza importi aggiuntivi.';
 			} else if ( hedge > 0 ) {
-				v = 'Conviene la copertura: guadagni ' + eur( hedge - co ) + ' in più rispetto al Cash-Out (utile netto garantito ' + eur( hedge ) + ').';
+				v = 'Copertura più favorevole: ' + eur( hedge - co ) + ' rispetto al Cash-Out (saldo netto ' + eur( hedge ) + ').';
 			} else {
 				warn = true;
-				v = hedge > co ? 'Entrambe le opzioni sono in perdita: con la copertura limiti la perdita a ' + eur( hedge ) + ' (' + pos( hedge - co ) + ' persi in meno rispetto al Cash-Out), ma devi puntare altri ' + pos( C ) + '.'
-					: 'Entrambe le opzioni sono in perdita: il Cash-Out limita la perdita a ' + eur( co ) + ', ' + pos( co - hedge ) + ' in meno rispetto alla copertura, senza puntare altri soldi.';
+				v = hedge > co ? 'Entrambe le opzioni sono in perdita: la copertura limita la perdita a ' + eur( hedge ) + ' (' + pos( hedge - co ) + ' in meno rispetto al Cash-Out), ma richiede altri ' + pos( C ) + '.'
+					: 'Entrambe le opzioni sono in perdita: il Cash-Out limita la perdita a ' + eur( co ) + ', ' + pos( co - hedge ) + ' in meno rispetto alla copertura, senza importi aggiuntivi.';
 			}
 			h += '<p class="bns-copv' + ( warn ? ' is-warn' : '' ) + '">' + v + '</p>';
 		} else if ( cop.q ) {
@@ -915,7 +915,7 @@
 			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
 			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + bkNote( x, c, y ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
 			h += y.g && ! started
-				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Gioca su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Gioca</span></a>'
+				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Vai su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Vai al sito</span></a>'
 				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
 			if ( y.fuori ) {
 				h += '<small class="bns-fuori">' + 'Gli altri bookmaker non hanno questa quota: mostriamo la migliore tra i tuoi conti.' + '</small>';
@@ -926,7 +926,7 @@
 		var inp = '<span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '" aria-label="Puntata in euro"><i>€</i></span>';
 		if ( c ) { // 0.9.209: vincita e pulsante del bookmaker scelto
 			h += '<div class="bns-foot"><div class="bns-tot"><span>Vincita su ' + esc( c.k ) + '<small>quota ' + fmt( c.t ) + ( c.p ? ' + bonus ' + pcx( c.p ) : '' ) + '</small></span><strong class="bns-win" data-t="' + c.t + '" data-p="' + c.p + '"></strong></div>';
-			h += '<div class="bns-row bns-pr"><span>Puntata</span>' + inp + ( c.o.g ? '<a class="bns-play" href="' + esc( c.o.g ) + '" rel="nofollow sponsored noopener"' + ( c.o.gb ? ' target="_blank"' : '' ) + '>Gioca su ' + esc( c.k ) + ' ›</a>' : '' ) + '</div>';
+			h += '<div class="bns-row bns-pr"><span>Puntata</span>' + inp + ( c.o.g ? '<a class="bns-play" href="' + esc( c.o.g ) + '" rel="nofollow sponsored noopener"' + ( c.o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( c.k ) + ' ›</a>' : '' ) + '</div>';
 		} else {
 			h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
 			h += '<label class="bns-row"><span>Puntata</span>' + inp + '</label>';

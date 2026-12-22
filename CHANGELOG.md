@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.227
+
+- Testi piu' neutri, senza inviti a giocare: "Gioca su X" diventa "Vai su X", "Gioca" diventa "Vai al sito" (schedina, popup, Prossime partite, marcatori, maggiorate). "Dove giocare questa multipla" diventa "Confronto bookmaker per questa multipla".
+- Copertura Live e Cash-Out: niente piu' "punta", "devi puntare", "guadagno garantito", "conviene"; ora "servono", "richiede", "saldo netto", "piu' favorevole", "sconsigliata".
+- Riquadro bonus nelle pagine campionato e partita: "Scommetti sulla X con i bonus di benvenuto" diventa "Bonus di benvenuto per la X".
+
 ## 0.9.226 (documento "correzioni schedina" di Andrea)
 
 - Ho gia' un conto su: sottotitolo che spiega lo stato (nessuno escluso, N esclusi con "Ripristina tutti", tutti esclusi). Il bookmaker toccato diventa grigio scuro "✕ Nome (escluso)".

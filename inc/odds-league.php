@@ -114,7 +114,7 @@ function bnc_league_page( $head, $slug, $label, $giorni, $testo = '' ) {
 	$feat = function_exists( 'bnc_featured_render' ) ? bnc_featured_render( array( 'limite' => 3 ) ) : '';
 	$main = '';
 	if ( $ops ) {
-		$main .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( 'Scommetti sulla ' . $label . ' con i bonus di benvenuto' ) . '</strong><span>Confronta i bonus dei bookmaker ADM che usiamo per le quote</span></span><span class="bnm-bb-go">Confronta i bonus &darr;</span></a>';
+		$main .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( 'Bonus di benvenuto per la ' . $label ) . '</strong><span>Confronta i bonus dei bookmaker ADM che usiamo per le quote</span></span><span class="bnm-bb-go">Confronta i bonus &darr;</span></a>';
 	}
 	$main .= $head;
 	// 0.9.30: marcatori del campionato dopo la tabella delle partite, prima del box verde.

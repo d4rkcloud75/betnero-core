@@ -130,7 +130,7 @@ function bnc_scorer_render( $a ) {
 		$h .= '<div class="bnq-mr"><div class="bnq-mp"><strong>' . esc_html( $it['player'] ) . '</strong>';
 		$h .= '<span>' . esc_html( bnc_odds_team( $it['home'] ) . ' - ' . bnc_odds_team( $it['away'] ) . ', ' . wp_date( 'j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</span></div>';
 		$h .= '<span class="bnq-mq">' . esc_html( bnc_odds_fmt( $it['price'] ) ) . '</span>';
-		$h .= '<div class="bnq-mgo">' . bnc_go_button( $op, 'Gioca', 'bnt-btn bnt-go' ) . '</div></div>';
+		$h .= '<div class="bnq-mgo">' . bnc_go_button( $op, 'Vai al sito', 'bnt-btn bnt-go' ) . '</div></div>';
 	}
 	$h .= '</div><p class="bnq-note">' . esc_html( 'Quota "segna in qualsiasi momento" di ' . $op['name'] . ' per le prossime partite' . ( '' !== $a['campionato'] ? ' del campionato' : '' ) . ', aggiornata ogni 10 minuti.' ) . '</p>';
 	return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
