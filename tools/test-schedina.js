@@ -100,13 +100,17 @@ const CASI = [
 		const sch = () => p.evaluate( () => JSON.parse( localStorage.bn_schedina ).map( x => [ x.q, x.b ] ) );
 		const pop = () => p.evaluate( () => { document.querySelector( '#prova' ).click(); return document.querySelector( '.bnqp-add' ).textContent; } );
 		assert.strictEqual( await pop(), '+ Aggiungi alla schedina' );
+		if ( process.env.FOTO ) {
+			await p.screenshot( { path: process.env.FOTO } );
+		}
+		await click( '.bnqp .bns-alta' );
+		assert.ok( ( await p.evaluate( () => document.querySelector( '.bnqp-hd strong' ).textContent ) ).endsWith( bassa.max.toFixed( 2 ).replace( '.', ',' ) ), 'il popup passa alla piu\' alta' );
+		assert.strictEqual( await p.locator( '.bnqp .bns-alta' ).count(), 0 );
+		await pop();
 		await click( '.bnqp-add' );
 		assert.deepStrictEqual( await sch(), [ [ bassa.q, bassa.b ] ], 'entra la quota cliccata' );
 		await click( '.bns-pill' );
 		assert.match( await p.evaluate( () => document.querySelector( '.bns-it .bns-go strong' ).textContent ), new RegExp( '^' + bassa.q.toFixed( 2 ).replace( '.', ',' ) ) );
-		if ( process.env.FOTO ) {
-			await p.screenshot( { path: process.env.FOTO } );
-		}
 		await click( '.bns-alta' );
 		assert.strictEqual( ( await sch() )[ 0 ][ 0 ], bassa.max, 'un tocco passa alla piu\' alta' );
 		assert.strictEqual( await p.locator( '.bns-alta' ).count(), 0 );

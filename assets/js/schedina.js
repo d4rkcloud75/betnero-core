@@ -239,6 +239,13 @@
 	function popOpen( a, b ) {
 		popClose();
 		var d = b.dataset, c = a.dataset.b ? a.dataset : d, q = parseFloat( c.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
+		var alta = null, altaA = null; // 0.9.232 (Carmelo): la piu' alta si vede gia' nel popup, se la sua quota e' nella stessa riga
+		try {
+			alta = c === d ? null : piuAlta( { a: JSON.parse( d.a || '{}' ) }, q );
+		} catch ( err ) {}
+		if ( alta ) {
+			altaA = [].filter.call( a.parentNode.querySelectorAll( 'a.bnm-odd' ), function ( o ) { return o.dataset.b === alta.b; } )[ 0 ];
+		}
 		popBtn = b;
 		popC = c;
 		pop = document.createElement( 'div' );
@@ -246,6 +253,7 @@
 		pop.innerHTML = '<div class="bnqp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
 			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
 			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Vai su ' + esc( c.b ) + '</span>›</a>'
+			+ ( altaA ? '<button type="button" class="bns-alta">Più alta: <b>' + fmt( alta.q ) + '</b> su ' + esc( alta.b ) + ' · usa questa</button>' : '' )
 			+ '<button type="button" class="bnqp-add"></button>'
 			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
 			+ ( d.u ? '<a class="bnqp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
@@ -256,6 +264,8 @@
 		pop.addEventListener( 'click', function ( e ) {
 			if ( e.target === pop || e.target.closest( '.bnqp-x' ) ) {
 				popClose();
+			} else if ( e.target.closest( '.bns-alta' ) ) {
+				popOpen( altaA, b );
 			} else if ( e.target.closest( '.bnqp-add' ) ) {
 				aggiungi( popBtn.dataset, popC ); // stesso giro del "+": aggiunge, toglie o cambia esito
 				popClose(); // 0.9.223 (Carmelo): fatto il tocco, il popup si chiude

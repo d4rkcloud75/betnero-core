@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.232
+
+- Popup della quota nella pagina partita: se un altro bookmaker paga di piu', si legge subito "Più alta: 3,75 su DomusBet · usa questa". Un tocco e il popup passa a quella quota.
+
 ## 0.9.231 (segnalazione di Andrea)
 
 - Schedina: dalla pagina partita entra la quota cliccata, con il suo bookmaker. Prima entrava sempre la piu' alta. Se un altro paga di piu', sotto compare "Più alta: 3,75 su DomusBet · usa questa".
