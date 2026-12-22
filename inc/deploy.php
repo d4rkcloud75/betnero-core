@@ -2,7 +2,7 @@
 /**
  * Aggiornamento di tema e plugin direttamente da GitHub, senza tag e senza zip.
  *
- * POST /wp-json/betnero/v1/aggiorna   { "cosa": "tema" | "core", "ref": "main" }
+ * POST /wp-json/betnero/v1/aggiorna   { "cosa": "tema" | "core", "ref": "pulsanti" }   (ref obbligatorio)
  *
  * Scarica l'archivio del ramo (o del tag) dai repository pubblici di Betnero
  * su GitHub e lo installa al posto della versione attuale, con lo stesso
@@ -124,7 +124,7 @@ add_action( 'rest_api_init', function () {
 		},
 		'args'                => array(
 			'cosa' => array( 'type' => 'string', 'required' => true ),
-			'ref'  => array( 'type' => 'string', 'default' => 'main' ),
+			'ref'  => array( 'type' => 'string', 'required' => true ), // niente ramo di riserva: main e' fermo alla 0.8.5
 		),
 		'callback'            => function ( $req ) {
 			return bnc_deploy_run( (string) $req['cosa'], (string) $req['ref'] );

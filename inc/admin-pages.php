@@ -1,6 +1,6 @@
 <?php
 /**
- * Pagine di amministrazione: Operatori > Passaggio da Crocoblock e Operatori > Impostazioni.
+ * Pagine di amministrazione: Operatori > Recensioni a blocchi e Operatori > Impostazioni.
  *
  * @package betnero-core
  */
@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'admin_menu', function () {
 	$parent = 'edit.php?post_type=' . BNC_POST_TYPE;
-	add_submenu_page( $parent, 'Passaggio da Crocoblock', 'Passaggio da Crocoblock', 'manage_options', 'bnc-migrazione', 'bnc_page_migration' );
+	add_submenu_page( $parent, 'Recensioni a blocchi', 'Recensioni a blocchi', 'manage_options', 'bnc-recensioni', 'bnc_page_reviews' );
 	add_submenu_page( $parent, 'Impostazioni Betnero', 'Impostazioni', 'manage_options', 'bnc-impostazioni', 'bnc_page_settings' );
 }, 20 );
 
@@ -21,96 +21,13 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	}
 } );
 
-/* ---------- Passaggio da Crocoblock ---------- */
+/* ---------- Recensioni: bozza a blocchi ---------- */
 
-function bnc_page_migration() {
+function bnc_page_reviews() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$tab    = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'stato'; // phpcs:ignore WordPress.Security.NonceVerification
-	$base   = admin_url( 'edit.php?post_type=' . BNC_POST_TYPE . '&page=bnc-migrazione' );
-	$tabs   = array( 'stato' => 'Stato', 'migrazione' => 'Importa da JetEngine', 'recensioni' => 'Recensioni', 'inventario' => 'Inventario' );
-	echo '<div class="wrap"><h1>Passaggio da Crocoblock</h1><nav class="nav-tab-wrapper">';
-	foreach ( $tabs as $k => $l ) {
-		echo '<a class="nav-tab' . ( $tab === $k ? ' nav-tab-active' : '' ) . '" href="' . esc_url( add_query_arg( 'tab', $k, $base ) ) . '">' . esc_html( $l ) . '</a>';
-	}
-	echo '</nav>';
-
-	switch ( $tab ) {
-		case 'migrazione':
-			bnc_tab_migration( $base );
-			break;
-		case 'recensioni':
-			bnc_tab_reviews( $base );
-			break;
-		case 'inventario':
-			bnc_tab_inventory();
-			break;
-		default:
-			bnc_tab_status( $base );
-	}
-	echo '</div>';
-}
-
-function bnc_tab_status( $base ) {
-	$r = bnc_readiness();
-	echo '<p>Quando tutte le righe sono verdi si possono disattivare i plugin Crocoblock. I dati di JetEngine restano nel database, quindi si può sempre tornare indietro riattivandoli.</p>';
-	echo '<table class="widefat striped bnc-report" style="max-width:900px"><tbody>';
-	foreach ( $r['checks'] as $c ) {
-		echo '<tr><td>' . esc_html( $c[0] ) . '</td><td>' . esc_html( $c[1] ) . '</td><td class="' . ( $c[2] ? 'bnc-ok">OK' : 'bnc-warn">Da fare' ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-
-	echo '<h2>Plugin Crocoblock installati</h2><table class="widefat striped" style="max-width:900px"><thead><tr><th>Plugin</th><th>Versione</th><th>Stato</th></tr></thead><tbody>';
-	foreach ( bnc_crocoblock_plugins() as $p ) {
-		echo '<tr><td>' . esc_html( $p['name'] ) . '</td><td>' . esc_html( $p['version'] ) . '</td><td>' . ( $p['active'] ? 'attivo' : 'spento' ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-	$when = get_option( 'bnc_migrated_at' );
-	echo '<p>Ultima importazione: ' . esc_html( $when ? $when : 'mai' ) . ' &middot; <a href="' . esc_url( add_query_arg( 'tab', 'migrazione', $base ) ) . '">Importa da JetEngine</a></p>';
-}
-
-function bnc_report_table( $report ) {
-	echo '<table class="widefat striped bnc-report"><thead><tr><th>Tipo</th><th>Nome</th><th>Azione</th><th>Posizione</th><th>In tabella</th><th>Stato</th><th>Note</th></tr></thead><tbody>';
-	foreach ( $report as $r ) {
-		$name = isset( $r['post_id'] ) && $r['post_id'] ? '<a href="' . esc_url( get_edit_post_link( $r['post_id'] ) ) . '">' . esc_html( $r['nome'] ) . '</a>' : esc_html( $r['nome'] );
-		$note = isset( $r['note'] ) ? (array) $r['note'] : array();
-		if ( ! empty( $r['extra'] ) ) {
-			$note[] = 'campi extra conservati: ' . implode( ', ', $r['extra'] );
-		}
-		echo '<tr><td>' . esc_html( $r['tipo'] ) . '</td><td>' . $name . '</td><td>' . esc_html( $r['azione'] ) . '</td><td>' . esc_html( isset( $r['ordine'] ) ? (string) $r['ordine'] : '' ) . '</td><td>' . esc_html( isset( $r['tabella'] ) ? $r['tabella'] : '' ) . '</td><td>' . esc_html( isset( $r['stato'] ) ? $r['stato'] : '' ) . '</td><td>' . esc_html( implode( '; ', $note ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	}
-	echo '</tbody></table>';
-}
-
-function bnc_tab_migration( $base ) {
-	$tables = array_filter( array( bnc_cct_table( 'casino' ), bnc_cct_table( 'scommesse' ) ) );
-	if ( ! $tables ) {
-		echo '<div class="notice notice-warning"><p>Non trovo le tabelle di JetEngine (jet_cct_casino e jet_cct_scommesse) nel database.</p></div>';
-		return;
-	}
-	$run = isset( $_POST['bnc_run'] ) && check_admin_referer( 'bnc_migrate' );
-	if ( $run ) {
-		$report = bnc_run_migration( false );
-		echo '<div class="notice notice-success"><p>Importazione fatta. Controlla gli operatori e le tabelle sul sito.</p></div>';
-	} else {
-		$report = bnc_run_migration( true );
-		echo '<p>Anteprima: cosa succede premendo <strong>Importa</strong>. Niente viene cancellato: JetEngine e i suoi dati restano come sono. Si può ripetere quando vuoi, gli operatori già importati vengono aggiornati con i dati di JetEngine.</p>';
-		if ( ! class_exists( '\Jet_Engine\Query_Builder\Manager' ) ) {
-			echo '<div class="notice notice-warning inline"><p>JetEngine non è attivo: l\'ordine sarà quello di creazione e tutti gli operatori pubblicati andranno in tabella.</p></div>';
-		}
-	}
-	bnc_report_table( $report );
-	if ( ! $run ) {
-		echo '<form method="post" style="margin-top:16px">';
-		wp_nonce_field( 'bnc_migrate' );
-		echo '<button class="button button-primary" name="bnc_run" value="1">Importa</button></form>';
-	}
-}
-
-/* ---------- Recensioni: bozza a blocchi ---------- */
-
-function bnc_tab_reviews( $base ) {
+	echo '<div class="wrap"><h1>Recensioni a blocchi</h1>';
 	if ( isset( $_POST['bnc_draft'] ) && check_admin_referer( 'bnc_draft' ) ) {
 		$new = bnc_create_review_draft( absint( $_POST['bnc_draft'] ) );
 		if ( $new ) {
@@ -135,7 +52,7 @@ function bnc_tab_reviews( $base ) {
 		}
 		echo '</td></tr>';
 	}
-	echo '</tbody></table>';
+	echo '</tbody></table></div>';
 }
 
 /**
@@ -215,55 +132,6 @@ function bnc_create_review_draft( $op_id ) {
 		}
 	}
 	return (int) $new;
-}
-
-/* ---------- Inventario ---------- */
-
-function bnc_tab_inventory() {
-	$scan = bnc_scan_inventory();
-	$rep  = bnc_replacements();
-	$lrep = bnc_listing_replacements();
-
-	echo '<h2>Widget e shortcode Crocoblock (numero di contenuti che li usano)</h2>';
-	echo '<table class="widefat striped" style="max-width:1000px"><thead><tr><th>Elemento</th><th>Contenuti</th><th>Si sostituisce con</th></tr></thead><tbody>';
-	foreach ( $scan['totals'] as $type => $n ) {
-		echo '<tr><td><code>' . esc_html( $type ) . '</code></td><td>' . (int) $n . '</td><td>' . esc_html( isset( $rep[ $type ] ) ? $rep[ $type ] : 'Da valutare' ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-
-	echo '<h2>Listing JetEngine usati</h2><table class="widefat striped" style="max-width:1000px"><thead><tr><th>Listing</th><th>Contenuti</th><th>Si sostituisce con</th></tr></thead><tbody>';
-	foreach ( $scan['listings'] as $lid => $n ) {
-		echo '<tr><td>' . esc_html( get_the_title( $lid ) ) . ' (#' . (int) $lid . ')</td><td>' . (int) $n . '</td><td>' . esc_html( isset( $lrep[ $lid ] ) ? $lrep[ $lid ] : 'Da valutare' ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-
-	echo '<h2>Popup JetPopup agganciati alle pagine</h2><table class="widefat striped" style="max-width:1000px"><thead><tr><th>Pagina</th><th>Popup</th><th>Barra Betnero</th></tr></thead><tbody>';
-	foreach ( bnc_popup_attachments() as $pid => $pop ) {
-		$bar = bnc_bar_operator_raw( $pid );
-		echo '<tr><td><a href="' . esc_url( get_edit_post_link( $pid ) ) . '">' . esc_html( get_the_title( $pid ) ) . '</a></td><td>' . esc_html( get_the_title( $pop ) ) . '</td><td>' . ( $bar ? esc_html( get_the_title( $bar ) ) : '<span class="bnc-warn">nessuna</span>' ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-
-	echo '<h2>Contenuti (' . count( $scan['items'] ) . ')</h2><table class="widefat striped"><thead><tr><th>Titolo</th><th>Tipo</th><th>Stato</th><th>Elementi Crocoblock</th></tr></thead><tbody>';
-	foreach ( $scan['items'] as $it ) {
-		$parts = array();
-		foreach ( $it['widgets'] as $w => $n ) {
-			$parts[] = $w . ' ×' . $n;
-		}
-		foreach ( $it['listings'] as $lid ) {
-			$parts[] = 'listing #' . $lid;
-		}
-		$link = get_edit_post_link( $it['id'] );
-		$view = get_permalink( $it['id'] );
-		echo '<tr><td>' . ( $link ? '<a href="' . esc_url( $link ) . '">' . esc_html( $it['title'] ? $it['title'] : '#' . $it['id'] ) . '</a>' : esc_html( $it['title'] ) ) . ( $view && 'publish' === $it['status'] ? ' &middot; <a href="' . esc_url( $view ) . '" target="_blank">vedi</a>' : '' ) . '</td><td>' . esc_html( $it['type'] ) . '</td><td>' . esc_html( $it['status'] ) . '</td><td>' . esc_html( implode( ', ', $parts ) ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-}
-
-/** Barra impostata su una pagina, anche se al momento e' spenta per JetPopup. */
-function bnc_bar_operator_raw( $post_id ) {
-	$v = get_post_meta( $post_id, '_bn_barra', true );
-	return 'page' === $v ? bnc_operator_for_page( $post_id ) : (int) $v;
 }
 
 /* ---------- Impostazioni ---------- */

@@ -16,21 +16,14 @@ Plugin di Betnero.it che sostituisce i plugin Crocoblock (JetEngine, JetSmartFil
 | JetTabs accordion | Blocco Dettagli con stile **FAQ Betnero** (con dati FAQ per Google) |
 | JetSearch | Ricerca di WordPress (già nel tema) |
 
-## Passaggio da Crocoblock
+## Recensioni a blocchi
 
-Operatori > **Passaggio da Crocoblock**:
-
-1. **Stato**: cosa manca prima di poter spegnere Crocoblock.
-2. **Importa da JetEngine**: anteprima, poi importazione. Si può ripetere: aggiorna gli operatori già importati. Non cancella niente in JetEngine.
-3. **Recensioni**: crea una bozza a blocchi di ogni recensione (la pagina originale non viene toccata).
-4. **Inventario**: pagine, articoli e template che usano ancora widget Crocoblock, con cosa li sostituisce.
-
-Finché non ci sono Operatori, i blocchi leggono ancora le query di JetEngine: il plugin si può attivare senza che le tabelle spariscano. Finché lo snippet 8 è attivo, la toplist automatica resta sua. Finché JetPopup è attivo, la barra in basso resta spenta (c'è un'opzione di prova).
-
-## WP Rocket
-
-Nella safelist di Remove Unused CSS: `.bnt-(.*)`, `.bns-(.*)`, `.bnb-(.*)`, `.is-style-bn-faq(.*)`.
+Operatori > **Recensioni a blocchi**: crea una bozza a blocchi di ogni recensione (la pagina originale non viene toccata).
 
 ## Aggiornamenti
 
-Con Git Updater dal repository `d4rkcloud75/betnero-core` (branch `main`).
+Dal ramo `pulsanti`, con `POST /wp-json/betnero/v1/aggiorna` e `{"cosa":"core","ref":"pulsanti"}` (`ref` obbligatorio, solo amministratori). Il ramo `main` e' fermo alla 0.8.5.
+
+## Prove
+
+`php tools/test-core.php` e `node tools/test-schedina.js`.

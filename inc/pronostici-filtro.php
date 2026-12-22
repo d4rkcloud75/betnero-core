@@ -114,7 +114,7 @@ function bnc_prf_partite( $f ) {
 			'partita' => bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ),
 			'lega'    => function_exists( 'bnc_lg_name' ) ? bnc_lg_name( $r['league_name'], $r['league_slug'] ) : bnc_odds_league_label( $r['league_name'] ),
 			'finita'  => 'settled' === $r['status'] ? trim( 'finita ' . $r['score'] ) : '',
-			'post'    => $pid ? ( 'publish' === get_post_status( $pid ) ? 'Pronostico pubblicato' : 'Pronostico in bozza' ) : '',
+			'post'    => $pid ? ( array( 'publish' => 'Pronostico pubblicato', 'future' => 'Pronostico programmato' )[ get_post_status( $pid ) ] ?? 'Pronostico in bozza' ) : '',
 			'edit'    => $pid ? bnc_pronostici_url( $pid ) : '',
 		);
 	}

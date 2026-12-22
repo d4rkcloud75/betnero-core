@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.230
+
+- Pronostici: "Programma" con giorno e ora, come per gli articoli. Fino all'uscita la partita mostra la pagina automatica; all'uscita la cache si svuota da sola. Orario passato o dopo l'inizio della partita: resta in bozza con un avviso.
+- Tolta l'importazione da JetEngine (poteva sovrascrivere tutti gli operatori), con l'inventario Crocoblock e il ripiego sulle query di JetEngine. Resta "Recensioni a blocchi".
+- /aggiorna: ref obbligatorio. Senza, installava main (0.8.5).
+- Quote piu' alte: titolo fuori dalla chiave della cache e niente cache per i campionati senza partite, cosi' le chiamate pubbliche non riempiono il database.
+- tools/test-core.php: prova dell'orario di uscita e della cache delle quote piu' alte (fuori dallo zip).
+
 ## 0.9.229
 
 - Ho gia' un conto su: un bookmaker escluso dall'utente e poi tolto dal sito non si conta piu' tra gli esclusi (testo e classifica).

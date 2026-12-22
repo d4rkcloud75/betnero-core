@@ -183,9 +183,6 @@ add_action( 'wp_ajax_bnc_save_order', function () {
 
 /* Cache dei dati operatori: svuotata a ogni modifica */
 function bnc_flush_cache() {
-	if ( ! empty( $GLOBALS['bnc_bulk'] ) ) {
-		return; // Durante la migrazione si svuota una volta sola alla fine.
-	}
 	wp_cache_delete( 'bnc_ops_casino', 'betnero' );
 	wp_cache_delete( 'bnc_ops_scommesse', 'betnero' );
 	delete_transient( 'bnc_ops_casino' );

@@ -65,6 +65,9 @@ function bnc_pronostici_notice() {
 		'aggiornato'   => array( 'success', 'Pronostico aggiornato.' ),
 		'esistente'    => array( 'success', 'Questa partita aveva gia\' un pronostico: ho aggiornato quello, senza crearne un altro.' ),
 		'bozza'        => array( 'success', 'Pronostico salvato come bozza. Lo pubblichi quando vuoi, anche da qui.' ),
+		'programmato'  => array( 'success', 'Pronostico programmato: esce da solo nel giorno e all\'ora scelti. Fino ad allora la partita mostra la pagina automatica.' ),
+		'orario'       => array( 'error', 'Non programmato: giorno e ora devono essere nel futuro e prima dell\'inizio della partita. Ho salvato il testo come bozza: correggi l\'orario e premi di nuovo Programma.' ),
+		'online'       => array( 'error', 'Non salvato: questa partita ha gia\' un pronostico online, e programmarlo lo toglierebbe dal sito. Torna indietro con il browser per recuperare il testo, poi modifica quello online.' ),
 		'svuotato'     => array( 'warning', 'Il testo e\' vuoto: l\'articolo e\' stato messo in bozza e la partita torna alla pagina automatica. Scrivendo di nuovo il testo puoi ripubblicarlo.' ),
 		'vuoto'        => array( 'warning', 'Il testo e\' vuoto: nessun articolo creato, la partita resta la pagina automatica.' ),
 		'errore'       => array( 'error', 'Non ho salvato: manca la partita o non e\' piu\' disponibile nella copia locale delle quote. Ricarica la pagina e scegli di nuovo la partita.' ),
@@ -216,6 +219,7 @@ function bnc_pronostici_list() {
 		$torneo = $ev ? bnc_odds_league_label( $ev['league_name'] ) : '<span style="color:#b32d2e">partita non piu\' disponibile</span>';
 		$quando = $ev ? wp_date( 'd/m/Y H:i', strtotime( $ev['start'] . ' UTC' ) ) : '-';
 		$stato  = isset( $stati[ $p->post_status ] ) ? $stati[ $p->post_status ] : $p->post_status;
+		$stato .= 'future' === $p->post_status ? ': ' . get_the_date( 'd/m/Y H:i', $p ) : '';
 		echo '<tr>';
 		echo '<td><strong><a href="' . esc_url( bnc_pronostici_url( $p->ID ) ) . '">' . esc_html( $match ) . '</a></strong></td>';
 		echo '<td>' . wp_kses_post( $torneo ) . '</td>';
@@ -349,7 +353,12 @@ function bnc_pronostici_form( $post_id ) {
 	$pubblicato = $post && 'publish' === $post->post_status;
 	echo '<p class="submit">';
 	echo '<button type="submit" name="bnc_pr_stato" value="draft" class="button">Salva bozza</button> ';
-	echo '<button type="submit" name="bnc_pr_stato" value="publish" class="button button-primary">' . ( $pubblicato ? 'Aggiorna' : 'Pubblica' ) . '</button> ';
+	echo '<button type="submit" name="bnc_pr_stato" value="publish" class="button button-primary">' . ( $pubblicato ? 'Aggiorna' : 'Pubblica ora' ) . '</button> ';
+	if ( ! $pubblicato ) {
+		$quando = $post && strtotime( $post->post_date_gmt . ' UTC' ) > time() ? get_the_date( 'Y-m-d\TH:i', $post ) : '';
+		echo '<label for="bnc-pr-quando" style="margin-left:16px">oppure esce il</label> <input type="datetime-local" id="bnc-pr-quando" name="bnc_pr_quando" value="' . esc_attr( $quando ) . '"> ';
+		echo '<button type="submit" name="bnc_pr_stato" value="future" class="button">Programma</button> ';
+	}
 	echo '<a class="button-link" href="' . esc_url( bnc_pronostici_url() ) . '" style="margin-left:12px">Annulla</a>';
 	echo '</p></form></div>';
 
@@ -407,8 +416,11 @@ function bnc_pronostici_save() {
 		$testo = $intro . "\n<!--bn-intro-->\n" . trim( $testo ); // segnaposto messo dopo kses: e' nostro
 	}
 	$thumb   = isset( $_POST['bnc_pr_thumb'] ) ? absint( $_POST['bnc_pr_thumb'] ) : 0;
-	$stato   = ( isset( $_POST['bnc_pr_stato'] ) && 'publish' === sanitize_key( wp_unslash( $_POST['bnc_pr_stato'] ) ) ) ? 'publish' : 'draft';
-	if ( 'publish' === $stato && ! current_user_can( 'publish_posts' ) ) {
+	$stato   = isset( $_POST['bnc_pr_stato'] ) ? sanitize_key( wp_unslash( $_POST['bnc_pr_stato'] ) ) : '';
+	$stato   = in_array( $stato, array( 'publish', 'future' ), true ) ? $stato : 'draft';
+	$quando  = 'future' === $stato && isset( $_POST['bnc_pr_quando'] ) ? sanitize_text_field( wp_unslash( $_POST['bnc_pr_quando'] ) ) : '';
+	$programma = 'future' === $stato;
+	if ( 'draft' !== $stato && ! current_user_can( 'publish_posts' ) ) {
 		$stato = 'pending'; // 0.9.42: chi non puo' pubblicare manda in revisione
 	}
 
@@ -443,6 +455,11 @@ function bnc_pronostici_save() {
 		}
 	}
 
+	if ( $programma && $post_id && 'publish' === $post->post_status ) {
+		wp_safe_redirect( bnc_pronostici_url( $post_id, array( 'bnc_msg' => 'online' ) ) );
+		exit;
+	}
+
 	$back = $post_id ? array( 'bnc_post' => $post_id ) : array( 'bnc_nuovo' => '1' );
 
 	// Testo vuoto: nessun articolo nuovo, e quello che c'era va in bozza.
@@ -464,6 +481,14 @@ function bnc_pronostici_save() {
 		exit;
 	}
 
+	// Giorno e ora di uscita. Orario sbagliato: il testo non si perde, resta in bozza.
+	$data_uscita = $programma ? bnc_pronostici_orario( $quando, $ev['start'] ) : '';
+	if ( $programma && '' === $data_uscita ) {
+		$stato = 'draft';
+	} elseif ( 'publish' === $stato && $post_id && strtotime( $post->post_date_gmt . ' UTC' ) > time() ) {
+		$data_uscita = current_time( 'mysql' ); // era programmato: senza data nuova WordPress lo terrebbe in attesa
+	}
+
 	$vals   = bnc_yoast_event_values( $ev, $sel );
 	$casa   = $vals['bn_casa'];
 	$ospite = $vals['bn_ospite'];
@@ -477,6 +502,9 @@ function bnc_pronostici_save() {
 		'post_excerpt' => bnc_pronostici_excerpt( $testo ),
 		'post_status'  => $stato,
 	);
+	if ( '' !== $data_uscita ) {
+		$data += array( 'post_date' => $data_uscita, 'post_date_gmt' => get_gmt_from_date( $data_uscita ), 'edit_date' => true );
+	}
 	if ( $post_id ) {
 		$data['ID'] = $post_id;
 		$id         = wp_update_post( $data, true );
@@ -531,6 +559,11 @@ function bnc_pronostici_save() {
 	do_action( 'bnc_purge_page_cache' );
 
 	$msg  = $esistente ? 'esistente' : ( $post_id ? 'aggiornato' : ( 'publish' === $stato ? 'creato' : 'bozza' ) );
+	if ( $programma && '' === $data_uscita ) {
+		$msg = 'orario';
+	} elseif ( 'future' === $stato ) {
+		$msg = 'programmato';
+	}
 	$args = array( 'bnc_msg' => $msg );
 	if ( '' !== $img_avviso ) {
 		$args['bnc_img'] = $img_avviso; // avviso giallo: manca lo sfondo o uno stemma
@@ -538,6 +571,22 @@ function bnc_pronostici_save() {
 	wp_safe_redirect( bnc_pronostici_url( $id, $args ) );
 	exit;
 }
+
+/** Data di uscita (ora del sito) dal campo "2026-12-29T19:00"; vuota se non valida, passata o dopo l'inizio della partita (UTC). */
+function bnc_pronostici_orario( $val, $inizio ) {
+	$d = DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i', $val, wp_timezone() );
+	if ( ! $d || $d->format( 'Y-m-d\TH:i' ) !== $val || $d->getTimestamp() <= time() || $d->getTimestamp() >= strtotime( $inizio . ' UTC' ) ) {
+		return '';
+	}
+	return $d->format( 'Y-m-d H:i:s' );
+}
+
+/* Pronostico programmato che esce: la partita passa dalla pagina automatica all'articolo, quindi via la cache. */
+add_action( 'transition_post_status', function ( $new, $old, $post ) {
+	if ( 'publish' === $new && 'future' === $old && bnc_ev_post_on_event( $post->ID ) ) {
+		do_action( 'bnc_purge_page_cache' );
+	}
+}, 10, 3 );
 
 /** Articolo collegato a una partita, in qualunque stato (cestino escluso). */
 function bnc_pronostici_post_for_event( $ev_id ) {

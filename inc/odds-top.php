@@ -51,7 +51,7 @@ function bnc_top_attrs( $a ) {
  */
 function bnc_top_find( $a ) {
 	global $wpdb;
-	$ck    = 'bnc_top_' . md5( wp_json_encode( $a ) );
+	$ck    = 'bnc_top_' . md5( wp_json_encode( array_diff_key( $a, array( 'titolo' => 1 ) ) ) ); // il titolo lo scrive chi chiama il REST: fuori dalla chiave
 	$cache = get_transient( $ck );
 	if ( is_array( $cache ) ) {
 		return $cache;
@@ -64,6 +64,9 @@ function bnc_top_find( $a ) {
 		$args[] = $a['campionato'];
 	}
 	$rows  = $wpdb->get_results( $wpdb->prepare( $sql . ' ORDER BY start ASC LIMIT 300', $args ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	if ( ! $rows ) {
+		return array(); // senza cache: un campionato inventato non deve lasciare righe nel database
+	}
 	$books = bnc_odds_shown_books();
 	$out   = array();
 	foreach ( $rows as $r ) {
