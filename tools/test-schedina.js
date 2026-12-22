@@ -72,8 +72,53 @@ const CASI = [
 		await click( '.bns-pill' );
 		await p.waitForSelector( '.bns-ct', { state: 'attached' } );
 		assert.ok( ( await sub() ).startsWith( ( tot - 1 ) + ' operator' ), await sub() );
+
+		// Pagina partita: in schedina entra la quota cliccata, con l'avviso della piu' alta.
+		await p.goto( 'https://www.betnero.it/scommesse-sportive.html?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 90000 } );
+		const partite = await p.evaluate( () => { localStorage.clear(); return [ ...new Set( [ ...document.querySelectorAll( '.bnq-mt[data-href]' ) ].map( x => x.dataset.href ) ) ].slice( 0, 8 ); } );
+		let bassa = null;
+		for ( const u of partite ) {
+			await p.goto( u + '?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 90000 } );
+			await p.mouse.move( 100, 300 );
+			await p.mouse.move( 120, 340 );
+			await p.waitForSelector( '.bns-pill', { state: 'attached' } );
+			bassa = await p.evaluate( () => {
+				for ( const w of document.querySelectorAll( '.bnm-out .bns-add' ) ) {
+					const a = [ ...w.closest( '.bnm-tr' ).querySelectorAll( 'a.bnm-odd[data-b]' ) ].find( x => +x.dataset.q < +w.dataset.q - 0.001 );
+					if ( a ) {
+						a.id = 'prova';
+						w.id = 'prova-piu';
+						return { q: +a.dataset.q, b: a.dataset.b, max: +w.dataset.q };
+					}
+				}
+			} );
+			if ( bassa ) {
+				break;
+			}
+		}
+		assert.ok( bassa, 'nessuna partita con quote diverse' );
+		const sch = () => p.evaluate( () => JSON.parse( localStorage.bn_schedina ).map( x => [ x.q, x.b ] ) );
+		const pop = () => p.evaluate( () => { document.querySelector( '#prova' ).click(); return document.querySelector( '.bnqp-add' ).textContent; } );
+		assert.strictEqual( await pop(), '+ Aggiungi alla schedina' );
+		await click( '.bnqp-add' );
+		assert.deepStrictEqual( await sch(), [ [ bassa.q, bassa.b ] ], 'entra la quota cliccata' );
+		await click( '.bns-pill' );
+		assert.match( await p.evaluate( () => document.querySelector( '.bns-it .bns-go strong' ).textContent ), new RegExp( '^' + bassa.q.toFixed( 2 ).replace( '.', ',' ) ) );
+		if ( process.env.FOTO ) {
+			await p.screenshot( { path: process.env.FOTO } );
+		}
+		await click( '.bns-alta' );
+		assert.strictEqual( ( await sch() )[ 0 ][ 0 ], bassa.max, 'un tocco passa alla piu\' alta' );
+		assert.strictEqual( await p.locator( '.bns-alta' ).count(), 0 );
+		assert.strictEqual( await pop(), 'Usa questa quota in schedina' );
+		await click( '.bnqp-add' );
+		assert.deepStrictEqual( await sch(), [ [ bassa.q, bassa.b ] ], 'dal popup si torna alla cliccata' );
+		await p.evaluate( k => [ ...document.querySelectorAll( '.bns-ct' ) ].find( x => x.dataset.k === k ).click(), bassa.b );
+		assert.strictEqual( await p.evaluate( () => document.querySelector( '.bns-it .bns-go strong' ).textContent ), bassa.max.toFixed( 2 ).replace( '.', ',' ), 'bookmaker escluso: la migliore tra gli altri' );
+		await click( '#prova-piu' );
+		assert.deepStrictEqual( await sch(), [], 'il + toglie l\'esito' );
 		assert.deepStrictEqual( errs, [] );
-		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto' );
+		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto, quota cliccata' );
 	} finally {
 		await b.close();
 	}

@@ -96,6 +96,8 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-ct { border: 1px solid #CFD6E2; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; color: #1D2939; }
 .bns-ct.is-on { background: #475467; border-color: #475467; color: #fff; } /* 0.9.226: escluso, grigio scuro con la ✕ */
 .bns-ctr { color: #036AA9; font-weight: 700; }
+.bns-alta { display: block; min-height: 32px; margin-top: 4px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12px; text-align: left; color: #036AA9; text-decoration: underline; cursor: pointer; }
+.bns-alta:hover { color: #024a77; background: none; }
 .bns-fuori { display: block; font-size: 11px; color: #B54708; margin-top: 4px; }
 
 /* 0.9.174: quote maggiorate in schedina */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.231 (segnalazione di Andrea)
+
+- Schedina: dalla pagina partita entra la quota cliccata, con il suo bookmaker. Prima entrava sempre la piu' alta. Se un altro paga di piu', sotto compare "Più alta: 3,75 su DomusBet · usa questa".
+- Se il bookmaker cliccato e' tra quelli di "Ho già un conto su", vale la regola di prima: la migliore tra gli altri.
+
 ## 0.9.230
 
 - Pronostici: "Programma" con giorno e ora, come per gli articoli. Fino all'uscita la partita mostra la pagina automatica; all'uscita la cache si svuota da sola. Orario passato o dopo l'inizio della partita: resta in bozza con un avviso.
