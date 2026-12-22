@@ -193,3 +193,29 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+// 0.9.233: controllo multigol (solo amministratori). Con ?evento=<id odds-api> (fino a 10, separati da virgola)
+// mostra quali dei nostri bookmaker danno i mercati sul numero di gol e con quali fasce.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'betnero/v1', '/quote/prova-mercati', array(
+		'methods'             => 'GET',
+		'permission_callback' => function () {
+			return current_user_can( 'manage_options' );
+		},
+		'args'                => array(
+			'evento'  => array( 'type' => 'string', 'required' => true ),
+			'mercati' => array( 'type' => 'string', 'default' => 'Number of Goals In Match,Exact Total Goals' ),
+		),
+		'callback'            => function ( $req ) {
+			$ids = array_slice( array_filter( array_map( 'absint', explode( ',', $req['evento'] ) ) ), 0, 10 );
+			if ( ! $ids ) {
+				return new WP_Error( 'bnc_evento', 'Serve almeno un id partita.', array( 'status' => 400 ) );
+			}
+			return bnc_odds_get( '/odds/multi', array(
+				'eventIds'   => implode( ',', $ids ),
+				'bookmakers' => implode( ',', array_map( 'strval', array_keys( bnc_odds_shown_books() ) ) ),
+				'markets'    => $req['mercati'],
+			) );
+		},
+	) );
+} );

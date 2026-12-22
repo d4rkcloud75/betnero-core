@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.233
+
+- Controllo multigol per gli amministratori (`/wp-json/betnero/v1/quote/prova-mercati?evento=`): quali dei nostri bookmaker danno le quote sul numero di gol. Nessun cambiamento per i visitatori.
+
 ## 0.9.232
 
 - Popup della quota nella pagina partita: se un altro bookmaker paga di piu', si legge subito "Più alta: 3,75 su DomusBet · usa questa". Un tocco e il popup passa a quella quota.
