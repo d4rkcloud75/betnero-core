@@ -194,6 +194,10 @@ function bnc_bb_vince( $c, $h, $a ) {
 	if ( preg_match( '/^R([0-9])([0-9])$/', (string) $c, $m ) ) { // 0.9.207: risultato esatto, R21 = 2-1
 		return (int) $m[1] === (int) $h && (int) $m[2] === (int) $a;
 	}
+	if ( preg_match( '/^([HA])([OU])([0-9])5$/', (string) $c, $m ) ) { // 0.9.234: gol di una squadra, HO15 = casa Over 1,5
+		$t = 'H' === $m[1] ? $h : $a;
+		return 'O' === $m[2] ? $t > $m[3] + 0.5 : $t < $m[3] + 0.5;
+	}
 	if ( preg_match( '/^([OU])([0-9])5$/', (string) $c, $m ) ) { // 0.9.199: altre linee, O35 = Over 3,5
 		return 'O' === $m[1] ? $g > $m[2] + 0.5 : $g < $m[2] + 0.5;
 	}

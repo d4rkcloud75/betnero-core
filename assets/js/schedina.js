@@ -548,12 +548,19 @@
 	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
 	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Doppia chance 1X': '1X', 'Doppia chance X2': 'X2', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
+		var s = /^Gol (casa|ospite): (Over|Under) ([0-9]),5$/.exec( x.es || '' ); // 0.9.234: gol di una squadra, "Gol casa: Over 1,5" = HO15 (solo per il Bet Builder)
+		if ( s && ! x.bo ) {
+			return ( 'casa' === s[ 1 ] ? 'H' : 'A' ) + s[ 2 ][ 0 ] + s[ 3 ] + '5';
+		}
 		var m = /^(Over|Under) ([0-9]),5$/.exec( x.es || '' ), r = /^Risultato esatto: ([0-9])\s*-\s*([0-9])$/i.exec( x.es || '' ); // 0.9.199: le altre linee, "Over 3,5" = O35; 0.9.207: risultato esatto "2-1" = R21 (solo per il Bet Builder)
 		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || ( m ? m[ 1 ][ 0 ] + m[ 2 ] + '5' : ( r ? 'R' + r[ 1 ] + r[ 2 ] : '' ) ) ) );
 	}
 	/* 0.9.199: l'esito $c vince col risultato h-a? Come bnc_bb_vince() sul server */
 	function vince( c, h, a ) {
-		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c );
+		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c );
+		if ( sq ) {
+			return ( ( 'H' === sq[ 1 ] ? h : a ) > +sq[ 3 ] ) === ( 'O' === sq[ 2 ] );
+		}
 		if ( rs ) {
 			return h === +rs[ 1 ] && a === +rs[ 2 ];
 		}
@@ -611,7 +618,7 @@
 	}
 	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
 		return units().map( function ( u ) {
-			var x = u.legs.filter( function ( l ) { return bcCode( l ) && 'R' !== bcCode( l )[ 0 ]; } )[ 0 ]; // il Bet-Check non conosce i risultati esatti
+			var x = u.legs.filter( function ( l ) { return /^[^RHA]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti e gol di una squadra
 			return x ? u.ev + ':' + bcCode( x ) : '';
 		} ).filter( Boolean ).join( ',' );
 	}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.234
+
+- Pagina partita (calcio): nuovi mercati "Gol casa" e "Gol ospite", Under/Over dei gol di una sola squadra. Per ora li danno Eurobet e Bwin.
+- Schedina: si aggiungono con il "+" come gli altri. Il Bet Builder li usa nella stima e segnala le selezioni gia' contenute o che non possono uscire insieme.
+
 ## 0.9.233
 
 - Controllo multigol per gli amministratori (`/wp-json/betnero/v1/quote/prova-mercati?evento=`): quali dei nostri bookmaker danno le quote sul numero di gol. Nessun cambiamento per i visitatori.

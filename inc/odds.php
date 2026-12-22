@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 define( 'BNC_ODDS_API', 'https://api.odds-api.io/v3' );
 define( 'BNC_ODDS_DB', '1' );
 // 0.9.5: anche i mercati della pagina partita (massimo 20 per richiesta, una richiesta ogni 10 partite).
-// 0.9.30: aggiunto Anytime Goalscorer (marcatori). Sono 15 mercati su un massimo di 20 per richiesta.
-define( 'BNC_ODDS_MARKETS', 'ML,Double Chance,Totals,Both Teams To Score,Draw No Bet,Correct Score,ML HT,Totals HT,Half Time / Full Time,Spread,European Handicap,Corners,Corners Totals,Bookings Totals,Anytime Goalscorer' );
+// 0.9.30: aggiunto Anytime Goalscorer (marcatori). 0.9.234: gol della singola squadra. Sono 17 mercati su un massimo di 20 per richiesta.
+define( 'BNC_ODDS_MARKETS', 'ML,Double Chance,Totals,Both Teams To Score,Draw No Bet,Correct Score,ML HT,Totals HT,Half Time / Full Time,Spread,European Handicap,Corners,Corners Totals,Bookings Totals,Anytime Goalscorer,Team Total Home,Team Total Away' );
 
 /* ---------- Impostazioni ---------- */
 

@@ -31,6 +31,8 @@ function bnc_match_markets() {
 		'Draw No Bet'         => array( 'Rimborso in caso di pareggio', 'principali' ),
 		'Totals'              => array( 'Under/Over gol', 'gol' ),
 		'Both Teams To Score' => array( 'Goal/No Goal', 'gol' ),
+		'Team Total Home'     => array( 'Gol casa', 'gol' ), // 0.9.234: solo calcio, vedi bnc_match_tables()
+		'Team Total Away'     => array( 'Gol ospite', 'gol' ),
 		'Correct Score'       => array( 'Risultato esatto', 'gol' ),
 		'ML HT'               => array( 'Primo tempo: esito 1X2', 'primotempo' ),
 		'Totals HT'           => array( 'Primo tempo: Under/Over', 'primotempo' ),
@@ -109,7 +111,7 @@ function bnc_match_tables( $ev, $books ) {
 					$kn = $k;
 				}
 			}
-			if ( '' === $kn || empty( $m['odds'] ) ) {
+			if ( '' === $kn || empty( $m['odds'] ) || ( 0 === strpos( $kn, 'Team Total' ) && 'gol' !== bnc_match_unit() ) ) {
 				continue;
 			}
 			foreach ( (array) $m['odds'] as $row ) {
@@ -153,7 +155,11 @@ function bnc_match_main_line( $lines, $name ) {
 	if ( 1 === count( $keys ) ) {
 		return (string) $keys[0];
 	}
-	foreach ( array( '2.5', '1.5', '9.5', '4.5', '0', '-0.5', '0.5' ) as $pref ) {
+	$prefs = array( '2.5', '1.5', '9.5', '4.5', '0', '-0.5', '0.5' );
+	if ( 0 === strpos( $name, 'Team Total' ) ) {
+		array_unshift( $prefs, '1.5' ); // gol di una sola squadra: la linea piu' comune e' 1,5
+	}
+	foreach ( $prefs as $pref ) {
 		if ( isset( $lines[ $pref ] ) && ( false !== stripos( $name, 'total' ) || in_array( $pref, array( '0', '-0.5', '0.5' ), true ) ) ) {
 			return $pref;
 		}
@@ -748,7 +754,7 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 		return bnc_odds_book_label( $books[ $b ]['name'] );
 	}, $cols ) ) );
 
-	$h  = '<details class="bnm-mk' . ( $other ? ' is-other' : '' ) . '" data-bnm-mk="' . esc_attr( $group ) . '"' . $open . '><summary><strong>' . esc_html( $title ) . '</strong>' . ( $who ? '<span>' . esc_html( $who ) . '</span>' : '' ) . '</summary>';
+	$h  = '<details class="bnm-mk' . ( $other ? ' is-other' : '' ) . '" data-bnm-mk="' . esc_attr( $group ) . '"' . $open . '><summary><strong>' . esc_html( $title . ( 'Team Total Home' === $name ? ' (' . $home . ')' : ( 'Team Total Away' === $name ? ' (' . $away . ')' : '' ) ) ) . '</strong>' . ( $who ? '<span>' . esc_html( $who ) . '</span>' : '' ) . '</summary>';
 	if ( count( $lines ) > 1 ) {
 		$h .= '<div class="bnm-lines" role="toolbar" aria-label="Linea">';
 		foreach ( array_keys( $lines ) as $l ) {
