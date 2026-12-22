@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.229
+
+- Ho gia' un conto su: un bookmaker escluso dall'utente e poi tolto dal sito non si conta piu' tra gli esclusi (testo e classifica).
+- tools/test-schedina.js: prova automatica degli esclusi e degli 8 casi della Copertura (fuori dallo zip).
+
 ## 0.9.228
 
 - Classifica: righe centrate in verticale (loghi, nomi, numeri e Ultime 5). Prima il tema le allineava in alto.

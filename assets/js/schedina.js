@@ -11,6 +11,10 @@
 			return [];
 		}
 	}
+	// 0.9.229: solo gli esclusi ancora presenti sul sito; nel browser possono restarne di tolti.
+	function esclusi() {
+		return Object.keys( window.bnsBooks || {} ).filter( function ( k ) { return conti.indexOf( k ) > -1; } );
+	}
 	// 0.9.188 (Andrea): i bookmaker dove l'utente ha gia' un conto si mettono da parte e si mostra la quota migliore
 	// tra gli altri operatori ADM, per fargli scoprire dove aprire un nuovo conto. Se nessun altro ha l'esito
 	// (o li ha segnati tutti), la migliore tra i suoi conti.
@@ -28,7 +32,7 @@
 				mio = { q: q, b: k };
 			}
 		} );
-		var tutti = conti.length >= Object.keys( window.bnsBooks || {} ).length, fuori = ! best && ! tutti;
+		var tutti = esclusi().length >= Object.keys( window.bnsBooks || {} ).length, fuori = ! best && ! tutti;
 		best = best || mio;
 		if ( ! best ) {
 			return { q: x.q, b: x.b, g: x.g, gb: x.gb, l: x.l, fuori: false };
@@ -422,7 +426,7 @@
 	}
 	function rank() {
 		var books = window.bnsBooks || {}, us = units(), rows = [];
-		var tutti = Object.keys( books ).every( function ( k ) { return conti.indexOf( k ) > -1; } );
+		var tutti = esclusi().length >= Object.keys( books ).length;
 		Object.keys( books ).forEach( function ( k ) {
 			if ( ! tutti && conti.indexOf( k ) > -1 ) { // 0.9.207 (Andrea): i conti messi da parte non sono consigliati
 				return;
@@ -840,7 +844,7 @@
 		if ( ! keys.length ) {
 			return '';
 		}
-		var n = conti.length, tutti = n >= keys.length, // 0.9.226 (Andrea): toccare un bookmaker lo esclude, e il testo lo dice
+		var n = esclusi().length, tutti = n >= keys.length, // 0.9.226 (Andrea): toccare un bookmaker lo esclude, e il testo lo dice
 			sub = ! n ? 'Seleziona i siti dove sei già registrato per escluderli e vedere solo dove puoi ottenere un nuovo bonus.'
 				: tutti ? 'Hai escluso tutti gli operatori disponibili. Tocca un bookmaker per rimetterlo in classifica.'
 				: n + ( 1 === n ? ' operatore escluso' : ' operatori esclusi' ) + ' · Mostro solo quelli dove puoi registrarti · <a href="#" class="bns-ctr">Ripristina tutti</a>';
