@@ -263,7 +263,7 @@
 		if ( b ) {
 			e.preventDefault();
 			popOpen( a, b );
-		} else if ( ( r = e.target.closest( '.bnq-mt[data-href]' ) ) && ! e.target.closest( 'a,button,.bnq-oc,input' ) ) {
+		} else if ( ( r = e.target.closest( '.bnq-mt[data-href], .bnm-om-row[data-href]' ) ) && ! e.target.closest( 'a,button,.bnq-oc,input' ) ) { // 0.9.225: anche le righe di Prossime partite
 			location.href = r.dataset.href;
 		}
 	} );

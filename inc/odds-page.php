@@ -657,7 +657,8 @@ function bnc_match_others( $ev ) {
 		$r['odds'] = json_decode( (string) $r['odds'], true );
 		$r['odds'] = is_array( $r['odds'] ) ? $r['odds'] : array();
 		$stale     = 2 === bnc_odds_stale( $r );
-		$h        .= '<div class="bnm-om-row" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"' . ( $i >= 6 ? ' hidden' : '' ) . '><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '"><small class="bnm-om-pre">Quote scommesse </small>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . ' – ' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
+		$murl      = bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r );
+		$h        .= '<div class="bnm-om-row" data-href="' . esc_url( $murl ) . '" data-start="' . (int) strtotime( $r['start'] . ' UTC' ) . '"' . ( $i >= 6 ? ' hidden' : '' ) . '><span class="bnm-om-m"><span>' . esc_html( ucfirst( wp_date( 'D j/n · H:i', strtotime( $r['start'] . ' UTC' ) ) ) ) . '</span><strong><a href="' . esc_url( bnc_match_post( (int) $r['id'] ) ? get_permalink( bnc_match_post( (int) $r['id'] ) ) : bnc_match_url( $r ) ) . '"><small class="bnm-om-pre">Quote scommesse </small>' . bnc_team_badge( $r['home'], $r['sport'] ) . esc_html( bnc_odds_team( $r['home'] ) ) . ' – ' . bnc_team_badge( $r['away'], $r['sport'] ) . esc_html( bnc_odds_team( $r['away'] ) ) . '</a></strong></span>';
 		$outs3 = in_array( (string) $ev['sport'], array( 'tennis', 'basketball', 'volleyball' ), true ) ? array( '1', '2' ) : array( '1', 'X', '2' ); // 0.9.77: niente X dove non c'e' pareggio
 		foreach ( $outs3 as $o ) {
 			$best = 0.0;

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.225
+
+- Prossime partite (pagina partita): la riga intera porta alla partita, come nelle liste quote. Le quote aprono sempre il popup.
+
 ## 0.9.224
 
 - "Sampdoria Genoa" / "Sampdoria Genova" diventa "Sampdoria" ovunque passino i nomi delle squadre (liste, pagine partita, schedina, popup, Radar).
