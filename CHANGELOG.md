@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.226 (documento "correzioni schedina" di Andrea)
+
+- Ho gia' un conto su: sottotitolo che spiega lo stato (nessuno escluso, N esclusi con "Ripristina tutti", tutti esclusi). Il bookmaker toccato diventa grigio scuro "✕ Nome (escluso)".
+- Copertura Live e Cash-Out: verde solo con un guadagno vero (copertura o Cash-Out, con i testi del documento), giallo quando si perde comunque, anche nel caso in cui il Cash-Out perde meno della copertura. Quota live non valida: "Inserisci una quota live superiore a 1,00".
+
 ## 0.9.225
 
 - Prossime partite (pagina partita): la riga intera porta alla partita, come nelle liste quote. Le quote aprono sempre il popup.

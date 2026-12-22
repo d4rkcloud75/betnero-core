@@ -94,7 +94,8 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-conti summary small { font-size: 11px; color: #5D6676; }
 .bns-cts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bns-ct { border: 1px solid #CFD6E2; background: #fff; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; color: #1D2939; }
-.bns-ct.is-on { background: #036AA9; border-color: #036AA9; color: #fff; }
+.bns-ct.is-on { background: #475467; border-color: #475467; color: #fff; } /* 0.9.226: escluso, grigio scuro con la ✕ */
+.bns-ctr { color: #036AA9; font-weight: 700; }
 .bns-fuori { display: block; font-size: 11px; color: #B54708; margin-top: 4px; }
 
 /* 0.9.174: quote maggiorate in schedina */
@@ -140,6 +141,7 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bns-copf input { width: 100%; box-sizing: border-box; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 15px; }
 .bns-copr p { margin: 8px 0 0; }
 .bns-copv { padding: 6px 8px; border-radius: 6px; background: #e8f5ee; color: #0f5132; }
+.bns-copv.is-warn { background: #FEF3C7; color: #7A4B00; } /* 0.9.226: in perdita */
 .bns-cop .bns-note { margin: 8px 0 0; }
 .bns-cop summary::-webkit-details-marker { display: none; }
 .bns-cop summary strong { font-size: 14px; }

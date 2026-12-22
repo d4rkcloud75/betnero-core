@@ -308,6 +308,13 @@
 			} else if ( t.closest( '.bns-rall' ) ) {
 				allBk = ! allBk;
 				render();
+			} else if ( t.closest( '.bns-ctr' ) ) {
+				e.preventDefault();
+				conti = [];
+				try {
+					localStorage.setItem( KC, '[]' );
+				} catch ( err ) {}
+				render();
 			} else if ( t.closest( '.bns-ct' ) ) {
 				var k = t.closest( '.bns-ct' ).dataset.k, j = conti.indexOf( k );
 				if ( j > -1 ) {
@@ -803,15 +810,28 @@
 		var S = '' !== cop.s ? num( cop.s ) : d.s, W = '' !== cop.w ? num( cop.w ) : d.w, q = num( cop.q ), o = num( cop.o ),
 			eur = function ( v ) { return ( v < 0 ? '−' : '+' ) + fmt( Math.abs( v ) ) + ' €'; }, h = '';
 		if ( S > 0 && W > S && q > 1 ) {
-			var C = W / q, hedge = W - S - C;
+			var C = W / q, hedge = W - S - C, co = o > 0 ? o - S : null, v, warn = false, pos = function ( x ) { return fmt( Math.abs( x ) ) + ' €'; };
 			h += '<p>Copertura: punta <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano <b>' + fmt( W - C ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
-			if ( o > 0 ) {
-				var co = o - S, diff = hedge - co;
+			if ( null !== co ) {
 				h += '<p>Cash-Out: <b>' + eur( co ) + '</b> rispetto alla puntata iniziale.</p>';
-				h += '<p class="bns-copv">' + ( Math.abs( diff ) < 0.01 ? 'Le due uscite si equivalgono.' : ( diff > 0 ? 'Conviene la <b>copertura</b>: ' : 'Conviene il <b>Cash-Out</b>: ' ) + fmt( Math.abs( diff ) ) + ' € in più.' ) + '</p>';
 			}
+			// 0.9.226 (Andrea): verde solo se c'e' un guadagno vero, giallo quando si perde comunque
+			if ( null === co ) {
+				warn = hedge <= 0;
+				v = warn ? 'Attenzione: copertura in perdita. A questa quota coprire genera una perdita certa di ' + eur( hedge ) + ' e richiede altri ' + pos( C ) + ': non conviene coprire.'
+					: 'Ottima copertura: blocchi un guadagno netto garantito di ' + eur( hedge ) + ' qualunque sia il risultato.';
+			} else if ( co > 0 && co >= hedge ) {
+				v = 'Conviene il Cash-Out: incassi subito ' + eur( co - hedge ) + ' in più rispetto alla copertura (utile netto ' + eur( co ) + ') senza puntare altri soldi.';
+			} else if ( hedge > 0 ) {
+				v = 'Conviene la copertura: guadagni ' + eur( hedge - co ) + ' in più rispetto al Cash-Out (utile netto garantito ' + eur( hedge ) + ').';
+			} else {
+				warn = true;
+				v = hedge > co ? 'Entrambe le opzioni sono in perdita: con la copertura limiti la perdita a ' + eur( hedge ) + ' (' + pos( hedge - co ) + ' persi in meno rispetto al Cash-Out), ma devi puntare altri ' + pos( C ) + '.'
+					: 'Entrambe le opzioni sono in perdita: il Cash-Out limita la perdita a ' + eur( co ) + ', ' + pos( co - hedge ) + ' in meno rispetto alla copertura, senza puntare altri soldi.';
+			}
+			h += '<p class="bns-copv' + ( warn ? ' is-warn' : '' ) + '">' + v + '</p>';
 		} else if ( cop.q ) {
-			h = '<p class="bns-fuori">Servono puntata, vincita potenziale più alta della puntata e una quota live maggiore di 1.</p>';
+			h = '<p class="bns-fuori">' + ( S > 0 && W > S ? 'Inserisci una quota live superiore a 1,00 per calcolare la copertura.' : 'Servono puntata e vincita potenziale più alta della puntata.' ) + '</p>';
 		}
 		box.innerHTML = h;
 	}
@@ -820,10 +840,14 @@
 		if ( ! keys.length ) {
 			return '';
 		}
-		var h = '<details class="bns-conti"' + ( conti.length || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + ( conti.length ? conti.length + ( 1 === conti.length ? ' messo da parte: ' : ' messi da parte: ' ) + 'quote migliori sugli altri bookmaker' : 'segna i bookmaker dove sei già iscritto' ) + '</small></summary><div class="bns-cts">';
+		var n = conti.length, tutti = n >= keys.length, // 0.9.226 (Andrea): toccare un bookmaker lo esclude, e il testo lo dice
+			sub = ! n ? 'Seleziona i siti dove sei già registrato per escluderli e vedere solo dove puoi ottenere un nuovo bonus.'
+				: tutti ? 'Hai escluso tutti gli operatori disponibili. Tocca un bookmaker per rimetterlo in classifica.'
+				: n + ( 1 === n ? ' operatore escluso' : ' operatori esclusi' ) + ' · Mostro solo quelli dove puoi registrarti · <a href="#" class="bns-ctr">Ripristina tutti</a>';
+		var h = '<details class="bns-conti"' + ( n || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + sub + '</small></summary><div class="bns-cts">';
 		keys.sort().forEach( function ( k ) {
 			var on = conti.indexOf( k ) > -1;
-			h += '<button type="button" class="bns-ct' + ( on ? ' is-on' : '' ) + '" data-k="' + esc( k ) + '" aria-pressed="' + ( on ? 'true' : 'false' ) + '">' + ( on ? '✓ ' : '' ) + esc( k ) + '</button>';
+			h += '<button type="button" class="bns-ct' + ( on ? ' is-on' : '' ) + '" data-k="' + esc( k ) + '" aria-pressed="' + ( on ? 'true' : 'false' ) + '">' + ( on ? '✕ ' + esc( k ) + ' (escluso)' : esc( k ) ) + '</button>';
 		} );
 		return h + '</div></details>';
 	}
