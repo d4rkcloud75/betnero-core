@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.228
+
+- Classifica: righe centrate in verticale (loghi, nomi, numeri e Ultime 5). Prima il tema le allineava in alto.
+
 ## 0.9.227
 
 - Testi piu' neutri, senza inviti a giocare: "Gioca su X" diventa "Vai su X", "Gioca" diventa "Vai al sito" (schedina, popup, Prossime partite, marcatori, maggiorate). "Dove giocare questa multipla" diventa "Confronto bookmaker per questa multipla".

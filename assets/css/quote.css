@@ -108,7 +108,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnc-cl-season { font-size: 11px; font-weight: 800; color: var(--cl-ink); background: #EEA700; border-radius: 999px; padding: 3px 10px; }
 .bnc-cl-scroll { overflow-x: auto; }
 .bnc-cl-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 0; }
-.bnc-cl-table th, .bnc-cl-table td { padding: 0 6px; height: 38px; text-align: center; border: 0; border-bottom: 1px solid var(--cl-line); background: none; }
+.bnc-cl-table th, .bnc-cl-table td { padding: 0 6px; height: 38px; text-align: center; border: 0; border-bottom: 1px solid var(--cl-line); background: none; vertical-align: middle; }
 .bnc-cl-table thead th { height: 34px; font-size: 11px; font-weight: 800; color: var(--cl-blue); background: #F1F6FB; }
 .bnc-cl-table abbr { text-decoration: none; border: 0; cursor: help; }
 .bnc-cl-table .is-pos { width: 34px; font-weight: 800; box-shadow: inset 3px 0 0 transparent; }
