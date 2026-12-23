@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.246
+
+- Schedina, Bet Builder e popup della quota: "Esito 1", "Esito X" e "Esito 2" diventano "Vince Cagliari (1)", "Pareggio (X)" e "Vince Genoa (2)". Anche negli avvisi, nel Bet-Check e nel testo da condividere.
+
 ## 0.9.245
 
 - Tabella dei mercati: il segno BB sul logo solo nei mercati che entrano nel Bet Builder. Via da Handicap, Rimborso in caso di pareggio, calci d'angolo e cartellini, e dalle partite gia' iniziate.

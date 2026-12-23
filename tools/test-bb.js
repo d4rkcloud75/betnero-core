@@ -63,7 +63,7 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			await quota( 'Risultato esatto: 0-1', 'Eurobet' );
 			await js( '.bbs-piu' );
 			assert.strictEqual( await p.locator( '.bbs-menu button:disabled' ).count(), 1 );
-			assert.match( await p.locator( '.bbs-menu' ).innerText(), /Non può uscire insieme a Esito 1/ );
+			assert.match( await p.locator( '.bbs-menu' ).innerText(), /Non può uscire insieme a Vince .+ \(1\)/ );
 			await js( '.bnqp-x' );
 			await quota( 'Over 2,5', 'Eurobet' );
 			await js( '.bbs-piu' );
@@ -93,6 +93,7 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			await js( '.bbs-op details summary' );
 			await p.waitForFunction( () => /pesa di più/.test( document.querySelector( '.bbs-op details' ).textContent ) );
 			await foto( 'bb' );
+			assert.ok( ! /Esito [1X2]/.test( await p.locator( '.bns-panel' ).innerText() ), 'niente "Esito 1"' );
 			// tolta dal Bet Builder sparisce anche dalla schedina, Annulla la riprende
 			await js( '[data-az=delleg][data-es="1"]', 1 );
 			assert.deepStrictEqual( ( await dati() ).s, [] );

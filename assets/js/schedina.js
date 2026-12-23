@@ -215,7 +215,7 @@
 	}
 	function popOpen( a, b ) {
 		popClose();
-		var d = b.dataset, c = a.dataset.b ? a.dataset : d, q = parseFloat( c.q ), es = /^[1X2]$/.test( d.es ) ? 'Esito ' + d.es : d.es, t = parseInt( d.t, 10 );
+		var d = b.dataset, c = a.dataset.b ? a.dataset : d, q = parseFloat( c.q ), es = nome( d ), t = parseInt( d.t, 10 );
 		var alta = null, altaA = null; // 0.9.232 (Carmelo): la piu' alta si vede gia' nel popup, se la sua quota e' nella stessa riga
 		try {
 			alta = c === d ? null : piuAlta( { a: JSON.parse( d.a || '{}' ) }, q );
@@ -260,7 +260,7 @@
 				piuBB( p, sc ? sc.dataset.i : 0 );
 			} else if ( e.target.closest( '.bnqp-add' ) ) {
 				var via = inSch( popBtn.dataset, popC ) > -1;
-				fai( nome( popBtn.dataset.es ) + ( via ? ' tolto dalla schedina' : ' aggiunto alla schedina' ), function () { aggiungi( popBtn.dataset, popC ); } ); // stesso giro del "+": aggiunge, toglie o cambia esito
+				fai( nome( popBtn.dataset ) + ( via ? ' tolto dalla schedina' : ' aggiunto alla schedina' ), function () { aggiungi( popBtn.dataset, popC ); } ); // stesso giro del "+": aggiunge, toglie o cambia esito
 				popClose(); // 0.9.223 (Carmelo): fatto il tocco, il popup si chiude
 				if ( ! via ) {
 					tab = 's';
@@ -345,7 +345,7 @@
 				open( false );
 			} else if ( t.closest( '.bns-rm' ) ) {
 				var ri = parseInt( t.closest( '.bns-rm' ).dataset.i, 10 );
-				fai( nome( list[ ri ].es ) + ' tolto', function () { list.splice( ri, 1 ); } );
+				fai( nome( list[ ri ] ) + ' tolto', function () { list.splice( ri, 1 ); } );
 			} else if ( t.closest( '.bns-alta' ) ) { // 0.9.231: passa alla quota piu' alta
 				var xa = list[ parseInt( t.closest( '.bns-alta' ).dataset.i, 10 ) ], al = piuAlta( xa, eff( xa ).q );
 				if ( al ) {
@@ -734,7 +734,7 @@
 		} );
 		if ( low && ( ok.length > 1 || low.r.alt ) ) {
 			var a = low.r.alt;
-			w.push( ( ok.length > 1 ? 'Evento più rischioso: ' : '' ) + '<b>' + esc( low.x.m ) + '</b>, ' + esc( [ '1', 'X', '2' ].indexOf( low.x.es ) > -1 ? 'esito ' + low.x.es : low.x.es ) + ' (' + pc0( low.r.p ) + ').' + ( a ? ' Più prudente: <b>' + esc( a.es ) + '</b> a ' + fmt( a.q ) + ' su ' + esc( a.b ) + ' (' + pc0( a.p ) + '). <button type="button" class="bns-bcsw" data-ev="' + esc( low.x.ev ) + '">Sostituisci</button>' : '' ) );
+			w.push( ( ok.length > 1 ? 'Evento più rischioso: ' : '' ) + '<b>' + esc( low.x.m ) + '</b>, ' + esc( nome( low.x ) ) + ' (' + pc0( low.r.p ) + ').' + ( a ? ' Più prudente: <b>' + esc( nome( { es: a.es, m: low.x.m } ) ) + '</b> a ' + fmt( a.q ) + ' su ' + esc( a.b ) + ' (' + pc0( a.p ) + '). <button type="button" class="bns-bcsw" data-ev="' + esc( low.x.ev ) + '">Sostituisci</button>' : '' ) );
 		}
 		// partite dello stesso turno: stesso campionato, a meno di 4 giorni
 		var lg = {};
@@ -815,7 +815,7 @@
 	}
 	function shareText() {
 		return 'La mia schedina su Betnero: ' + list.length + ( 1 === list.length ? ' evento' : ' eventi' ) + ', quota ' + fmt( total() ) + '\n'
-			+ list.map( function ( x ) { return x.m + ': ' + x.es + ' (' + fmt( eff( x ).q ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
+			+ list.map( function ( x ) { return x.m + ': ' + nome( x ) + ' (' + fmt( eff( x ).q ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
 	}
 	function shareHtml() {
 		var u = encodeURIComponent( shareUrl() ), tx = encodeURIComponent( shareText() ), ic = { // 0.9.209: icone tonde
@@ -983,11 +983,13 @@
 		var l = libro( b ).l;
 		return l ? '<img src="' + esc( l ) + '" alt="' + esc( b ) + '">' : '<b>' + esc( b ) + '</b>';
 	}
-	function nome( es ) {
-		return /^[1X2]$/.test( es ) ? 'Esito ' + es : es;
+	// 0.9.246 (Carmelo): "Esito 1" sembrava una numerazione, ora "Vince Cagliari (1)"
+	function nome( x ) {
+		var sq = String( x.m || '' ).split( /\s+[–-]\s+/ );
+		return ! /^[1X2]$/.test( x.es ) ? x.es : ( 'X' === x.es ? 'Pareggio (X)' : ( 2 === sq.length ? 'Vince ' + sq[ '1' === x.es ? 0 : 1 ] + ' (' + x.es + ')' : 'Esito ' + x.es ) );
 	}
 	function nomi( l ) {
-		return l.map( function ( x ) { return nome( x.es ); } );
+		return l.map( function ( x ) { return nome( x ); } );
 	}
 	function trova( id ) {
 		return bb.op.filter( function ( x ) { return x.id === +id; } )[ 0 ];
@@ -1109,7 +1111,7 @@
 		if ( altri.length && ! esiste( altri.concat( p ).map( bcCode ) ) ) {
 			return { ko: 1, t: 'Non può uscire insieme a ' + nomi( altri ).join( ', ' ) };
 		}
-		return { legs: v, t: via ? 'Prende il posto di ' + nome( via.es ) : ( altri.length ? 'Bet Builder con ' + nomi( altri ).join( ', ' ) : 'Si aggiunge come altra partita' ) };
+		return { legs: v, t: via ? 'Prende il posto di ' + nome( via ) : ( altri.length ? 'Bet Builder con ' + nomi( altri ).join( ', ' ) : 'Si aggiunge come altra partita' ) };
 	}
 	// le quote di una scheda, esterne comprese, che un altro operatore offre; e i nomi di quelle che non offre
 	function stesse( x, b ) {
@@ -1118,7 +1120,7 @@
 			if ( bookQ( y, b ) > 1 ) {
 				r.l.push( leg( y, b ) );
 			} else {
-				r.no.push( nome( y.es ) );
+				r.no.push( nome( y ) );
 			}
 		} );
 		return r;
@@ -1143,7 +1145,7 @@
 	}
 	function piuBB( p, id ) {
 		var x = trova( id ), via;
-		fai( nome( p.es ) + ( x ? ' aggiunto al Bet Builder ' + nOp( x ) : ' messo in un nuovo Bet Builder ' + p.b ), function () {
+		fai( nome( p ) + ( x ? ' aggiunto al Bet Builder ' + nOp( x ) : ' messo in un nuovo Bet Builder ' + p.b ), function () {
 			if ( x ) {
 				via = inserisci( x.legs, p );
 				bb.act = x.id;
@@ -1153,7 +1155,7 @@
 			tab = 'b';
 		} );
 		if ( via ) {
-			toast( nome( via.es ) + ' sostituito con ' + nome( p.es ), true );
+			toast( nome( via ) + ' sostituito con ' + nome( p ), true );
 		}
 		open( true );
 		vaiScheda();
@@ -1227,7 +1229,7 @@
 		},
 		// una quota "In schedina" si toglie da tutte e due le parti
 		delleg: function ( d ) {
-			fai( nome( d.es ) + ' tolto', function () {
+			fai( nome( d ) + ' tolto', function () {
 				var x = trova( d.i ), no = function ( l ) { return ! stesso( l, d ); }, v = dentro( x ).filter( no );
 				list = list.filter( function ( l ) { return no( l ) || l.bo || eff( l ).b !== x.b; } );
 				x.legs = x.legs.filter( no );
@@ -1236,7 +1238,7 @@
 			} );
 		},
 		usa: function ( d ) {
-			fai( nome( d.es ) + ' ora è su ' + d.b, function () {
+			fai( nome( d ) + ' ora è su ' + d.b, function () {
 				var y = list.filter( function ( l ) { return stesso( l, d ); } )[ 0 ];
 				if ( y ) {
 					cambiaLibro( y, d.b, bookQ( y, d.b ) );
@@ -1291,19 +1293,19 @@
 		return '<div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + sotto + ( x.t && x.t * 1000 < Date.now() ? ' · <em>iniziata</em>' : '' ) + '</small></div>';
 	}
 	function togliHtml( x, l ) {
-		return '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( l.ev ) + '" data-es="' + esc( l.es ) + '" aria-label="Togli ' + esc( nome( l.es ) ) + '">×</button>';
+		return '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( l.ev ) + '" data-m="' + esc( l.m ) + '" data-es="' + esc( l.es ) + '" aria-label="Togli ' + esc( nome( l ) ) + '">×</button>';
 	}
 	function avvisiBb( x, u, tot ) {
 		var h = '';
 		if ( tot ) {
 			u.altri.forEach( function ( y ) {
 				var q = bookQ( y, x.b );
-				h += '<div class="bbs-n"><b>' + esc( y.m ) + ', ' + esc( nome( y.es ) ) + '</b> è in schedina su ' + esc( eff( y ).b ) + '.<br>Con la quota ' + esc( x.b ) + ' (' + fmt( q ) + ') entra anche qui: vincita ' + '<b data-w="' + x.id + '" data-q="' + tot * q + '">' + fmt( num( x.st ) * tot * q ) + ' €</b>' + '. <button type="button" class="bbs-lk" data-az="usa" data-ev="' + esc( y.ev ) + '" data-es="' + esc( y.es ) + '" data-b="' + esc( x.b ) + '">Usa la quota ' + esc( x.b ) + '</button></div>';
+				h += '<div class="bbs-n"><b>' + esc( y.m ) + ', ' + esc( nome( y ) ) + '</b> è in schedina su ' + esc( eff( y ).b ) + '.<br>Con la quota ' + esc( x.b ) + ' (' + fmt( q ) + ') entra anche qui: vincita ' + '<b data-w="' + x.id + '" data-q="' + tot * q + '">' + fmt( num( x.st ) * tot * q ) + ' €</b>' + '. <button type="button" class="bbs-lk" data-az="usa" data-ev="' + esc( y.ev ) + '" data-m="' + esc( y.m ) + '" data-es="' + esc( y.es ) + '" data-b="' + esc( x.b ) + '">Usa la quota ' + esc( x.b ) + '</button></div>';
 			} );
 		}
 		u.stessa.forEach( function ( y ) {
 			var via = u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ) && mkey( o.es ) === mkey( y.es ); } )[ 0 ];
-			h += '<div class="bbs-n"><b>' + esc( nome( y.es ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via.es ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
+			h += '<div class="bbs-n"><b>' + esc( nome( y ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
 		} );
 		return h;
 	}
@@ -1334,7 +1336,7 @@
 				}
 				var r = u.legs.map( function ( l ) { return { l: l, p: prob( u.ev, u.legs.filter( function ( o ) { return o !== l; } ) ).p || 0 }; } ).reduce( function ( a, b ) { return b.p > a.p ? b : a; } );
 				if ( r.p > u.p ) {
-					w.push( ( us.length > 1 ? 'In ' + esc( u.legs[ 0 ].m ) : 'Qui' ) + ' pesa di più <b>' + esc( nome( r.l.es ) ) + '</b>: senza, la probabilità del Bet Builder passerebbe da ' + pc0( u.p ) + ' a ' + pc0( r.p ) + '.' );
+					w.push( ( us.length > 1 ? 'In ' + esc( u.legs[ 0 ].m ) : 'Qui' ) + ' pesa di più <b>' + esc( nome( r.l ) ) + '</b>: senza, la probabilità del Bet Builder passerebbe da ' + pc0( u.p ) + ' a ' + pc0( r.p ) + '.' );
 				}
 			} );
 			if ( skip ) {
@@ -1351,7 +1353,7 @@
 		var u = unione( x ), v = u.v, us = units( v ), t = totale( v ), num2 = nOp( x ).slice( x.b.length + 1 ), o = libro( x.b ), piu = libriBb(),
 			tag = function ( l ) { return inSchedina( x.b ).some( function ( y ) { return stesso( y, l ); } ) ? '<span class="bbs-tag">In schedina</span> ' : ''; },
 			sola = function ( l ) {
-				return '<li class="bns-it">' + testa( l, tag( l ) + 'Quota singola · <b>' + esc( nome( l.es ) ) + '</b>' ) + '<strong class="bbs-q">' + fmt( l.q ) + '</strong>' + togliHtml( x, l ) + '</div></li>';
+				return '<li class="bns-it">' + testa( l, tag( l ) + 'Quota singola · <b>' + esc( nome( l ) ) + '</b>' ) + '<strong class="bbs-q">' + fmt( l.q ) + '</strong>' + togliHtml( x, l ) + '</div></li>';
 			},
 			h = '<section class="bbs-op" data-op="' + x.id + '" aria-label="Bet Builder ' + esc( nOp( x ) ) + '"><div class="bbs-oh"><div class="bbs-lo">' + logo( x.b ) + ( num2 ? '<span>' + num2 + '</span>' : '' ) + '</div>'
 				+ [ [ 'duplica', 'Duplica' ], [ 'converti', 'Converti' ] ].map( function ( m ) {
@@ -1367,7 +1369,7 @@
 			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '</div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
-					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l.es ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
+					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
 				} ).join( '' ) + '</ul>'
 				+ ( s.imp ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
 		} );
@@ -1382,7 +1384,7 @@
 			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 );
 		return h + '<div class="bbs-tot"><div class="bns-row"><label for="bbs-st' + x.id + '">Puntata</label><span class="bns-in"><input class="bbs-st" id="bbs-st' + x.id + '" data-st="' + x.id + '" type="number" min="1" step="1" inputmode="decimal" value="' + esc( x.st ) + '"><i>€</i></span></div><b class="bbs-vt">Vincita potenziale</b>'
 			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + '</small></span>' + soldi( x.id, x.st, solo ) + '</div>'
-			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ' ' + nome( l.es ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + '</small></span>' + soldi( x.id, x.st, tot ) + '</div>'
+			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + '</small></span>' + soldi( x.id, x.st, tot ) + '</div>'
 				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
 			+ '</div>' + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
 			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )
@@ -1426,7 +1428,7 @@
 			x.l = x.l || o.l;
 		}
 		var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), alta = started ? null : piuAlta( x, y.q ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>',
-			h = '<li class="bns-it">' + testa( x, ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( alta && c && alta.b === c.k ? '' : bkNote( x, c, y ) ) ) + '<button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m + ', ' + nome( x.es ) ) + '">×</button></div>';
+			h = '<li class="bns-it">' + testa( x, ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : '' ) + '<b>' + esc( nome( x ) ) + '</b>' + ( alta && c && alta.b === c.k ? '' : bkNote( x, c, y ) ) ) + '<button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m + ', ' + nome( x ) ) + '">×</button></div>';
 		h += y.g && ! started
 			? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Vai su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Vai al sito</span></a>'
 			: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
