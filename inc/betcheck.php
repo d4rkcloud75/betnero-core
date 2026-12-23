@@ -418,12 +418,12 @@ function bnc_bb_tempi( $ev, $ris ) {
 }
 
 /**
- * Parte della quota equa che il bookmaker paga. 0.9.235 (Andrea): 92%, un solo margine alla fine.
- * 0.9.238: sulle quote alte il margine cresce, 79% da quota equa 10 in su (mediana su 15 partite, 1.447 quote di parziale/finale,
- * risultati esatti, gol). Torna con i Bet Builder veri di Eurobet: 6,64, 7,78 e 53,11 (tools/test-betbuilder.php).
+ * Parte della quota equa che il bookmaker paga: 85% fino a quota equa 7,5, poi scende fino al 77% da 12 in su.
+ * 0.9.240: tarato su 13 Bet Builder veri di Eurobet (elenco in tools/test-betbuilder.php); prima 92% e 79%, sempre sopra Eurobet.
+ * shortcut: nessun esempio sotto quota equa 3 e uno solo con il risultato esatto (stima +21%), da rivedere con altri casi
  */
 function bnc_bb_margine( $equa ) {
-	return 0.92 - 0.13 * min( 1, max( 0, ( $equa - 7.5 ) / 2.5 ) );
+	return 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) );
 }
 
 /**

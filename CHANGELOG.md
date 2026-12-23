@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.240 (comprende la 0.9.239, mai installata)
+
+- Bet Builder: margine tarato su 13 quote vere di Eurobet, 15% fino a quota equa 7,5 e 23% da 12. Prima la stima era sempre piu' alta di Eurobet (dal 3% al 24%), ora quasi sempre entro il 5%.
+
 ## 0.9.239
 
 - Controllo bet builder per gli amministratori: `/quote/prova-sgp` accetta anche `book` e `gambe` e restituisce le quote vere dei Bet Builder, per confrontarle con la nostra stima. Nessun cambiamento visibile agli utenti.

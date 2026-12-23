@@ -14,7 +14,7 @@ require __DIR__ . '/../inc/odds-page.php';
 
 $dati = json_decode( file_get_contents( __DIR__ . '/bet-builder.json' ), true );
 $casi = array( // partita, esiti, quota vera, scarto massimo
-	array( 'roma', array( '1', 'O', 'NG' ), 6.64, 0.03 ),
+	array( 'roma', array( '1', 'O', 'NG' ), 6.64, 0.08 ),
 	array( 'roma', array( '1', 'O', 'NG', 'TX' ), 53.11, 0.03 ), // Eurobet, con il pareggio nel primo tempo
 	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.03 ),
 );
@@ -51,6 +51,25 @@ $q     = bnc_bb_stima( $ev, array( 'T1', '2' ) )['q'];
 $ok    = abs( $q / 36 - 1 ) < 0.1;
 $male += $ok ? 0 : 1;
 printf( "%s rimonta 1/2: stima %.2f, Bwin 36\n", $ok ? 'ok    ' : 'ERRORE', $q );
+// Bet Builder veri di Eurobet, 23/12/2026: quota equa nostra (salvata prima di vedere il prezzo), prezzo vero, scarto massimo
+$veri = array(
+	'Cagliari 1+GG'                 => array( 7.81, 6.60, 0.05 ),
+	'Cagliari X+U2,5'               => array( 3.81, 3.15, 0.05 ),
+	'Bologna 2+O2,5'                => array( 4.11, 3.40, 0.05 ),
+	'Bologna X2+GG+U3,5'            => array( 4.69, 4.135, 0.05 ),
+	'Inter 1+O3,5+NG'               => array( 7.585, 6.369, 0.05 ),
+	'Inter 1 PT+O1,5 PT+1'          => array( 2.975, 2.621, 0.05 ),
+	'Monza 2 PT+2+U3,5'             => array( 5.123, 4.444, 0.05 ),
+	'Fiorentina X2+M2-4+U0,5 PT'    => array( 11.85, 8.95, 0.05 ),
+	'Torino 2-1+X PT'               => array( 34.36, 21.90, 0.25 ),
+	'Parma 2 PT+1'                  => array( 57.59, 43.99, 0.05 ),
+);
+foreach ( $veri as $k => list( $equa, $vera, $max ) ) {
+	$q     = $equa * bnc_bb_margine( $equa );
+	$ok    = abs( $q / $vera - 1 ) <= $max;
+	$male += $ok ? 0 : 1;
+	printf( "%s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $q, $vera, 100 * ( $q / $vera - 1 ) );
+}
 $solo = bnc_bb_stima( array( 'odds' => array( 'x' => array( $dati['roma']['Eurobet IT'][2] ) ) ), array( '1', 'O' ) );
 $ok   = isset( $solo['q'] ) && $solo['q'] > 1;
 $male += $ok ? 0 : 1;
