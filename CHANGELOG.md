@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.245
+
+- Tabella dei mercati: il segno BB sul logo solo nei mercati che entrano nel Bet Builder. Via da Handicap, Rimborso in caso di pareggio, calci d'angolo e cartellini, e dalle partite gia' iniziate.
+- Tab Bet Builder: l'etichetta "In schedina" sta a sinistra dell'esito, come "Bet Builder".
+
 ## 0.9.244 (comprende la 0.9.243, mai installata)
 
 - Tabella dei mercati: il segno BB e' un'etichetta in alto a destra del logo, che cosi' resta allineato agli altri.

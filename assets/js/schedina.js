@@ -1349,9 +1349,9 @@
 	}
 	function schedaHtml( x ) {
 		var u = unione( x ), v = u.v, us = units( v ), t = totale( v ), num2 = nOp( x ).slice( x.b.length + 1 ), o = libro( x.b ), piu = libriBb(),
-			tag = function ( l ) { return inSchedina( x.b ).some( function ( y ) { return stesso( y, l ); } ) ? ' <span class="bbs-tag">In schedina</span>' : ''; },
+			tag = function ( l ) { return inSchedina( x.b ).some( function ( y ) { return stesso( y, l ); } ) ? '<span class="bbs-tag">In schedina</span> ' : ''; },
 			sola = function ( l ) {
-				return '<li class="bns-it">' + testa( l, 'Quota singola · <b>' + esc( nome( l.es ) ) + '</b>' + tag( l ) ) + '<strong class="bbs-q">' + fmt( l.q ) + '</strong>' + togliHtml( x, l ) + '</div></li>';
+				return '<li class="bns-it">' + testa( l, tag( l ) + 'Quota singola · <b>' + esc( nome( l.es ) ) + '</b>' ) + '<strong class="bbs-q">' + fmt( l.q ) + '</strong>' + togliHtml( x, l ) + '</div></li>';
 			},
 			h = '<section class="bbs-op" data-op="' + x.id + '" aria-label="Bet Builder ' + esc( nOp( x ) ) + '"><div class="bbs-oh"><div class="bbs-lo">' + logo( x.b ) + ( num2 ? '<span>' + num2 + '</span>' : '' ) + '</div>'
 				+ [ [ 'duplica', 'Duplica' ], [ 'converti', 'Converti' ] ].map( function ( m ) {
@@ -1367,7 +1367,7 @@
 			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '</div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
-					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + esc( nome( l.es ) ) + tag( l ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
+					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l.es ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
 				} ).join( '' ) + '</ul>'
 				+ ( s.imp ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
 		} );

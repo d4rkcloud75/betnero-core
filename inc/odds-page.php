@@ -48,6 +48,11 @@ function bnc_match_markets() {
 	);
 }
 
+/** 0.9.245: gli esiti di questo mercato possono entrare in un Bet Builder? Gli stessi che bcCode() in schedina.js sa leggere. */
+function bnc_match_bb( $name ) {
+	return ! in_array( $name, array( 'Draw No Bet', 'Spread', 'European Handicap', 'Corners', 'Corners Totals', 'Bookings Totals' ), true );
+}
+
 /** 0.9.77: unita' dei punteggi per sport, per le etichette ("gol", "punti", "game"). */
 function bnc_match_unit() {
 	$sp = isset( $GLOBALS['bnc_cur_sport'] ) ? (string) $GLOBALS['bnc_cur_sport'] : '';
@@ -796,7 +801,7 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 	$h   .= '<div class="bnm-scroll"><div class="bnm-tab' . ( $full ? '' : ' is-narrow' ) . '">';
 	$h   .= '<div class="bnm-tr bnm-th" style="' . esc_attr( $grid ) . '"><span>Esito</span>';
 	foreach ( $cols as $b ) {
-		$bb = $ev && 'calcio' === bnc_ev_sport_slug( $ev ) && bnc_sch_bb( $books[ $b ] );
+		$bb = $ev && ! $started && bnc_match_bb( $name ) && 'calcio' === bnc_ev_sport_slug( $ev ) && bnc_sch_bb( $books[ $b ] );
 		$h .= '<span class="bnm-logo">' . ( $bb ? '<span class="bnm-lb">' : '' ) . bnc_logo( $books[ $b ] ) . ( $bb ? '<span class="bnm-bb" title="Offre il Bet Builder">BB</span></span>' : '' ) . '</span>';
 	}
 	$h .= '</div>';

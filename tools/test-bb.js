@@ -36,6 +36,18 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			const vinc = i => op( i ).locator( '.bbs-win strong' ).allInnerTexts();
 
 			await apri( urls[ 0 ] );
+			// il segno BB sul logo c'e' solo nei mercati dove il popup ha "Aggiungi al Bet Builder"
+			const mercati = await p.locator( '.bnm-mk' ).count();
+			for ( let i = 0; i < mercati; i++ ) {
+				const [ t, bb, ok ] = await p.evaluate( k => {
+					const m = document.querySelectorAll( '.bnm-mk' )[ k ], a = [ ...m.querySelectorAll( 'a.bnm-odd[data-b]' ) ].find( x => [ 'Eurobet', 'Betsson' ].includes( x.dataset.b ) );
+					if ( a ) { a.click(); }
+					const r = [ m.querySelector( 'strong' ).textContent, !! m.querySelector( '.bnm-bb' ), !! document.querySelector( '.bbs-piu' ) ];
+					if ( a ) { document.querySelector( '.bnqp-x' ).click(); }
+					return r;
+				}, i );
+				assert.strictEqual( bb, ok, 'segno BB in ' + t );
+			}
 			// niente Bet Builder per gli altri bookmaker
 			const altro = await p.evaluate( () => [ ...document.querySelectorAll( 'a.bnm-odd[data-b]' ) ].map( a => a.dataset.b ).find( k => ! [ 'Eurobet', 'Betsson' ].includes( k ) ) );
 			await quota( '1', altro );
