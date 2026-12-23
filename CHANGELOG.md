@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.235 (Andrea)
+
+- Bet Builder: stima ricalibrata sulle quote vere di Eurobet. Un solo margine dell'8% alla fine (prima due margini sommati), sulle probabilita' dei risultati esatti senza margine.
+- Si aggiungono i risultati larghi che le tabelle dei bookmaker non hanno (5-0, 0-5...). Roma-Frosinone, 1 + Over 2,5 + No Goal: da 4,91 a circa 6,7, Eurobet 6,64.
+
 ## 0.9.234
 
 - Pagina partita (calcio): nuovi mercati "Gol casa" e "Gol ospite", Under/Over dei gol di una sola squadra. Per ora li danno Eurobet e Bwin.

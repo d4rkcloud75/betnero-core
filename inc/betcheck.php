@@ -204,10 +204,61 @@ function bnc_bb_vince( $c, $h, $a ) {
 	return null;
 }
 
+/** Gol attesi [ casa, ospite ] che riproducono l'Under/Over 2,5 e l'1X2 della partita (distribuzione di Poisson). */
+function bnc_bb_gol_attesi( $fair, $po ) {
+	$a = 0.2;
+	$b = 9.0;
+	for ( $i = 0; $i < 30; $i++ ) { // gol totali: piu' sono, piu' e' probabile l'Over 2,5
+		$t  = ( $a + $b ) / 2;
+		$ov = 1 - exp( - $t ) * ( 1 + $t + $t * $t / 2 );
+		if ( $ov < $po ) {
+			$a = $t;
+		} else {
+			$b = $t;
+		}
+	}
+	$a = 0.0;
+	$b = 1.0;
+	for ( $i = 0; $i < 20; $i++ ) { // parte della squadra di casa: piu' e' alta, piu' l'1 stacca il 2
+		$q = ( $a + $b ) / 2;
+		$d = 0.0;
+		foreach ( bnc_bb_poisson( $t * $q, $t * ( 1 - $q ) ) as $k => $v ) {
+			list( $h, $o ) = explode( '-', $k );
+			$d += $v * ( $h <=> $o );
+		}
+		if ( $d < $fair['1'] - $fair['2'] ) {
+			$a = $q;
+		} else {
+			$b = $q;
+		}
+	}
+	return array( $t * $q, $t * ( 1 - $q ) );
+}
+
+/** Probabilita' di ogni risultato da 0-0 a 9-9 con $lh e $la gol attesi. */
+function bnc_bb_poisson( $lh, $la ) {
+	$out = array();
+	$ph  = exp( - $lh );
+	for ( $h = 0; $h < 10; $h++ ) {
+		$pa = exp( - $la );
+		for ( $a = 0; $a < 10; $a++ ) {
+			$out[ $h . '-' . $a ] = $ph * $pa;
+			$pa                  *= $la / ( $a + 1 );
+		}
+		$ph *= $lh / ( $h + 1 );
+	}
+	return $out;
+}
+
 /** Probabilita' di ogni risultato esatto: media tra i bookmaker delle probabilita' implicite normalizzate. [ "h-a" => p ] */
 function bnc_bb_risultati( $ev ) {
-	$sum = array();
-	$n   = 0;
+	$sum  = array();
+	$n    = 0;
+	$fair = bnc_bc_fair( $ev );
+	$po   = bnc_bc_fair2( $ev, 'uo', 'over', 'under' );
+	// 0.9.235: molte tabelle si fermano al 4 (niente 5-0, 0-5...): i risultati che mancano si aggiungono con la Poisson,
+	// altrimenti le vittorie larghe risultano troppo rare e la quota troppo alta.
+	$code = $fair && $po > 0 ? bnc_bb_poisson( ...bnc_bb_gol_attesi( $fair, $po ) ) : array();
 	foreach ( (array) $ev['odds'] as $list ) {
 		$inv = array();
 		foreach ( (array) $list as $m ) {
@@ -215,7 +266,7 @@ function bnc_bb_risultati( $ev ) {
 				continue;
 			}
 			foreach ( (array) $m['odds'] as $row ) {
-				// shortcut: le righe "altro risultato" si scartano e si rinormalizza; pesano pochi punti % e abbassano un po' gli Over
+				// le righe "altro risultato" si scartano: quei risultati arrivano dalla Poisson
 				if ( isset( $row['label'], $row['odds'] ) && (float) $row['odds'] > 1 && preg_match( '/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/', (string) $row['label'], $x ) ) {
 					$inv[ (int) $x[1] . '-' . (int) $x[2] ] = 1 / (float) $row['odds'];
 				}
@@ -223,6 +274,13 @@ function bnc_bb_risultati( $ev ) {
 		}
 		if ( count( $inv ) < 10 ) { // pochi risultati: tabella incompleta, meglio non usarla
 			continue;
+		}
+		$base = array_sum( array_intersect_key( $code, $inv ) );
+		if ( $base > 0 ) {
+			$scala = array_sum( $inv ) / $base;
+			foreach ( array_diff_key( $code, $inv ) as $k => $v ) {
+				$inv[ $k ] = $v * $scala;
+			}
 		}
 		$t = array_sum( $inv );
 		foreach ( $inv as $k => $v ) {
@@ -238,8 +296,6 @@ function bnc_bb_risultati( $ev ) {
 	}, $sum );
 	// 0.9.198: senza le righe "altro" la tabella sottostima i risultati larghi (Lecce-Inter: 2 al 65% contro il 74% dell'1X2).
 	// Si riallinea alle probabilita' dell'1X2 e dell'Under/Over 2,5, mercati completi, con qualche giro di adattamento proporzionale.
-	$fair = bnc_bc_fair( $ev );
-	$po   = bnc_bc_fair2( $ev, 'uo', 'over', 'under' );
 	for ( $i = 0; $i < 6; $i++ ) {
 		if ( $fair ) {
 			$tot = array( '1' => 0.0, 'X' => 0.0, '2' => 0.0 );
@@ -268,24 +324,9 @@ function bnc_bb_risultati( $ev ) {
 	return $ris;
 }
 
-/** Margine medio dei bookmaker sull'1X2 della partita (0.05 = 5%). */
-function bnc_bb_margine( $ev ) {
-	$m = array();
-	foreach ( (array) $ev['odds'] as $list ) {
-		$q = array();
-		foreach ( array( '1', 'X', '2' ) as $o ) {
-			$q[] = bnc_odds_price( $list, '1x2', $o );
-		}
-		if ( min( $q ) > 1 ) {
-			$m[] = 1 / $q[0] + 1 / $q[1] + 1 / $q[2] - 1;
-		}
-	}
-	return $m ? max( 0, array_sum( $m ) / count( $m ) ) : 0.06;
-}
-
 /**
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
- * e quota stimata col margine medio del bookmaker sull'1X2 piu' il margine del Bet Builder per ogni selezione oltre la prima.
+ * e quota stimata: l'equa meno l'8%, un solo margine alla fine (0.9.235).
  */
 function bnc_bb_stima( $ev, $codes ) {
 	$ris = bnc_bb_risultati( $ev );
@@ -311,10 +352,9 @@ function bnc_bb_stima( $ev, $codes ) {
 	}
 	return array(
 		'p' => round( $p, 4 ),
-		// 0.9.200: margine dell'1X2 una volta, piu' un margine del Bet Builder per ogni selezione in piu'. 20% tarato su un esempio
-		// Eurobet (Lecce-Inter 2 + No Goal + Over 3,5 a 7,78, stima 8,5): con il solo margine dell'1X2 promettevamo 10,90.
-		// shortcut: tarato su un solo esempio, da rivedere con altri Bet Builder veri o con le quote di odds-api.io
-		'q' => round( max( 1.01, 1 / $p / ( 1 + bnc_bb_margine( $ev ) ) / pow( 1 + (float) apply_filters( 'bnc_bb_margine_extra', 0.2 ), count( $codes ) - 1 ) ), 2 ),
+		// 0.9.235 (Andrea): tarato su Eurobet, Roma-Frosinone 1 + Over 2,5 + No Goal a 6,64. Prima due margini sommati davano 4,91.
+		// shortcut: due soli esempi veri (Lecce-Inter 2 + No Goal + Over 3,5 a 7,78 resta circa il 12% sopra), da rivedere con altri
+		'q' => round( max( 1.01, 0.92 / $p ), 2 ),
 	);
 }
 
