@@ -82,8 +82,8 @@ function bnc_match_out_label( $key, $home, $away ) {
 	if ( isset( $map[ $k ] ) ) {
 		return $map[ $k ];
 	}
-	if ( preg_match( '/^\d+\s*[-:]\s*\d+$|^\d\+$/', (string) $key ) ) {
-		return (string) $key; // 0.9.207: risultato esatto "1-2" (e fasce del multigol), non la doppia chance "12" (Andrea)
+	if ( preg_match( '/^\d+\s*[-:]\s*\d+$|^\d\+$|^[1X2]\/[1X2]$/', (string) $key ) ) {
+		return (string) $key; // 0.9.207: risultato esatto "1-2" (e fasce del multigol, parziale/finale "1/2"), non la doppia chance "12" (Andrea)
 	}
 	$dc = bnc_odds_dc_key( $key );
 	return '' !== $dc ? $dc : (string) $key;
@@ -129,7 +129,12 @@ function bnc_match_tables( $ev, $books ) {
 				}
 				$line = isset( $row['hdp'] ) ? (string) (float) $row['hdp'] : '';
 				if ( isset( $row['label'], $row['odds'] ) && is_scalar( $row['odds'] ) ) { // 0.9.190: righe "labelled" (Risultato esatto: label "2-1", odds 8.5)
-					$lb = 'Number of Goals In Match' === $kn ? bnc_match_multigol( (string) $row['label'] ) : (string) $row['label'];
+					$lb = (string) $row['label'];
+					if ( 'Number of Goals In Match' === $kn ) {
+						$lb = bnc_match_multigol( $lb );
+					} elseif ( 'Half Time / Full Time' === $kn ) { // 0.9.237: "Home / Draw" = "1/X"; prima diventava la doppia chance "1X", uguale per due esiti diversi
+						$lb = str_replace( array( 'home', 'draw', 'away', ' ' ), array( '1', 'X', '2', '' ), strtolower( $lb ) );
+					}
 					if ( (float) $row['odds'] > 1 && '' !== $lb ) {
 						$out[ $kn ]['lines'][ $line ][ $lb ][ $bname ] = (float) $row['odds'];
 					}

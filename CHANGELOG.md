@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.237 (Andrea)
+
+- Bet Builder: primo tempo (esito 1X2, Under/Over) e parziale/finale entrano nella stima insieme al risultato finale, prima si moltiplicavano a parte. Roma-Frosinone, 1 + Over 2,5 + No Goal + X nel primo tempo: da 19,86 a circa 62, Eurobet 53,11.
+- Bet Builder: segnala anche le selezioni del primo tempo superflue o impossibili. Le combinazioni molto rare non risultano piu' impossibili.
+- Schedina: 1X2 e Under/Over del primo tempo si possono aggiungere insieme, prima uno prendeva il posto dell'altro.
+- Parziale/finale: etichette 1/X, X/1... prima due esiti diversi avevano lo stesso nome (1X, 12, X2).
+
 ## 0.9.236
 
 - Pagina partita (calcio): nuovo mercato "Multigol" (1-2, 1-3, 2-4... 7+) con le quote dei bookmaker che lo danno.

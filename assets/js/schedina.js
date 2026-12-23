@@ -134,7 +134,7 @@
 	/* mercato di un esito: un esito nuovo dello stesso mercato e della stessa partita prende il posto del vecchio, uno di un altro mercato si aggiunge (Bet Builder, 0.9.197) */
 	function mkey( es ) {
 		var c = bcCode( { es: es } ), g = { 1: '1x2', X: '1x2', 2: '1x2', '1X': 'dc', X2: 'dc', 12: 'dc', O: 'uo', U: 'uo', O15: 'uo15', U15: 'uo15', GG: 'gg', NG: 'gg' };
-		return c ? g[ c ] || c.replace( /^[OU]/, 'uo' ) : String( es ).split( ':' )[ 0 ];
+		return c ? g[ c ] || c.replace( /^(T?)[OU]/, '$1uo' ).replace( /^T[1X2]$/, 'T1x2' ) : String( es ).split( ':' )[ 0 ];
 	}
 	function findEs( ev, es, byMk ) {
 		for ( var i = 0; i < list.length; i++ ) {
@@ -548,6 +548,11 @@
 	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
 	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Doppia chance 1X': '1X', 'Doppia chance X2': 'X2', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
+		// 0.9.237: primo tempo e parziale/finale (solo per il Bet Builder): "Primo tempo: esito 1X2: X · Pareggio" = TX, "Primo tempo: Under/Over: Over 1,5" = TO15, "Parziale/finale: X/1" = PX1
+		var t = /^Primo tempo: (?:esito 1X2: ([1X2]) ·|Under\/Over: (Over|Under) ([0-9]),5$)/.exec( x.es || '' ), pf = /^Parziale\/finale: ([1X2])\/([1X2])$/.exec( x.es || '' );
+		if ( ( t || pf ) && ! x.bo ) {
+			return pf ? 'P' + pf[ 1 ] + pf[ 2 ] : 'T' + ( t[ 1 ] || t[ 2 ][ 0 ] + t[ 3 ] + '5' );
+		}
 		var mg = /^Multigol: ([0-9])(?:-([0-9])|\+)$/.exec( x.es || '' ); // 0.9.236: "Multigol: 1-3" = M13, "Multigol: 7+" = M79 (solo per il Bet Builder)
 		if ( mg && ! x.bo ) {
 			return 'M' + mg[ 1 ] + ( mg[ 2 ] || '9' );
@@ -559,8 +564,14 @@
 		var m = /^(Over|Under) ([0-9]),5$/.exec( x.es || '' ), r = /^Risultato esatto: ([0-9])\s*-\s*([0-9])$/i.exec( x.es || '' ); // 0.9.199: le altre linee, "Over 3,5" = O35; 0.9.207: risultato esatto "2-1" = R21 (solo per il Bet Builder)
 		return x.bo ? '' : ( x.c || ( [ '1', 'X', '2' ].indexOf( x.es ) > -1 ? x.es : BCL[ x.es ] || ( m ? m[ 1 ][ 0 ] + m[ 2 ] + '5' : ( r ? 'R' + r[ 1 ] + r[ 2 ] : '' ) ) ) );
 	}
-	/* 0.9.199: l'esito $c vince col risultato h-a? Come bnc_bb_vince() sul server */
-	function vince( c, h, a ) {
+	/* 0.9.199: l'esito $c vince col risultato h-a (i-j all'intervallo)? Come bnc_bb_vince() sul server */
+	function vince( c, h, a, i, j ) {
+		if ( 'T' === c[ 0 ] ) {
+			return vince( c.slice( 1 ), i, j );
+		}
+		if ( 'P' === c[ 0 ] ) {
+			return vince( c[ 1 ], i, j ) && vince( c[ 2 ], h, a );
+		}
 		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c ), mg = /^M([0-9])([0-9])$/.exec( c );
 		if ( mg ) {
 			return g >= +mg[ 1 ] && ( '9' === mg[ 2 ] || g <= +mg[ 2 ] );
@@ -581,51 +592,49 @@
 		m = m || /^([OU])([0-9])5$/.exec( o );
 		return m ? ( 'O' === m[ 1 ] ? g > +m[ 2 ] : g <= +m[ 2 ] ) : true;
 	}
-	// selezioni del Bet Builder gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2): come Eurobet le segnaliamo e non contano nella stima
-	function ridondanti( legs ) {
-		var red = {};
-		legs.forEach( function ( l, i ) {
-			var c = bcCode( l ), al = legs.filter( function ( o, j ) { return j !== i && ! red[ j ] && bcCode( o ); } );
-			if ( ! c || ! al.length ) {
-				return;
-			}
-			for ( var h = 0; h < 10; h++ ) {
-				for ( var a = 0; a < 10; a++ ) {
-					if ( ! vince( c, h, a ) && al.every( function ( o ) { return vince( bcCode( o ), h, a ); } ) ) {
-						return;
-					}
-				}
-			}
-			red[ i ] = 1;
-		} );
-		return red;
-	}
-	// 0.9.207 (Andrea): esiti che non possono uscire insieme (1 con 0-3), con il nome dell'esito in conflitto, come Eurobet
-	function insieme( cs ) {
+	// c'e' un risultato possibile che va bene a tutti i codici $si e non al codice $no? Con il primo tempo si provano anche i risultati dell'intervallo
+	function esiste( si, no ) {
+		var ht = si.concat( no || [] ).some( function ( c ) { return /^[TP]/.test( c ); } );
 		for ( var h = 0; h < 10; h++ ) {
 			for ( var a = 0; a < 10; a++ ) {
-				if ( cs.every( function ( c ) { return vince( c, h, a ); } ) ) {
-					return true;
+				for ( var i = 0; i <= ( ht ? h : 0 ); i++ ) {
+					for ( var j = 0; j <= ( ht ? a : 0 ); j++ ) {
+						if ( ! ( no && vince( no, h, a, i, j ) ) && si.every( function ( c ) { return vince( c, h, a, i, j ); } ) ) {
+							return true;
+						}
+					}
 				}
 			}
 		}
 		return false;
 	}
+	// selezioni del Bet Builder gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2): come Eurobet le segnaliamo e non contano nella stima
+	function ridondanti( legs ) {
+		var red = {};
+		legs.forEach( function ( l, i ) {
+			var c = bcCode( l ), al = legs.filter( function ( o, j ) { return j !== i && ! red[ j ] && bcCode( o ); } );
+			if ( c && al.length && ! esiste( al.map( bcCode ), c ) ) {
+				red[ i ] = 1;
+			}
+		} );
+		return red;
+	}
+	// 0.9.207 (Andrea): esiti che non possono uscire insieme (1 con 0-3), con il nome dell'esito in conflitto, come Eurobet
 	function incompatibili( legs ) {
 		var out = { tutti: false, con: {} }, cs = legs.map( bcCode );
 		legs.forEach( function ( l, i ) {
 			legs.forEach( function ( o, j ) {
-				if ( i !== j && cs[ i ] && cs[ j ] && ! insieme( [ cs[ i ], cs[ j ] ] ) ) {
+				if ( i !== j && cs[ i ] && cs[ j ] && ! esiste( [ cs[ i ], cs[ j ] ] ) ) {
 					( out.con[ i ] = out.con[ i ] || [] ).push( o.es );
 				}
 			} );
 		} );
-		out.tutti = cs.filter( Boolean ).length > 1 && ! insieme( cs.filter( Boolean ) );
+		out.tutti = cs.filter( Boolean ).length > 1 && ! esiste( cs.filter( Boolean ) );
 		return out;
 	}
 	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
 		return units().map( function ( u ) {
-			var x = u.legs.filter( function ( l ) { return /^[^RHAM]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti, gol di una squadra e multigol
+			var x = u.legs.filter( function ( l ) { return /^[^RHAMTP]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti, gol di una squadra, multigol e primo tempo
 			return x ? u.ev + ':' + bcCode( x ) : '';
 		} ).filter( Boolean ).join( ',' );
 	}
@@ -929,7 +938,7 @@
 		}
 		h += '<div class="bns-go is-off"><span class="bns-bk">' + ( cb.q ? 'Quota stimata' : 'Quota come multipla' ) + '</span><strong>' + fmt( unitQ( u ) ) + '</strong></div>';
 		return h + '<small class="bns-bbn">' + ( cb.q
-			? 'Stima di Betnero dalle quote dei risultati esatti, con il margine che i bookmaker applicano di solito ai Bet Builder' + ( part ? ' (le selezioni di altri mercati sono moltiplicate a parte)' : '' ) + ': ogni bookmaker calcola la sua quota del Bet Builder.'
+			? 'Stima di Betnero dalle quote dei risultati esatti' + ( /[:.][TP]/.test( cbSig( u ) ) ? ' e del primo tempo' : '' ) + ', con il margine che i bookmaker applicano di solito ai Bet Builder' + ( part ? ' (le selezioni di altri mercati sono moltiplicate a parte)' : '' ) + ': ogni bookmaker calcola la sua quota del Bet Builder.'
 			: 'Per queste selezioni non abbiamo una stima: la quota è quella di una multipla normale, il Bet Builder del bookmaker di solito paga meno.' ) + '</small></li>';
 	}
 	function render() {

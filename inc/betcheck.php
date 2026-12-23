@@ -165,8 +165,14 @@ add_action( 'rest_api_init', function () {
 
 /* ---------- 0.9.197: quota stimata del Bet Builder (piu' esiti della stessa partita) ---------- */
 
-/** L'esito $c (codice del Bet-Check) vince con il risultato $h-$a? null = codice sconosciuto. */
-function bnc_bb_vince( $c, $h, $a ) {
+/** L'esito $c (codice del Bet-Check) vince con il risultato $h-$a ($i-$j all'intervallo)? null = codice sconosciuto. */
+function bnc_bb_vince( $c, $h, $a, $i = 0, $j = 0 ) {
+	if ( preg_match( '/^T([1X2]|[OU][0-9]5)$/', (string) $c, $m ) ) { // 0.9.237: primo tempo, TX = pareggio all'intervallo, TO15 = Over 1,5
+		return bnc_bb_vince( $m[1], $i, $j );
+	}
+	if ( preg_match( '/^P([1X2])([1X2])$/', (string) $c, $m ) ) { // 0.9.237: parziale/finale, PX1 = X all'intervallo e 1 alla fine
+		return bnc_bb_vince( $m[1], $i, $j ) && bnc_bb_vince( $m[2], $h, $a );
+	}
 	$r = $h > $a ? '1' : ( $h < $a ? '2' : 'X' );
 	$g = $h + $a;
 	switch ( $c ) {
@@ -328,6 +334,80 @@ function bnc_bb_risultati( $ev ) {
 }
 
 /**
+ * 0.9.237: ogni risultato finale diviso per risultato dell'intervallo: [ [ h, a, i, j, p ], ... ].
+ * Ogni gol cade nel primo tempo con la stessa probabilita' $f, scelta perche' torni l'Under/Over 1,5 del primo tempo;
+ * poi si riallinea all'1X2 e all'Under/Over del primo tempo, senza cambiare le probabilita' dei risultati finali.
+ */
+function bnc_bb_tempi( $ev, $ris ) {
+	$ht = array( 'odds' => array() ); // le quote del primo tempo con i nomi della partita intera, per riusare gli stessi calcoli
+	foreach ( (array) $ev['odds'] as $b => $list ) {
+		foreach ( (array) $list as $m ) {
+			$n = isset( $m['name'] ) ? strtolower( (string) $m['name'] ) : '';
+			if ( 'ml ht' === $n || 'totals ht' === $n ) {
+				$ht['odds'][ $b ][] = array( 'name' => substr( $n, 0, -3 ) ) + $m;
+			}
+		}
+	}
+	$fair = bnc_bc_fair( $ht );
+	$po   = bnc_bc_fair2( $ht, 'uo', 'over', 'under', 1.5 );
+	$f    = 0.45; // senza quote del primo tempo: di solito ci cade poco meno della meta' dei gol
+	if ( $po > 0 ) {
+		$x = 0.0;
+		$y = 1.0;
+		for ( $n = 0; $n < 20; $n++ ) {
+			$f  = ( $x + $y ) / 2;
+			$ov = 0.0;
+			foreach ( $ris as $k => $v ) {
+				$g   = array_sum( explode( '-', $k ) );
+				$ov += $g < 2 ? 0 : $v * ( 1 - pow( 1 - $f, $g ) - $g * $f * pow( 1 - $f, $g - 1 ) );
+			}
+			if ( $ov < $po ) {
+				$x = $f;
+			} else {
+				$y = $f;
+			}
+		}
+	}
+	$bin = function ( $n ) use ( $f ) { // probabilita' che 0, 1... $n dei $n gol cadano nel primo tempo
+		$out = array( pow( 1 - $f, $n ) );
+		for ( $i = 1; $i <= $n; $i++ ) {
+			$out[ $i ] = $out[ $i - 1 ] * ( $n - $i + 1 ) / $i * $f / ( 1 - $f );
+		}
+		return $out;
+	};
+	$righe = array();
+	foreach ( $ris as $k => $v ) {
+		list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
+		$ba            = $bin( $a );
+		foreach ( $bin( $h ) as $i => $pi ) {
+			foreach ( $ba as $j => $pj ) {
+				$righe[] = array( $h, $a, $i, $j, $v * $pi * $pj );
+			}
+		}
+	}
+	// ultimo giro sui risultati finali: la stima senza primo tempo resta identica
+	$giri = array( array( function ( $r ) { return $r[0] . '-' . $r[1]; }, $ris ) );
+	if ( $po > 0 ) {
+		array_unshift( $giri, array( function ( $r ) { return $r[2] + $r[3] > 1.5 ? 'o' : 'u'; }, array( 'o' => $po, 'u' => 1 - $po ) ) );
+	}
+	if ( $fair ) {
+		array_unshift( $giri, array( function ( $r ) { return array( '2', 'X', '1' )[ ( $r[2] <=> $r[3] ) + 1 ]; }, $fair ) );
+	}
+	for ( $n = 0; $n < 6; $n++ ) {
+		foreach ( $giri as list( $di, $meta ) ) {
+			$tot = array();
+			foreach ( $righe as $r ) {
+				$tot[ $di( $r ) ] = ( isset( $tot[ $di( $r ) ] ) ? $tot[ $di( $r ) ] : 0 ) + $r[4];
+			}
+			foreach ( $righe as $k => $r ) {
+				$righe[ $k ][4] = $tot[ $di( $r ) ] > 0 ? $r[4] * $meta[ $di( $r ) ] / $tot[ $di( $r ) ] : 0;
+			}
+		}
+	}
+	return $righe;
+}
+
+/**
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
  * e quota stimata: l'equa meno l'8%, un solo margine alla fine (0.9.235).
  */
@@ -336,12 +416,20 @@ function bnc_bb_stima( $ev, $codes ) {
 	if ( ! $ris || ! $codes ) {
 		return null;
 	}
+	if ( preg_grep( '/^[TP]/', $codes ) ) {
+		$righe = bnc_bb_tempi( $ev, $ris );
+	} else {
+		$righe = array();
+		foreach ( $ris as $k => $v ) {
+			list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
+			$righe[]       = array( $h, $a, 0, 0, $v );
+		}
+	}
 	$p = 0.0;
-	foreach ( $ris as $k => $v ) {
-		list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
+	foreach ( $righe as list( $h, $a, $i, $j, $v ) ) {
 		$ok = true;
 		foreach ( $codes as $c ) {
-			if ( ! bnc_bb_vince( $c, $h, $a ) ) {
+			if ( ! bnc_bb_vince( $c, $h, $a, $i, $j ) ) {
 				$ok = false;
 				break;
 			}
@@ -350,11 +438,11 @@ function bnc_bb_stima( $ev, $codes ) {
 			$p += $v;
 		}
 	}
-	if ( $p < 0.005 ) {
+	if ( $p < 0.00001 ) { // 0.9.237: era 0,005, ma cosi' un esito raro (quota oltre 184) risultava impossibile
 		return array( 'p' => 0, 'q' => 0 );
 	}
 	return array(
-		'p' => round( $p, 4 ),
+		'p' => round( $p, 6 ),
 		// 0.9.235 (Andrea): tarato su Eurobet, Roma-Frosinone 1 + Over 2,5 + No Goal a 6,64. Prima due margini sommati davano 4,91.
 		// shortcut: due soli esempi veri (Lecce-Inter 2 + No Goal + Over 3,5 a 7,78 resta circa il 12% sopra), da rivedere con altri
 		'q' => round( max( 1.01, 0.92 / $p ), 2 ),

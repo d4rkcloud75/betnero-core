@@ -14,6 +14,7 @@ require __DIR__ . '/../inc/betcheck.php';
 $dati = json_decode( file_get_contents( __DIR__ . '/bet-builder.json' ), true );
 $casi = array( // partita, esiti, quota vera, scarto massimo
 	array( 'roma', array( '1', 'O', 'NG' ), 6.64, 0.03 ),
+	array( 'roma', array( '1', 'O', 'NG', 'TX' ), 53.11, 0.18 ), // Eurobet, con il pareggio nel primo tempo
 	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.13 ),
 );
 $male = 0;
@@ -26,6 +27,22 @@ foreach ( $casi as list( $k, $es, $vera, $max ) ) {
 	$male  += $ok ? 0 : 1;
 	printf( "%s %s %s: stima %.2f, vera %.2f (%+.1f%%), equa %.2f, somma %.4f\n", $ok ? 'ok    ' : 'ERRORE', $k, implode( '+', $es ), $s['q'], $vera, $scarto * 100, 1 / $s['p'], $somma );
 }
+$ev    = array( 'odds' => $dati['roma'] );
+$ris   = bnc_bb_risultati( $ev );
+$somme = array();
+foreach ( bnc_bb_tempi( $ev, $ris ) as list( $h, $a, $i, $j, $v ) ) {
+	$somme[ "$h-$a" ] = ( isset( $somme[ "$h-$a" ] ) ? $somme[ "$h-$a" ] : 0 ) + $v;
+}
+$x1  = 1 / bnc_bb_stima( $ev, array( 'PX1' ) )['p'];
+$ok  = 5.96 * 0.95 < $x1 && $x1 < 5.96 * 1.05; // parziale/finale X/1 di Bwin senza margine
+foreach ( $ris as $k => $v ) {
+	$ok = $ok && abs( $somme[ $k ] - $v ) < 0.000001;
+}
+$male += $ok ? 0 : 1;
+printf( "%s primo tempo: X/1 equa %.2f (Bwin senza margine 5,96), risultati finali invariati\n", $ok ? 'ok    ' : 'ERRORE', $x1 );
+$ok    = 0 === bnc_bb_stima( $ev, array( 'TO25', 'U15' ) )['p'] && bnc_bb_stima( $ev, array( 'P12', 'GG' ) )['p'] > 0;
+$male += $ok ? 0 : 1;
+echo ( $ok ? 'ok    ' : 'ERRORE' ) . " impossibile = 0, raro = stimato\n";
 $solo = bnc_bb_stima( array( 'odds' => array( 'x' => array( $dati['roma']['Eurobet IT'][2] ) ) ), array( '1', 'O' ) );
 $ok   = isset( $solo['q'] ) && $solo['q'] > 1;
 $male += $ok ? 0 : 1;
