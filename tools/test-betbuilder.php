@@ -61,7 +61,6 @@ $veri = array(
 	'Inter 1 PT+O1,5 PT+1'          => array( 2.975, 2.621, 0.05 ),
 	'Monza 2 PT+2+U3,5'             => array( 5.123, 4.444, 0.05 ),
 	'Fiorentina X2+M2-4+U0,5 PT'    => array( 11.85, 8.95, 0.05 ),
-	'Torino 2-1+X PT'               => array( 34.36, 21.90, 0.25 ),
 	'Parma 2 PT+1'                  => array( 57.59, 43.99, 0.05 ),
 );
 foreach ( $veri as $k => list( $equa, $vera, $max ) ) {
@@ -70,6 +69,24 @@ foreach ( $veri as $k => list( $equa, $vera, $max ) ) {
 	$male += $ok ? 0 : 1;
 	printf( "%s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $q, $vera, 100 * ( $q / $vera - 1 ) );
 }
+// Con un risultato esatto: quota singola di Eurobet, prezzo vero del Bet Builder. Il modello e' stato scelto guardando questi 5 casi.
+foreach ( array(
+	array( 9.00, 2, 1, 'TX', 21.90 ), // Torino
+	array( 21.50, 2, 1, 'TX', 51.45 ), // Parma
+	array( 5.20, 1, 1, 'TX', 9.72 ), // Cagliari
+	array( 8.00, 1, 2, 'TO15', 18.90 ), // Parma
+	array( 9.40, 3, 1, 'T1', 14.35 ), // Inter
+) as list( $pz, $h, $a, $c, $vera ) ) {
+	$q     = bnc_bb_esatto( $pz, $h, $a, array( "R$h$a", $c ) );
+	$ok    = abs( $q / $vera - 1 ) <= 0.08;
+	$male += $ok ? 0 : 1;
+	printf( "%s esatto %d-%d+%s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $h, $a, $c, $q, $vera, 100 * ( $q / $vera - 1 ) );
+}
+$ev    = array( 'odds' => $dati['roma'] );
+$q     = bnc_bb_prezzo_esatto( $ev, 2, 1 );
+$ok    = $q > 1 && abs( bnc_bb_stima( $ev, array( 'O', 'R21', '1' ) )['q'] - $q ) < 0.01 && 0 === bnc_bb_stima( $ev, array( 'R21', 'NG' ) )['q'] && 0 === bnc_bb_stima( $ev, array( 'R10', 'T2' ) )['q'];
+$male += $ok ? 0 : 1;
+echo ( $ok ? 'ok    ' : 'ERRORE' ) . " esatto + esiti gia' compresi = quota del risultato esatto, impossibili = 0\n";
 $solo = bnc_bb_stima( array( 'odds' => array( 'x' => array( $dati['roma']['Eurobet IT'][2] ) ) ), array( '1', 'O' ) );
 $ok   = isset( $solo['q'] ) && $solo['q'] > 1;
 $male += $ok ? 0 : 1;

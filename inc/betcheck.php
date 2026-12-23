@@ -334,6 +334,52 @@ function bnc_bb_risultati( $ev ) {
 	return $ris;
 }
 
+/** Probabilita' che 0, 1... $n dei $n gol di una squadra cadano nel primo tempo, se ognuno ci cade con probabilita' $f. */
+function bnc_bb_gol_tempo( $n, $f ) {
+	$out = array( pow( 1 - $f, $n ) );
+	for ( $i = 1; $i <= $n; $i++ ) {
+		$out[ $i ] = $out[ $i - 1 ] * ( $n - $i + 1 ) / $i * $f / ( 1 - $f );
+	}
+	return $out;
+}
+
+/**
+ * 0.9.242: quota stimata con un risultato esatto dentro: la sua quota vera $prezzo divisa per la probabilita' degli altri
+ * esiti dato quel risultato. Il margine e' gia' nella quota vera. 0 = combinazione impossibile.
+ */
+function bnc_bb_esatto( $prezzo, $h, $a, $codes ) {
+	$p = 0.0;
+	foreach ( bnc_bb_gol_tempo( $h, 0.45 ) as $i => $pi ) { // 0.45: nel primo tempo cade poco meno della meta' dei gol
+		foreach ( bnc_bb_gol_tempo( $a, 0.45 ) as $j => $pj ) {
+			foreach ( $codes as $c ) {
+				if ( ! bnc_bb_vince( $c, $h, $a, $i, $j ) ) {
+					continue 2;
+				}
+			}
+			$p += $pi * $pj;
+		}
+	}
+	return $p > 0 ? $prezzo / $p : 0;
+}
+
+/** Quota vera del risultato esatto $h-$a, media delle probabilita' implicite dei bookmaker. 0 = nessuno la da'. */
+function bnc_bb_prezzo_esatto( $ev, $h, $a ) {
+	$inv = array();
+	foreach ( (array) $ev['odds'] as $list ) {
+		foreach ( (array) $list as $m ) {
+			if ( ! isset( $m['name'] ) || 'correct score' !== strtolower( (string) $m['name'] ) || empty( $m['odds'] ) ) {
+				continue;
+			}
+			foreach ( (array) $m['odds'] as $row ) {
+				if ( isset( $row['label'], $row['odds'] ) && (float) $row['odds'] > 1 && preg_match( '/^\s*' . (int) $h . '\s*[-:]\s*' . (int) $a . '\s*$/', (string) $row['label'] ) ) {
+					$inv[] = 1 / (float) $row['odds'];
+				}
+			}
+		}
+	}
+	return $inv ? count( $inv ) / array_sum( $inv ) : 0;
+}
+
 /**
  * 0.9.237: ogni risultato finale diviso per risultato dell'intervallo: [ [ h, a, i, j, p ], ... ].
  * Ogni gol cade nel primo tempo con la stessa probabilita' $f, scelta perche' torni l'Under/Over 1,5 del primo tempo;
@@ -375,18 +421,11 @@ function bnc_bb_tempi( $ev, $ris ) {
 			}
 		}
 	}
-	$bin = function ( $n ) use ( $f ) { // probabilita' che 0, 1... $n dei $n gol cadano nel primo tempo
-		$out = array( pow( 1 - $f, $n ) );
-		for ( $i = 1; $i <= $n; $i++ ) {
-			$out[ $i ] = $out[ $i - 1 ] * ( $n - $i + 1 ) / $i * $f / ( 1 - $f );
-		}
-		return $out;
-	};
 	$righe = array();
 	foreach ( $ris as $k => $v ) {
 		list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
-		$ba            = $bin( $a );
-		foreach ( $bin( $h ) as $i => $pi ) {
+		$ba            = bnc_bb_gol_tempo( $a, $f );
+		foreach ( bnc_bb_gol_tempo( $h, $f ) as $i => $pi ) {
 			foreach ( $ba as $j => $pj ) {
 				$righe[] = array( $h, $a, $i, $j, $v * $pi * $pj );
 			}
@@ -421,7 +460,7 @@ function bnc_bb_tempi( $ev, $ris ) {
 /**
  * Parte della quota equa che il bookmaker paga: 85% fino a quota equa 7,5, poi scende fino al 77% da 12 in su.
  * 0.9.240: tarato su 13 Bet Builder veri di Eurobet (elenco in tools/test-betbuilder.php); prima 92% e 79%, sempre sopra Eurobet.
- * shortcut: nessun esempio sotto quota equa 3 e uno solo con il risultato esatto (stima +21%), da rivedere con altri casi
+ * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: nessun esempio sotto quota equa 3, da rivedere con altri casi
  */
 function bnc_bb_margine( $equa ) {
 	return 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) );
@@ -461,9 +500,15 @@ function bnc_bb_stima( $ev, $codes ) {
 	if ( $p < 0.00001 ) { // 0.9.237: era 0,005, ma cosi' un esito raro (quota oltre 184) risultava impossibile
 		return array( 'p' => 0, 'q' => 0 );
 	}
+	$q = bnc_bb_margine( 1 / $p ) / $p;
+	if ( preg_match( '/(?:^|,)R(\d)(\d)(?:,|$)/', implode( ',', $codes ), $m ) ) { // 0.9.242
+		$pz = bnc_bb_prezzo_esatto( $ev, $m[1], $m[2] );
+		$qe = $pz ? bnc_bb_esatto( $pz, (int) $m[1], (int) $m[2], $codes ) : 0;
+		$q  = $qe ? $qe : $q;
+	}
 	return array(
 		'p' => round( $p, 6 ),
-		'q' => round( max( 1.01, bnc_bb_margine( 1 / $p ) / $p ), 2 ),
+		'q' => round( max( 1.01, $q ), 2 ),
 	);
 }
 

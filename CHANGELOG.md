@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.242
+
+- Bet Builder: con un risultato esatto la stima parte dalla sua quota vera e aggiunge solo la parte del primo tempo. Scarto massimo da Eurobet sceso da 24% a 11% su 5 casi (7% con la sola quota di Eurobet).
+
 ## 0.9.241
 
 - Pagina partita (calcio): nuovi mercati "Multigol casa" e "Multigol ospite" (0-1, 1-2, 1-3... 5+). Entrano anche nella schedina, nella stima del Bet Builder e negli avvisi.
