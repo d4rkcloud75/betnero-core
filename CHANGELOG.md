@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.247
+## 0.9.248
+
+- Bet Builder: con piu' partite nello stesso riquadro, ognuna ha la sua × per toglierla in un colpo solo (con "Annulla").
+
+## 0.9.247 (mai installata, compresa nella 0.9.248)
 
 - Bet Builder: la scelta di Duplica e Converti ha un titolo ("Crea una copia su", "Passa a un altro bookmaker") e dice che restano gli stessi esiti con le quote del bookmaker scelto.
 

@@ -1227,10 +1227,10 @@
 		delop: function ( d ) {
 			fai( 'Bet Builder eliminato', function () { bb.op = bb.op.filter( function ( x ) { return x.id !== +d.i; } ); } );
 		},
-		// una quota "In schedina" si toglie da tutte e due le parti
+		// una quota "In schedina" si toglie da tutte e due le parti. 0.9.248: senza data-es toglie tutta la partita
 		delleg: function ( d ) {
-			fai( nome( d ) + ' tolto', function () {
-				var x = trova( d.i ), no = function ( l ) { return ! stesso( l, d ); }, v = dentro( x ).filter( no );
+			fai( d.es ? nome( d ) + ' tolto' : d.m + ' tolta dal Bet Builder', function () {
+				var x = trova( d.i ), no = function ( l ) { return d.es ? ! stesso( l, d ) : String( l.ev ) !== d.ev; }, v = dentro( x ).filter( no );
 				list = list.filter( function ( l ) { return no( l ) || l.bo || eff( l ).b !== x.b; } );
 				x.legs = x.legs.filter( no );
 				x.legs = x.legs.length ? x.legs : v;
@@ -1282,7 +1282,7 @@
 			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( libriBb().join( ' e ' ) ) + ', per il calcio.</p>'
 			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.</p>'
 			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
-			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: toglie il Bet Builder. Con "Annulla" lo riprendi.</div></li></ul>'
+			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: accanto al logo toglie tutto, accanto a una partita toglie quella, accanto a un esito solo l\'esito. Con "Annulla" lo riprendi.</div></li></ul>'
 			+ '<h3>Bet-Check</h3><p>Stima la probabilità e indica l\'evento più rischioso.</p>'
 			+ '<h3>Quota stimata</h3><p>La quota del Bet Builder è una nostra stima, uguale per tutti i bookmaker: quella vera la trovi sul sito del bookmaker, prima di giocare. Controlla lì anche se puoi unire al Bet Builder quote di altre partite.</p></dialog>';
 	}
@@ -1366,7 +1366,7 @@
 				return;
 			}
 			var s = stimaBb( g.legs );
-			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '</div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
+			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
 					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';

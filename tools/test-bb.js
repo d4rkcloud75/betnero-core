@@ -142,6 +142,13 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			await foto( 'doppi' );
 			await js( '[data-az=sposta][data-b=Eurobet]' );
 			assert.deepStrictEqual( await dati(), { s: [], b: [ 'Eurobet1:1+Over 2,5+1+Over 2,5' ] } );
+			// la × accanto alla partita toglie solo quella
+			await foto( 'due' );
+			assert.strictEqual( await p.locator( '.bns-bb > .bns-top .bns-rm' ).count(), 2 );
+			await js( '.bns-bb > .bns-top .bns-rm', 1 );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5' ] );
+			await js( '.bbs-toast button' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5+1+Over 2,5' ] );
 			await js( '[data-az=svuota][data-k=b]' );
 			assert.deepStrictEqual( ( await dati() ).b, [] );
 			await js( '.bbs-toast button' );
