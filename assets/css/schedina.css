@@ -261,10 +261,17 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bnqp-tr { margin-top: 16px; padding-top: 14px; border-top: 1px solid #E6E9EF; }
 .bnqp-tr h4 { margin: 0; font-size: 14px; font-weight: 800; }
 .bnqp-tr h4 small { font-weight: 400; color: #5D6676; font-size: 12px; margin-left: 6px; }
-.bnqp-tr svg { display: block; width: 100%; height: 120px; margin-top: 8px; }
+.bnqp-tr svg { display: block; width: 100%; height: auto; margin-top: 8px; }
 .bnqp-tr p { margin: 8px 0 0; font-size: 13px; color: #5D6676; }
 .bnqp-ti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.bnqp-ti div { padding: 8px; border-radius: 10px; background: #F4F6F9; text-align: center; }
+.bnqp-tr .bnqp-fe { padding: 7px 10px; border-radius: 8px; background: #EEF5FB; color: #1D2433; }
+.bnqp-fe b { color: #036AA9; }
+.bnqp-ti div { padding: 7px 8px; border: 1px solid #CFE2F1; border-top: 3px solid #036AA9; border-radius: 10px; background: #EEF5FB; text-align: center; }
+.bnqp-ti .is-hi { border-color: #ABEFC6; border-top-color: #13834A; background: #ECFDF3; }
+.bnqp-ti .is-lo { border-color: #F3D9A4; border-top-color: #E08A00; background: #FFF6E3; }
+.bnqp-ti .is-ap strong { color: #036AA9; }
+.bnqp-ti .is-hi strong { color: #067647; }
+.bnqp-ti .is-lo strong { color: #8A4B00; }
 .bnqp-ti small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #5D6676; text-transform: uppercase; }
 .bnqp-ti strong { display: block; font-size: 16px; font-weight: 800; margin: 2px 0; }
 .bnqp-ti span { font-size: 11px; color: #5D6676; }

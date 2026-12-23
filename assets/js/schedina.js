@@ -192,7 +192,7 @@
 			box.innerHTML = '<h4>Andamento della quota</h4><p>Per questa quota non abbiamo ancora lo storico.</p>';
 			return;
 		}
-		var ferma = pts.length < 2 && ( ! q || Math.abs( q - pts[ 0 ][ 1 ] ) < 0.005 ) ? '<p>Su ' + esc( b ) + ' la quota è ferma a <b>' + fmt( pts[ 0 ][ 1 ] ) + '</b> dal ' + dt( pts[ 0 ][ 0 ] ) + '.</p>' : '';
+		var ferma = pts.length < 2 && ( ! q || Math.abs( q - pts[ 0 ][ 1 ] ) < 0.005 ) ? '<p class="bnqp-fe">Su ' + esc( b ) + ' la quota è ferma a <b>' + fmt( pts[ 0 ][ 1 ] ) + '</b> dal ' + dt( pts[ 0 ][ 0 ] ) + '.</p>' : '';
 		if ( ferma && ! media ) {
 			box.innerHTML = '<h4>Andamento della quota</h4>' + ferma;
 			return;
@@ -210,18 +210,21 @@
 		var X = function ( t ) { return L + ( t - t0 ) / ( t1 - t0 ) * ( W - L - 4 ); }, Y = function ( v ) { return T + ( y1 - v ) / ( y1 - y0 ) * ( H - T - B ); }, d = '';
 		s.forEach( function ( x, i ) { // la quota resta uguale fino alla variazione successiva; 0.9.249 (Carmelo): gradini arrotondati, ognuno nel suo spazio
 			var c = X( x[ 0 ] ), y = Y( x[ 1 ] ), v = i && Y( s[ i - 1 ][ 1 ] ), l = i && Math.min( 14, ( c - X( s[ i - 1 ][ 0 ] ) ) / 2 ), r = s[ i + 1 ] ? Math.min( 14, ( X( s[ i + 1 ][ 0 ] ) - c ) / 2 ) : 0;
+			x.px = i ? c + r : c; // dove la curva arriva davvero a questa quota
 			d += i ? 'L' + [ c - l, v ] + 'C' + [ c, v, c, y, c + r, y ] : 'M' + [ c, y ];
 		} );
 		var g = '';
-		[ hi[ 1 ], ( hi[ 1 ] + lo[ 1 ] ) / 2, lo[ 1 ] ].forEach( function ( v ) {
-			g += '<line x1="' + L + '" x2="' + W + '" y1="' + Y( v ).toFixed( 1 ) + '" y2="' + Y( v ).toFixed( 1 ) + '" stroke="#E6E9EF"/><text x="' + ( L - 4 ) + '" y="' + ( Y( v ) + 4 ).toFixed( 1 ) + '" text-anchor="end" font-size="10" fill="#5D6676">' + fmt( v ) + '</text>';
+		( hi[ 1 ] - lo[ 1 ] < 0.05 ? [ hi[ 1 ], lo[ 1 ] ] : [ hi[ 1 ], ( hi[ 1 ] + lo[ 1 ] ) / 2, lo[ 1 ] ] ).forEach( function ( v ) { // 0.9.250: pochi centesimi, la linea di mezzo ripeterebbe lo stesso numero
+			g += '<line x1="' + L + '" x2="' + W + '" y1="' + Y( v ).toFixed( 1 ) + '" y2="' + Y( v ).toFixed( 1 ) + '" stroke="#E6E9EF"/><text x="' + ( L - 8 ) + '" y="' + ( Y( v ) + 4 ).toFixed( 1 ) + '" text-anchor="end" font-size="10" fill="#5D6676">' + fmt( v ) + '</text>';
 		} );
 		g += '<text x="' + L + '" y="' + ( H - 4 ) + '" font-size="10" fill="#5D6676">' + dt( t0 ) + '</text><text x="' + W + '" y="' + ( H - 4 ) + '" text-anchor="end" font-size="10" fill="#5D6676">oggi</text>';
-		var last = s[ s.length - 1 ], tile = function ( k, x ) { return '<div><small>' + k + '</small><strong>' + fmt( x[ 1 ] ) + '</strong><span>' + dt( x[ 0 ], 1 ) + '</span></div>'; };
+		var last = s[ s.length - 1 ], dot = function ( x, c ) { return '<circle cx="' + x.px.toFixed( 1 ) + '" cy="' + Y( x[ 1 ] ).toFixed( 1 ) + '" r="4" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>'; }, tile = function ( k, x, c ) { return '<div class="' + c + '"><small>' + k + '</small><strong>' + fmt( x[ 1 ] ) + '</strong><span>' + dt( x[ 0 ], 1 ) + '</span></div>'; };
 		box.innerHTML = ( ferma ? '<h4>Andamento medio<small>' + n + ' bookmaker, dal ' + dt( t0 ) + '</small></h4>' + ferma : '<h4>Andamento della quota<small>dal ' + dt( t0 ) + '</small></h4>' )
-			+ '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Quota da ' + fmt( s[ 0 ][ 1 ] ) + ' a ' + fmt( last[ 1 ] ) + '">' + g
-			+ '<path d="' + d + '" fill="none" stroke="#036AA9" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + X( last[ 0 ] ).toFixed( 1 ) + '" cy="' + Y( last[ 1 ] ).toFixed( 1 ) + '" r="3.5" fill="#036AA9"/></svg>'
-			+ '<div class="bnqp-ti">' + tile( 'Apertura', s[ 0 ] ) + tile( 'Più alta', hi ) + tile( 'Più bassa', lo ) + '</div>';
+			+ '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Quota da ' + fmt( s[ 0 ][ 1 ] ) + ' a ' + fmt( last[ 1 ] ) + '">' + g
+			+ '<defs><linearGradient id="bnqp-sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#036AA9" stop-opacity=".28"/><stop offset="1" stop-color="#036AA9" stop-opacity=".02"/></linearGradient></defs>'
+			+ '<path d="' + d + 'V' + ( H - B ) + 'H' + L + 'Z" fill="url(#bnqp-sf)"/><path d="' + d + '" fill="none" stroke="#036AA9" stroke-width="2.5" stroke-linejoin="round"/>'
+			+ dot( last, '#036AA9' ) + dot( hi, '#13834A' ) + dot( lo, '#E08A00' ) + '</svg>' // stessi colori dei riquadri sotto
+			+ '<div class="bnqp-ti">' + tile( 'Apertura', s[ 0 ], 'is-ap' ) + tile( 'Più alta', hi, 'is-hi' ) + tile( 'Più bassa', lo, 'is-lo' ) + '</div>';
 	}
 	function popOpen( a, b ) {
 		popClose();

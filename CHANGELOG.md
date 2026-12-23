@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.250
+
+- Popup della quota: colori nel grafico. Apertura blu, piu' alta verde, piu' bassa arancio, con i punti dello stesso colore sulla linea; area sfumata sotto la curva; quota ferma in evidenza.
+- Popup della quota: con variazioni di pochi centesimi la scala non ripete piu' lo stesso numero, e la media dei bookmaker non si mostra se si e' mossa di un solo centesimo.
+
 ## 0.9.249
 
 - Popup della quota: storico per tutti i mercati e tutti i campionati, non solo 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance dei campionati principali. Nuova tabella bnc_quote_linee (una riga per partita), nessuna richiesta in piu' a odds-api.io. Lo storico dei mercati nuovi parte dall'installazione.

@@ -319,7 +319,8 @@ function bnc_storico_andamento( $ev, $es, $b ) {
 	$out   = array( 'p' => isset( $serie[ $api ] ) ? $serie[ $api ] : array() );
 	if ( 1 === count( $out['p'] ) ) {
 		$m = bnc_storico_media( $serie );
-		if ( count( $m ) > 1 ) {
+		$v = array_column( $m, 1 );
+		if ( $m && max( $v ) - min( $v ) > 0.015 ) { // 0.9.250: un centesimo di media e' una linea piatta
 			$out += array( 'm' => $m, 'n' => count( $serie ) );
 		}
 	}
