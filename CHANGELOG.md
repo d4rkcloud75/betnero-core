@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.249
+
+- Popup della quota: storico per tutti i mercati e tutti i campionati, non solo 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance dei campionati principali. Nuova tabella bnc_quote_linee (una riga per partita), nessuna richiesta in piu' a odds-api.io. Lo storico dei mercati nuovi parte dall'installazione.
+- Popup della quota: se la quota e' ferma lo dice in una riga e il grafico mostra la media dei bookmaker, quando quella si e' mossa. Niente piu' grafico piatto con tre riquadri uguali.
+- Popup della quota: linea del grafico con le variazioni arrotondate.
+- Tab Bet Builder: il titolo del pannello e' "Le tue combinazioni".
+
 ## 0.9.248
 
 - Bet Builder: con piu' partite nello stesso riquadro, ognuna ha la sua × per toglierla in un colpo solo (con "Annulla").

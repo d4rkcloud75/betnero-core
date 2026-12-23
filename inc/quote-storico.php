@@ -8,6 +8,9 @@
  * - 3 giorni dopo l'inizio della partita le righe si cancellano e resta una sintesi per partita
  *   (apertura e chiusura media per esito, numero di variazioni) nella tabella {prefix}bnc_quote_sintesi.
  *
+ * 0.9.249: gli altri mercati e gli altri campionati stanno in {prefix}bnc_quote_linee, una riga per partita (JSON).
+ * Servono solo al grafico del popup: il Radar non li legge. Nessuna richiesta in piu' neanche qui.
+ *
  * @package betnero-core
  */
 
@@ -15,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BNC_STORICO_DB', '2' ); // 0.9.188: esito varchar(5) per i mercati del Radar
+define( 'BNC_STORICO_DB', '3' ); // 0.9.188: esito varchar(5) per i mercati del Radar
 
 function bnc_storico_table() {
 	global $wpdb;
@@ -24,6 +27,11 @@ function bnc_storico_table() {
 function bnc_storico_sintesi_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'bnc_quote_sintesi';
+}
+
+function bnc_linee_table() {
+	global $wpdb;
+	return $wpdb->prefix . 'bnc_quote_linee';
 }
 
 add_action( 'plugins_loaded', function () {
@@ -53,6 +61,11 @@ add_action( 'plugins_loaded', function () {
 		sintesi text NULL,
 		PRIMARY KEY  (ev),
 		KEY start (start)
+	) {$c};" );
+	dbDelta( 'CREATE TABLE ' . bnc_linee_table() . " (
+		ev bigint(20) unsigned NOT NULL,
+		dati longtext NOT NULL,
+		PRIMARY KEY  (ev)
 	) {$c};" );
 	update_option( 'bnc_storico_db', BNC_STORICO_DB, false );
 } );
@@ -144,6 +157,64 @@ function bnc_storico_sintesi( $ev_id ) {
 	return $out;
 }
 
+/**
+ * 0.9.249: aggiunge alla storia le quote cambiate. $storia: [ esito => [ bookmaker => [ ts, quota, ts, quota... ] ] ];
+ * $tabelle da bnc_match_tables(). Ritorna la storia nuova (uguale a prima se non e' cambiato niente).
+ */
+function bnc_linee_aggiungi( $storia, $tabelle, $home, $away, $ts, $salta = array() ) {
+	foreach ( $tabelle as $name => $tb ) {
+		$title = bnc_match_mk_title( $name, $tb );
+		foreach ( $tb['lines'] as $l => $outs ) {
+			foreach ( $outs as $ok => $vals ) {
+				$es = bnc_match_es( $name, $title, $l, $ok, bnc_match_lab( $l, $ok, $home, $away ) );
+				if ( in_array( $es, $salta, true ) ) {
+					continue;
+				}
+				foreach ( $vals as $book => $q ) {
+					$s = isset( $storia[ $es ][ $book ] ) ? $storia[ $es ][ $book ] : array();
+					$q = round( $q, 2 );
+					if ( ! $s || abs( end( $s ) - $q ) > 0.001 ) {
+						$storia[ $es ][ $book ] = array_merge( $s, array( $ts, $q ) );
+					}
+				}
+			}
+		}
+	}
+	return $storia;
+}
+
+function bnc_linee_leggi( $ev_id ) {
+	global $wpdb;
+	$d = json_decode( (string) $wpdb->get_var( $wpdb->prepare( 'SELECT dati FROM ' . bnc_linee_table() . ' WHERE ev = %d', (int) $ev_id ) ), true ); // phpcs:ignore WordPress.DB
+	return is_array( $d ) ? $d : array();
+}
+
+/** Chiamata dallo sync per ogni partita, dopo bnc_storico_save(): qui tutto quello che il Radar non salva. */
+function bnc_linee_save( $ev_id, $odds ) {
+	static $books = null, $leagues = null, $radar = array();
+	global $wpdb;
+	if ( null === $books ) {
+		$books   = bnc_odds_shown_books();
+		$leagues = bnc_storico_leagues();
+		foreach ( bnc_radar_mercati() as $def ) {
+			$radar = array_merge( $radar, array_column( $def['esiti'], 0 ) );
+		}
+	}
+	$e = $wpdb->get_row( $wpdb->prepare( 'SELECT sport, league_slug, home, away FROM ' . bnc_odds_table() . ' WHERE id = %d', (int) $ev_id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	if ( ! $e || ! is_array( $odds ) ) {
+		return;
+	}
+	$sport                    = isset( $GLOBALS['bnc_cur_sport'] ) ? $GLOBALS['bnc_cur_sport'] : '';
+	$GLOBALS['bnc_cur_sport'] = (string) $e['sport']; // le etichette dipendono dallo sport ("gol", "game")
+	$prima                    = bnc_linee_leggi( $ev_id );
+	$dopo                     = bnc_linee_aggiungi( $prima, bnc_match_tables( array( 'odds' => $odds ), $books ), bnc_odds_team( $e['home'] ), bnc_odds_team( $e['away'] ), time(), in_array( $e['league_slug'], $leagues, true ) ? $radar : array() );
+	$GLOBALS['bnc_cur_sport'] = $sport;
+	if ( $dopo !== $prima ) {
+		ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- 1.85 e non 1.8500000000000001
+		$wpdb->replace( bnc_linee_table(), array( 'ev' => (int) $ev_id, 'dati' => wp_json_encode( $dopo ) ) ); // phpcs:ignore WordPress.DB
+	}
+}
+
 /** Chiamata a fine sync: partite iniziate da piu' di 3 giorni passano in sintesi e le righe si cancellano. */
 function bnc_storico_pulizia() {
 	global $wpdb;
@@ -167,13 +238,50 @@ function bnc_storico_pulizia() {
 		}
 		$wpdb->delete( $t, array( 'ev' => $ev ) ); // phpcs:ignore WordPress.DB
 	}
+	$wpdb->query( $wpdb->prepare( 'DELETE l FROM ' . bnc_linee_table() . " l LEFT JOIN {$q} e ON e.id = l.ev WHERE e.id IS NULL OR e.start < %s", $prima ) ); // phpcs:ignore WordPress.DB
 	return count( $evs );
+}
+
+/**
+ * 0.9.249: quota media dei bookmaker nel tempo, un punto a ogni variazione della media. $serie: [ bookmaker => [ [ ts, quota ]... ] ].
+ * Parte da quando ci sono tutti: un bookmaker che si aggiunge dopo sposterebbe la media senza che nessuna quota sia cambiata.
+ */
+function bnc_storico_media( $serie ) {
+	if ( count( $serie ) < 2 ) {
+		return array();
+	}
+	$da  = max( array_map( function ( $s ) { return $s[0][0]; }, $serie ) );
+	$ts  = array( $da );
+	foreach ( $serie as $s ) {
+		foreach ( $s as $x ) {
+			if ( $x[0] > $da ) {
+				$ts[] = $x[0];
+			}
+		}
+	}
+	sort( $ts );
+	$out = array();
+	foreach ( array_unique( $ts ) as $t ) {
+		$sum = 0;
+		foreach ( $serie as $s ) {
+			$v = $s[0][1];
+			foreach ( $s as $x ) {
+				$v = $x[0] <= $t ? $x[1] : $v;
+			}
+			$sum += $v;
+		}
+		$m = round( $sum / count( $serie ), 2 );
+		if ( ! $out || abs( $out[ count( $out ) - 1 ][1] - $m ) > 0.001 ) {
+			$out[] = array( $t, $m );
+		}
+	}
+	return $out;
 }
 
 /**
  * 0.9.210: andamento di una quota per il popup delle liste quote.
  * $es come nei pulsanti della schedina ("1", "Over 2,5", "Goal", "1X"), $b nome del bookmaker come in schedina.
- * Ritorna i punti [timestamp, quota] (una riga a ogni variazione); vuoto fuori dai campionati del Radar.
+ * Ritorna p = punti [timestamp, quota], uno a ogni variazione. 0.9.249: se la quota e' ferma, m = media dei bookmaker (n) nello stesso periodo, se si e' mossa.
  */
 function bnc_storico_andamento( $ev, $es, $b ) {
 	global $wpdb;
@@ -185,19 +293,37 @@ function bnc_storico_andamento( $ev, $es, $b ) {
 			}
 		}
 	}
-	$api = '';
-	foreach ( bnc_odds_shown_books() as $name => $op ) {
+	$api   = '';
+	$shown = bnc_odds_shown_books();
+	foreach ( $shown as $name => $op ) {
 		if ( bnc_odds_book_label( $op['name'] ) === $b ) {
 			$api = (string) $name;
 		}
 	}
-	if ( '' === $key || '' === $api ) {
-		return array();
+	if ( '' === $api ) {
+		return array( 'p' => array() );
 	}
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT quota, ts FROM ' . bnc_storico_table() . ' WHERE ev = %d AND book = %s AND esito = %s ORDER BY id ASC', (int) $ev, $api, $key ), ARRAY_A ); // phpcs:ignore WordPress.DB
-	return array_map( function ( $r ) {
-		return array( strtotime( $r['ts'] . ' UTC' ), (float) $r['quota'] );
-	}, $rows );
+	$serie = array();
+	if ( '' !== $key ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT book, quota, ts FROM ' . bnc_storico_table() . ' WHERE ev = %d AND esito = %s ORDER BY id ASC', (int) $ev, $key ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
+			$serie[ $r['book'] ][] = array( strtotime( $r['ts'] . ' UTC' ), (float) $r['quota'] );
+		}
+	}
+	if ( ! $serie ) {
+		$l = bnc_linee_leggi( $ev );
+		foreach ( isset( $l[ $es ] ) ? $l[ $es ] : array() as $book => $s ) {
+			$serie[ $book ] = array_chunk( $s, 2 );
+		}
+	}
+	$serie = array_intersect_key( $serie, $shown );
+	$out   = array( 'p' => isset( $serie[ $api ] ) ? $serie[ $api ] : array() );
+	if ( 1 === count( $out['p'] ) ) {
+		$m = bnc_storico_media( $serie );
+		if ( count( $m ) > 1 ) {
+			$out += array( 'm' => $m, 'n' => count( $serie ) );
+		}
+	}
+	return $out;
 }
 
 add_action( 'rest_api_init', function () {
@@ -211,7 +337,7 @@ add_action( 'rest_api_init', function () {
 		),
 		'callback'            => function ( $req ) {
 			ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- come /schedina/combo
-			$out = rest_ensure_response( array( 'p' => bnc_storico_andamento( (int) $req['ev'], (string) $req['es'], (string) $req['b'] ) ) );
+			$out = rest_ensure_response( bnc_storico_andamento( (int) $req['ev'], (string) $req['es'], (string) $req['b'] ) );
 			$out->header( 'Cache-Control', 'public, max-age=300' );
 			return $out;
 		},

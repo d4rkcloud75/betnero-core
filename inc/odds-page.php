@@ -769,17 +769,40 @@ function bnc_match_faq( $ev, $tables, $books, $home, $away, $n_books ) {
 	return $h . '</section>';
 }
 
-/** Un mercato: barra apribile, eventuali linee, tabella con i bookmaker in colonna. */
-function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $aperto = false, $ev = null ) {
-	$known = bnc_match_markets();
-	$title = $known[ $name ][0];
-	$group = $known[ $name ][1];
+/** Titolo di un mercato, secondo lo sport. */
+function bnc_match_mk_title( $name, $tb ) {
+	$title = bnc_match_markets()[ $name ][0];
 	if ( 'ML' === $name && empty( $tb['lines']['']['draw'] ) ) {
 		$title = 'Vincente 1-2'; // 0.9.74: tennis e basket, niente pareggio
 	}
-	if ( 'gol' !== bnc_match_unit() ) {
-		$title = str_replace( 'gol', bnc_match_unit(), $title ); // 0.9.77: Under/Over punti / game
+	return str_replace( 'gol', bnc_match_unit(), $title ); // 0.9.77: Under/Over punti / game
+}
+
+/** Etichetta di un esito con la sua linea: "1 · Lazio (-1)", "Over 2,5". */
+function bnc_match_lab( $l, $ok, $home, $away ) {
+	$okl = strtolower( (string) $ok );
+	$lab = bnc_match_out_label( $ok, $home, $away );
+	if ( '' !== (string) $l ) {
+		if ( in_array( $okl, array( 'home', 'away', 'draw' ), true ) ) { // 0.9.190: anche la X dell'Handicap europeo, con la linea della squadra di casa
+			$lab .= ' (' . bnc_match_line( 'away' === $okl ? - (float) $l : $l, true ) . ')';
+		} elseif ( in_array( $okl, array( 'over', 'under', 'exactly' ), true ) ) {
+			$lab .= ' ' . bnc_match_line( $l );
+		}
 	}
+	return $lab;
+}
+
+/** L'esito come lo scrive la schedina ("1", "Over 2,5", "Goal", "1X"; gli altri col nome del mercato). 0.9.249: usato anche dallo storico, i due nomi devono restare uguali. */
+function bnc_match_es( $name, $title, $l, $ok, $lab ) {
+	$ml = array( 'home' => '1', 'draw' => 'X', 'away' => '2' );
+	$k  = strtolower( (string) $ok );
+	return 'ML' === $name && '' === (string) $l && isset( $ml[ $k ] ) ? $ml[ $k ] : ( in_array( $name, array( 'Totals', 'Both Teams To Score', 'Double Chance' ), true ) ? $lab : $title . ': ' . $lab );
+}
+
+/** Un mercato: barra apribile, eventuali linee, tabella con i bookmaker in colonna. */
+function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $started, $aperto = false, $ev = null ) {
+	$title = bnc_match_mk_title( $name, $tb );
+	$group = bnc_match_markets()[ $name ][1];
 	$cols  = array_values( array_intersect( array_keys( $books ), array_keys( $tb['books'] ) ) );
 	$lines = $tb['lines'];
 	$main  = bnc_match_main_line( $lines, $name );
@@ -814,23 +837,13 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 		$sum = array_sum( $inv );
 		foreach ( $outs as $ok => $vals ) {
 			$max  = $vals ? max( $vals ) : 0;
-			$okl  = strtolower( (string) $ok );
-			$lab  = bnc_match_out_label( $ok, $home, $away );
-			if ( '' !== (string) $l ) {
-				if ( in_array( $okl, array( 'home', 'away', 'draw' ), true ) ) { // 0.9.190: anche la X dell'Handicap europeo, con la linea della squadra di casa
-					$lab .= ' (' . bnc_match_line( 'away' === $okl ? - (float) $l : $l, true ) . ')';
-				} elseif ( in_array( $okl, array( 'over', 'under', 'exactly' ), true ) ) {
-					$lab .= ' ' . bnc_match_line( $l );
-				}
-			}
+			$lab  = bnc_match_lab( $l, $ok, $home, $away );
 			$pct  = ( $sum > 0 && $max > 0 && count( $outs ) <= 3 ) ? (int) round( $inv[ $ok ] / $sum * 100 ) . '% · ' : '';
 			$bk   = $max ? array_search( $max, $vals, true ) : '';
 			// 0.9.190 (Andrea): "+" della schedina su tutti i mercati, non solo sull'1X2 in cima.
 			$add = '';
 			if ( $ev && $bk && ! $started && function_exists( 'bnc_sch_btn' ) ) {
-				$ml  = array( 'home' => '1', 'draw' => 'X', 'away' => '2' );
-				$es  = 'ML' === $name && '' === (string) $l && isset( $ml[ $okl ] ) ? $ml[ $okl ] : ( in_array( $name, array( 'Totals', 'Both Teams To Score', 'Double Chance' ), true ) ? $lab : $title . ': ' . $lab ); // come nel Radar: "1", "Over 2,5", "Goal", "1X"; gli altri col nome del mercato
-				$add = bnc_sch_btn( $ev, $es, $max, bnc_odds_book_label( $books[ $bk ]['name'] ), $books[ $bk ], $vals );
+				$add = bnc_sch_btn( $ev, bnc_match_es( $name, $title, $l, $ok, $lab ), $max, bnc_odds_book_label( $books[ $bk ]['name'] ), $books[ $bk ], $vals );
 			}
 			$h   .= '<div class="bnm-tr" style="' . esc_attr( $grid ) . '"><span class="bnm-out"><strong>' . esc_html( $lab ) . $add . '</strong>' . ( $full && $bk ? '<em>' . esc_html( $pct . 'migliore su ' . bnc_odds_book_label( $books[ $bk ]['name'] ) ) . '</em>' : '' ) . '</span>';
 			foreach ( $cols as $b ) {

@@ -20,6 +20,7 @@ require __DIR__ . '/../inc/pronostici-admin.php';
 require __DIR__ . '/../inc/odds-top.php';
 require __DIR__ . '/../inc/betcheck.php';
 require __DIR__ . '/../inc/odds-page.php';
+require __DIR__ . '/../inc/quote-storico.php';
 
 function verifica( $ok, $cosa ) {
 	echo ( $ok ? 'ok   ' : 'ERRORE ' ) . $cosa . "\n";
@@ -65,3 +66,11 @@ $tab = bnc_match_tables( array( 'odds' => array( 'Bwin IT' => $pf ) ), array( 'B
 verifica( array( '1/X', 'X/1', '2/2' ) === array_keys( $tab['Half Time / Full Time']['lines'][''] ) && '1/X' === bnc_match_out_label( '1/X', 'A', 'B' ), 'parziale/finale: 1/X e X/1 restano diversi' );
 $GLOBALS['bnc_cur_sport'] = 'basketball';
 verifica( array() === bnc_match_tables( array( 'odds' => array( 'Eurobet IT' => $sq ) ), array( 'Eurobet IT' => array() ) ), 'gol di una squadra: non nel basket' );
+
+$tl = function ( $u, $k ) { return array( 'Totals' => array( 'lines' => array( '3.5' => array( 'over' => $u ) ) ), 'European Handicap' => array( 'lines' => array( '-1' => array( 'away' => $k ) ) ) ); };
+$st = bnc_linee_aggiungi( array(), $tl( array( 'A' => 2.0, 'B' => 2.2 ), array( 'A' => 1.5 ) ), 'Roma', 'Lazio', 100, array() );
+verifica( array( 'Over 3,5', 'Handicap: 2 · Lazio (+1)' ) === array_keys( $st ) && $st === bnc_linee_aggiungi( $st, $tl( array( 'A' => 2.0, 'B' => 2.2 ), array( 'A' => 1.5 ) ), 'Roma', 'Lazio', 200, array() ), 'storico: nomi come in schedina, niente punti se la quota non cambia' );
+$st = bnc_linee_aggiungi( json_decode( json_encode( $st ), true ), $tl( array( 'A' => 2.0, 'B' => 2.0 ), array( 'A' => 1.5 ) ), 'Roma', 'Lazio', 300, array( 'Handicap: 2 · Lazio (+1)' ) );
+verifica( array( 100, 2.2, 300, 2.0 ) == $st['Over 3,5']['B'] && 2 === count( $st['Over 3,5']['A'] ), 'storico: un punto solo dove la quota cambia' );
+verifica( array( array( 100, 2.1 ), array( 300, 2.0 ) ) == bnc_storico_media( array_map( function ( $s ) { return array_chunk( $s, 2 ); }, $st['Over 3,5'] ) ), 'storico: media dei bookmaker' );
+verifica( 1 === count( bnc_storico_media( array( 'A' => array( array( 100, 2.0 ) ), 'B' => array( array( 200, 3.0 ) ) ) ) ), 'storico: un bookmaker che si aggiunge non muove la media' );

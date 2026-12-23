@@ -378,6 +378,7 @@ function bnc_odds_sync( $force = false ) {
 				$rep['quote']++;
 				if ( function_exists( 'bnc_storico_save' ) ) {
 					$rep['storico'] = ( isset( $rep['storico'] ) ? $rep['storico'] : 0 ) + bnc_storico_save( (int) $ev['id'], isset( $ev['bookmakers'] ) ? $ev['bookmakers'] : array() ); // 0.9.119: storico 1X2 per il Radar
+					bnc_linee_save( (int) $ev['id'], isset( $ev['bookmakers'] ) ? $ev['bookmakers'] : array() ); // 0.9.249: storico di tutti gli altri mercati, per il grafico del popup
 				}
 			}
 		}

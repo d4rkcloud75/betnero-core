@@ -183,14 +183,23 @@
 		var d = new Date( t * 1000 ), p = function ( n ) { return ( n < 10 ? '0' : '' ) + n; };
 		return p( d.getDate() ) + '/' + p( d.getMonth() + 1 ) + ( ora ? ', ' + p( d.getHours() ) + ':' + p( d.getMinutes() ) : '' );
 	}
-	function trend( pts, q ) {
+	function trend( pts, q, b, media, n ) { // 0.9.249: quota ferma = una riga, e il grafico con la media dei bookmaker se quella si e' mossa
 		var box = pop && pop.querySelector( '.bnqp-tr' );
 		if ( ! box ) {
 			return;
 		}
 		if ( ! pts || ! pts.length ) {
-			box.innerHTML = '<h4>Andamento della quota</h4><p>Per questa quota non abbiamo ancora lo storico: lo registriamo per i campionati principali di calcio.</p>';
+			box.innerHTML = '<h4>Andamento della quota</h4><p>Per questa quota non abbiamo ancora lo storico.</p>';
 			return;
+		}
+		var ferma = pts.length < 2 && ( ! q || Math.abs( q - pts[ 0 ][ 1 ] ) < 0.005 ) ? '<p>Su ' + esc( b ) + ' la quota è ferma a <b>' + fmt( pts[ 0 ][ 1 ] ) + '</b> dal ' + dt( pts[ 0 ][ 0 ] ) + '.</p>' : '';
+		if ( ferma && ! media ) {
+			box.innerHTML = '<h4>Andamento della quota</h4>' + ferma;
+			return;
+		}
+		if ( ferma ) {
+			pts = media;
+			q = 0;
 		}
 		var now = Math.floor( Date.now() / 1000 ), s = pts.concat( [ [ Math.max( now, pts[ pts.length - 1 ][ 0 ] ), q || pts[ pts.length - 1 ][ 1 ] ] ] ), hi = s[ 0 ], lo = s[ 0 ];
 		s.forEach( function ( x ) {
@@ -199,8 +208,9 @@
 		} );
 		var W = 340, H = 120, L = 34, T = 8, B = 20, t0 = s[ 0 ][ 0 ], t1 = Math.max( s[ s.length - 1 ][ 0 ], t0 + 1 ), pad = Math.max( ( hi[ 1 ] - lo[ 1 ] ) * 0.15, 0.02 ), y0 = lo[ 1 ] - pad, y1 = hi[ 1 ] + pad;
 		var X = function ( t ) { return L + ( t - t0 ) / ( t1 - t0 ) * ( W - L - 4 ); }, Y = function ( v ) { return T + ( y1 - v ) / ( y1 - y0 ) * ( H - T - B ); }, d = '';
-		s.forEach( function ( x, i ) { // a gradini: la quota resta uguale fino alla variazione successiva
-			d += i ? 'H' + X( x[ 0 ] ).toFixed( 1 ) + 'V' + Y( x[ 1 ] ).toFixed( 1 ) : 'M' + X( x[ 0 ] ).toFixed( 1 ) + ' ' + Y( x[ 1 ] ).toFixed( 1 );
+		s.forEach( function ( x, i ) { // la quota resta uguale fino alla variazione successiva; 0.9.249 (Carmelo): gradini arrotondati, ognuno nel suo spazio
+			var c = X( x[ 0 ] ), y = Y( x[ 1 ] ), v = i && Y( s[ i - 1 ][ 1 ] ), l = i && Math.min( 14, ( c - X( s[ i - 1 ][ 0 ] ) ) / 2 ), r = s[ i + 1 ] ? Math.min( 14, ( X( s[ i + 1 ][ 0 ] ) - c ) / 2 ) : 0;
+			d += i ? 'L' + [ c - l, v ] + 'C' + [ c, v, c, y, c + r, y ] : 'M' + [ c, y ];
 		} );
 		var g = '';
 		[ hi[ 1 ], ( hi[ 1 ] + lo[ 1 ] ) / 2, lo[ 1 ] ].forEach( function ( v ) {
@@ -208,7 +218,7 @@
 		} );
 		g += '<text x="' + L + '" y="' + ( H - 4 ) + '" font-size="10" fill="#5D6676">' + dt( t0 ) + '</text><text x="' + W + '" y="' + ( H - 4 ) + '" text-anchor="end" font-size="10" fill="#5D6676">oggi</text>';
 		var last = s[ s.length - 1 ], tile = function ( k, x ) { return '<div><small>' + k + '</small><strong>' + fmt( x[ 1 ] ) + '</strong><span>' + dt( x[ 0 ], 1 ) + '</span></div>'; };
-		box.innerHTML = '<h4>Andamento della quota<small>dal ' + dt( t0 ) + '</small></h4>'
+		box.innerHTML = ( ferma ? '<h4>Andamento medio<small>' + n + ' bookmaker, dal ' + dt( t0 ) + '</small></h4>' + ferma : '<h4>Andamento della quota<small>dal ' + dt( t0 ) + '</small></h4>' )
 			+ '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Quota da ' + fmt( s[ 0 ][ 1 ] ) + ' a ' + fmt( last[ 1 ] ) + '">' + g
 			+ '<path d="' + d + '" fill="none" stroke="#036AA9" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + X( last[ 0 ] ).toFixed( 1 ) + '" cy="' + Y( last[ 1 ] ).toFixed( 1 ) + '" r="3.5" fill="#036AA9"/></svg>'
 			+ '<div class="bnqp-ti">' + tile( 'Apertura', s[ 0 ] ) + tile( 'Più alta', hi ) + tile( 'Più bassa', lo ) + '</div>';
@@ -280,7 +290,7 @@
 		var mine = pop;
 		fetch( window.bnsTrend + ( window.bnsTrend.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( d.ev ) + '&es=' + encodeURIComponent( d.es ) + '&b=' + encodeURIComponent( c.b ) )
 			.then( function ( r ) { return r.json(); } )
-			.then( function ( j ) { if ( pop === mine ) { trend( j && j.p, q ); } } )
+			.then( function ( j ) { if ( pop === mine ) { trend( j && j.p, q, c.b, j && j.m, j && j.n ); } } )
 			.catch( function () { if ( pop === mine ) { trend( [], q ); } } );
 	}
 	document.addEventListener( 'click', function ( e ) {
@@ -1483,7 +1493,7 @@
 		pill.innerHTML = ( n || ! m ? '<span class="bns-n">' + n + '</span> Schedina' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-n">' + m + '</span> Bet Builder' : '' );
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
 		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && af.dataset.st;
-		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'I tuoi Bet Builder' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
+		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'Le tue combinazioni' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
 			+ ( libriBb().length ? '<div class="bbs-tabs">' + [ [ 's', 'Schedina', n, 'Svuota la schedina' ], [ 'b', 'Bet Builder', m, 'Elimina tutti i Bet Builder' ] ].map( function ( x ) {
 				return '<div class="bbs-tab' + ( tab === x[ 0 ] ? ' is-on' : '' ) + '"><button type="button" data-az="tab" data-k="' + x[ 0 ] + '" aria-pressed="' + ( tab === x[ 0 ] ) + '">' + x[ 1 ] + '<span>' + x[ 2 ] + '</span></button>' + ( x[ 2 ] ? '<button type="button" class="bbs-ce" data-az="svuota" data-k="' + x[ 0 ] + '" aria-label="' + x[ 3 ] + '" title="' + x[ 3 ] + '">' + ICO.cestino + '</button>' : '' ) + '</div>';
 			} ).join( '' ) + '</div>' : '' )
