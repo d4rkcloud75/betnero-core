@@ -361,6 +361,7 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 .bbs-menu button:disabled { background: #F4F6F9; color: #5D6676; cursor: default; }
 .bbs-menu button:disabled em { color: #8E1B12; }
 .bbs-scelta { margin: 0; }
+.bbs-scelta p { margin: 0; padding: 6px 12px; background: #1F3A5F; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.35; }
 .bbs-scelta img { display: block; max-width: 92px; height: 18px; margin-bottom: 2px; object-fit: contain; object-position: left; }
 
 .bbs-toast { position: fixed; left: 16px; bottom: 16px; z-index: 100001; display: flex; align-items: center; gap: 12px; min-height: 44px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 2px 8px 2px 16px; border-radius: 10px; background: #1D2433; color: #fff; font-size: 14px; }

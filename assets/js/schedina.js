@@ -1197,10 +1197,10 @@
 				return;
 			}
 			k.setAttribute( 'aria-expanded', 'true' );
-			k.parentNode.insertAdjacentHTML( 'afterend', '<div class="bbs-menu bbs-scelta">' + libriBb().filter( function ( b ) { return 'duplica' === d.m || b !== x.b; } ).map( function ( b ) {
+			k.parentNode.insertAdjacentHTML( 'afterend', '<div class="bbs-menu bbs-scelta"><p>' + ( 'duplica' === d.m ? 'Crea una copia su' : 'Passa a un altro bookmaker' ) + '</p>' + libriBb().filter( function ( b ) { return 'duplica' === d.m || b !== x.b; } ).map( function ( b ) {
 				var r = stesse( x, b );
 				return '<button type="button" data-az="' + d.m + '" data-i="' + x.id + '" data-b="' + esc( b ) + '"' + ( r.l.length ? '' : ' disabled' ) + '><span>' + logo( b ) + '<small>'
-					+ ( ! r.l.length ? 'Non offre queste quote' : ( r.no.length ? 'Senza ' + esc( r.no.join( ', ' ) ) + ': non ' + ( 1 === r.no.length ? 'lo' : 'li' ) + ' offre' : ( b === x.b ? 'Una copia con lo stesso operatore' : ( 'duplica' === d.m ? 'Una copia con le stesse quote' : 'Stesse quote, senza tenere questo' ) ) ) ) + '</small></span></button>';
+					+ ( ! r.l.length ? 'Non offre questi esiti' : ( r.no.length ? 'Senza ' + esc( r.no.join( ', ' ) ) + ': non ' + ( 1 === r.no.length ? 'lo' : 'li' ) + ' offre' : ( b === x.b ? 'Una copia identica, da modificare' : 'Stessi esiti, con le quote ' + esc( b ) ) ) ) + '</small></span></button>';
 			} ).join( '' ) + '</div>' );
 			var p = drawer.querySelector( '.bbs-scelta button:not(:disabled)' );
 			if ( p ) {

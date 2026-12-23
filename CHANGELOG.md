@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.247
+
+- Bet Builder: la scelta di Duplica e Converti ha un titolo ("Crea una copia su", "Passa a un altro bookmaker") e dice che restano gli stessi esiti con le quote del bookmaker scelto.
+
 ## 0.9.246
 
 - Schedina, Bet Builder e popup della quota: "Esito 1", "Esito X" e "Esito 2" diventano "Vince Cagliari (1)", "Pareggio (X)" e "Vince Genoa (2)". Anche negli avvisi, nel Bet-Check e nel testo da condividere.

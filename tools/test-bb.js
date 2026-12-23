@@ -112,6 +112,7 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			// Duplica su Betsson, Converti, Elimina
 			await js( '[data-m=duplica]' );
 			assert.strictEqual( await p.locator( '.bbs-scelta button' ).count(), 2 );
+			assert.match( await p.locator( '.bbs-scelta' ).innerText(), /Crea una copia su[^]*copia identica[^]*Stessi esiti, con le quote Betsson/ );
 			await foto( 'duplica' );
 			await p.keyboard.press( 'Escape' );
 			assert.strictEqual( await p.locator( '.bbs-scelta' ).count(), 0, 'Esc chiude solo la scelta' );
@@ -121,6 +122,7 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5', 'Betsson1:1+Over 2,5+1' ] );
 			assert.strictEqual( await op( 1 ).locator( '.bbs-st' ).inputValue(), '20' );
 			await js( '[data-m=converti]', 1 );
+			await foto( 'converti' );
 			await js( '.bbs-scelta [data-b=Eurobet]' );
 			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5', 'Eurobet2:1+Over 2,5+1' ] );
 			await js( '[data-az=delop]', 1 );
