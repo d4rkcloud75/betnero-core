@@ -31,6 +31,7 @@ function bnc_match_markets() {
 		'Draw No Bet'         => array( 'Rimborso in caso di pareggio', 'principali' ),
 		'Totals'              => array( 'Under/Over gol', 'gol' ),
 		'Both Teams To Score' => array( 'Goal/No Goal', 'gol' ),
+		'Number of Goals In Match' => array( 'Multigol', 'gol' ), // 0.9.236
 		'Team Total Home'     => array( 'Gol casa', 'gol' ), // 0.9.234: solo calcio, vedi bnc_match_tables()
 		'Team Total Away'     => array( 'Gol ospite', 'gol' ),
 		'Correct Score'       => array( 'Risultato esatto', 'gol' ),
@@ -81,11 +82,19 @@ function bnc_match_out_label( $key, $home, $away ) {
 	if ( isset( $map[ $k ] ) ) {
 		return $map[ $k ];
 	}
-	if ( preg_match( '/^\d+\s*[-:]\s*\d+$/', (string) $key ) ) {
-		return (string) $key; // 0.9.207: risultato esatto "1-2", non la doppia chance "12" (Andrea)
+	if ( preg_match( '/^\d+\s*[-:]\s*\d+$|^\d\+$/', (string) $key ) ) {
+		return (string) $key; // 0.9.207: risultato esatto "1-2" (e fasce del multigol), non la doppia chance "12" (Andrea)
 	}
 	$dc = bnc_odds_dc_key( $key );
 	return '' !== $dc ? $dc : (string) $key;
+}
+
+/** 0.9.236: fascia del multigol da odds-api.io: "1 or 2 goals" = "1-2", "2-4 goals" = "2-4", "Over 6 goals" = "7+". Vuoto se non e' una fascia. */
+function bnc_match_multigol( $label ) {
+	if ( preg_match( '/^(\d)\s*(?:-|or)\s*(\d) goals?$/i', trim( $label ), $m ) ) {
+		return $m[1] . '-' . $m[2];
+	}
+	return preg_match( '/^over (\d) goals?$/i', trim( $label ), $m ) && $m[1] < 9 ? ( $m[1] + 1 ) . '+' : '';
 }
 
 /** Linea (hdp) leggibile: 2.5 diventa "2,5", -1 diventa "-1". */
@@ -111,7 +120,7 @@ function bnc_match_tables( $ev, $books ) {
 					$kn = $k;
 				}
 			}
-			if ( '' === $kn || empty( $m['odds'] ) || ( 0 === strpos( $kn, 'Team Total' ) && 'gol' !== bnc_match_unit() ) ) {
+			if ( '' === $kn || empty( $m['odds'] ) || ( ( 0 === strpos( $kn, 'Team Total' ) || 'Number of Goals In Match' === $kn ) && 'gol' !== bnc_match_unit() ) ) {
 				continue;
 			}
 			foreach ( (array) $m['odds'] as $row ) {
@@ -120,8 +129,9 @@ function bnc_match_tables( $ev, $books ) {
 				}
 				$line = isset( $row['hdp'] ) ? (string) (float) $row['hdp'] : '';
 				if ( isset( $row['label'], $row['odds'] ) && is_scalar( $row['odds'] ) ) { // 0.9.190: righe "labelled" (Risultato esatto: label "2-1", odds 8.5)
-					if ( (float) $row['odds'] > 1 ) {
-						$out[ $kn ]['lines'][ $line ][ (string) $row['label'] ][ $bname ] = (float) $row['odds'];
+					$lb = 'Number of Goals In Match' === $kn ? bnc_match_multigol( (string) $row['label'] ) : (string) $row['label'];
+					if ( (float) $row['odds'] > 1 && '' !== $lb ) {
+						$out[ $kn ]['lines'][ $line ][ $lb ][ $bname ] = (float) $row['odds'];
 					}
 					continue;
 				}
@@ -136,6 +146,9 @@ function bnc_match_tables( $ev, $books ) {
 				$out[ $kn ]['books'][ $bname ] = true;
 			}
 		}
+	}
+	if ( isset( $out['Number of Goals In Match']['lines'][''] ) ) {
+		ksort( $out['Number of Goals In Match']['lines'][''], SORT_STRING ); // 1-2, 1-3... 7+
 	}
 	$sorted = array();
 	foreach ( array_keys( $known ) as $k ) {

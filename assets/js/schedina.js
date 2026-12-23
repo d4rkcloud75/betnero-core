@@ -548,6 +548,10 @@
 	// 0.9.196: anche Doppia chance, Under/Over 1,5 e 2,5 e Goal/No Goal, riconosciuti dall'etichetta (come nel Radar e nella pagina partita)
 	var BCL = { '1X': '1X', 'X2': 'X2', '12': '12', 'Doppia chance 1X': '1X', 'Doppia chance X2': 'X2', 'Over 2,5': 'O', 'Under 2,5': 'U', 'Over 1,5': 'O15', 'Under 1,5': 'U15', 'Goal': 'GG', 'No Goal': 'NG' };
 	function bcCode( x ) {
+		var mg = /^Multigol: ([0-9])(?:-([0-9])|\+)$/.exec( x.es || '' ); // 0.9.236: "Multigol: 1-3" = M13, "Multigol: 7+" = M79 (solo per il Bet Builder)
+		if ( mg && ! x.bo ) {
+			return 'M' + mg[ 1 ] + ( mg[ 2 ] || '9' );
+		}
 		var s = /^Gol (casa|ospite): (Over|Under) ([0-9]),5$/.exec( x.es || '' ); // 0.9.234: gol di una squadra, "Gol casa: Over 1,5" = HO15 (solo per il Bet Builder)
 		if ( s && ! x.bo ) {
 			return ( 'casa' === s[ 1 ] ? 'H' : 'A' ) + s[ 2 ][ 0 ] + s[ 3 ] + '5';
@@ -557,7 +561,10 @@
 	}
 	/* 0.9.199: l'esito $c vince col risultato h-a? Come bnc_bb_vince() sul server */
 	function vince( c, h, a ) {
-		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c );
+		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c ), mg = /^M([0-9])([0-9])$/.exec( c );
+		if ( mg ) {
+			return g >= +mg[ 1 ] && ( '9' === mg[ 2 ] || g <= +mg[ 2 ] );
+		}
 		if ( sq ) {
 			return ( ( 'H' === sq[ 1 ] ? h : a ) > +sq[ 3 ] ) === ( 'O' === sq[ 2 ] );
 		}
@@ -618,7 +625,7 @@
 	}
 	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
 		return units().map( function ( u ) {
-			var x = u.legs.filter( function ( l ) { return /^[^RHA]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti e gol di una squadra
+			var x = u.legs.filter( function ( l ) { return /^[^RHAM]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti, gol di una squadra e multigol
 			return x ? u.ev + ':' + bcCode( x ) : '';
 		} ).filter( Boolean ).join( ',' );
 	}

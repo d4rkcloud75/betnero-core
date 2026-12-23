@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.236
+
+- Pagina partita (calcio): nuovo mercato "Multigol" (1-2, 1-3, 2-4... 7+) con le quote dei bookmaker che lo danno.
+- Schedina e Bet Builder: il multigol si aggiunge come gli altri, entra nella stima e segnala le selezioni gia' contenute o impossibili.
+
 ## 0.9.235 (Andrea)
 
 - Bet Builder: stima ricalibrata sulle quote vere di Eurobet. Un solo margine dell'8% alla fine (prima due margini sommati), sulle probabilita' dei risultati esatti senza margine.

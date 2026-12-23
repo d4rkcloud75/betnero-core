@@ -49,5 +49,9 @@ $sq    = array( array( 'name' => 'Team Total Home', 'odds' => array( array( 'hdp
 $tab   = bnc_match_tables( array( 'odds' => array( 'Eurobet IT' => $sq ) ), array( 'Eurobet IT' => array() ) );
 $linee = $tab['Team Total Home']['lines'];
 verifica( 3 === count( $linee ) && ! isset( $linee['2.5']['under'] ) && '1.5' === bnc_match_main_line( $linee, 'Team Total Home' ) && '2.5' === bnc_match_main_line( $linee, 'Totals' ), 'gol di una squadra: linee, quota 1,00 scartata, prima la 1,5' );
+$mg  = array( array( 'name' => 'Number of Goals In Match', 'odds' => array( array( 'label' => 'Over 6 goals', 'odds' => '50.00' ), array( 'label' => '2-4 goals', 'odds' => '1.62' ), array( 'label' => '1 or 2 goals', 'odds' => '1.84' ), array( 'label' => 'altro', 'odds' => '3.00' ) ) ) );
+$tab = bnc_match_tables( array( 'odds' => array( 'Bwin IT' => $mg ) ), array( 'Bwin IT' => array() ) );
+verifica( array( '1-2', '2-4', '7+' ) === array_keys( $tab['Number of Goals In Match']['lines'][''] ) && '1-2' === bnc_match_out_label( '1-2', 'A', 'B' ) && '7+' === bnc_match_out_label( '7+', 'A', 'B' ), 'multigol: fasce, ordine, etichette' );
+verifica( bnc_bb_vince( 'M13', 1, 2 ) && ! bnc_bb_vince( 'M13', 0, 0 ) && ! bnc_bb_vince( 'M13', 2, 2 ) && bnc_bb_vince( 'M79', 9, 3 ), 'multigol: estremi compresi, 7+ senza limite' );
 $GLOBALS['bnc_cur_sport'] = 'basketball';
 verifica( array() === bnc_match_tables( array( 'odds' => array( 'Eurobet IT' => $sq ) ), array( 'Eurobet IT' => array() ) ), 'gol di una squadra: non nel basket' );
