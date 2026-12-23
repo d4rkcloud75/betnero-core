@@ -368,8 +368,8 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 @media (max-width: 640px) { .bbs-toast { top: 60px; bottom: auto; } }
 
 /* tabella dei mercati: operatori con il Bet Builder e quote scelte */
-.bnm-bb { padding: 0 5px; border-radius: 4px; background: #1F3A5F; color: #fff; font-size: 10px; font-weight: 700; line-height: 14px; }
-.bnm-logo:has(.bnm-bb) { flex-direction: column; gap: 2px; height: auto; }
+.bnm-lb { position: relative; display: inline-flex; max-width: 100%; }
+.bnm-bb { position: absolute; top: -14px; right: -6px; padding: 0 4px; border-radius: 7px 7px 7px 1px; background: #1F3A5F; box-shadow: 0 0 0 1.5px #F1F6FB; color: #fff; font-size: 9px; font-weight: 800; line-height: 13px; letter-spacing: 0; } /* 0.9.244: ad angolo, sopra il logo */
 a.bnm-odd.is-mia { position: relative; background: #036AA9; color: #fff !important; box-shadow: none; }
 .bnm-odd[data-n]::after { content: attr(data-n); position: absolute; top: -6px; right: -5px; min-width: 18px; height: 18px; box-sizing: border-box; padding: 0 4px; border-radius: 9px; background: #F0A500; color: #1D2433; font-size: 11px; line-height: 18px; text-align: center; }
 

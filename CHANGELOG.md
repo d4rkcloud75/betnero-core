@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.244 (comprende la 0.9.243, mai installata)
+
+- Tabella dei mercati: il segno BB e' un'etichetta in alto a destra del logo, che cosi' resta allineato agli altri.
+
 ## 0.9.243
 
 - Schedina: due tab, "Schedina" e "Bet Builder", ognuno con il suo cestino. Dal popup di una quota si sceglie "Aggiungi alla schedina" o "Aggiungi al Bet Builder" (solo calcio e solo operatori che lo offrono), con la scelta di quale Bet Builder usare e la quota che diventa.
