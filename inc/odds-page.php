@@ -97,6 +97,11 @@ function bnc_match_multigol( $label ) {
 	return preg_match( '/^over (\d) goals?$/i', trim( $label ), $m ) && $m[1] < 9 ? ( $m[1] + 1 ) . '+' : '';
 }
 
+/** 0.9.237: esito del parziale/finale da odds-api.io: "Home / Draw" = "1/X". */
+function bnc_match_parziale( $label ) {
+	return str_replace( array( 'home', 'draw', 'away', ' ' ), array( '1', 'X', '2', '' ), strtolower( $label ) );
+}
+
 /** Linea (hdp) leggibile: 2.5 diventa "2,5", -1 diventa "-1". */
 function bnc_match_line( $hdp, $signed = false ) {
 	$v = (float) $hdp;
@@ -133,7 +138,7 @@ function bnc_match_tables( $ev, $books ) {
 					if ( 'Number of Goals In Match' === $kn ) {
 						$lb = bnc_match_multigol( $lb );
 					} elseif ( 'Half Time / Full Time' === $kn ) { // 0.9.237: "Home / Draw" = "1/X"; prima diventava la doppia chance "1X", uguale per due esiti diversi
-						$lb = str_replace( array( 'home', 'draw', 'away', ' ' ), array( '1', 'X', '2', '' ), strtolower( $lb ) );
+						$lb = bnc_match_parziale( $lb );
 					}
 					if ( (float) $row['odds'] > 1 && '' !== $lb ) {
 						$out[ $kn ]['lines'][ $line ][ $lb ][ $bname ] = (float) $row['odds'];

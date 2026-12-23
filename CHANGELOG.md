@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.9.237 (Andrea)
+## 0.9.238 (Andrea; comprende la 0.9.237, mai installata)
 
-- Bet Builder: primo tempo (esito 1X2, Under/Over) e parziale/finale entrano nella stima insieme al risultato finale, prima si moltiplicavano a parte. Roma-Frosinone, 1 + Over 2,5 + No Goal + X nel primo tempo: da 19,86 a circa 62, Eurobet 53,11.
+- Bet Builder: primo tempo (esito 1X2, Under/Over) e parziale/finale entrano nella stima insieme al risultato finale, prima si moltiplicavano a parte. Roma-Frosinone, 1 + Over 2,5 + No Goal + X nel primo tempo: da 19,86 a circa 53, Eurobet 53,11.
+- Bet Builder: il margine cresce sulle quote alte (8% fino a quota equa 7,5, 21% da 10), tarato su 15 partite e 1.447 quote vere. Le rimonte (1/2, 2/1) usano le quote del parziale/finale.
+- Bet Builder: una selezione in piu' non abbassa mai la quota; con una sola selezione che conta vale la sua quota.
 - Bet Builder: segnala anche le selezioni del primo tempo superflue o impossibili. Le combinazioni molto rare non risultano piu' impossibili.
 - Schedina: 1X2 e Under/Over del primo tempo si possono aggiungere insieme, prima uno prendeva il posto dell'altro.
 - Parziale/finale: etichette 1/X, X/1... prima due esiti diversi avevano lo stesso nome (1X, 12, X2).

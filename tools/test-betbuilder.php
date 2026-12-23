@@ -10,12 +10,13 @@ function register_activation_hook() {}
 function register_deactivation_hook() {}
 require __DIR__ . '/../inc/odds.php';
 require __DIR__ . '/../inc/betcheck.php';
+require __DIR__ . '/../inc/odds-page.php';
 
 $dati = json_decode( file_get_contents( __DIR__ . '/bet-builder.json' ), true );
 $casi = array( // partita, esiti, quota vera, scarto massimo
 	array( 'roma', array( '1', 'O', 'NG' ), 6.64, 0.03 ),
-	array( 'roma', array( '1', 'O', 'NG', 'TX' ), 53.11, 0.18 ), // Eurobet, con il pareggio nel primo tempo
-	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.13 ),
+	array( 'roma', array( '1', 'O', 'NG', 'TX' ), 53.11, 0.03 ), // Eurobet, con il pareggio nel primo tempo
+	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.03 ),
 );
 $male = 0;
 foreach ( $casi as list( $k, $es, $vera, $max ) ) {
@@ -43,6 +44,13 @@ printf( "%s primo tempo: X/1 equa %.2f (Bwin senza margine 5,96), risultati fina
 $ok    = 0 === bnc_bb_stima( $ev, array( 'TO25', 'U15' ) )['p'] && bnc_bb_stima( $ev, array( 'P12', 'GG' ) )['p'] > 0;
 $male += $ok ? 0 : 1;
 echo ( $ok ? 'ok    ' : 'ERRORE' ) . " impossibile = 0, raro = stimato\n";
+// con il parziale/finale di Bwin la rimonta 1/2 segue la sua quota (36): i soli gol a caso davano 71 di quota equa
+$pf  = array( '1/1' => 1.93, '1/X' => 15.5, '1/2' => 36, 'X/1' => 5, 'X/X' => 10.5, 'X/2' => 16, '2/1' => 16.5, '2/X' => 17, '2/2' => 9.5 );
+$ev['odds']['Bwin IT'][] = array( 'name' => 'Half Time / Full Time', 'odds' => array_map( function ( $k, $q ) { return array( 'label' => strtr( $k, array( '1' => 'Home', 'X' => 'Draw', '2' => 'Away', '/' => ' / ' ) ), 'odds' => $q ); }, array_keys( $pf ), $pf ) );
+$q     = bnc_bb_stima( $ev, array( 'T1', '2' ) )['q'];
+$ok    = abs( $q / 36 - 1 ) < 0.1;
+$male += $ok ? 0 : 1;
+printf( "%s rimonta 1/2: stima %.2f, Bwin 36\n", $ok ? 'ok    ' : 'ERRORE', $q );
 $solo = bnc_bb_stima( array( 'odds' => array( 'x' => array( $dati['roma']['Eurobet IT'][2] ) ) ), array( '1', 'O' ) );
 $ok   = isset( $solo['q'] ) && $solo['q'] > 1;
 $male += $ok ? 0 : 1;

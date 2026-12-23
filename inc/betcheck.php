@@ -340,11 +340,17 @@ function bnc_bb_risultati( $ev ) {
  */
 function bnc_bb_tempi( $ev, $ris ) {
 	$ht = array( 'odds' => array() ); // le quote del primo tempo con i nomi della partita intera, per riusare gli stessi calcoli
+	$pf = array(); // parziale/finale: [ '1/X' => probabilita' ], servono soprattutto per le rimonte, che i soli gol a caso rendono troppo rare
 	foreach ( (array) $ev['odds'] as $b => $list ) {
 		foreach ( (array) $list as $m ) {
 			$n = isset( $m['name'] ) ? strtolower( (string) $m['name'] ) : '';
 			if ( 'ml ht' === $n || 'totals ht' === $n ) {
 				$ht['odds'][ $b ][] = array( 'name' => substr( $n, 0, -3 ) ) + $m;
+			} elseif ( 'half time / full time' === $n && 9 === count( (array) $m['odds'] ) ) {
+				foreach ( $m['odds'] as $row ) {
+					$k        = bnc_match_parziale( (string) $row['label'] );
+					$pf[ $k ] = ( isset( $pf[ $k ] ) ? $pf[ $k ] : 0 ) + 1 / max( 1.01, (float) $row['odds'] );
+				}
 			}
 		}
 	}
@@ -393,6 +399,10 @@ function bnc_bb_tempi( $ev, $ris ) {
 	if ( $fair ) {
 		array_unshift( $giri, array( function ( $r ) { return array( '2', 'X', '1' )[ ( $r[2] <=> $r[3] ) + 1 ]; }, $fair ) );
 	}
+	if ( 9 === count( $pf ) ) {
+		$t = array_sum( $pf );
+		array_unshift( $giri, array( function ( $r ) { return array( '2', 'X', '1' )[ ( $r[2] <=> $r[3] ) + 1 ] . '/' . array( '2', 'X', '1' )[ ( $r[0] <=> $r[1] ) + 1 ]; }, array_map( function ( $v ) use ( $t ) { return $v / $t; }, $pf ) ) );
+	}
 	for ( $n = 0; $n < 6; $n++ ) {
 		foreach ( $giri as list( $di, $meta ) ) {
 			$tot = array();
@@ -408,8 +418,17 @@ function bnc_bb_tempi( $ev, $ris ) {
 }
 
 /**
+ * Parte della quota equa che il bookmaker paga. 0.9.235 (Andrea): 92%, un solo margine alla fine.
+ * 0.9.238: sulle quote alte il margine cresce, 79% da quota equa 10 in su (mediana su 15 partite, 1.447 quote di parziale/finale,
+ * risultati esatti, gol). Torna con i Bet Builder veri di Eurobet: 6,64, 7,78 e 53,11 (tools/test-betbuilder.php).
+ */
+function bnc_bb_margine( $equa ) {
+	return 0.92 - 0.13 * min( 1, max( 0, ( $equa - 7.5 ) / 2.5 ) );
+}
+
+/**
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
- * e quota stimata: l'equa meno l'8%, un solo margine alla fine (0.9.235).
+ * e quota stimata: l'equa meno il margine del bookmaker.
  */
 function bnc_bb_stima( $ev, $codes ) {
 	$ris = bnc_bb_risultati( $ev );
@@ -443,9 +462,7 @@ function bnc_bb_stima( $ev, $codes ) {
 	}
 	return array(
 		'p' => round( $p, 6 ),
-		// 0.9.235 (Andrea): tarato su Eurobet, Roma-Frosinone 1 + Over 2,5 + No Goal a 6,64. Prima due margini sommati davano 4,91.
-		// shortcut: due soli esempi veri (Lecce-Inter 2 + No Goal + Over 3,5 a 7,78 resta circa il 12% sopra), da rivedere con altri
-		'q' => round( max( 1.01, 0.92 / $p ), 2 ),
+		'q' => round( max( 1.01, bnc_bb_margine( 1 / $p ) / $p ), 2 ),
 	);
 }
 

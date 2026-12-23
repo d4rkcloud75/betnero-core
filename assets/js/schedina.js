@@ -97,7 +97,10 @@
 		}
 		var cb = combo[ cbSig( u ) ];
 		if ( cb && cb.q ) {
-			return u.legs.reduce( function ( t, x ) { return bcCode( x ) ? t : t * eff( x ).q; }, cb.q );
+			// 0.9.238: una selezione in piu' non abbassa mai la quota; se le altre sono tutte superflue vale la quota dell'unica che conta
+			var red = ridondanti( u.legs ), cod = u.legs.filter( function ( x, i ) { return bcCode( x ) && ! red[ i ]; } ),
+				q = cod.length > 1 ? Math.max.apply( null, cod.map( function ( x ) { return eff( x ).q; } ).concat( cb.q ) ) : eff( cod[ 0 ] ).q;
+			return u.legs.reduce( function ( t, x ) { return bcCode( x ) ? t : t * eff( x ).q; }, q );
 		}
 		return u.legs.reduce( function ( t, x ) { return t * eff( x ).q; }, 1 );
 	}
