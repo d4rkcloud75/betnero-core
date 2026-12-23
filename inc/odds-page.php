@@ -796,7 +796,7 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 	$h   .= '<div class="bnm-scroll"><div class="bnm-tab' . ( $full ? '' : ' is-narrow' ) . '">';
 	$h   .= '<div class="bnm-tr bnm-th" style="' . esc_attr( $grid ) . '"><span>Esito</span>';
 	foreach ( $cols as $b ) {
-		$h .= '<span class="bnm-logo">' . bnc_logo( $books[ $b ] ) . '</span>';
+		$h .= '<span class="bnm-logo">' . bnc_logo( $books[ $b ] ) . ( $ev && 'calcio' === bnc_ev_sport_slug( $ev ) && bnc_sch_bb( $books[ $b ] ) ? '<span class="bnm-bb" title="Offre il Bet Builder">BB</span>' : '' ) . '</span>';
 	}
 	$h .= '</div>';
 	foreach ( $lines as $l => $outs ) {

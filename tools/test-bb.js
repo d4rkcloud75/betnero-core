@@ -1,0 +1,156 @@
+// Prova il tab Bet Builder sul sito vero, con schedina.js e schedina.css di questa cartella (desktop e telefono insieme).
+// Uso: node tools/test-bb.js (serve Playwright). FOTO=cartella salva le schermate.
+const { chromium } = require( 'playwright' ), fs = require( 'fs' ), path = require( 'path' ), assert = require( 'assert' );
+const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8' );
+const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
+( async () => {
+	const b = await chromium.launch();
+	try {
+		const c0 = await b.newPage();
+		await c0.goto( 'https://www.betnero.it/scommesse-sportive/calcio/serie-a.html?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 60000 } );
+		const urls = await c0.evaluate( () => [ ...new Set( [ ...document.querySelectorAll( '.bnq-mt[data-href]' ) ].map( x => x.dataset.href ) ) ].slice( 0, 2 ) );
+		assert.strictEqual( urls.length, 2 );
+		await Promise.all( [ [ 'd', 1500, 1000 ], [ 'm', 390, 800 ] ].map( async ( [ n, w, h ] ) => {
+			const c = await b.newContext( { viewport: { width: w, height: h } } ), p = await c.newPage(), errs = [];
+			p.setDefaultTimeout( 15000 );
+			p.on( 'pageerror', e => errs.push( e.message ) );
+			// il PHP in produzione puo' essere piu' vecchio: il segno "offre il Bet Builder" si mette qui
+			await c.route( /schedina(\.min)?\.js/, r => r.fulfill( { contentType: 'application/javascript', body: '["Eurobet","Betsson"].forEach(function(k){if(window.bnsBooks[k])window.bnsBooks[k].bb=1});' + file( 'js/schedina.js' ) } ) );
+			await c.route( /schedina(\.min)?\.css/, r => r.fulfill( { contentType: 'text/css', body: file( 'css/schedina.css' ) } ) );
+			const foto = async k => { if ( process.env.FOTO ) { await p.waitForTimeout( 150 ); await p.screenshot( { path: path.join( process.env.FOTO, k + '_' + n + '.png' ) } ); } };
+			const apri = async u => {
+				await p.goto( u + '?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 60000 } );
+				await p.mouse.move( 100, 300 );
+				await p.mouse.move( 120, 340 );
+				await p.waitForSelector( '.bns-pill', { state: 'attached', timeout: 30000 } );
+			};
+			const quota = ( es, book ) => p.evaluate( ( [ e, k ] ) => {
+				const x = [ ...document.querySelectorAll( '.bnm-out .bns-add' ) ].find( a => a.dataset.es === e ), a = x && [ ...x.closest( '.bnm-tr' ).querySelectorAll( 'a.bnm-odd[data-b]' ) ].find( o => o.dataset.b === k );
+				if ( ! a ) { throw new Error( 'manca ' + e + ' su ' + k ); }
+				a.click();
+				return +a.dataset.q;
+			}, [ es, book ] );
+			const js = ( s, i = 0 ) => p.evaluate( ( [ q, k ] ) => document.querySelectorAll( q )[ k ].click(), [ s, i ] );
+			const op = i => p.locator( '.bbs-op' ).nth( i ), testo = i => op( i ).innerText();
+			const dati = () => p.evaluate( () => ( { s: JSON.parse( localStorage.bn_schedina || '[]' ).map( x => x.es + '@' + x.b ), b: JSON.parse( localStorage.bn_bb || '{"op":[]}' ).op.map( x => x.b + x.n + ':' + x.legs.map( l => l.es ).join( '+' ) ) } ) );
+			const vinc = i => op( i ).locator( '.bbs-win strong' ).allInnerTexts();
+
+			await apri( urls[ 0 ] );
+			// niente Bet Builder per gli altri bookmaker
+			const altro = await p.evaluate( () => [ ...document.querySelectorAll( 'a.bnm-odd[data-b]' ) ].map( a => a.dataset.b ).find( k => ! [ 'Eurobet', 'Betsson' ].includes( k ) ) );
+			await quota( '1', altro );
+			assert.strictEqual( await p.locator( '.bbs-piu' ).count(), 0 );
+			await js( '.bnqp-x' );
+			// primo esito: Bet Builder nuovo, senza scelta
+			await quota( '1', 'Eurobet' );
+			await foto( 'pop1' );
+			await js( '.bbs-piu' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1' ] );
+			assert.match( await testo( 0 ), /Manca almeno un altro esito Eurobet/ );
+			// secondo: il menu dice dove va e quanto diventa; un esito impossibile e' spento
+			await quota( 'Risultato esatto: 0-1', 'Eurobet' );
+			await js( '.bbs-piu' );
+			assert.strictEqual( await p.locator( '.bbs-menu button:disabled' ).count(), 1 );
+			assert.match( await p.locator( '.bbs-menu' ).innerText(), /Non può uscire insieme a Esito 1/ );
+			await js( '.bnqp-x' );
+			await quota( 'Over 2,5', 'Eurobet' );
+			await js( '.bbs-piu' );
+			await p.waitForFunction( () => /\d/.test( document.querySelector( '.bbs-menu strong' ).textContent ) );
+			await foto( 'pop2' );
+			const attesa = num( await p.locator( '.bbs-menu strong' ).nth( 0 ).innerText() );
+			await js( '.bbs-menu button' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5' ] );
+			assert.strictEqual( num( ( await op( 0 ).locator( '.bns-go strong' ).innerText() ) ), attesa );
+			assert.deepStrictEqual( ( await vinc( 0 ) ).map( num ), [ Math.round( attesa * 1000 ) / 100 ] );
+			await op( 0 ).locator( '.bbs-st' ).fill( '20' );
+			assert.deepStrictEqual( ( await vinc( 0 ) ).map( num ), [ Math.round( attesa * 2000 ) / 100 ] );
+
+			// altra partita, in schedina: stesso operatore entra da sola, altro operatore solo con l'avviso
+			await apri( urls[ 1 ] );
+			assert.strictEqual( await p.evaluate( () => document.querySelector( '.bns-drawer' ).hidden ), true, 'al cambio pagina il pannello resta chiuso' );
+			const q2 = await quota( '1', 'Eurobet' );
+			await js( '.bnqp-add' );
+			assert.strictEqual( await p.evaluate( () => document.querySelector( '.bns-drawer' ).hidden ), 'm' === n );
+			if ( 'm' === n ) { await js( '.bns-pill' ); }
+			await js( '[data-az=tab][data-k=b]' );
+			await op( 0 ).locator( '.bbs-win strong' ).nth( 1 ).waitFor();
+			const v = ( await vinc( 0 ) ).map( num );
+			assert.ok( Math.abs( v[ 1 ] - attesa * q2 * 20 ) < 0.02, v + ' ' + attesa + ' ' + q2 );
+			assert.match( await testo( 0 ), /Bet Builder multipla/ );
+			assert.strictEqual( await op( 0 ).locator( '.bbs-tag' ).count(), 1 );
+			await js( '.bbs-op details summary' );
+			await p.waitForFunction( () => /pesa di più/.test( document.querySelector( '.bbs-op details' ).textContent ) );
+			await foto( 'bb' );
+			// tolta dal Bet Builder sparisce anche dalla schedina, Annulla la riprende
+			await js( '[data-az=delleg][data-es="1"]', 1 );
+			assert.deepStrictEqual( ( await dati() ).s, [] );
+			await js( '.bbs-toast button' );
+			assert.deepStrictEqual( ( await dati() ).s, [ '1@Eurobet' ] );
+			// su un altro bookmaker: avviso e "Usa la quota Eurobet"
+			await quota( '1', altro );
+			await js( '.bnqp-add' );
+			await js( '[data-az=tab][data-k=b]' );
+			assert.match( await testo( 0 ), new RegExp( 'è in schedina su ' + altro ) );
+			assert.strictEqual( await op( 0 ).locator( '.bbs-tag' ).count(), 0 );
+			await foto( 'avviso' );
+			await js( '[data-az=usa]' );
+			assert.deepStrictEqual( ( await dati() ).s, [ '1@Eurobet' ] );
+
+			// Duplica su Betsson, Converti, Elimina
+			await js( '[data-m=duplica]' );
+			assert.strictEqual( await p.locator( '.bbs-scelta button' ).count(), 2 );
+			await foto( 'duplica' );
+			await p.keyboard.press( 'Escape' );
+			assert.strictEqual( await p.locator( '.bbs-scelta' ).count(), 0, 'Esc chiude solo la scelta' );
+			assert.strictEqual( await p.evaluate( () => document.querySelector( '.bns-drawer' ).hidden ), false );
+			await js( '[data-m=duplica]' );
+			await js( '.bbs-scelta [data-b=Betsson]' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5', 'Betsson1:1+Over 2,5+1' ] );
+			assert.strictEqual( await op( 1 ).locator( '.bbs-st' ).inputValue(), '20' );
+			await js( '[data-m=converti]', 1 );
+			await js( '.bbs-scelta [data-b=Eurobet]' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5', 'Eurobet2:1+Over 2,5+1' ] );
+			await js( '[data-az=delop]', 1 );
+			assert.strictEqual( await p.locator( '.bbs-op' ).count(), 1 );
+
+			// guida
+			await js( '[data-az=aiuto]' );
+			await foto( 'guida' );
+			await p.keyboard.press( 'Escape' );
+			assert.strictEqual( await p.evaluate( () => document.querySelector( '.bbs-guida' ).open || document.querySelector( '.bns-drawer' ).hidden ), false, 'Esc chiude solo la guida' );
+
+			// due esiti della stessa partita in schedina: nessun totale, si spostano nel Bet Builder
+			await quota( 'Over 2,5', 'Eurobet' );
+			await js( '.bnqp-add' );
+			await js( '[data-az=tab][data-k=s]' );
+			assert.strictEqual( await p.locator( '.bns-foot .bns-tot' ).count(), 0 );
+			await foto( 'doppi' );
+			await js( '[data-az=sposta][data-b=Eurobet]' );
+			assert.deepStrictEqual( await dati(), { s: [], b: [ 'Eurobet1:1+Over 2,5+1+Over 2,5' ] } );
+			await js( '[data-az=svuota][data-k=b]' );
+			assert.deepStrictEqual( ( await dati() ).b, [] );
+			await js( '.bbs-toast button' );
+			assert.strictEqual( ( await dati() ).b.length, 1 );
+
+			// schedina di due partite: Confronta, Bet-Check e Copertura restano
+			await quota( '2', 'Eurobet' );
+			await js( '.bnqp-add' );
+			await apri( urls[ 0 ] );
+			await quota( '1', 'Eurobet' );
+			await js( '.bnqp-add' );
+			if ( 'm' === n ) { await js( '.bns-pill' ); }
+			assert.deepStrictEqual( await p.locator( '.bns-body details' ).evaluateAll( l => l.map( e => e.dataset.det ) ), [ 'rk', 'conti', 'bc', 'cop' ] );
+			await js( '[data-det=rk] summary' );
+			await js( '.bns-bcgo' );
+			await p.waitForSelector( '[data-det=bc] .bns-bct', { state: 'attached' } );
+			await p.evaluate( () => { document.querySelector( '.bns-body' ).scrollTop = 0; } );
+			await foto( 'sch' );
+			assert.ok( await p.evaluate( () => [ ...document.querySelectorAll( '.bns-panel *' ) ].every( e => e.getBoundingClientRect().right <= innerWidth + 1 ) ), 'niente esce dal pannello' );
+			assert.deepStrictEqual( errs, [] );
+			await c.close();
+		} ) );
+		console.log( 'OK: Bet Builder su desktop e telefono' );
+	} finally {
+		await b.close();
+	}
+} )().catch( e => { console.error( e ); process.exit( 1 ); } );

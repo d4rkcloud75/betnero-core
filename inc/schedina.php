@@ -21,6 +21,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		if ( '' !== $a && preg_match( '/data-g="([^"]*)"/', $a, $g ) ) {
 			$map[ bnc_odds_book_label( $op['name'] ) ] = array( 'g' => html_entity_decode( $g[1] ), 'gb' => false !== strpos( $a, 'data-gb' ) ? 1 : 0, 'l' => preg_match( '/data-l="([^"]*)"/', $a, $l ) ? html_entity_decode( $l[1] ) : '' );
 		}
+		if ( bnc_sch_bb( $op ) ) { // 0.9.243
+			$map[ bnc_odds_book_label( $op['name'] ) ]['bb'] = 1;
+		}
 		// 0.9.172: scala del bonus multipla (Operatori > Bonus multipla) per il calcolo nel cassetto
 		$scala = bnc_multipla_scala_parse( bnc_get( $op['id'], 'multipla_scala' ) );
 		if ( $scala ) {
@@ -34,6 +37,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';window.bnsCombo=' . wp_json_encode( rest_url( 'betnero/v1/schedina/combo' ) ) . ';window.bnsTrend=' . wp_json_encode( rest_url( 'betnero/v1/quote/andamento' ) ) . ';', 'before' );
 } );
+
+/** 0.9.243: l'operatore offre il Bet Builder? Dal campo nella sua scheda; vuoto = si' per Eurobet e Betsson, i due verificati finora. */
+function bnc_sch_bb( $op ) {
+	$v = (string) bnc_get( $op['id'], 'bet_builder' );
+	return '' === $v ? in_array( bnc_odds_book_label( $op['name'] ), array( 'Eurobet', 'Betsson' ), true ) : 'Sì' === $v;
+}
 
 /**
  * Pulsante "+" per aggiungere un esito alla schedina.

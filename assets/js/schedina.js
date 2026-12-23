@@ -1,6 +1,7 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
-	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), contiOpen = false, combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, copOpen = false, sel = '', allBk = false, bcOpen = false;
+	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, sel = '', allBk = false,
+		KB = 'bn_bb', bb = loadBb(), tab = 's', stakeS = '10', undo = null, det = {}; // 0.9.243: Bet Builder, puntata della schedina, ultima modifica da annullare, fisarmoniche aperte
 
 	/* 0.9.231: il bookmaker non escluso che paga piu' della quota in schedina (null se e' gia' la piu' alta) */
 	function piuAlta( x, q ) {
@@ -60,6 +61,7 @@
 	function save() {
 		try {
 			localStorage.setItem( KEY, JSON.stringify( list ) );
+			localStorage.setItem( KB, JSON.stringify( bb ) );
 		} catch ( e ) {}
 		render();
 	}
@@ -69,12 +71,12 @@
 	function esc( s ) {
 		var d = document.createElement( 'div' );
 		d.textContent = s == null ? '' : String( s );
-		return d.innerHTML;
+		return d.innerHTML.replace( /"/g, '&quot;' ); // anche negli attributi
 	}
-	/* 0.9.197: Bet Builder. Piu' esiti della stessa partita formano un'unita' sola, con la quota stimata dal sito */
-	function units() {
+	/* 0.9.197: esiti raggruppati per partita (la schedina, o quelli di $l) */
+	function units( l ) {
 		var u = [], m = {};
-		list.forEach( function ( x, i ) {
+		( l || list ).forEach( function ( x, i ) {
 			var k = String( x.ev );
 			if ( m[ k ] ) {
 				m[ k ].legs.push( x );
@@ -86,44 +88,16 @@
 		} );
 		return u;
 	}
-	function cbSig( u ) {
-		var red = ridondanti( u.legs ), c = u.legs.filter( function ( x, i ) { return ! red[ i ]; } ).map( bcCode ).filter( Boolean );
-		return c.length ? u.ev + ':' + c.sort().join( '.' ) : '';
-	}
-	// quota stimata dei mercati coperti dai risultati esatti, per le quote degli altri (presi come indipendenti); finche' non arriva, il prodotto
-	function unitQ( u ) {
-		if ( 1 === u.legs.length ) {
-			return eff( u.legs[ 0 ] ).q;
-		}
-		var cb = combo[ cbSig( u ) ];
-		if ( cb && cb.q ) {
-			// 0.9.238: una selezione in piu' non abbassa mai la quota; se le altre sono tutte superflue vale la quota dell'unica che conta
-			var red = ridondanti( u.legs ), cod = u.legs.filter( function ( x, i ) { return bcCode( x ) && ! red[ i ]; } ),
-				q = cod.length > 1 ? Math.max.apply( null, cod.map( function ( x ) { return eff( x ).q; } ).concat( cb.q ) ) : eff( cod[ 0 ] ).q;
-			return u.legs.reduce( function ( t, x ) { return bcCode( x ) ? t : t * eff( x ).q; }, q );
-		}
-		return u.legs.reduce( function ( t, x ) { return t * eff( x ).q; }, 1 );
-	}
-	function comboFetch() {
-		units().forEach( function ( u ) {
-			var k = cbSig( u );
-			if ( u.legs.length < 2 || ! k || combo[ k ] || ! window.bnsCombo ) {
-				return;
-			}
-			combo[ k ] = { busy: 1 };
-			fetch( window.bnsCombo + ( window.bnsCombo.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( u.ev ) + '&s=' + encodeURIComponent( k.split( ':' )[ 1 ] ) )
-				.then( function ( r ) { return r.json(); } )
-				.then( function ( j ) { combo[ k ] = null === j.p ? { na: 1 } : { p: j.p, q: j.q }; } )
-				.catch( function () { combo[ k ] = { na: 1 }; } )
-				.then( render );
-		} );
+	// 0.9.243: piu' esiti della stessa partita in schedina: non si moltiplicano, vanno nel Bet Builder
+	function doppi() {
+		return units().length < list.length;
 	}
 	function total() {
-		return units().reduce( function ( t, u ) { return t * unitQ( u ); }, 1 );
+		return list.reduce( function ( t, x ) { return t * eff( x ).q; }, 1 );
 	}
 	// 0.9.174: quota totale con le quote normali al posto delle maggiorate (0 se una maggiorata non ha la quota normale)
 	function realTotal() {
-		return units().reduce( function ( t, u ) { var x = u.legs[ 0 ]; return t * ( 1 === u.legs.length && x.bo ? ( x.mg > 1 ? x.mg : 0 ) : unitQ( u ) ); }, 1 );
+		return list.reduce( function ( t, x ) { return t * ( x.bo ? ( x.mg > 1 ? x.mg : 0 ) : eff( x ).q ); }, 1 );
 	}
 	function find( ev ) {
 		for ( var i = 0; i < list.length; i++ ) {
@@ -137,7 +111,7 @@
 	/* mercato di un esito: un esito nuovo dello stesso mercato e della stessa partita prende il posto del vecchio, uno di un altro mercato si aggiunge (Bet Builder, 0.9.197) */
 	function mkey( es ) {
 		var c = bcCode( { es: es } ), g = { 1: '1x2', X: '1x2', 2: '1x2', '1X': 'dc', X2: 'dc', 12: 'dc', O: 'uo', U: 'uo', O15: 'uo15', U15: 'uo15', GG: 'gg', NG: 'gg' };
-		return c ? g[ c ] || c.replace( /^(T?)[OU]/, '$1uo' ).replace( /^T[1X2]$/, 'T1x2' ) : String( es ).split( ':' )[ 0 ];
+		return c ? g[ c ] || c.replace( /^(T?)[OU]/, '$1uo' ).replace( /^T[1X2]$/, 'T1x2' ).replace( /^([HA])[OU]/, '$1uo' ).replace( /^([HA]?)M.*/, '$1M' ).replace( /^([RP]).*/, '$1' ) : String( es ).split( ':' )[ 0 ];
 	}
 	function findEs( ev, es, byMk ) {
 		for ( var i = 0; i < list.length; i++ ) {
@@ -155,6 +129,7 @@
 		}
 		e.preventDefault();
 		aggiungi( b.dataset, b.dataset );
+		save();
 	} );
 	// c: la quota scelta (q, b, g, gb, l). Dal "+" e' quella del pulsante, la piu' alta; dal popup e' quella cliccata.
 	function aggiungi( d, c ) {
@@ -175,7 +150,6 @@
 		} else if ( list.length < MAX ) {
 			list.push( it );
 		}
-		save();
 	}
 	// posizione dell'esito in schedina; dal popup di una quota precisa conta anche il bookmaker
 	function inSch( d, c ) {
@@ -198,11 +172,11 @@
 		}
 	}
 	function popSync() {
-		var b = pop && pop.querySelector( '.bnqp-add' );
+		var b = pop && pop.querySelector( '.bnqp-add:not(.bbs-piu)' );
 		if ( b ) {
 			var on = inSch( popBtn.dataset, popC ) > -1;
 			b.classList.toggle( 'is-sel', on );
-			b.textContent = on ? '✓ Nella schedina · togli' : ( findEs( popBtn.dataset.ev, popBtn.dataset.es ) > -1 ? 'Usa questa quota in schedina' : '+ Aggiungi alla schedina' );
+			b.textContent = on ? '✓ In schedina · togli' : ( findEs( popBtn.dataset.ev, popBtn.dataset.es ) > -1 ? 'Usa questa quota in schedina' : '+ Aggiungi alla schedina' );
 		}
 	}
 	function dt( t, ora ) {
@@ -257,7 +231,7 @@
 			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
 			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Vai su ' + esc( c.b ) + '</span>›</a>'
 			+ ( altaA ? '<button type="button" class="bns-alta">Più alta: <b>' + fmt( alta.q ) + '</b> su ' + esc( alta.b ) + ' · usa questa</button>' : '' )
-			+ '<button type="button" class="bnqp-add"></button>'
+			+ popBb( d, c )
 			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
 			+ ( d.u ? '<a class="bnqp-all" href="' + esc( d.u ) + '">Tutte le quote di ' + esc( d.m ) + ' ›</a>' : '' )
 			+ '<p class="bnqp-adm">18+ | Gioca responsabilmente</p></div>';
@@ -269,9 +243,32 @@
 				popClose();
 			} else if ( e.target.closest( '.bns-alta' ) ) {
 				popOpen( altaA, b );
+			} else if ( e.target.closest( '.bbs-piu' ) || e.target.closest( '.bbs-menu button' ) ) {
+				var m = pop.querySelector( '.bbs-menu' ), sc = e.target.closest( '.bbs-menu button' ), k = pop.querySelector( '.bbs-piu' );
+				if ( m && ! sc ) { // ci sono gia' dei Bet Builder: prima si sceglie dove
+					m.hidden = ! m.hidden;
+					k.setAttribute( 'aria-expanded', m.hidden ? 'false' : 'true' );
+					if ( ! m.hidden ) {
+						menuQ();
+						m.scrollIntoView( { block: 'nearest' } );
+						m.querySelector( 'button:not(:disabled)' ).focus( { preventScroll: true } );
+					}
+					return;
+				}
+				var p = popLeg();
+				popClose();
+				piuBB( p, sc ? sc.dataset.i : 0 );
 			} else if ( e.target.closest( '.bnqp-add' ) ) {
-				aggiungi( popBtn.dataset, popC ); // stesso giro del "+": aggiunge, toglie o cambia esito
+				var via = inSch( popBtn.dataset, popC ) > -1;
+				fai( nome( popBtn.dataset.es ) + ( via ? ' tolto dalla schedina' : ' aggiunto alla schedina' ), function () { aggiungi( popBtn.dataset, popC ); } ); // stesso giro del "+": aggiunge, toglie o cambia esito
 				popClose(); // 0.9.223 (Carmelo): fatto il tocco, il popup si chiude
+				if ( ! via ) {
+					tab = 's';
+					render();
+					if ( window.matchMedia( '(min-width: 1280px)' ).matches ) { // sotto, il pannello coprirebbe le quote
+						open( true );
+					}
+				}
 			} else if ( e.target.closest( '.bnqp-go' ) ) {
 				setTimeout( popClose, 0 );
 			}
@@ -315,6 +312,17 @@
 					b.previousElementSibling.classList.toggle( 'is-sel', on );
 				}
 			}
+			if ( b.parentNode.parentNode.classList.contains( 'bnm-out' ) ) { // 0.9.243: nella tabella dei mercati si segna la quota scelta, con il numero del suo Bet Builder
+				b.closest( '.bnm-tr' ).querySelectorAll( 'a.bnm-odd[data-b]' ).forEach( function ( a ) {
+					var o = bb.op.filter( function ( x ) { return x.b === a.dataset.b && x.legs.some( function ( l ) { return stesso( l, b.dataset ); } ); } );
+					a.classList.toggle( 'is-mia', !! o.length || ( on && list.some( function ( x ) { return stesso( x, b.dataset ) && x.b === a.dataset.b; } ) ) );
+					if ( o.length && bb.op.filter( function ( x ) { return x.b === a.dataset.b; } ).length > 1 ) {
+						a.dataset.n = o.map( function ( x ) { return x.n; } ).join( '·' );
+					} else {
+						delete a.dataset.n;
+					}
+				} );
+			}
 		} );
 	}
 
@@ -330,20 +338,18 @@
 		drawer.setAttribute( 'role', 'dialog' );
 		drawer.setAttribute( 'aria-label', 'La tua schedina' );
 		drawer.addEventListener( 'click', function ( e ) {
-			var t = e.target;
-			if ( t === drawer || t.closest( '.bns-x' ) ) {
+			var t = e.target, z = t.closest( '[data-az]' );
+			if ( z ) {
+				AZ[ z.dataset.az ]( z.dataset );
+			} else if ( t === drawer || t.closest( '.bns-x' ) ) {
 				open( false );
 			} else if ( t.closest( '.bns-rm' ) ) {
-				list.splice( parseInt( t.closest( '.bns-rm' ).dataset.i, 10 ), 1 );
-				save();
+				var ri = parseInt( t.closest( '.bns-rm' ).dataset.i, 10 );
+				fai( nome( list[ ri ].es ) + ' tolto', function () { list.splice( ri, 1 ); } );
 			} else if ( t.closest( '.bns-alta' ) ) { // 0.9.231: passa alla quota piu' alta
-				var xa = list[ parseInt( t.closest( '.bns-alta' ).dataset.i, 10 ) ], al = piuAlta( xa, eff( xa ).q ), oa = al && window.bnsBooks[ al.b ];
+				var xa = list[ parseInt( t.closest( '.bns-alta' ).dataset.i, 10 ) ], al = piuAlta( xa, eff( xa ).q );
 				if ( al ) {
-					xa.q = al.q;
-					xa.b = al.b;
-					xa.g = oa.g || '';
-					xa.gb = oa.gb ? 1 : 0;
-					xa.l = oa.l || '';
+					cambiaLibro( xa, al.b, al.q );
 					save();
 				}
 			} else if ( t.closest( '.bns-rp' ) ) {
@@ -373,7 +379,7 @@
 			} else if ( t.closest( '.bns-mbadd' ) ) {
 				suggerisci( t.closest( '.bns-mbadd' ).dataset );
 			} else if ( t.closest( '.bns-bcgo' ) ) {
-				bcOpen = true;
+				det.bc = true;
 				betCheck();
 			} else if ( t.closest( '.bns-bcx' ) ) { // 0.9.207: chiude il Bet-Check
 				bc = null;
@@ -383,13 +389,26 @@
 				swapAlt( t.closest( '.bns-bcsw' ).dataset.ev );
 			} else if ( t.closest( '.bns-shc' ) ) {
 				copyLink( t.closest( '.bns-shc' ) );
-			} else if ( t.closest( '.bns-clear' ) && window.confirm( 'Vuoi svuotare la schedina?' ) ) {
-				list = [];
-				save();
 			}
 		} );
+		drawer.addEventListener( 'toggle', function ( e ) {
+			var k = e.target.dataset.det;
+			if ( k && !! det[ k ] !== e.target.open ) {
+				det[ k ] = e.target.open;
+				if ( 'b' === k[ 0 ] && 'bc' !== k && e.target.open ) { // il dettaglio del Bet-Check di un Bet Builder si calcola all'apertura
+					render();
+				}
+			}
+		}, true );
 		drawer.addEventListener( 'input', function ( e ) {
-			if ( e.target.classList.contains( 'bns-stake' ) ) {
+			if ( e.target.dataset.st ) {
+				trova( e.target.dataset.st ).st = e.target.value;
+				try {
+					localStorage.setItem( KB, JSON.stringify( bb ) );
+				} catch ( err ) {}
+				drawer.querySelectorAll( '[data-w="' + e.target.dataset.st + '"]' ).forEach( function ( w ) { w.textContent = fmt( num( e.target.value ) * w.dataset.q ) + ' €'; } );
+			} else if ( e.target.classList.contains( 'bns-stake' ) ) {
+				stakeS = e.target.value;
 				win();
 			} else if ( e.target.dataset.cop ) {
 				cop[ e.target.dataset.cop ] = e.target.value;
@@ -397,7 +416,7 @@
 			}
 		} );
 		document.addEventListener( 'keydown', function ( e ) {
-			if ( 'Escape' === e.key && ! drawer.hidden ) {
+			if ( 'Escape' === e.key && ! drawer.hidden && ! pop && ! document.querySelector( '.bbs-guida[open]' ) && ! chiudiScelta() ) {
 				open( false );
 			}
 		} );
@@ -415,7 +434,11 @@
 	}
 	function open( on, quiet ) {
 		var was = ! drawer.hidden;
-		drawer.hidden = ! on || ! list.length;
+		if ( on && ! was && ! ( 's' === tab ? list : bb.op ).length && ( list.length || bb.op.length ) ) { // si apre sul tab che ha qualcosa
+			tab = list.length ? 's' : 'b';
+			render();
+		}
+		drawer.hidden = ! on;
 		sideSync();
 		if ( quiet || was === ! drawer.hidden ) {
 			return;
@@ -465,15 +488,15 @@
 		return qk > 1 && Math.abs( qk - y.q ) > 0.001 ? ' · su ' + esc( c.k ) + ' ' + fmt( qk ) : '';
 	}
 	function rank() {
-		var books = window.bnsBooks || {}, us = units(), rows = [];
+		var books = window.bnsBooks || {}, rows = [];
 		var tutti = esclusi().length >= Object.keys( books ).length;
 		Object.keys( books ).forEach( function ( k ) {
 			if ( ! tutti && conti.indexOf( k ) > -1 ) { // 0.9.207 (Andrea): i conti messi da parte non sono consigliati
 				return;
 			}
 			var o = books[ k ], sc = o.s || [], t = 1, manca = 0, n = 0;
-			us.forEach( function ( u ) {
-				var q = u.legs.length > 1 ? unitQ( u ) : bookQ( u.legs[ 0 ], k ); // Bet Builder: la stima e' la stessa per tutti
+			list.forEach( function ( x ) {
+				var q = bookQ( x, k );
 				if ( q > 1 ) {
 					t *= q;
 					n += q >= ( o.mq || 1 ) ? 1 : 0;
@@ -487,7 +510,7 @@
 		return rows.sort( function ( a, b ) { return b.w - a.w; } );
 	}
 	function cur( rows ) { // bookmaker scelto nella classifica (il primo, se l'utente non ne ha toccato un altro)
-		if ( units().length < 2 ) {
+		if ( list.length < 2 ) {
 			return null;
 		}
 		var ok = rows.filter( function ( r ) { return r.t; } );
@@ -501,7 +524,7 @@
 			return '';
 		}
 		var ok = rows.filter( function ( r ) { return r.t; } ), all = ok, // 0.9.210 (Carmelo): chi non quota tutte le partite non compare
-			h = '<div class="bns-rk"><div class="bns-mb-h"><strong>Confronto bookmaker per questa multipla</strong><small>ogni bookmaker con le sue quote e il suo bonus, dalla vincita più alta</small></div><ol>';
+			h = '<details class="bns-bc" data-det="rk"' + ( det.rk ? ' open' : '' ) + '><summary><strong>Confronta</strong><small>la vincita più alta è su ' + esc( ok[ 0 ].k ) + ': quota ' + fmt( ok[ 0 ].t ) + ( ok[ 0 ].p ? ' e bonus +' + pcx( ok[ 0 ].p ) : '' ) + '</small></summary><div class="bns-rk"><ol>'; // 0.9.243: a fisarmonica
 		( allBk ? all : ok.slice( 0, 3 ) ).forEach( function ( r, i ) {
 			var nm = r.o.l ? '<img src="' + esc( r.o.l ) + '" alt="' + esc( r.k ) + '" loading="lazy">' : '<b>' + esc( r.k ) + '</b>', tx, add = '';
 			if ( ! r.t ) {
@@ -521,7 +544,7 @@
 		if ( all.length > 3 ) {
 			h += '<button type="button" class="bns-rall">' + ( allBk ? 'Mostra solo i primi 3' : 'Mostra tutti i ' + all.length + ' bookmaker' ) + '</button>';
 		}
-		return h + '<p class="bns-note">Con la quota migliore di ogni partita, anche di bookmaker diversi, la quota sarebbe <b>' + fmt( total() ) + '</b>: si ottiene solo giocando le partite in singola. Il bonus segue le regole del bookmaker: gli eventi sotto la quota minima non contano.</p></div>';
+		return h + '<p class="bns-note">Con la quota migliore di ogni partita, anche di bookmaker diversi, la quota sarebbe <b>' + fmt( total() ) + '</b>: si ottiene solo giocando le partite in singola. Il bonus segue le regole del bookmaker: gli eventi sotto la quota minima non contano.</p></div></details>';
 	}
 	/* 0.9.192: evento proposto dal sito per completare il bonus multipla di un bookmaker */
 	function suggerisci( d ) {
@@ -635,11 +658,8 @@
 		out.tutti = cs.filter( Boolean ).length > 1 && ! esiste( cs.filter( Boolean ) );
 		return out;
 	}
-	function sig() { // un codice per partita: per il Bet Builder serve solo a squadre, campionato e data, la probabilita' arriva dalla stima
-		return units().map( function ( u ) {
-			var x = u.legs.filter( function ( l ) { return /^[^RHAMTP]/.test( bcCode( l ) ); } )[ 0 ]; // il Bet-Check non conosce risultati esatti, gol di una squadra, multigol e primo tempo
-			return x ? u.ev + ':' + bcCode( x ) : '';
-		} ).filter( Boolean ).join( ',' );
+	function sig() {
+		return list.map( function ( x ) { return /^[^RHAMTP]/.test( bcCode( x ) ) ? x.ev + ':' + bcCode( x ) : ''; } ).filter( Boolean ).join( ',' ); // il Bet-Check non conosce risultati esatti, gol di una squadra, multigol e primo tempo
 	}
 	function betCheck() {
 		var s = sig();
@@ -672,15 +692,16 @@
 		save();
 		betCheck();
 	}
-	function n0() {
-		return Math.max( 1, units().length );
+	// dalla probabilita' stimata: sopra 30% prudente, sopra 8% equilibrata, sotto ambiziosa
+	function profilo( p ) {
+		return p >= 0.3 ? 'Prudente' : ( p >= 0.08 ? 'Equilibrata' : 'Ambiziosa' );
 	}
 	function pc0( v ) {
 		return ( v * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: v < 0.1 ? 1 : 0 } ) + '%';
 	}
 	function bcHtml( c, rk ) { // 0.9.209: a fisarmonica, con i riquadri di sintesi
 		var s = sig(), sub = 'controllo statistico della schedina', h = '', dt = function ( b ) {
-			return '<details class="bns-bc"' + ( bcOpen ? ' open' : '' ) + '><summary><strong>Bet-Check</strong><small>' + sub + '</small></summary>' + b + '</details>';
+			return '<details class="bns-bc" data-det="bc"' + ( det.bc ? ' open' : '' ) + '><summary><strong>Bet-Check</strong><small>' + sub + '</small></summary>' + b + '</details>';
 		};
 		if ( ! s ) {
 			return '';
@@ -691,22 +712,15 @@
 		if ( bcSig !== s || ! bc ) {
 			return dt( ( 'err' === bcSig ? '<p class="bns-fuori">Controllo non riuscito, riprova.</p>' : '' ) + '<button type="button" class="bns-bcgo">Controlla la schedina</button>' );
 		}
-		var rows = units().map( function ( u ) {
-				if ( 1 === u.legs.length ) {
-					return { x: u.legs[ 0 ], r: bcCode( u.legs[ 0 ] ) ? bc[ u.ev ] : null };
-				}
-				var cb = combo[ cbSig( u ) ], ok1 = cb && cb.p && bc[ u.ev ] && u.legs.every( bcCode );
-				return { x: { ev: u.ev, m: u.legs[ 0 ].m, es: 'Bet Builder ' + u.legs.map( function ( x ) { return x.es; } ).join( ' + ' ) }, r: ok1 ? Object.assign( {}, bc[ u.ev ], { p: cb.p, alt: null } ) : null };
-			} ),
+		var rows = list.map( function ( x ) { return { x: x, r: bcCode( x ) ? bc[ x.ev ] : null }; } ),
 			ok = rows.filter( function ( o ) { return o.r && o.r.p > 0; } ),
 			skip = rows.length - ok.length, w = [], prob = 1;
 		ok.forEach( function ( o ) { prob *= o.r.p; } );
 		if ( ok.length ) {
 			var T = c ? c.t : total(), okr = rk.filter( function ( r ) { return r.t; } ), last = okr[ okr.length - 1 ];
 			sub = 'probabilità stimata ' + pc0( prob ) + ( prob < 0.5 ? ' · circa 1 su ' + Math.round( 1 / prob ).toLocaleString( 'it-IT' ) : '' );
-			// profilo dalla probabilita' stimata: sopra 30% prudente, sopra 8% equilibrata, sotto ambiziosa
-			h += '<div class="bns-bct"><div><span>Probabilità</span><b>' + pc0( prob ) + '</b></div><div><span>Valore bonus</span>' + ( c && c.p ? '<b class="bns-ok" data-t="' + c.t + '" data-p="' + c.p + '" data-b="1"></b>' : '<b>nessuno</b>' ) + '</div><div><span>Profilo</span><b class="bns-pf">' + ( prob >= 0.3 ? 'Prudente' : ( prob >= 0.08 ? 'Equilibrata' : 'Ambiziosa' ) ) + '</b></div></div>';
-			h += '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( T, 1 / n0() ) ) + '</b></span>' + ( c && last && last !== okr[ 0 ] ? '<span>Primo e ultimo bookmaker: <b class="bns-ok" data-t="' + ( okr[ 0 ].w - last.w ) + '" data-s="1"></b></span>' : '' ) + '</p>';
+			h += '<div class="bns-bct"><div><span>Probabilità</span><b>' + pc0( prob ) + '</b></div><div><span>Valore bonus</span>' + ( c && c.p ? '<b class="bns-ok" data-t="' + c.t + '" data-p="' + c.p + '" data-b="1"></b>' : '<b>nessuno</b>' ) + '</div><div><span>Profilo</span><b class="bns-pf">' + profilo( prob ) + '</b></div></div>';
+			h += '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( T, 1 / list.length ) ) + '</b></span>' + ( c && last && last !== okr[ 0 ] ? '<span>Primo e ultimo bookmaker: <b class="bns-ok" data-t="' + ( okr[ 0 ].w - last.w ) + '" data-s="1"></b></span>' : '' ) + '</p>';
 			if ( skip ) {
 				h += '<p class="bns-bcp">La probabilità riguarda solo ' + ( 1 === ok.length ? "l'evento controllato" : 'i ' + ok.length + ' eventi controllati' ) + '.</p>';
 			}
@@ -800,9 +814,8 @@
 		return true;
 	}
 	function shareText() {
-		var us = units();
-		return 'La mia schedina su Betnero: ' + us.length + ( 1 === us.length ? ' evento' : ' eventi' ) + ', quota ' + fmt( total() ) + '\n'
-			+ us.map( function ( u ) { return u.legs[ 0 ].m + ': ' + ( u.legs.length > 1 ? 'Bet Builder ' : '' ) + u.legs.map( function ( x ) { return x.es; } ).join( ' + ' ) + ' (' + ( u.legs.length > 1 ? 'stima ' : '' ) + fmt( unitQ( u ) ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
+		return 'La mia schedina su Betnero: ' + list.length + ( 1 === list.length ? ' evento' : ' eventi' ) + ', quota ' + fmt( total() ) + '\n'
+			+ list.map( function ( x ) { return x.m + ': ' + x.es + ' (' + fmt( eff( x ).q ) + ')'; } ).join( '\n' ) + '\n18+ Gioca responsabilmente';
 	}
 	function shareHtml() {
 		var u = encodeURIComponent( shareUrl() ), tx = encodeURIComponent( shareText() ), ic = { // 0.9.209: icone tonde
@@ -837,7 +850,7 @@
 		return parseFloat( v.indexOf( ',' ) > -1 ? v.replace( /\./g, '' ).replace( ',', '.' ) : v ) || 0; // 1.312,74 come 1312.74
 	}
 	function copDef() {
-		var st = drawer && drawer.querySelector( '.bns-stake' ), v = st ? num( st.value ) : 10, c = cur( units().length > 1 ? rank() : [] ); // 0.9.222: stessa vincita del piede (bookmaker in classifica, bonus compreso)
+		var st = drawer && drawer.querySelector( '.bns-stake' ), v = st ? num( st.value ) : 10, c = cur( list.length > 1 ? rank() : [] ); // 0.9.222: stessa vincita del piede (bookmaker in classifica, bonus compreso)
 		return { s: v, w: Math.round( v * ( c ? c.w : total() ) * 100 ) / 100 };
 	}
 	function copLast() {
@@ -854,7 +867,7 @@
 			f = function ( k, lab, v, ph ) {
 				return '<label><span>' + lab + '</span><input type="text" inputmode="decimal" data-cop="' + k + '" value="' + esc( v ) + '" placeholder="' + esc( ph ) + '"></label>';
 			};
-		return '<details class="bns-cop"' + ( copOpen ? ' open' : '' ) + '><summary><strong>Copertura Live e Cash-Out</strong><small>schedina in corso? confronta le due uscite</small></summary>'
+		return '<details class="bns-cop" data-det="cop"' + ( det.cop ? ' open' : '' ) + '><summary><strong>Copertura Live e Cash-Out</strong><small>schedina in corso? confronta le due uscite</small></summary>'
 			+ '<p class="bns-copi">Quando manca solo l\'ultima partita' + ( l && opp ? ' (per esempio <b>' + esc( l.m ) + '</b>, esito opposto <b>' + opp + '</b>)' : '' ) + ', scrivi la quota live dell\'esito opposto e l\'offerta di Cash-Out del tuo bookmaker.</p><div class="bns-copf">'
 			+ f( 's', 'Puntata giocata (€)', '' !== cop.s ? cop.s : fmt( d.s ), '' )
 			+ f( 'w', 'Vincita potenziale (€)', '' !== cop.w ? cop.w : fmt( d.w ), '' )
@@ -911,114 +924,580 @@
 			sub = ! n ? 'Seleziona i siti dove sei già registrato per escluderli e vedere solo dove puoi ottenere un nuovo bonus.'
 				: tutti ? 'Hai escluso tutti gli operatori disponibili. Tocca un bookmaker per rimetterlo in classifica.'
 				: n + ( 1 === n ? ' operatore escluso' : ' operatori esclusi' ) + ' · Mostro solo quelli dove puoi registrarti · <a href="#" class="bns-ctr">Ripristina tutti</a>';
-		var h = '<details class="bns-conti"' + ( n || contiOpen ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + sub + '</small></summary><div class="bns-cts">';
+		var h = '<details class="bns-conti" data-det="conti"' + ( n || det.conti ? ' open' : '' ) + '><summary><strong>Ho già un conto su…</strong><small>' + sub + '</small></summary><div class="bns-cts">';
 		keys.sort().forEach( function ( k ) {
 			var on = conti.indexOf( k ) > -1;
 			h += '<button type="button" class="bns-ct' + ( on ? ' is-on' : '' ) + '" data-k="' + esc( k ) + '" aria-pressed="' + ( on ? 'true' : 'false' ) + '">' + ( on ? '✕ ' + esc( k ) + ' (escluso)' : esc( k ) ) + '</button>';
 		} );
 		return h + '</div></details>';
 	}
-	function bbHtml( u ) {
-		var x = u.legs[ 0 ], cb = combo[ cbSig( u ) ] || {}, started = x.t && x.t * 1000 < Date.now(), part = u.legs.some( function ( l ) { return ! bcCode( l ); } ),
-			h = '<li class="bns-it bns-bb"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small><span class="bns-bbt">Bet Builder</span> ' + u.legs.length + ' selezioni sulla stessa partita' + ( started ? ' · <em>iniziata</em>' : '' ) + '</small></div></div><ul class="bns-bbl">';
-		var inc = incompatibili( u.legs ), red = inc.tutti ? {} : ridondanti( u.legs );
-		if ( inc.tutti ) {
-			h = h.replace( '<ul class="bns-bbl">', '<p class="bns-bbx">Gli esiti selezionati sono incompatibili: togline uno.</p><ul class="bns-bbl">' );
+	/* ---------- 0.9.243: tab Bet Builder. Ogni scheda e' di un solo operatore: { id, n, b, st, legs } ---------- */
+	function loadBb() {
+		try {
+			var d = JSON.parse( localStorage.getItem( KB ) || '{}' ), now = Date.now() / 1000;
+			if ( d && Array.isArray( d.op ) ) {
+				d.op.forEach( function ( x ) { x.legs = x.legs.filter( function ( l ) { return l.q > 1 && ( ! l.t || l.t > now - 10800 ); } ); } );
+				return { op: d.op.filter( function ( x ) { return x.legs.length; } ), act: d.act || 0, id: d.id || 1 };
+			}
+		} catch ( e ) {}
+		return { op: [], act: 0, id: 1 };
+	}
+	function toast( t, ann ) {
+		var e = document.querySelector( '.bbs-toast' );
+		if ( ! e ) {
+			e = document.createElement( 'div' );
+			e.className = 'bbs-toast';
+			e.setAttribute( 'role', 'status' );
+			e.addEventListener( 'click', function ( ev ) {
+				if ( undo && ev.target.closest( 'button' ) ) {
+					var p = JSON.parse( undo );
+					undo = null;
+					list = p[ 0 ];
+					bb = p[ 1 ];
+					e.hidden = true;
+					save();
+				}
+			} );
+			document.body.appendChild( e );
 		}
-		u.legs.forEach( function ( l, k ) {
-			var ko = inc.con[ k ];
-			h += '<li' + ( red[ k ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + ( ko || red[ k ] ? '<i class="bns-bbi" aria-hidden="true">!</i>' : '' ) + esc( l.es ) + ( red[ k ] ? '<small>Già contenuta nelle altre selezioni: non cambia la vincita, puoi toglierla.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( eff( l ).q ) + '</span><button type="button" class="bns-rm" data-i="' + u.idx[ k ] + '" aria-label="Togli ' + esc( l.es ) + '">×</button></li>';
+		e.innerHTML = '<span>' + esc( t ) + '</span>' + ( ann ? '<button type="button">Annulla</button>' : '' );
+		e.hidden = false;
+		clearTimeout( toast.t );
+		toast.t = setTimeout( function () { e.hidden = true; }, 6000 );
+	}
+	// ogni modifica passa da qui: si salva, si ridisegna e si puo' annullare
+	function fai( t, f ) {
+		var p = JSON.stringify( [ list, bb ] );
+		f();
+		undo = p;
+		save();
+		toast( t, true );
+	}
+	function libro( b ) {
+		return ( window.bnsBooks || {} )[ b ] || {};
+	}
+	function libriBb() {
+		return Object.keys( window.bnsBooks || {} ).filter( function ( b ) { return libro( b ).bb; } );
+	}
+	function logo( b ) {
+		var l = libro( b ).l;
+		return l ? '<img src="' + esc( l ) + '" alt="' + esc( b ) + '">' : '<b>' + esc( b ) + '</b>';
+	}
+	function nome( es ) {
+		return /^[1X2]$/.test( es ) ? 'Esito ' + es : es;
+	}
+	function nomi( l ) {
+		return l.map( function ( x ) { return nome( x.es ); } );
+	}
+	function trova( id ) {
+		return bb.op.filter( function ( x ) { return x.id === +id; } )[ 0 ];
+	}
+	// il numero resta quello finche' il Bet Builder esiste: eliminandone uno gli altri non cambiano nome
+	function nOp( x ) {
+		return x.b + ( x.n > 1 || bb.op.some( function ( y ) { return y !== x && y.b === x.b; } ) ? ' ' + x.n : '' );
+	}
+	function libero( b ) {
+		var n = 1;
+		while ( bb.op.some( function ( x ) { return x.b === b && x.n === n; } ) ) {
+			n++;
+		}
+		return n;
+	}
+	function nuova( b, legs, st ) {
+		var x = { id: bb.id++, b: b, n: libero( b ), st: st || '10', legs: legs };
+		bb.op.push( x );
+		bb.act = x.id;
+		return x;
+	}
+	function leg( x, b, q ) {
+		return { ev: String( x.ev ), es: x.es, q: q || bookQ( x, b ), b: b, a: x.a, m: x.m, u: x.u, t: x.t };
+	}
+	function stesso( x, y ) {
+		return String( x.ev ) === String( y.ev ) && x.es === y.es;
+	}
+	// un esito dello stesso mercato prende il posto del vecchio, che viene restituito
+	function inserisci( l, x ) {
+		for ( var i = 0; i < l.length; i++ ) {
+			if ( String( l[ i ].ev ) === String( x.ev ) && mkey( l[ i ].es ) === mkey( x.es ) ) {
+				return l.splice( i, 1, x )[ 0 ];
+			}
+		}
+		l.push( x );
+		return null;
+	}
+	// probabilita' e quota stimata dal sito per gli esiti $codes di una partita; la risposta arriva dopo e ridisegna
+	function stimaDi( ev, codes ) {
+		var s = codes.slice().sort().join( '.' ), k = ev + ':' + s;
+		if ( ! combo[ k ] ) {
+			if ( ! window.bnsCombo ) {
+				return { na: 1 };
+			}
+			combo[ k ] = { busy: 1 };
+			fetch( window.bnsCombo + ( window.bnsCombo.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( ev ) + '&s=' + encodeURIComponent( s ) )
+				.then( function ( r ) { return r.json(); } )
+				.then( function ( j ) { combo[ k ] = 'number' === typeof j.p ? { p: j.p, q: j.q } : { na: 1 }; } )
+				.catch( function () { combo[ k ] = { na: 1 }; } )
+				.then( render );
+		}
+		return combo[ k ];
+	}
+	// esiti di una sola partita. shortcut: stessa stima per tutti gli operatori (margine tarato su Eurobet), da dividere quando avremo quote vere di Betsson
+	function stimaBb( legs ) {
+		if ( legs.length < 2 ) {
+			return { q: legs[ 0 ].q, red: {} };
+		}
+		var inc = incompatibili( legs );
+		if ( inc.tutti ) {
+			return { imp: 1, inc: inc, red: {} };
+		}
+		var red = ridondanti( legs ), v = legs.filter( function ( x, i ) { return ! red[ i ]; } );
+		if ( 1 === v.length ) {
+			return { q: v[ 0 ].q, red: red };
+		}
+		var c = stimaDi( legs[ 0 ].ev, v.map( bcCode ) );
+		if ( c.busy || ! c.q ) {
+			return { busy: c.busy, na: ! c.busy, red: red };
+		}
+		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( c.q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
+	}
+	// tutto si moltiplica: Bet Builder e quote singole. q = 0 se una stima manca o deve ancora arrivare
+	function totale( legs ) {
+		var r = { q: 1, bb: 0, busy: 0 }, no = 0;
+		units( legs ).forEach( function ( u ) {
+			var s = stimaBb( u.legs );
+			r.bb += u.legs.length > 1 ? 1 : 0;
+			r.busy = r.busy || s.busy;
+			no = no || ! s.q;
+			r.q *= s.q || 1;
 		} );
-		h += '</ul>';
-		if ( cb.busy ) {
-			return h + '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>…</strong></div></li>';
+		r.q = no ? 0 : r.q;
+		return r;
+	}
+	// quote in schedina con il bookmaker mostrato all'utente (chi ha escluso un conto ne vede un altro); mai le maggiorate
+	function inSchedina( b ) {
+		return list.filter( function ( y ) { return ! y.bo && eff( y ).b === b; } ).map( function ( y ) { return leg( y, b, eff( y ).q ); } );
+	}
+	// esiti della scheda, piu' quelli in schedina dello stesso operatore e della stessa partita che ci stanno insieme
+	function dentro( x ) {
+		var l = x.legs.slice();
+		inSchedina( x.b ).forEach( function ( y ) {
+			var g = l.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } );
+			if ( bcCode( y ) && g.length && ! g.some( function ( o ) { return mkey( o.es ) === mkey( y.es ); } ) && esiste( g.concat( y ).map( bcCode ) ) ) {
+				l.push( y );
+			}
+		} );
+		return l;
+	}
+	// le altre quote in schedina: sole = stesso operatore e altra partita, si moltiplicano; altri = le stesse ma di un altro bookmaker
+	function unione( x ) {
+		var v = dentro( x ), l = inSchedina( x.b ), ha = function ( y ) { return x.legs.some( function ( o ) { return String( o.ev ) === String( y.ev ); } ); },
+			una = function ( y ) { return list.filter( function ( z ) { return String( z.ev ) === String( y.ev ); } ).length < 2; };
+		return {
+			v: v,
+			sole: l.filter( function ( y ) { return ! ha( y ) && una( y ); } ),
+			stessa: l.filter( function ( y ) { return ha( y ) && ! v.some( function ( o ) { return stesso( o, y ); } ); } ),
+			altri: conti.indexOf( x.b ) > -1 ? [] : list.filter( function ( y ) { return ! y.bo && eff( y ).b !== x.b && ! ha( y ) && una( y ) && bookQ( y, x.b ) > 1; } )
+		};
+	}
+	// cosa succede a una scheda se ci metto questa quota
+	function effetto( x, p ) {
+		var v = dentro( x ), qui = v.filter( function ( l ) { return String( l.ev ) === String( p.ev ); } );
+		if ( qui.some( function ( l ) { return l.es === p.es; } ) ) {
+			return { ko: 1, t: 'Questa quota c\'è già' };
 		}
-		if ( inc.tutti ) {
-			return h + '</li>'; // 0.9.208: l'avviso e' gia' in cima
+		var via = inserisci( v, p ), altri = qui.filter( function ( l ) { return l !== via; } );
+		if ( altri.length && ! esiste( altri.concat( p ).map( bcCode ) ) ) {
+			return { ko: 1, t: 'Non può uscire insieme a ' + nomi( altri ).join( ', ' ) };
 		}
-		if ( cb.p === 0 ) {
-			return h + '<small class="bns-fuori">Queste selezioni non possono vincere insieme: togline una.</small></li>';
+		return { legs: v, t: via ? 'Prende il posto di ' + nome( via.es ) : ( altri.length ? 'Bet Builder con ' + nomi( altri ).join( ', ' ) : 'Si aggiunge come altra partita' ) };
+	}
+	// le quote di una scheda, esterne comprese, che un altro operatore offre; e i nomi di quelle che non offre
+	function stesse( x, b ) {
+		var u = unione( x ), r = { l: [], no: [] };
+		u.v.concat( u.sole ).forEach( function ( y ) {
+			if ( bookQ( y, b ) > 1 ) {
+				r.l.push( leg( y, b ) );
+			} else {
+				r.no.push( nome( y.es ) );
+			}
+		} );
+		return r;
+	}
+	function senza( no, b ) {
+		return no.length ? ', senza ' + no.join( ', ' ) + ': ' + b + ' non ' + ( 1 === no.length ? 'lo' : 'li' ) + ' offre' : '';
+	}
+	// passa una quota della schedina a un altro bookmaker
+	function cambiaLibro( x, b, q ) {
+		var o = libro( b );
+		x.q = q;
+		x.b = b;
+		x.g = o.g || '';
+		x.gb = o.gb ? 1 : 0;
+		x.l = o.l || '';
+	}
+	function vaiScheda() {
+		var c = drawer.querySelector( '.bns-body' ), e = c && c.querySelector( '[data-op="' + bb.act + '"]' );
+		if ( e ) {
+			c.scrollTop += e.getBoundingClientRect().top - c.getBoundingClientRect().top - 8;
 		}
-		h += '<div class="bns-go is-off"><span class="bns-bk">' + ( cb.q ? 'Quota stimata' : 'Quota come multipla' ) + '</span><strong>' + fmt( unitQ( u ) ) + '</strong></div>';
-		return h + '<small class="bns-bbn">' + ( cb.q
-			? 'Stima di Betnero dalle quote dei risultati esatti' + ( /[:.][TP]/.test( cbSig( u ) ) ? ' e del primo tempo' : '' ) + ', con il margine che i bookmaker applicano di solito ai Bet Builder' + ( part ? ' (le selezioni di altri mercati sono moltiplicate a parte)' : '' ) + ': ogni bookmaker calcola la sua quota del Bet Builder.'
-			: 'Per queste selezioni non abbiamo una stima: la quota è quella di una multipla normale, il Bet Builder del bookmaker di solito paga meno.' ) + '</small></li>';
+	}
+	function piuBB( p, id ) {
+		var x = trova( id ), via;
+		fai( nome( p.es ) + ( x ? ' aggiunto al Bet Builder ' + nOp( x ) : ' messo in un nuovo Bet Builder ' + p.b ), function () {
+			if ( x ) {
+				via = inserisci( x.legs, p );
+				bb.act = x.id;
+			} else {
+				nuova( p.b, [ p ] );
+			}
+			tab = 'b';
+		} );
+		if ( via ) {
+			toast( nome( via.es ) + ' sostituito con ' + nome( p.es ), true );
+		}
+		open( true );
+		vaiScheda();
+	}
+	var AZ = {
+		tab: function ( d ) {
+			tab = d.k;
+			render();
+			drawer.querySelector( '.bns-body' ).scrollTop = 0;
+			drawer.querySelector( '[data-az="tab"][data-k="' + tab + '"]' ).focus();
+		},
+		svuota: function ( d ) {
+			fai( 's' === d.k ? 'Schedina svuotata' : 'Bet Builder eliminati', function () {
+				if ( 's' === d.k ) {
+					list = [];
+				} else {
+					bb.op = [];
+				}
+			} );
+		},
+		aiuto: function () {
+			var g = document.querySelector( '.bbs-guida' );
+			if ( ! g ) {
+				document.body.insertAdjacentHTML( 'beforeend', guida() );
+				g = document.querySelector( '.bbs-guida' );
+				g.addEventListener( 'click', function ( e ) {
+					if ( e.target === g || e.target.closest( '.bns-rm' ) ) {
+						g.close();
+					}
+				} );
+			}
+			g.showModal();
+			g.scrollTop = 0;
+		},
+		scelta: function ( d ) {
+			var x = trova( d.i ), k = drawer.querySelector( '[data-az="scelta"][data-i="' + d.i + '"][data-m="' + d.m + '"]' ), era = 'true' === k.getAttribute( 'aria-expanded' );
+			chiudiScelta();
+			if ( era ) {
+				return;
+			}
+			k.setAttribute( 'aria-expanded', 'true' );
+			k.parentNode.insertAdjacentHTML( 'afterend', '<div class="bbs-menu bbs-scelta">' + libriBb().filter( function ( b ) { return 'duplica' === d.m || b !== x.b; } ).map( function ( b ) {
+				var r = stesse( x, b );
+				return '<button type="button" data-az="' + d.m + '" data-i="' + x.id + '" data-b="' + esc( b ) + '"' + ( r.l.length ? '' : ' disabled' ) + '><span>' + logo( b ) + '<small>'
+					+ ( ! r.l.length ? 'Non offre queste quote' : ( r.no.length ? 'Senza ' + esc( r.no.join( ', ' ) ) + ': non ' + ( 1 === r.no.length ? 'lo' : 'li' ) + ' offre' : ( b === x.b ? 'Una copia con lo stesso operatore' : ( 'duplica' === d.m ? 'Una copia con le stesse quote' : 'Stesse quote, senza tenere questo' ) ) ) ) + '</small></span></button>';
+			} ).join( '' ) + '</div>' );
+			var p = drawer.querySelector( '.bbs-scelta button:not(:disabled)' );
+			if ( p ) {
+				p.focus();
+			}
+		},
+		duplica: function ( d ) {
+			var x = trova( d.i ), r = stesse( x, d.b );
+			fai( 'Duplicato su ' + d.b + senza( r.no, d.b ), function () {
+				nuova( d.b, r.l, x.st );
+				bb.op.splice( bb.op.indexOf( x ) + 1, 0, bb.op.pop() );
+			} );
+			vaiScheda();
+		},
+		converti: function ( d ) {
+			var x = trova( d.i ), r = stesse( x, d.b );
+			fai( 'Convertito in ' + d.b + senza( r.no, d.b ), function () {
+				x.n = libero( d.b );
+				x.b = d.b;
+				x.legs = r.l;
+				bb.act = x.id;
+			} );
+		},
+		delop: function ( d ) {
+			fai( 'Bet Builder eliminato', function () { bb.op = bb.op.filter( function ( x ) { return x.id !== +d.i; } ); } );
+		},
+		// una quota "In schedina" si toglie da tutte e due le parti
+		delleg: function ( d ) {
+			fai( nome( d.es ) + ' tolto', function () {
+				var x = trova( d.i ), no = function ( l ) { return ! stesso( l, d ); }, v = dentro( x ).filter( no );
+				list = list.filter( function ( l ) { return no( l ) || l.bo || eff( l ).b !== x.b; } );
+				x.legs = x.legs.filter( no );
+				x.legs = x.legs.length ? x.legs : v;
+				bb.op = bb.op.filter( function ( y ) { return y.legs.length; } );
+			} );
+		},
+		usa: function ( d ) {
+			fai( nome( d.es ) + ' ora è su ' + d.b, function () {
+				var y = list.filter( function ( l ) { return stesso( l, d ); } )[ 0 ];
+				if ( y ) {
+					cambiaLibro( y, d.b, bookQ( y, d.b ) );
+				}
+			} );
+		},
+		// piu' esiti della stessa partita in schedina: vanno nell'ultimo Bet Builder di quell'operatore, se ci stanno
+		sposta: function ( d ) {
+			fai( 'Esiti spostati nel Bet Builder ' + d.b, function () {
+				var l = list.filter( function ( y ) { return String( y.ev ) === d.ev; } ).map( function ( y ) { return leg( y, d.b ); } ),
+					x = bb.op.filter( function ( o ) { return o.b === d.b; } ).sort( function ( a, b ) { return ( b.id === bb.act ) - ( a.id === bb.act ); } )[ 0 ],
+					legs = x ? x.legs.slice() : [];
+				list = list.filter( function ( y ) { return String( y.ev ) !== d.ev; } );
+				l.forEach( function ( y ) { inserisci( legs, y ); } );
+				if ( x && esiste( legs.filter( function ( y ) { return String( y.ev ) === d.ev; } ).map( bcCode ) ) ) {
+					x.legs = legs;
+					bb.act = x.id;
+				} else {
+					nuova( d.b, l );
+				}
+				tab = 'b';
+			} );
+			vaiScheda();
+		}
+	};
+	function chiudiScelta() {
+		var m = drawer.querySelector( '.bbs-scelta' ), k = drawer.querySelector( '[data-az="scelta"][aria-expanded="true"]' );
+		if ( m ) {
+			m.remove();
+			k.setAttribute( 'aria-expanded', 'false' );
+			k.focus();
+		}
+		return !! m;
+	}
+	function ico( d ) {
+		return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+	}
+	var ICO = { duplica: ico( 'M9 9h11v11H9zM5 15H4V4h11v1' ), converti: ico( 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' ), cestino: ico( 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' ) };
+	function guida() {
+		return '<dialog class="bbs-guida" aria-labelledby="bbs-gt"><div class="bbs-gh"><h2 id="bbs-gt">Come funziona il Bet Builder</h2><button type="button" class="bns-rm" aria-label="Chiudi la guida">×</button></div>'
+			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( libriBb().join( ' e ' ) ) + ', per il calcio.</p>'
+			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.</p>'
+			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
+			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: toglie il Bet Builder. Con "Annulla" lo riprendi.</div></li></ul>'
+			+ '<h3>Bet-Check</h3><p>Stima la probabilità e indica l\'evento più rischioso.</p>'
+			+ '<h3>Quota stimata</h3><p>La quota del Bet Builder è una nostra stima, uguale per tutti i bookmaker: quella vera la trovi sul sito del bookmaker, prima di giocare. Controlla lì anche se puoi unire al Bet Builder quote di altre partite.</p></dialog>';
+	}
+	function soldi( id, st, q ) {
+		return '<strong class="bns-win" data-w="' + id + '" data-q="' + q + '">' + fmt( num( st ) * q ) + ' €</strong>';
+	}
+	function testa( x, sotto ) {
+		return '<div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + sotto + ( x.t && x.t * 1000 < Date.now() ? ' · <em>iniziata</em>' : '' ) + '</small></div>';
+	}
+	function togliHtml( x, l ) {
+		return '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( l.ev ) + '" data-es="' + esc( l.es ) + '" aria-label="Togli ' + esc( nome( l.es ) ) + '">×</button>';
+	}
+	function avvisiBb( x, u, tot ) {
+		var h = '';
+		if ( tot ) {
+			u.altri.forEach( function ( y ) {
+				var q = bookQ( y, x.b );
+				h += '<div class="bbs-n"><b>' + esc( y.m ) + ', ' + esc( nome( y.es ) ) + '</b> è in schedina su ' + esc( eff( y ).b ) + '.<br>Con la quota ' + esc( x.b ) + ' (' + fmt( q ) + ') entra anche qui: vincita ' + '<b data-w="' + x.id + '" data-q="' + tot * q + '">' + fmt( num( x.st ) * tot * q ) + ' €</b>' + '. <button type="button" class="bbs-lk" data-az="usa" data-ev="' + esc( y.ev ) + '" data-es="' + esc( y.es ) + '" data-b="' + esc( x.b ) + '">Usa la quota ' + esc( x.b ) + '</button></div>';
+			} );
+		}
+		u.stessa.forEach( function ( y ) {
+			var via = u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ) && mkey( o.es ) === mkey( y.es ); } )[ 0 ];
+			h += '<div class="bbs-n"><b>' + esc( nome( y.es ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via.es ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
+		} );
+		return h;
+	}
+	// Bet-Check di un Bet Builder: le probabilita' vengono dalla stessa stima della quota
+	function bcBb( x, legs, q ) {
+		var id = 'b' + x.id, w = [], us = units( legs ), prob = function ( ev, l ) { return stimaDi( ev, l.map( bcCode ) ); }, attesa = false,
+			ok = us.filter( function ( u ) {
+				u.p = u.legs.every( bcCode ) ? prob( u.ev, u.legs ) : {};
+				attesa = attesa || u.p.busy;
+				return ( u.p = u.p.p ) > 0;
+			} ), skip = us.length - ok.length, p = ok.reduce( function ( t, u ) { return t * u.p; }, 1 ), box = function ( s, h ) {
+				return '<details class="bns-bc" data-det="' + id + '"' + ( det[ id ] ? ' open' : '' ) + '><summary><strong>Bet-Check</strong><small>' + s + '</small></summary>' + h + '</details>';
+			};
+		if ( attesa ) {
+			return box( 'calcolo in corso…', '' );
+		}
+		if ( ! ok.length ) {
+			return '';
+		}
+		if ( det[ id ] ) { // il dettaglio si calcola solo se serve
+			var basso = ok.reduce( function ( a, u ) { return u.p < a.p ? u : a; } );
+			if ( ok.length > 1 ) {
+				w.push( 'Evento più rischioso: <b>' + esc( basso.legs[ 0 ].m ) + '</b>, ' + esc( nomi( basso.legs ).join( ' + ' ) ) + ' (' + pc0( basso.p ) + ').' );
+			}
+			ok.forEach( function ( u ) {
+				if ( u.legs.length < 2 ) {
+					return;
+				}
+				var r = u.legs.map( function ( l ) { return { l: l, p: prob( u.ev, u.legs.filter( function ( o ) { return o !== l; } ) ).p || 0 }; } ).reduce( function ( a, b ) { return b.p > a.p ? b : a; } );
+				if ( r.p > u.p ) {
+					w.push( ( us.length > 1 ? 'In ' + esc( u.legs[ 0 ].m ) : 'Qui' ) + ' pesa di più <b>' + esc( nome( r.l.es ) ) + '</b>: senza, la probabilità del Bet Builder passerebbe da ' + pc0( u.p ) + ' a ' + pc0( r.p ) + '.' );
+				}
+			} );
+			if ( skip ) {
+				w.push( skip + ( 1 === skip ? ' evento non controllato' : ' eventi non controllati' ) + ': mercato non coperto. La probabilità riguarda solo gli altri.' );
+			}
+		}
+		return box( 'probabilità stimata ' + pc0( p ) + ( p < 0.5 ? ' · circa 1 su ' + Math.round( 1 / p ).toLocaleString( 'it-IT' ) : '' ),
+			'<div class="bns-bct is-due"><div><span>Probabilità</span><b>' + pc0( p ) + '</b></div><div><span>Profilo</span><b class="bns-pf">' + profilo( p ) + '</b></div></div>'
+			+ ( us.length > 1 && q ? '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( q, 1 / us.length ) ) + '</b></span></p>' : '' )
+			+ ( w.length ? '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>' : '' )
+			+ '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
+	}
+	function schedaHtml( x ) {
+		var u = unione( x ), v = u.v, us = units( v ), t = totale( v ), num2 = nOp( x ).slice( x.b.length + 1 ), o = libro( x.b ), piu = libriBb(),
+			tag = function ( l ) { return inSchedina( x.b ).some( function ( y ) { return stesso( y, l ); } ) ? ' <span class="bbs-tag">In schedina</span>' : ''; },
+			sola = function ( l ) {
+				return '<li class="bns-it">' + testa( l, 'Quota singola · <b>' + esc( nome( l.es ) ) + '</b>' + tag( l ) ) + '<strong class="bbs-q">' + fmt( l.q ) + '</strong>' + togliHtml( x, l ) + '</div></li>';
+			},
+			h = '<section class="bbs-op" data-op="' + x.id + '" aria-label="Bet Builder ' + esc( nOp( x ) ) + '"><div class="bbs-oh"><div class="bbs-lo">' + logo( x.b ) + ( num2 ? '<span>' + num2 + '</span>' : '' ) + '</div>'
+				+ [ [ 'duplica', 'Duplica' ], [ 'converti', 'Converti' ] ].map( function ( m ) {
+					return 'converti' === m[ 0 ] && ! piu.some( function ( b ) { return b !== x.b; } ) ? '' : '<button type="button" class="bbs-ic" data-az="scelta" data-m="' + m[ 0 ] + '" data-i="' + x.id + '" aria-expanded="false" aria-label="' + m[ 1 ] + ' il Bet Builder ' + esc( nOp( x ) ) + '" title="' + m[ 1 ] + '">' + ICO[ m[ 0 ] ] + '</button>';
+				} ).join( '' )
+				+ '<button type="button" class="bns-rm" data-az="delop" data-i="' + x.id + '" aria-label="Elimina il Bet Builder ' + esc( nOp( x ) ) + '">×</button></div><ul class="bns-list">';
+		us.forEach( function ( g ) {
+			if ( g.legs.length < 2 ) {
+				h += sola( g.legs[ 0 ] );
+				return;
+			}
+			var s = stimaBb( g.legs );
+			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '</div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
+				+ g.legs.map( function ( l, i ) {
+					var ko = s.inc && s.inc.con[ i ];
+					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + esc( nome( l.es ) ) + tag( l ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
+				} ).join( '' ) + '</ul>'
+				+ ( s.imp ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
+		} );
+		h += ( t.bb ? u.sole.map( sola ).join( '' ) : '' ) + '</ul>';
+		if ( ! t.bb ) {
+			return h + avvisiBb( x, u, 0 ) + '<p class="bbs-n"><b>Manca almeno un altro esito ' + esc( x.b ) + ' della stessa partita</b> per avere un Bet Builder.</p></section>';
+		}
+		if ( ! t.q ) {
+			return h + avvisiBb( x, u, 0 ) + '</section>';
+		}
+		var tutte = v.concat( u.sole ), tot = totale( tutte ).q, fuori = units( tutte ).filter( function ( g ) { return g.legs.length < 2; } ).map( function ( g ) { return g.legs[ 0 ]; } ),
+			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 );
+		return h + '<div class="bbs-tot"><div class="bns-row"><label for="bbs-st' + x.id + '">Puntata</label><span class="bns-in"><input class="bbs-st" id="bbs-st' + x.id + '" data-st="' + x.id + '" type="number" min="1" step="1" inputmode="decimal" value="' + esc( x.st ) + '"><i>€</i></span></div><b class="bbs-vt">Vincita potenziale</b>'
+			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + '</small></span>' + soldi( x.id, x.st, solo ) + '</div>'
+			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ' ' + nome( l.es ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + '</small></span>' + soldi( x.id, x.st, tot ) + '</div>'
+				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
+			+ '</div>' + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
+			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )
+			+ '<small class="bns-note">Quote del Bet Builder stimate: controlla quella vera sul sito del bookmaker.</small></section>';
+	}
+	function bbTab() {
+		return bb.op.length ? bb.op.map( schedaHtml ).join( '' )
+			: '<div class="bbs-vuoto"><b>Nessun Bet Builder</b>Nella pagina di una partita di calcio tocca una quota di ' + esc( libriBb().join( ' o ' ) ) + ' e scegli "Aggiungi al Bet Builder".</div>';
+	}
+	// totali nel menu del popup: arrivano dopo la stima
+	function menuQ() {
+		( pop ? [].slice.call( pop.querySelectorAll( '.bbs-menu strong' ) ) : [] ).forEach( function ( s ) {
+			var x = trova( s.parentNode.dataset.i ), f = x && effetto( x, popLeg() ), t = f && f.legs ? totale( f.legs ) : { q: 0 };
+			s.innerHTML = t.q ? fmt( t.q ) + '<small>totale</small>' : ( t.busy ? '…' : '' );
+		} );
+	}
+	function popLeg() {
+		var d = popBtn.dataset, a;
+		try {
+			a = JSON.parse( d.a || '' );
+		} catch ( e ) {}
+		return { ev: String( d.ev ), es: d.es, q: parseFloat( popC.q ), b: popC.b, a: a, m: d.m, u: d.u, t: parseInt( d.t, 10 ) || 0 };
+	}
+	function popBb( d, c ) { // pulsanti del popup: schedina e, se l'operatore ce l'ha, Bet Builder con la scelta di dove metterla
+		var si = undefined === d.mg && libro( c.b ).bb && /\/calcio\//.test( d.u || '' ), ok = si && bcCode( { es: d.es } ), p = ok ? popLeg() : null,
+			sc = ok ? bb.op.filter( function ( x ) { return x.b === c.b; } ).sort( function ( a, b ) { return ( b.id === bb.act ) - ( a.id === bb.act ); } ) : [];
+		return '<div class="bbs-due' + ( ok ? '' : ' is-uno' ) + '"><button type="button" class="bnqp-add"></button>' + ( ok ? '<button type="button" class="bnqp-add bbs-piu"' + ( sc.length ? ' aria-expanded="false" aria-controls="bbs-dove"' : '' ) + '>+ Aggiungi al Bet Builder' + ( sc.length ? '<i class="bbs-fr" aria-hidden="true"></i>' : '' ) + '</button>' : '' ) + '</div>'
+			+ ( sc.length ? '<div class="bbs-menu" id="bbs-dove" hidden>' + sc.map( function ( x ) {
+				var f = effetto( x, p );
+				return '<button type="button" data-i="' + x.id + '"' + ( f.ko ? ' disabled' : '' ) + '><span><b>' + esc( nOp( x ) ) + '</b><small>' + esc( units( dentro( x ) ).map( function ( u ) { return u.legs[ 0 ].m + ': ' + nomi( u.legs ).join( ', ' ); } ).join( ' + ' ) ) + '</small><em>' + esc( f.t ) + '</em></span><strong></strong></button>';
+			} ).join( '' ) + '<button type="button" data-i="0"><span><b>+ Nuovo Bet Builder ' + esc( c.b ) + '</b><small>Separato, con la sua vincita</small></span></button></div>' : '' )
+			+ ( si && ! ok ? '<p class="bbs-h">Questo mercato non entra ancora nella stima del Bet Builder.</p>' : '' );
+	}
+
+	// una quota della schedina
+	function quotaHtml( x, i, c ) {
+		var o = libro( x.b );
+		if ( o.g && ! x.g ) { // 0.9.164: esiti senza link (salvati prima della 0.9.157): link e logo dal nome del bookmaker
+			x.g = o.g;
+			x.gb = o.gb;
+			x.l = x.l || o.l;
+		}
+		var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), alta = started ? null : piuAlta( x, y.q ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>',
+			h = '<li class="bns-it">' + testa( x, ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( alta && c && alta.b === c.k ? '' : bkNote( x, c, y ) ) ) + '<button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m + ', ' + nome( x.es ) ) + '">×</button></div>';
+		h += y.g && ! started
+			? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Vai su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Vai al sito</span></a>'
+			: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
+		if ( alta ) {
+			h += '<button type="button" class="bns-alta" data-i="' + i + '">Più alta: <b>' + fmt( alta.q ) + '</b> su ' + esc( alta.b ) + ' · usa questa</button>';
+		}
+		if ( y.fuori ) {
+			h += '<small class="bns-fuori">Gli altri bookmaker non hanno questa quota: mostriamo la migliore tra i tuoi conti.</small>';
+		}
+		return h + '</li>';
+	}
+	// 0.9.243: piu' esiti della stessa partita in schedina
+	function doppiHtml( u ) {
+		var cod = u.legs.every( bcCode ), bk = cod && esiste( u.legs.map( bcCode ) ) ? libriBb().filter( function ( b ) { return u.legs.every( function ( x ) { return bookQ( x, b ) > 1; } ); } ) : [];
+		return '<li class="bbs-n"><b>' + u.legs.length + ' esiti di ' + esc( u.legs[ 0 ].m ) + ':</b> in una schedina non si moltiplicano. ' + ( bk.length
+			? '<div class="bbs-due' + ( bk.length < 2 ? ' is-uno' : '' ) + '">' + bk.map( function ( b ) { return '<button type="button" class="bnqp-add bbs-piu" data-az="sposta" data-ev="' + esc( u.ev ) + '" data-b="' + esc( b ) + '">Spostali nel Bet Builder ' + esc( b ) + '</button>'; } ).join( '' ) + '</div>'
+			: 'Tienine uno solo' + ( cod && ! esiste( u.legs.map( bcCode ) ) ? ': non possono uscire insieme.' : '.' ) ) + '</li>';
+	}
+	function schTab() { // [ corpo, piede ]
+		if ( ! list.length ) {
+			return [ '<div class="bbs-vuoto"><b>La schedina è vuota</b>Tocca una quota e scegli "Aggiungi alla schedina".</div>', '' ];
+		}
+		var dop = doppi(), rows = list.length > 1 && ! dop ? rank() : [], c = cur( rows ), tot = c ? c.t : total(),
+			h = '<ul class="bns-list">' + units().map( function ( u ) {
+				return u.legs.map( function ( x, k ) { return quotaHtml( x, u.idx[ k ], c ); } ).join( '' ) + ( u.legs.length > 1 ? doppiHtml( u ) : '' );
+			} ).join( '' ) + '</ul>' + ( dop ? contiHtml() : rankHtml( rows, c ) + contiHtml() + bcHtml( c, rows ) + copHtml() + shareHtml() ) + '<p class="bns-note">Le quote si aggiornano ogni 10 minuti.</p>', f = '';
+		if ( dop ) {
+			return [ h, '' ];
+		}
+		var inp = '<span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( stakeS ) + '" aria-label="Puntata in euro"><i>€</i></span>';
+		if ( c ) { // 0.9.209: vincita e pulsante del bookmaker scelto
+			f += '<div class="bns-tot"><span>Vincita su ' + esc( c.k ) + '<small>quota ' + fmt( c.t ) + ( c.p ? ' + bonus ' + pcx( c.p ) : '' ) + '</small></span><strong class="bns-win" data-t="' + c.t + '" data-p="' + c.p + '"></strong></div>'
+				+ '<div class="bns-row bns-pr"><span>Puntata</span>' + inp + ( c.o.g ? '<a class="bns-play" href="' + esc( c.o.g ) + '" rel="nofollow sponsored noopener"' + ( c.o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( c.k ) + ' ›</a>' : '' ) + '</div>';
+		} else {
+			f += '<div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div><label class="bns-row"><span>Puntata</span>' + inp + '</label>'
+				+ '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
+		}
+		if ( list.some( function ( x ) { return x.bo; } ) ) { // 0.9.174: trasparenza sulle quote maggiorate
+			f += '<p class="bns-fbx">' + ( realTotal() ? '<span class="bns-fb"></span>' : '' ) + '<small>Sulle quote maggiorate la parte in più di solito si incassa in Fun Bonus, da rigiocare: controlla le condizioni del bookmaker.</small></p>';
+		}
+		return [ h, f ];
 	}
 	function render() {
 		mark();
 		popSync();
+		menuQ();
 		if ( ! pill ) {
 			return;
 		}
-		comboFetch();
-		var us = units(), n = us.length, rows = n > 1 ? rank() : [], c = cur( rows ), tot = c ? c.t : total();
-		pill.hidden = ! n;
-		pill.innerHTML = '<span class="bns-n">' + n + '</span> Schedina <strong>' + fmt( tot ) + '</strong>';
-		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' evento' : ' eventi' ) + ', quota ' + fmt( tot ) );
-		if ( ! list.length ) {
-			open( false );
-			return;
-		}
-		var stake = drawer.querySelector( '.bns-stake' ), sv = stake ? stake.value : '10', h = '', dc = drawer.querySelector( '.bns-conti' );
-		contiOpen = !! ( dc && dc.open );
-		var dk = drawer.querySelector( '.bns-cop' );
-		copOpen = !! ( dk && dk.open );
-		var dbc = drawer.querySelector( '.bns-bc' );
-		bcOpen = dbc ? dbc.open : bcOpen;
-		// 0.9.157: nuovo aspetto; sotto ogni quota il pulsante verso il bookmaker che la offre
-		h += '<div class="bns-panel"><div class="bns-h"><strong>La tua schedina</strong><span class="bns-c">' + n + ( 1 === n ? ' evento' : ' eventi' ) + '</span><button type="button" class="bns-clear" aria-label="Svuota la schedina" title="Svuota la schedina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button type="button" class="bns-x" aria-label="Chiudi">×</button></div><div class="bns-body"><ul class="bns-list">';
-		us.forEach( function ( u ) {
-			var x = u.legs[ 0 ], i = u.idx[ 0 ];
-			if ( u.legs.length > 1 ) {
-				h += bbHtml( u );
-				return;
-			}
-			var o = ( window.bnsBooks || {} )[ x.b ];
-			if ( o && ! x.g ) { // 0.9.164: esiti senza link (salvati prima della 0.9.157): link e logo dal nome del bookmaker
-				x.g = o.g;
-				x.gb = o.gb;
-				x.l = x.l || o.l;
-			}
-			var started = x.t && x.t * 1000 < Date.now(), y = eff( x ), alta = started ? null : piuAlta( x, y.q ), was = x.bo && x.mg > 1 ? '<s>' + fmt( x.mg ) + '</s> ' : '', bk = y.l ? '<img src="' + esc( y.l ) + '" alt="' + esc( y.b ) + '" loading="lazy">' : '<b>' + esc( y.b ) + '</b>';
-			h += '<li class="bns-it"><div class="bns-top"><div class="bns-ev">' + ( x.u ? '<a href="' + esc( x.u ) + '">' + esc( x.m ) + '</a>' : '<span>' + esc( x.m ) + '</span>' ) + '<small>' + ( x.bo ? '<span class="bns-boost">Maggiorata</span> ' : 'Esito ' ) + '<b>' + esc( x.es ) + '</b>' + ( started ? ' · <em>iniziata</em>' : '' ) + ( alta && c && alta.b === c.k ? '' : bkNote( x, c, y ) ) + '</small></div><button type="button" class="bns-rm" data-i="' + i + '" aria-label="Togli ' + esc( x.m ) + '">×</button></div>';
-			h += y.g && ! started
-				? '<a class="bns-go" href="' + esc( y.g ) + '" rel="nofollow sponsored noopener"' + ( y.gb ? ' target="_blank"' : '' ) + ' title="Vai su ' + esc( y.b ) + '"><span class="bns-bk">' + bk + '</span><strong>' + was + fmt( y.q ) + '</strong><span class="bns-cta">Vai al sito</span></a>'
-				: '<div class="bns-go is-off"><span class="bns-bk">' + ( y.b ? bk : '' ) + '</span><strong>' + was + fmt( y.q ) + '</strong></div>';
-			if ( alta ) {
-				h += '<button type="button" class="bns-alta" data-i="' + i + '">Più alta: <b>' + fmt( alta.q ) + '</b> su ' + esc( alta.b ) + ' · usa questa</button>';
-			}
-			if ( y.fuori ) {
-				h += '<small class="bns-fuori">' + 'Gli altri bookmaker non hanno questa quota: mostriamo la migliore tra i tuoi conti.' + '</small>';
-			}
-			h += '</li>';
-		} );
-		h += '</ul>' + rankHtml( rows, c ) + contiHtml() + bcHtml( c, rows ) + copHtml() + shareHtml() + '<p class="bns-note">Le quote si aggiornano ogni 10 minuti.</p></div>';
-		var inp = '<span class="bns-in"><input class="bns-stake" type="number" min="1" step="1" inputmode="decimal" value="' + esc( sv ) + '" aria-label="Puntata in euro"><i>€</i></span>';
-		if ( c ) { // 0.9.209: vincita e pulsante del bookmaker scelto
-			h += '<div class="bns-foot"><div class="bns-tot"><span>Vincita su ' + esc( c.k ) + '<small>quota ' + fmt( c.t ) + ( c.p ? ' + bonus ' + pcx( c.p ) : '' ) + '</small></span><strong class="bns-win" data-t="' + c.t + '" data-p="' + c.p + '"></strong></div>';
-			h += '<div class="bns-row bns-pr"><span>Puntata</span>' + inp + ( c.o.g ? '<a class="bns-play" href="' + esc( c.o.g ) + '" rel="nofollow sponsored noopener"' + ( c.o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( c.k ) + ' ›</a>' : '' ) + '</div>';
-		} else {
-			h += '<div class="bns-foot"><div class="bns-tot"><span>Quota totale</span><strong>' + fmt( tot ) + '</strong></div>';
-			h += '<label class="bns-row"><span>Puntata</span>' + inp + '</label>';
-			h += '<div class="bns-row bns-wr"><span>Vincita potenziale</span><strong class="bns-win"></strong></div>';
-		}
-		if ( list.some( function ( x ) { return x.bo; } ) ) { // 0.9.174: trasparenza sulle quote maggiorate
-			h += '<p class="bns-fbx">' + ( realTotal() ? '<span class="bns-fb"></span>' : '' ) + '<small>Sulle quote maggiorate la parte in più di solito si incassa in Fun Bonus, da rigiocare: controlla le condizioni del bookmaker.</small></p>';
-		}
-		h += '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
-		var was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0;
-		drawer.innerHTML = h;
+		var n = list.length, m = bb.op.length, c = cur( n > 1 && ! doppi() ? rank() : [] ), q = n && ! doppi() ? fmt( c ? c.t : total() ) : '';
+		pill.hidden = ! n && ! m;
+		pill.innerHTML = ( n || ! m ? '<span class="bns-n">' + n + '</span> Schedina' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-n">' + m + '</span> Bet Builder' : '' );
+		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
+		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && af.dataset.st;
+		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'I tuoi Bet Builder' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
+			+ ( libriBb().length ? '<div class="bbs-tabs">' + [ [ 's', 'Schedina', n, 'Svuota la schedina' ], [ 'b', 'Bet Builder', m, 'Elimina tutti i Bet Builder' ] ].map( function ( x ) {
+				return '<div class="bbs-tab' + ( tab === x[ 0 ] ? ' is-on' : '' ) + '"><button type="button" data-az="tab" data-k="' + x[ 0 ] + '" aria-pressed="' + ( tab === x[ 0 ] ) + '">' + x[ 1 ] + '<span>' + x[ 2 ] + '</span></button>' + ( x[ 2 ] ? '<button type="button" class="bbs-ce" data-az="svuota" data-k="' + x[ 0 ] + '" aria-label="' + x[ 3 ] + '" title="' + x[ 3 ] + '">' + ICO.cestino + '</button>' : '' ) + '</div>';
+			} ).join( '' ) + '</div>' : '' )
+			+ '<div class="bns-body">' + t[ 0 ] + '</div><div class="bns-foot">' + t[ 1 ] + '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
 		win();
 		drawer.hidden = ! was;
 		sb = drawer.querySelector( '.bns-body' );
-		if ( sb ) { // 0.9.207 (Andrea): la schedina resta dov'era a ogni aggiornamento
-			sb.scrollTop = st;
-			var bx = bcScroll && drawer.querySelector( '.bns-bc' );
-			if ( bx ) { // Bet-Check appena calcolato: si parte dal suo inizio
-				sb.scrollTop += bx.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
-			}
+		sb.scrollTop = st; // 0.9.207 (Andrea): la schedina resta dov'era a ogni aggiornamento
+		var bx = bcScroll && drawer.querySelector( '[data-det="bc"]' );
+		if ( bx ) { // Bet-Check appena calcolato: si parte dal suo inizio
+			sb.scrollTop += bx.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
 		}
 		bcScroll = false;
+		if ( fs && drawer.querySelector( '[data-st="' + fs + '"]' ) ) { // la stima arriva mentre si scrive la puntata
+			drawer.querySelector( '[data-st="' + fs + '"]' ).focus();
+		}
 	}
 
 	/* il pulsante resta sopra la barra del menu da telefono e sopra la barra dell'offerta */
@@ -1058,8 +1537,9 @@
 				conti = loadConti();
 				render();
 			}
-			if ( KEY === e.key ) {
+			if ( KEY === e.key || KB === e.key ) {
 				list = load();
+				bb = loadBb();
 				render();
 			}
 		} );

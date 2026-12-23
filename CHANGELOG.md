@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.243
+
+- Schedina: due tab, "Schedina" e "Bet Builder", ognuno con il suo cestino. Dal popup di una quota si sceglie "Aggiungi alla schedina" o "Aggiungi al Bet Builder" (solo calcio e solo operatori che lo offrono), con la scelta di quale Bet Builder usare e la quota che diventa.
+- Tab Bet Builder: uno per operatore o piu', con quota stimata, puntata e due vincite, "Solo Bet Builder" e "Bet Builder multipla" (con le quote di altre partite dello stesso bookmaker, che entrano da sole dalla schedina). Duplica, Converti, Bet-Check e guida.
+- Schedina: piu' esiti della stessa partita non formano piu' un Bet Builder da soli: un avviso permette di spostarli nel tab Bet Builder.
+- Schedina: "Confronta" (classifica dei bookmaker) a fisarmonica, spazi verticali ridotti, "Annulla" dopo ogni modifica al posto della richiesta di conferma.
+- Schedina: due risultati esatti, due multigol o due esiti opposti dei gol di una squadra ora si sostituiscono, prima si sommavano.
+- Operatori: nuovo campo "Offre il Bet Builder". Vuoto vale Si' solo per Eurobet e Betsson. Nella tabella dei mercati di calcio c'e' il segno BB sotto il logo.
+- Sicurezza: le virgolette nei testi di una schedina condivisa non possono piu' uscire dagli attributi della pagina.
+
 ## 0.9.242
 
 - Bet Builder: con un risultato esatto la stima parte dalla sua quota vera e aggiunge solo la parte del primo tempo. Scarto massimo da Eurobet sceso da 24% a 11% su 5 casi (7% con la sola quota di Eurobet).
