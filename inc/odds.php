@@ -163,9 +163,9 @@ add_action( 'plugins_loaded', function () {
 
 /**
  * GET su odds-api.io. Restituisce l'array decodificato o WP_Error.
- * Conta le richieste dell'ora corrente (limite del piano: 5.000 all'ora).
+ * Conta le richieste dell'ora corrente (limite del piano: 5.000 all'ora). Con $json la richiesta e' un POST (0.9.239).
  */
-function bnc_odds_get( $path, $args = array(), $with_key = true ) {
+function bnc_odds_get( $path, $args = array(), $with_key = true, $json = null ) {
 	if ( $with_key ) {
 		$key = bnc_odds_key();
 		if ( '' === $key ) {
@@ -174,7 +174,12 @@ function bnc_odds_get( $path, $args = array(), $with_key = true ) {
 		$args = array( 'apiKey' => $key ) + $args;
 	}
 	$url = BNC_ODDS_API . $path . ( $args ? '?' . http_build_query( $args, '', '&', PHP_QUERY_RFC3986 ) : '' );
-	$res = wp_remote_get( $url, array( 'timeout' => 25, 'headers' => array( 'Accept' => 'application/json' ) ) );
+	$opz = array( 'timeout' => 25, 'headers' => array( 'Accept' => 'application/json' ) );
+	if ( null !== $json ) {
+		$opz['headers']['Content-Type'] = 'application/json';
+		$opz['body']                    = wp_json_encode( $json );
+	}
+	$res = null === $json ? wp_remote_get( $url, $opz ) : wp_remote_post( $url, $opz );
 
 	$hour = gmdate( 'YmdH' );
 	$cnt  = get_option( 'bnc_odds_count', array() );

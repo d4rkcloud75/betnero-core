@@ -177,12 +177,29 @@ add_action( 'rest_api_init', function () {
 		'permission_callback' => function () {
 			return current_user_can( 'manage_options' );
 		},
-		'args'                => array( 'evento' => array( 'type' => 'integer', 'default' => 0 ) ),
+		'args'                => array(
+			'evento' => array( 'type' => 'integer', 'default' => 0 ),
+			'book'   => array( 'type' => 'string', 'default' => '' ), // 0.9.239: un bookmaker del servizio, es. Bwin; odds-api.io lo aggiunge a quelli scelti nel piano, se c'e' posto
+			'gambe'  => array( 'type' => 'string', 'default' => '' ), // 0.9.239: quote vere, "ML|||home,Totals|2.5||over"; piu' Bet Builder (massimo 3) separati da ;
+		),
 		'callback'            => function ( $req ) {
 			$books = array_slice( array_map( 'strval', array_keys( bnc_odds_shown_books() ) ), 0, 8 );
+			if ( $req['evento'] && $req['gambe'] ) {
+				$out = array();
+				foreach ( array_slice( explode( ';', $req['gambe'] ), 0, 3 ) as $g ) {
+					$legs = array_map( function ( $l ) use ( $req ) {
+						return array( 'legId' => $req['evento'] . '|' . trim( $l ) );
+					}, explode( ',', $g ) );
+					$q         = bnc_odds_get( '/sgp/quote', array(), true, array( 'eventId' => (int) $req['evento'], 'bookmakers' => $req['book'], 'legs' => $legs ) );
+					$out[ $g ] = is_wp_error( $q ) ? 'Errore: ' . $q->get_error_message() : $q;
+				}
+				return $out;
+			}
+			$books = $req['book'] ? array( $req['book'] ) : $books;
 			$out   = array( 'nostri' => $books, 'bookmakers' => bnc_odds_get( '/sgp/bookmakers', array( 'sport' => 'football' ) ) );
 			if ( $req['evento'] ) {
-				$out['esiti'] = bnc_odds_get( '/sgp/legs', array( 'eventId' => (int) $req['evento'], 'bookmakers' => implode( ',', $books ), 'limit' => 200 ) );
+				$out['esiti'] = bnc_odds_get( '/sgp/legs', array( 'eventId' => (int) $req['evento'], 'bookmakers' => implode( ',', $books ), 'limit' => 1000, 'markets' => 'ML,Double Chance,Totals,Both Teams To Score,Correct Score,ML HT,Totals HT,Half Time / Full Time,Team Total Home,Team Total Away,Number of Goals In Match' ) );
+				$out['scelti'] = bnc_odds_get( '/bookmakers/selected' );
 			}
 			foreach ( $out as $k => $v ) {
 				if ( is_wp_error( $v ) ) {

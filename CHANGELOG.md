@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.239
+
+- Controllo bet builder per gli amministratori: `/quote/prova-sgp` accetta anche `book` e `gambe` e restituisce le quote vere dei Bet Builder, per confrontarle con la nostra stima. Nessun cambiamento visibile agli utenti.
+
 ## 0.9.238 (Andrea; comprende la 0.9.237, mai installata)
 
 - Bet Builder: primo tempo (esito 1X2, Under/Over) e parziale/finale entrano nella stima insieme al risultato finale, prima si moltiplicavano a parte. Roma-Frosinone, 1 + Over 2,5 + No Goal + X nel primo tempo: da 19,86 a circa 53, Eurobet 53,11.
