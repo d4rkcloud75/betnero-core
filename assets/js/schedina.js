@@ -556,9 +556,9 @@
 		if ( ( t || pf ) && ! x.bo ) {
 			return pf ? 'P' + pf[ 1 ] + pf[ 2 ] : 'T' + ( t[ 1 ] || t[ 2 ][ 0 ] + t[ 3 ] + '5' );
 		}
-		var mg = /^Multigol: ([0-9])(?:-([0-9])|\+)$/.exec( x.es || '' ); // 0.9.236: "Multigol: 1-3" = M13, "Multigol: 7+" = M79 (solo per il Bet Builder)
+		var mg = /^Multigol(?: (casa|ospite))?: ([0-9])(?:-([0-9])|\+)$/.exec( x.es || '' ); // 0.9.236: "Multigol: 1-3" = M13, "Multigol: 7+" = M79 (solo per il Bet Builder). 0.9.241: "Multigol casa: 1-3" = HM13
 		if ( mg && ! x.bo ) {
-			return 'M' + mg[ 1 ] + ( mg[ 2 ] || '9' );
+			return ( mg[ 1 ] ? ( 'casa' === mg[ 1 ] ? 'HM' : 'AM' ) : 'M' ) + mg[ 2 ] + ( mg[ 3 ] || '9' );
 		}
 		var s = /^Gol (casa|ospite): (Over|Under) ([0-9]),5$/.exec( x.es || '' ); // 0.9.234: gol di una squadra, "Gol casa: Over 1,5" = HO15 (solo per il Bet Builder)
 		if ( s && ! x.bo ) {
@@ -575,9 +575,9 @@
 		if ( 'P' === c[ 0 ] ) {
 			return vince( c[ 1 ], i, j ) && vince( c[ 2 ], h, a );
 		}
-		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c ), mg = /^M([0-9])([0-9])$/.exec( c );
+		var r = h > a ? '1' : ( h < a ? '2' : 'X' ), g = h + a, m = /^([OU])([0-9])5$/.exec( c ), rs = /^R([0-9])([0-9])$/.exec( c ), sq = /^([HA])([OU])([0-9])5$/.exec( c ), mg = /^([HA]?)M([0-9])([0-9])$/.exec( c ), n = mg && ( 'H' === mg[ 1 ] ? h : ( 'A' === mg[ 1 ] ? a : g ) );
 		if ( mg ) {
-			return g >= +mg[ 1 ] && ( '9' === mg[ 2 ] || g <= +mg[ 2 ] );
+			return n >= +mg[ 2 ] && ( '9' === mg[ 3 ] || n <= +mg[ 3 ] );
 		}
 		if ( sq ) {
 			return ( ( 'H' === sq[ 1 ] ? h : a ) > +sq[ 3 ] ) === ( 'O' === sq[ 2 ] );

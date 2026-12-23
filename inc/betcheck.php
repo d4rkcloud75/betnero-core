@@ -200,8 +200,9 @@ function bnc_bb_vince( $c, $h, $a, $i = 0, $j = 0 ) {
 	if ( preg_match( '/^R([0-9])([0-9])$/', (string) $c, $m ) ) { // 0.9.207: risultato esatto, R21 = 2-1
 		return (int) $m[1] === (int) $h && (int) $m[2] === (int) $a;
 	}
-	if ( preg_match( '/^M([0-9])([0-9])$/', (string) $c, $m ) ) { // 0.9.236: multigol, M13 = da 1 a 3 gol; M79 = 7 o piu'
-		return $g >= $m[1] && ( '9' === $m[2] || $g <= $m[2] );
+	if ( preg_match( '/^([HA]?)M([0-9])([0-9])$/', (string) $c, $m ) ) { // 0.9.236: multigol, M13 = da 1 a 3 gol; M79 = 7 o piu'. 0.9.241: HM13 = casa da 1 a 3
+		$t = '' === $m[1] ? $g : ( 'H' === $m[1] ? $h : $a );
+		return $t >= $m[2] && ( '9' === $m[3] || $t <= $m[3] );
 	}
 	if ( preg_match( '/^([HA])([OU])([0-9])5$/', (string) $c, $m ) ) { // 0.9.234: gol di una squadra, HO15 = casa Over 1,5
 		$t = 'H' === $m[1] ? $h : $a;

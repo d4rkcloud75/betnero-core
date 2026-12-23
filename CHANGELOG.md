@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.241
+
+- Pagina partita (calcio): nuovi mercati "Multigol casa" e "Multigol ospite" (0-1, 1-2, 1-3... 5+). Entrano anche nella schedina, nella stima del Bet Builder e negli avvisi.
+
 ## 0.9.240 (comprende la 0.9.239, mai installata)
 
 - Bet Builder: margine tarato su 13 quote vere di Eurobet, 15% fino a quota equa 7,5 e 23% da 12. Prima la stima era sempre piu' alta di Eurobet (dal 3% al 24%), ora quasi sempre entro il 5%.

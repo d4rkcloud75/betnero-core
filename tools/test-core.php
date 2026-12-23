@@ -53,6 +53,13 @@ $mg  = array( array( 'name' => 'Number of Goals In Match', 'odds' => array( arra
 $tab = bnc_match_tables( array( 'odds' => array( 'Bwin IT' => $mg ) ), array( 'Bwin IT' => array() ) );
 verifica( array( '1-2', '2-4', '7+' ) === array_keys( $tab['Number of Goals In Match']['lines'][''] ) && '1-2' === bnc_match_out_label( '1-2', 'A', 'B' ) && '7+' === bnc_match_out_label( '7+', 'A', 'B' ), 'multigol: fasce, ordine, etichette' );
 verifica( bnc_bb_vince( 'M13', 1, 2 ) && ! bnc_bb_vince( 'M13', 0, 0 ) && ! bnc_bb_vince( 'M13', 2, 2 ) && bnc_bb_vince( 'M79', 9, 3 ), 'multigol: estremi compresi, 7+ senza limite' );
+$mg[0]['name']   = 'Home Team Number of Goals';
+$mg[0]['odds'][] = array( 'label' => 'Under 2 goals', 'odds' => '1.40' );
+$tab = bnc_match_tables( array( 'odds' => array( 'Bwin IT' => $mg ) ), array( 'Bwin IT' => array() ) );
+verifica( array( '0-1', '1-2', '2-4', '7+' ) === array_keys( $tab['Home Team Number of Goals']['lines'][''] ), 'multigol casa: fasce e ordine, Under 2 = 0-1' );
+verifica( bnc_bb_vince( 'HM13', 3, 4 ) && ! bnc_bb_vince( 'HM13', 0, 2 ) && bnc_bb_vince( 'AM01', 5, 1 ) && ! bnc_bb_vince( 'AM59', 5, 4 ), 'multigol di una squadra: contano solo i suoi gol' );
+preg_match( "/'BNC_ODDS_MARKETS', '([^']+)'/", file_get_contents( __DIR__ . '/../inc/odds.php' ), $mm );
+verifica( isset( $mm[1] ) && count( explode( ',', $mm[1] ) ) <= 20, 'mercati richiesti: massimo 20' );
 $pf  = array( array( 'name' => 'Half Time / Full Time', 'odds' => array( array( 'label' => 'Home / Draw', 'odds' => '15.50' ), array( 'label' => 'Draw / Home', 'odds' => '5.00' ), array( 'label' => 'Away / Away', 'odds' => '9.50' ) ) ) );
 $tab = bnc_match_tables( array( 'odds' => array( 'Bwin IT' => $pf ) ), array( 'Bwin IT' => array() ) );
 verifica( array( '1/X', 'X/1', '2/2' ) === array_keys( $tab['Half Time / Full Time']['lines'][''] ) && '1/X' === bnc_match_out_label( '1/X', 'A', 'B' ), 'parziale/finale: 1/X e X/1 restano diversi' );

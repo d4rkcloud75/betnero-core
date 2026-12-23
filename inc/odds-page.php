@@ -32,6 +32,8 @@ function bnc_match_markets() {
 		'Totals'              => array( 'Under/Over gol', 'gol' ),
 		'Both Teams To Score' => array( 'Goal/No Goal', 'gol' ),
 		'Number of Goals In Match' => array( 'Multigol', 'gol' ), // 0.9.236
+		'Home Team Number of Goals' => array( 'Multigol casa', 'gol' ), // 0.9.241
+		'Away Team Number of Goals' => array( 'Multigol ospite', 'gol' ),
 		'Team Total Home'     => array( 'Gol casa', 'gol' ), // 0.9.234: solo calcio, vedi bnc_match_tables()
 		'Team Total Away'     => array( 'Gol ospite', 'gol' ),
 		'Correct Score'       => array( 'Risultato esatto', 'gol' ),
@@ -89,10 +91,13 @@ function bnc_match_out_label( $key, $home, $away ) {
 	return '' !== $dc ? $dc : (string) $key;
 }
 
-/** 0.9.236: fascia del multigol da odds-api.io: "1 or 2 goals" = "1-2", "2-4 goals" = "2-4", "Over 6 goals" = "7+". Vuoto se non e' una fascia. */
+/** 0.9.236: fascia del multigol da odds-api.io: "1 or 2 goals" = "1-2", "2-4 goals" = "2-4", "Over 6 goals" = "7+", "Under 2 goals" = "0-1". Vuoto se non e' una fascia. */
 function bnc_match_multigol( $label ) {
 	if ( preg_match( '/^(\d)\s*(?:-|or)\s*(\d) goals?$/i', trim( $label ), $m ) ) {
 		return $m[1] . '-' . $m[2];
+	}
+	if ( preg_match( '/^under ([1-9]) goals?$/i', trim( $label ), $m ) ) {
+		return '0-' . ( $m[1] - 1 );
 	}
 	return preg_match( '/^over (\d) goals?$/i', trim( $label ), $m ) && $m[1] < 9 ? ( $m[1] + 1 ) . '+' : '';
 }
@@ -125,7 +130,7 @@ function bnc_match_tables( $ev, $books ) {
 					$kn = $k;
 				}
 			}
-			if ( '' === $kn || empty( $m['odds'] ) || ( ( 0 === strpos( $kn, 'Team Total' ) || 'Number of Goals In Match' === $kn ) && 'gol' !== bnc_match_unit() ) ) {
+			if ( '' === $kn || empty( $m['odds'] ) || ( ( 0 === strpos( $kn, 'Team Total' ) || false !== strpos( $kn, 'Number of Goals' ) ) && 'gol' !== bnc_match_unit() ) ) {
 				continue;
 			}
 			foreach ( (array) $m['odds'] as $row ) {
@@ -135,7 +140,7 @@ function bnc_match_tables( $ev, $books ) {
 				$line = isset( $row['hdp'] ) ? (string) (float) $row['hdp'] : '';
 				if ( isset( $row['label'], $row['odds'] ) && is_scalar( $row['odds'] ) ) { // 0.9.190: righe "labelled" (Risultato esatto: label "2-1", odds 8.5)
 					$lb = (string) $row['label'];
-					if ( 'Number of Goals In Match' === $kn ) {
+					if ( false !== strpos( $kn, 'Number of Goals' ) ) {
 						$lb = bnc_match_multigol( $lb );
 					} elseif ( 'Half Time / Full Time' === $kn ) { // 0.9.237: "Home / Draw" = "1/X"; prima diventava la doppia chance "1X", uguale per due esiti diversi
 						$lb = bnc_match_parziale( $lb );
@@ -157,8 +162,10 @@ function bnc_match_tables( $ev, $books ) {
 			}
 		}
 	}
-	if ( isset( $out['Number of Goals In Match']['lines'][''] ) ) {
-		ksort( $out['Number of Goals In Match']['lines'][''], SORT_STRING ); // 1-2, 1-3... 7+
+	foreach ( array( 'Number of Goals In Match', 'Home Team Number of Goals', 'Away Team Number of Goals' ) as $k ) {
+		if ( isset( $out[ $k ]['lines'][''] ) ) {
+			ksort( $out[ $k ]['lines'][''], SORT_STRING ); // 1-2, 1-3... 7+
+		}
 	}
 	$sorted = array();
 	foreach ( array_keys( $known ) as $k ) {
@@ -777,7 +784,7 @@ function bnc_match_market_html( $name, $tb, $books, $home, $away, $full, $starte
 		return bnc_odds_book_label( $books[ $b ]['name'] );
 	}, $cols ) ) );
 
-	$h  = '<details class="bnm-mk' . ( $other ? ' is-other' : '' ) . '" data-bnm-mk="' . esc_attr( $group ) . '"' . $open . '><summary><strong>' . esc_html( $title . ( 'Team Total Home' === $name ? ' (' . $home . ')' : ( 'Team Total Away' === $name ? ' (' . $away . ')' : '' ) ) ) . '</strong>' . ( $who ? '<span>' . esc_html( $who ) . '</span>' : '' ) . '</summary>';
+	$h  = '<details class="bnm-mk' . ( $other ? ' is-other' : '' ) . '" data-bnm-mk="' . esc_attr( $group ) . '"' . $open . '><summary><strong>' . esc_html( $title . ( preg_match( '/Home|Away/', $name, $sq ) ? ' (' . ( 'Home' === $sq[0] ? $home : $away ) . ')' : '' ) ) . '</strong>' . ( $who ? '<span>' . esc_html( $who ) . '</span>' : '' ) . '</summary>';
 	if ( count( $lines ) > 1 ) {
 		$h .= '<div class="bnm-lines" role="toolbar" aria-label="Linea">';
 		foreach ( array_keys( $lines ) as $l ) {
