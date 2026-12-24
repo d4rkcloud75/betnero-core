@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.252
+- Bet Builder, Betsson: al massimo 2 esiti per partita (con 3 il suo sito toglie il Bet Builder). Un avviso lo dice quando si aggiunge, si converte o si duplica.
+- Bet Builder, Betsson: margine suo, 24% invece del 15% di Eurobet; le stime erano troppo alte. Provvisorio: tarato su 2 prezzi veri.
+- Bet Builder, vittorie larghe e rare senza gol subiti (es. 2 + Over 2,5 + No Goal): stima più alta e più vicina a Eurobet, scarto massimo dal 43% al 7% sui 4 prezzi veri.
+
 ## 0.9.251
 
 - Bet Builder (Andrea): la stima usa i risultati esatti del bookmaker scelto, non la media con gli altri. Se non li fornisce (Betsson), resta la media.

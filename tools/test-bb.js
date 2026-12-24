@@ -168,6 +168,30 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			await p.evaluate( () => { document.querySelector( '.bns-body' ).scrollTop = 0; } );
 			await foto( 'sch' );
 			assert.ok( await p.evaluate( () => [ ...document.querySelectorAll( '.bns-panel *' ) ].every( e => e.getBoundingClientRect().right <= innerWidth + 1 ) ), 'niente esce dal pannello' );
+			// 0.9.252: Betsson accetta al massimo 2 esiti per partita
+			await js( '[data-az=tab][data-k=b]' );
+			await js( '[data-az=svuota][data-k=b]' );
+			await js( '[data-az=svuota][data-k=s]' );
+			for ( const e of [ '1', 'Over 2,5', 'Goal' ] ) {
+				await quota( e, 'Eurobet' );
+				await js( '.bbs-piu' );
+				if ( '1' !== e ) { await js( '.bbs-menu button' ); }
+			}
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5+Goal' ] );
+			await js( '[data-m=converti]' );
+			await js( '.bbs-scelta [data-b=Betsson]' );
+			assert.match( await testo( 0 ), /Betsson accetta al massimo 2 esiti per partita: togline 1\./ );
+			assert.strictEqual( await op( 0 ).locator( '.bns-go, .bbs-win' ).count(), 0, 'niente stima con 3 esiti' );
+			await foto( 'max' );
+			await js( '[data-az=delleg][data-es="Goal"]' );
+			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
+			await quota( 'Goal', 'Betsson' );
+			await js( '.bbs-piu' );
+			assert.match( await p.locator( '.bbs-menu button:disabled' ).innerText(), /Betsson accetta al massimo 2 esiti per partita/ );
+			await foto( 'max2' );
+			await js( '.bnqp-add' );
+			await js( '[data-az=tab][data-k=b]' );
+			assert.match( await testo( 0 ), /Goal di .+ è in schedina ma non entra qui: Betsson accetta al massimo 2 esiti per partita\./ );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );

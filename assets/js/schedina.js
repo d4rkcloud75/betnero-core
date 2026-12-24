@@ -992,6 +992,13 @@
 	function libriBb() {
 		return Object.keys( window.bnsBooks || {} ).filter( function ( b ) { return libro( b ).bb; } );
 	}
+	// 0.9.252 (Andrea): con 3 esiti della stessa partita Betsson toglie il Bet Builder. shortcut: provato a mano il 24/12/2026, non e' scritto nelle sue regole
+	function massimo( b ) {
+		return 'Betsson' === b ? 2 : 99;
+	}
+	function alMassimo( b ) {
+		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
+	}
 	function logo( b ) {
 		var l = libro( b ).l;
 		return l ? '<img src="' + esc( l ) + '" alt="' + esc( b ) + '">' : '<b>' + esc( b ) + '</b>';
@@ -1056,7 +1063,7 @@
 		}
 		return combo[ k ];
 	}
-	// esiti di una sola partita. shortcut: stesso margine per tutti gli operatori (tarato su Eurobet), da dividere quando avremo quote vere di Betsson
+	// esiti di una sola partita
 	function stimaBb( legs ) {
 		if ( legs.length < 2 ) {
 			return { q: legs[ 0 ].q, red: {} };
@@ -1064,6 +1071,9 @@
 		var inc = incompatibili( legs );
 		if ( inc.tutti ) {
 			return { imp: 1, inc: inc, red: {} };
+		}
+		if ( legs.length > massimo( legs[ 0 ].b ) ) {
+			return { max: 1, red: {} };
 		}
 		var red = ridondanti( legs ), v = legs.filter( function ( x, i ) { return ! red[ i ]; } );
 		if ( 1 === v.length ) {
@@ -1097,7 +1107,7 @@
 		var l = x.legs.slice();
 		inSchedina( x.b ).forEach( function ( y ) {
 			var g = l.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } );
-			if ( bcCode( y ) && g.length && ! g.some( function ( o ) { return mkey( o.es ) === mkey( y.es ); } ) && esiste( g.concat( y ).map( bcCode ) ) ) {
+			if ( bcCode( y ) && g.length && g.length < massimo( x.b ) && ! g.some( function ( o ) { return mkey( o.es ) === mkey( y.es ); } ) && esiste( g.concat( y ).map( bcCode ) ) ) {
 				l.push( y );
 			}
 		} );
@@ -1123,6 +1133,9 @@
 		var via = inserisci( v, p ), altri = qui.filter( function ( l ) { return l !== via; } );
 		if ( altri.length && ! esiste( altri.concat( p ).map( bcCode ) ) ) {
 			return { ko: 1, t: 'Non può uscire insieme a ' + nomi( altri ).join( ', ' ) };
+		}
+		if ( altri.length >= massimo( x.b ) ) {
+			return { ko: 1, t: alMassimo( x.b ) };
 		}
 		return { legs: v, t: via ? 'Prende il posto di ' + nome( via ) : ( altri.length ? 'Bet Builder con ' + nomi( altri ).join( ', ' ) : 'Si aggiunge come altra partita' ) };
 	}
@@ -1266,7 +1279,8 @@
 					legs = x ? x.legs.slice() : [];
 				list = list.filter( function ( y ) { return String( y.ev ) !== d.ev; } );
 				l.forEach( function ( y ) { inserisci( legs, y ); } );
-				if ( x && esiste( legs.filter( function ( y ) { return String( y.ev ) === d.ev; } ).map( bcCode ) ) ) {
+				var qui = legs.filter( function ( y ) { return String( y.ev ) === d.ev; } );
+				if ( x && qui.length <= massimo( d.b ) && esiste( qui.map( bcCode ) ) ) {
 					x.legs = legs;
 					bb.act = x.id;
 				} else {
@@ -1293,7 +1307,7 @@
 	function guida() {
 		return '<dialog class="bbs-guida" aria-labelledby="bbs-gt"><div class="bbs-gh"><h2 id="bbs-gt">Come funziona il Bet Builder</h2><button type="button" class="bns-rm" aria-label="Chiudi la guida">×</button></div>'
 			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( libriBb().join( ' e ' ) ) + ', per il calcio.</p>'
-			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.</p>'
+			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.' + libriBb().filter( function ( b ) { return massimo( b ) < 99; } ).map( function ( b ) { return ' ' + esc( alMassimo( b ) ) + '.'; } ).join( '' ) + '</p>'
 			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
 			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: accanto al logo toglie tutto, accanto a una partita toglie quella, accanto a un esito solo l\'esito. Con "Annulla" lo riprendi.</div></li></ul>'
 			+ '<h3>Bet-Check</h3><p>Stima la probabilità e indica l\'evento più rischioso.</p>'
@@ -1318,7 +1332,7 @@
 		}
 		u.stessa.forEach( function ( y ) {
 			var via = u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ) && mkey( o.es ) === mkey( y.es ); } )[ 0 ];
-			h += '<div class="bbs-n"><b>' + esc( nome( y ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
+			h += '<div class="bbs-n"><b>' + esc( nome( y ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via ) ) : u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } ).length >= massimo( x.b ) ? esc( alMassimo( x.b ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
 		} );
 		return h;
 	}
@@ -1379,12 +1393,12 @@
 				return;
 			}
 			var s = stimaBb( g.legs );
-			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + '<ul class="bns-bbl">'
+			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + ( s.max ? '<p class="bns-bbx">' + esc( alMassimo( x.b ) ) + ': togline ' + ( g.legs.length - massimo( x.b ) ) + '.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
 					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
 				} ).join( '' ) + '</ul>'
-				+ ( s.imp ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
+				+ ( s.imp || s.max ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
 		} );
 		h += ( t.bb ? u.sole.map( sola ).join( '' ) : '' ) + '</ul>';
 		if ( ! t.bb ) {
@@ -1455,7 +1469,7 @@
 	}
 	// 0.9.243: piu' esiti della stessa partita in schedina
 	function doppiHtml( u ) {
-		var cod = u.legs.every( bcCode ), bk = cod && esiste( u.legs.map( bcCode ) ) ? libriBb().filter( function ( b ) { return u.legs.every( function ( x ) { return bookQ( x, b ) > 1; } ); } ) : [];
+		var cod = u.legs.every( bcCode ), bk = cod && esiste( u.legs.map( bcCode ) ) ? libriBb().filter( function ( b ) { return u.legs.length <= massimo( b ) && u.legs.every( function ( x ) { return bookQ( x, b ) > 1; } ); } ) : [];
 		return '<li class="bbs-n"><b>' + u.legs.length + ' esiti di ' + esc( u.legs[ 0 ].m ) + ':</b> in una schedina non si moltiplicano. ' + ( bk.length
 			? '<div class="bbs-due' + ( bk.length < 2 ? ' is-uno' : '' ) + '">' + bk.map( function ( b ) { return '<button type="button" class="bnqp-add bbs-piu" data-az="sposta" data-ev="' + esc( u.ev ) + '" data-b="' + esc( b ) + '">Spostali nel Bet Builder ' + esc( b ) + '</button>'; } ).join( '' ) + '</div>'
 			: 'Tienine uno solo' + ( cod && ! esiste( u.legs.map( bcCode ) ) ? ': non possono uscire insieme.' : '.' ) ) + '</li>';

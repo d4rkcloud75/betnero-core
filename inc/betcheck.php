@@ -475,8 +475,12 @@ function bnc_bb_tempi( $ev, $ris ) {
  * Parte della quota equa che il bookmaker paga: 85%. Con un esito del primo tempo ($tempo) scende da quota equa 7,5 fino al 77% da 12 in su.
  * 0.9.251: tarato su 17 Bet Builder veri di Eurobet (tools/test-betbuilder.php); prima scendeva sempre, e 1 + Over 2,5 + No Goal era troppo basso.
  * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: solo 3 esempi con il primo tempo sopra 7,5, da rivedere con altri casi
+ * 0.9.252: Betsson ($book, come in data-b) paga meno: 76%. shortcut: tarato su 2 prezzi veri della stessa partita, da rivedere con altri
  */
-function bnc_bb_margine( $equa, $tempo ) {
+function bnc_bb_margine( $equa, $tempo, $book = '' ) {
+	if ( 'Betsson' === $book ) {
+		return 0.76;
+	}
 	return $tempo ? 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) ) : 0.85;
 }
 
@@ -502,7 +506,7 @@ function bnc_bb_di( $ev, $book ) {
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
  * e quota stimata: l'equa meno il margine del bookmaker.
  */
-function bnc_bb_stima( $ev, $codes ) {
+function bnc_bb_stima( $ev, $codes, $book = '' ) {
 	$ris = bnc_bb_risultati( $ev );
 	if ( ! $ris || ! $codes ) {
 		return null;
@@ -533,7 +537,22 @@ function bnc_bb_stima( $ev, $codes ) {
 	if ( $p < 0.00001 ) { // 0.9.237: era 0,005, ma cosi' un esito raro (quota oltre 184) risultava impossibile
 		return array( 'p' => 0, 'q' => 0 );
 	}
-	$q = bnc_bb_margine( 1 / $p, $tempo ) / $p;
+	$q = bnc_bb_margine( 1 / $p, $tempo, $book ) / $p;
+	if ( ! $tempo && 'Betsson' !== $book && 1 / $p > 20 && in_array( 'NG', $codes, true ) ) {
+		// 0.9.252: sulle vittorie larghe e rare senza gol subiti (2 + Over 2,5 + No Goal) la tabella dava quote troppo basse: da quota equa 20
+		// a 40 si passa alla media geometrica con la Poisson, senza margine. shortcut: 4 prezzi veri di Eurobet, tutti di questo tipo
+		$fair = bnc_bc_fair( $ev );
+		$po   = bnc_bc_fair2( $ev, 'uo', 'over', 'under' );
+		$pp   = 0.0;
+		foreach ( $fair && $po > 0 ? bnc_bb_poisson( ...bnc_bb_gol_attesi( $fair, $po ) ) : array() as $k => $v ) {
+			list( $h, $a ) = array_map( 'intval', explode( '-', $k ) );
+			$pp           += array_filter( $codes, function ( $c ) use ( $h, $a ) { return ! bnc_bb_vince( $c, $h, $a ); } ) ? 0 : $v;
+		}
+		if ( $pp > 0 ) {
+			$w = min( 1, ( 1 / $p - 20 ) / 20 );
+			$q = max( $q, ( 1 - $w ) * $q + $w / sqrt( $p * $pp ) );
+		}
+	}
 	if ( preg_match( '/(?:^|,)R(\d)(\d)(?:,|$)/', implode( ',', $codes ), $m ) ) { // 0.9.242
 		$pz = bnc_bb_prezzo_esatto( $ev, $m[1], $m[2] );
 		$qe = $pz ? bnc_bb_esatto( $pz, (int) $m[1], (int) $m[2], $codes ) : 0;
@@ -564,7 +583,7 @@ add_action( 'rest_api_init', function () {
 					$ev = bnc_bb_di( $ev, $book );
 				}
 			}
-			$res = $ev ? bnc_bb_stima( $ev, $codes ) : null;
+			$res = $ev ? bnc_bb_stima( $ev, $codes, (string) $req['b'] ) : null;
 			ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- il server ha 17: 1.29 usciva come 1.2900000000000000355...
 			$out = rest_ensure_response( $res ? $res : array( 'p' => null ) );
 			$out->header( 'Cache-Control', 'public, max-age=300' );
