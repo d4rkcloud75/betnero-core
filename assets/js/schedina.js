@@ -1001,6 +1001,13 @@
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
 	}
+	// 0.9.255 (Andrea): coppie che Betsson manda a sistema: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal, X + No Goal.
+	// shortcut: viste a mano il 24/12/2026, le ultime tre su una partita sola; la sua regola non si conosce, aggiungere qui le altre
+	var NO_BETSSON = [ 'U.X', 'GG.O', 'NG.U', 'NG.X' ];
+	// perche' $b non fa il Bet Builder con questi esiti di una partita; vuoto se lo fa
+	function rifiuta( b, legs ) {
+		return legs.length > massimo( b ) ? alMassimo( b ) : ( 'Betsson' === b && NO_BETSSON.indexOf( legs.map( bcCode ).sort().join( '.' ) ) > -1 ? 'Betsson non accetta questi due esiti insieme' : '' );
+	}
 	function logo( b ) {
 		var l = libro( b ).l;
 		return l ? '<img src="' + esc( l ) + '" alt="' + esc( b ) + '">' : '<b>' + esc( b ) + '</b>';
@@ -1074,8 +1081,9 @@
 		if ( inc.tutti ) {
 			return { imp: 1, inc: inc, red: {} };
 		}
-		if ( legs.length > massimo( legs[ 0 ].b ) ) {
-			return { max: 1, red: {} };
+		var no = rifiuta( legs[ 0 ].b, legs );
+		if ( no ) {
+			return { max: no, red: {} };
 		}
 		var red = ridondanti( legs ), v = legs.filter( function ( x, i ) { return ! red[ i ]; } );
 		if ( 1 === v.length ) {
@@ -1085,7 +1093,7 @@
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}
-		// mai sopra la quota equa 1/p: per gli esiti molto legati (X + Under 2,5) il prodotto darebbe troppo
+		// mai sopra la quota equa 1/p: per gli esiti molto legati (2 + Over 2,5) il prodotto darebbe troppo
 		var q = 'Betsson' === legs[ 0 ].b ? Math.round( 100 * Math.min( BETSSON * v[ 0 ].q * v[ 1 ].q, 1 / c.p ) ) / 100 : c.q;
 		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
 	}
@@ -1111,7 +1119,7 @@
 		var l = x.legs.slice();
 		inSchedina( x.b ).forEach( function ( y ) {
 			var g = l.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } );
-			if ( bcCode( y ) && g.length && g.length < massimo( x.b ) && ! g.some( function ( o ) { return mkey( o.es ) === mkey( y.es ); } ) && esiste( g.concat( y ).map( bcCode ) ) ) {
+			if ( bcCode( y ) && g.length && ! rifiuta( x.b, g.concat( y ) ) && ! g.some( function ( o ) { return mkey( o.es ) === mkey( y.es ); } ) && esiste( g.concat( y ).map( bcCode ) ) ) {
 				l.push( y );
 			}
 		} );
@@ -1138,8 +1146,9 @@
 		if ( altri.length && ! esiste( altri.concat( p ).map( bcCode ) ) ) {
 			return { ko: 1, t: 'Non può uscire insieme a ' + nomi( altri ).join( ', ' ) };
 		}
-		if ( altri.length >= massimo( x.b ) ) {
-			return { ko: 1, t: alMassimo( x.b ) };
+		var no = rifiuta( x.b, altri.concat( p ) );
+		if ( no ) {
+			return { ko: 1, t: no };
 		}
 		return { legs: v, t: via ? 'Prende il posto di ' + nome( via ) : ( altri.length ? 'Bet Builder con ' + nomi( altri ).join( ', ' ) : 'Si aggiunge come altra partita' ) };
 	}
@@ -1284,7 +1293,7 @@
 				list = list.filter( function ( y ) { return String( y.ev ) !== d.ev; } );
 				l.forEach( function ( y ) { inserisci( legs, y ); } );
 				var qui = legs.filter( function ( y ) { return String( y.ev ) === d.ev; } );
-				if ( x && qui.length <= massimo( d.b ) && esiste( qui.map( bcCode ) ) ) {
+				if ( x && ! rifiuta( d.b, qui ) && esiste( qui.map( bcCode ) ) ) {
 					x.legs = legs;
 					bb.act = x.id;
 				} else {
@@ -1335,8 +1344,9 @@
 			} );
 		}
 		u.stessa.forEach( function ( y ) {
-			var via = u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ) && mkey( o.es ) === mkey( y.es ); } )[ 0 ];
-			h += '<div class="bbs-n"><b>' + esc( nome( y ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via ) ) : u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } ).length >= massimo( x.b ) ? esc( alMassimo( x.b ) ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
+			var via = u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ) && mkey( o.es ) === mkey( y.es ); } )[ 0 ],
+				no = rifiuta( x.b, u.v.filter( function ( o ) { return String( o.ev ) === String( y.ev ); } ).concat( y ) );
+			h += '<div class="bbs-n"><b>' + esc( nome( y ) ) + '</b> di ' + esc( y.m ) + ' è in schedina ma non entra qui: ' + ( ! bcCode( y ) ? 'il suo mercato non è ancora nella stima del Bet Builder' : ( via ? 'è un\'alternativa a ' + esc( nome( via ) ) : no ? esc( no ) : 'non può uscire insieme agli altri esiti' ) ) + '.</div>';
 		} );
 		return h;
 	}
@@ -1397,7 +1407,7 @@
 				return;
 			}
 			var s = stimaBb( g.legs );
-			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + ( s.max ? '<p class="bns-bbx">' + esc( alMassimo( x.b ) ) + ': togline ' + ( g.legs.length - massimo( x.b ) ) + '.</p>' : '' ) + '<ul class="bns-bbl">'
+			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + ( s.max ? '<p class="bns-bbx">' + esc( s.max ) + ': togline ' + Math.max( 1, g.legs.length - massimo( x.b ) ) + '.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
 					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
@@ -1473,7 +1483,7 @@
 	}
 	// 0.9.243: piu' esiti della stessa partita in schedina
 	function doppiHtml( u ) {
-		var cod = u.legs.every( bcCode ), bk = cod && esiste( u.legs.map( bcCode ) ) ? libriBb().filter( function ( b ) { return u.legs.length <= massimo( b ) && u.legs.every( function ( x ) { return bookQ( x, b ) > 1; } ); } ) : [];
+		var cod = u.legs.every( bcCode ), bk = cod && esiste( u.legs.map( bcCode ) ) ? libriBb().filter( function ( b ) { return ! rifiuta( b, u.legs ) && u.legs.every( function ( x ) { return bookQ( x, b ) > 1; } ); } ) : [];
 		return '<li class="bbs-n"><b>' + u.legs.length + ' esiti di ' + esc( u.legs[ 0 ].m ) + ':</b> in una schedina non si moltiplicano. ' + ( bk.length
 			? '<div class="bbs-due' + ( bk.length < 2 ? ' is-uno' : '' ) + '">' + bk.map( function ( b ) { return '<button type="button" class="bnqp-add bbs-piu" data-az="sposta" data-ev="' + esc( u.ev ) + '" data-b="' + esc( b ) + '">Spostali nel Bet Builder ' + esc( b ) + '</button>'; } ).join( '' ) + '</div>'
 			: 'Tienine uno solo' + ( cod && ! esiste( u.legs.map( bcCode ) ) ? ': non possono uscire insieme.' : '.' ) ) + '</li>';

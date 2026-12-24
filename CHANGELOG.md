@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.255
+- Bet Builder, Betsson: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal e X + No Goal non si possono unire, come sul suo sito. Un avviso lo spiega e la stima non compare.
+
 ## 0.9.254
 - Bet Builder, Betsson: la quota stimata è il prodotto delle due quote singole meno il 5,5%, come fa il suo sito (7 prezzi veri, scarto massimo 5%), e mai sopra la quota equa. Sostituisce il margine del 24% della 0.9.252, che su X + Over 2,5 dava quasi il doppio.
 

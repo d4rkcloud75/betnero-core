@@ -202,6 +202,27 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			await js( '.bnqp-add' );
 			await js( '[data-az=tab][data-k=b]' );
 			assert.match( await testo( 0 ), /Goal di .+ è in schedina ma non entra qui: Betsson accetta al massimo 2 esiti per partita\./ );
+			// 0.9.255: coppie che Betsson rifiuta
+			await js( '[data-az=svuota][data-k=b]' );
+			await js( '[data-az=svuota][data-k=s]' );
+			for ( const e of [ 'X', 'Under 2,5' ] ) {
+				await quota( e, 'Eurobet' );
+				await js( '.bbs-piu' );
+				if ( 'X' !== e ) { await js( '.bbs-menu button' ); }
+			}
+			await op( 0 ).locator( '.bbs-win' ).first().waitFor(); // su Eurobet si puo'
+			await js( '[data-m=converti]' );
+			await js( '.bbs-scelta [data-b=Betsson]' );
+			assert.match( await testo( 0 ), /Betsson non accetta questi due esiti insieme: togline 1\./ );
+			assert.strictEqual( await op( 0 ).locator( '.bns-go, .bbs-win' ).count(), 0, 'niente stima per una coppia rifiutata' );
+			await foto( 'rifiuto' );
+			await js( '[data-az=delleg][data-es="Under 2,5"]' );
+			await quota( 'Under 2,5', 'Betsson' );
+			await js( '.bbs-piu' );
+			assert.match( await p.locator( '.bbs-menu button:disabled' ).innerText(), /Betsson non accetta questi due esiti insieme/ );
+			await js( '.bnqp-add' );
+			await js( '[data-az=tab][data-k=b]' );
+			assert.match( await testo( 0 ), /Under 2,5 di .+ è in schedina ma non entra qui: Betsson non accetta questi due esiti insieme\./ );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );
