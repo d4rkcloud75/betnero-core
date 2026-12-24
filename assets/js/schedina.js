@@ -500,6 +500,10 @@
 		var qk = c && c.k !== y.b ? bookQ( x, c.k ) : 0;
 		return qk > 1 && Math.abs( qk - y.q ) > 0.001 ? ' · su ' + esc( c.k ) + ' ' + fmt( qk ) : '';
 	}
+	// 0.9.257 (Andrea): dal regolamento di Eurobet, una sola partita oltre 7 giorni dalla giocata azzera il bonus multipla
+	function oltre7( b ) {
+		return 'Eurobet' === b && list.some( function ( x ) { return x.t * 1000 > Date.now() + 7 * 864e5; } );
+	}
 	function rank() {
 		var books = window.bnsBooks || {}, rows = [];
 		var tutti = esclusi().length >= Object.keys( books ).length;
@@ -517,7 +521,7 @@
 					manca++;
 				}
 			} );
-			var p = manca ? 0 : pctAt( sc, n );
+			var p = manca || oltre7( k ) ? 0 : pctAt( sc, n );
 			rows.push( { k: k, o: o, t: manca ? 0 : t, manca: manca, n: n, p: p, min: sc.length ? sc[ 0 ][ 0 ] : 0, w: manca ? 0 : t * ( 1 + p / 100 ) } );
 		} );
 		return rows.sort( function ( a, b ) { return b.w - a.w; } );
@@ -544,6 +548,8 @@
 				tx = 'Non quota ' + ( 1 === r.manca ? 'una partita' : r.manca + ' partite' ) + ' della schedina';
 			} else if ( r.p ) {
 				tx = '<b>+' + pcx( r.p ) + '</b> con ' + r.n + ' eventi validi · <b data-t="' + r.t + '" data-p="' + r.p + '" data-b="1"></b>';
+			} else if ( r.min && oltre7( r.k ) ) {
+				tx = 'Niente bonus ' + esc( r.k ) + ': una partita si gioca oltre 7 giorni da adesso';
 			} else if ( r.min > r.n ) {
 				tx = ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + ' per il +' + pcx( r.o.s[ 0 ][ 1 ] ) + ( r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '' );
 				// 0.9.192 (Andrea, punto 7): manca un solo evento per il bonus, lo proponiamo noi con un tap

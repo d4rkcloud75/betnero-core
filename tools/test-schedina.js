@@ -121,8 +121,26 @@ const CASI = [
 		assert.strictEqual( await p.evaluate( () => document.querySelector( '.bns-it .bns-go strong' ).textContent ), bassa.max.toFixed( 2 ).replace( '.', ',' ), 'bookmaker escluso: la migliore tra gli altri' );
 		await click( '#prova-piu' );
 		assert.deepStrictEqual( await sch(), [], 'il + toglie l\'esito' );
+		// 0.9.257: bonus multipla di Eurobet solo se tutte le partite sono entro 7 giorni; Betsson non ha questo limite
+		const bonus = async giorni => {
+			await p.evaluate( g => {
+				localStorage.clear();
+				localStorage.bn_schedina = JSON.stringify( [ 1, 1, 1, 1, g ].map( ( d, i ) => ( { ev: String( i + 1 ), es: '1', q: 2, b: 'Eurobet', a: { Eurobet: 2, Betsson: 2 }, m: 'Casa' + i + ' – Ospite' + i, u: '', t: Math.round( Date.now() / 1000 + d * 86400 ) } ) ) );
+			}, giorni );
+			await p.reload( { waitUntil: 'domcontentloaded', timeout: 90000 } );
+			await p.mouse.move( 100, 300 );
+			await p.mouse.move( 120, 340 );
+			await p.waitForSelector( '.bns-pill', { state: 'attached' } );
+			await click( '.bns-pill' );
+			return p.evaluate( () => Object.fromEntries( [ ...document.querySelectorAll( '.bns-rr' ) ].map( r => [ r.querySelector( '.bns-rp' ).dataset.k, r.querySelector( '.bns-rt' ).textContent ] ) ) );
+		};
+		let rk = await bonus( 6.9 );
+		assert.match( rk.Eurobet, /^\+4,5% con 5 eventi validi/ );
+		rk = await bonus( 7.1 );
+		assert.strictEqual( rk.Eurobet, 'Niente bonus Eurobet: una partita si gioca oltre 7 giorni da adesso' );
+		assert.match( rk.Betsson, /^\+6% con 5 eventi validi/ );
 		assert.deepStrictEqual( errs, [] );
-		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto, quota cliccata' );
+		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto, quota cliccata, bonus entro 7 giorni' );
 	} finally {
 		await b.close();
 	}

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.257
+- Schedina, bonus multipla di Eurobet: se una partita si gioca oltre 7 giorni da adesso il bonus è zero, come da regolamento. In Confronta un avviso lo spiega.
+
 ## 0.9.256
 - Bet Builder multipla su Betsson: la vincita comprende il bonus multipla. Contano solo le quote singole da 1,25 in su, non il Bet Builder; la percentuale vale su tutta la vincita.
 - Bet Builder, Betsson: tolto il tetto della quota equa, un prezzo vero (6,29) lo supera.
