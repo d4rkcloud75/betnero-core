@@ -74,3 +74,21 @@ $st = bnc_linee_aggiungi( json_decode( json_encode( $st ), true ), $tl( array( '
 verifica( array( 100, 2.2, 300, 2.0 ) == $st['Over 3,5']['B'] && 2 === count( $st['Over 3,5']['A'] ), 'storico: un punto solo dove la quota cambia' );
 verifica( array( array( 100, 2.1 ), array( 300, 2.0 ) ) == bnc_storico_media( array_map( function ( $s ) { return array_chunk( $s, 2 ); }, $st['Over 3,5'] ) ), 'storico: media dei bookmaker' );
 verifica( 1 === count( bnc_storico_media( array( 'A' => array( array( 100, 2.0 ) ), 'B' => array( array( 200, 3.0 ) ) ) ) ), 'storico: un bookmaker che si aggiunge non muove la media' );
+
+// 0.9.253: title e description del pronostico a partita finita
+define( 'HOUR_IN_SECONDS', 3600 );
+$sm = array( '_bn_ev_pagina' => '1', '_bn_quote_evento' => 7, '_yoast_wpseo_title' => 'auto t', '_yoast_wpseo_metadesc' => 'scritta a mano', '_bn_seo_auto' => array( '_yoast_wpseo_title' => 'auto t', '_yoast_wpseo_metadesc' => 'auto d' ) );
+$se = array( 'id' => 7, 'home' => 'Roma', 'away' => 'Juve', 'start' => '2026-12-19 19:45:00', 'status' => 'settled', 'score' => '2-1', 'league_name' => 'Italy - Serie A', 'odds' => array() );
+function is_singular() { return true; }
+function get_queried_object_id() { return 1; }
+function get_post_meta( $id, $k ) { return $GLOBALS['sm'][ $k ] ?? ''; }
+function bnc_ev_post_on_event( $id ) { return '1' === get_post_meta( $id, '_bn_ev_pagina' ); }
+function bnc_odds_event() { return $GLOBALS['se']; }
+function bnc_odds_team( $n ) { return $n; }
+function bnc_odds_league_label( $n ) { return $n; }
+function wp_date( $f, $t ) { return gmdate( $f, $t ); }
+require __DIR__ . '/../inc/match-state.php';
+verifica( 'Risultato e Statistiche Roma-Juve (2-1)' === bnc_ms_post_seo( '_yoast_wpseo_title' ), 'pronostico finito: title con il risultato' );
+verifica( '' === bnc_ms_post_seo( '_yoast_wpseo_metadesc' ), 'pronostico finito: testo scritto a mano intatto' );
+$se['status'] = 'cancelled';
+verifica( '' === bnc_ms_post_seo( '_yoast_wpseo_title' ), 'partita annullata: title invariato' );

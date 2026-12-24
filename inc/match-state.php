@@ -62,6 +62,43 @@ function bnc_ms_head( $ev ) {
 	return array( 'Quote e Bonus Scommesse ' . $home . '-' . $away . ' (' . ucwords( wp_date( 'j F', $ts ) ) . ') | ' . $lega, 'Quote ' . $home . '-' . $away, $seo['_yoast_wpseo_metadesc'] );
 }
 
+/**
+ * 0.9.253: pronostico all'indirizzo della partita, a partita finita: title o description come le pagine senza articolo.
+ * Vuoto se la partita non e' finita o se il testo e' stato scritto a mano (diverso dall'ultimo automatico). Il testo salvato non cambia.
+ */
+function bnc_ms_post_seo( $key ) {
+	$id = is_singular( 'post' ) ? get_queried_object_id() : 0;
+	if ( ! $id || ! bnc_ev_post_on_event( $id ) ) {
+		return '';
+	}
+	$auto = (array) get_post_meta( $id, '_bn_seo_auto', true );
+	$cur  = (string) get_post_meta( $id, $key, true );
+	if ( '' !== $cur && $cur !== (string) ( $auto[ $key ] ?? '' ) ) {
+		return '';
+	}
+	$ev = bnc_odds_event( (int) get_post_meta( $id, '_bn_quote_evento', true ) );
+	return $ev && 'finita' === bnc_ms_state( $ev ) ? bnc_ms_head( $ev )[ '_yoast_wpseo_title' === $key ? 0 : 2 ] : '';
+}
+add_filter( 'wpseo_title', function ( $t ) {
+	$m = bnc_ms_post_seo( '_yoast_wpseo_title' );
+	return '' !== $m ? $m : $t;
+} );
+foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc' ) as $bnc_f ) {
+	add_filter( $bnc_f, function ( $d ) {
+		$m = bnc_ms_post_seo( '_yoast_wpseo_metadesc' );
+		return '' !== $m ? $m : $d;
+	} );
+}
+add_filter( 'wpseo_schema_webpage', function ( $w ) { // Yoast qui non passa dai filtri sopra
+	foreach ( array( 'name' => '_yoast_wpseo_title', 'description' => '_yoast_wpseo_metadesc' ) as $k => $key ) {
+		$m = bnc_ms_post_seo( $key );
+		if ( '' !== $m ) {
+			$w[ $k ] = $m;
+		}
+	}
+	return $w;
+} );
+
 /** Riquadro in cima: rimando all'altra sfida, o "Match concluso". Vuoto con le quote attive. */
 function bnc_ms_box( $ev ) {
 	$st = bnc_ms_state( $ev );

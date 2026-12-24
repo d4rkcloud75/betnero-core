@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.253
+- Pronostici all'indirizzo della partita: a partita finita title e description diventano "Risultato e Statistiche Casa-Ospite (risultato)", come le pagine partita senza articolo (regola di Andrea del 15/12). I testi scritti a mano, l'H1 e i dati salvati non cambiano.
+
 ## 0.9.252
 - Bet Builder, Betsson: al massimo 2 esiti per partita (con 3 il suo sito toglie il Bet Builder). Un avviso lo dice quando si aggiunge, si converte o si duplica.
 - Bet Builder, Betsson: margine suo, 24% invece del 15% di Eurobet; le stime erano troppo alte. Provvisorio: tarato su 2 prezzi veri.
