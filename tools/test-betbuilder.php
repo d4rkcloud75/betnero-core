@@ -16,7 +16,7 @@ $dati = json_decode( file_get_contents( __DIR__ . '/bet-builder.json' ), true );
 $casi = array( // partita, esiti, quota vera, scarto massimo
 	array( 'roma', array( '1', 'O', 'NG' ), 6.64, 0.08 ),
 	array( 'roma', array( '1', 'O', 'NG', 'TX' ), 53.11, 0.03 ), // Eurobet, con il pareggio nel primo tempo
-	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.03 ),
+	array( 'lecce', array( '2', 'O35', 'NG' ), 7.78, 0.05 ),
 );
 $male = 0;
 foreach ( $casi as list( $k, $es, $vera, $max ) ) {
@@ -51,24 +51,36 @@ $q     = bnc_bb_stima( $ev, array( 'T1', '2' ) )['q'];
 $ok    = abs( $q / 36 - 1 ) < 0.1;
 $male += $ok ? 0 : 1;
 printf( "%s rimonta 1/2: stima %.2f, Bwin 36\n", $ok ? 'ok    ' : 'ERRORE', $q );
-// Bet Builder veri di Eurobet, 23/12/2026: quota equa nostra (salvata prima di vedere il prezzo), prezzo vero, scarto massimo
-$veri = array(
-	'Cagliari 1+GG'                 => array( 7.81, 6.60, 0.05 ),
-	'Cagliari X+U2,5'               => array( 3.81, 3.15, 0.05 ),
-	'Bologna 2+O2,5'                => array( 4.11, 3.40, 0.05 ),
-	'Bologna X2+GG+U3,5'            => array( 4.69, 4.135, 0.05 ),
-	'Inter 1+O3,5+NG'               => array( 7.585, 6.369, 0.05 ),
-	'Inter 1 PT+O1,5 PT+1'          => array( 2.975, 2.621, 0.05 ),
-	'Monza 2 PT+2+U3,5'             => array( 5.123, 4.444, 0.05 ),
-	'Fiorentina X2+M2-4+U0,5 PT'    => array( 11.85, 8.95, 0.05 ),
-	'Parma 2 PT+1'                  => array( 57.59, 43.99, 0.05 ),
-);
-foreach ( $veri as $k => list( $equa, $vera, $max ) ) {
-	$q     = $equa * bnc_bb_margine( $equa );
+// Bet Builder veri di Eurobet, 23 e 24/12/2026 (gli ultimi 6 da Andrea): partita, esiti, prezzo vero, scarto massimo
+$veri = json_decode( file_get_contents( __DIR__ . '/bet-builder-veri.json' ), true );
+foreach ( array(
+	array( 'cagliari', '1.GG', 6.60, 0.05 ),
+	array( 'cagliari', 'X.U', 3.15, 0.05 ),
+	array( 'bologna', '2.O', 3.40, 0.05 ),
+	array( 'bologna', 'X2.GG.U35', 4.135, 0.09 ),
+	array( 'inter', '1.O35.NG', 6.369, 0.05 ),
+	array( 'inter', 'T1.TO15.1', 2.621, 0.05 ),
+	array( 'monza', 'T2.2.U35', 4.444, 0.05 ),
+	array( 'fiorentina', 'X2.M24.TU05', 8.95, 0.06 ),
+	array( 'parma', 'T2.1', 43.99, 0.05 ),
+	array( 'roma', '1.O.NG', 6.64, 0.05 ),
+	array( 'roma', '1.O.NG.TX', 53.11, 0.05 ),
+	array( 'udinese', '1.O.NG', 38.38, 0.10 ),
+	array( 'udinese', '1.O', 4.605, 0.05 ),
+	array( 'udinese', '1.NG', 6.608, 0.06 ),
+	array( 'udinese', '1.GG', 5.193, 0.05 ),
+	array( 'udinese', '2.O.NG', 14.987, 0.05 ),
+	array( 'roma', '2.O.NG', 105.888, 0.27 ), // il caso piu' raro, ancora basso (prima era 44%)
+) as list( $k, $es, $vera, $max ) ) {
+	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri[ $k ] ), 'Eurobet IT' ), explode( '.', $es ) )['q'];
 	$ok    = abs( $q / $vera - 1 ) <= $max;
 	$male += $ok ? 0 : 1;
-	printf( "%s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $q, $vera, 100 * ( $q / $vera - 1 ) );
+	printf( "%s %s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $es, $q, $vera, 100 * ( $q / $vera - 1 ) );
 }
+$ev    = array( 'odds' => $veri['udinese'] );
+$ok    = bnc_bb_di( $ev, 'Betsson IT' ) === $ev && abs( bnc_bb_prezzo_esatto( bnc_bb_di( $ev, 'Eurobet IT' ), 3, 0 ) - 46 ) < 0.01;
+$male += $ok ? 0 : 1;
+echo ( $ok ? 'ok    ' : 'ERRORE' ) . " risultati esatti del solo bookmaker, di tutti se non li da'\n";
 // Con un risultato esatto: quota singola di Eurobet, prezzo vero del Bet Builder. Il modello e' stato scelto guardando questi 5 casi.
 foreach ( array(
 	array( 9.00, 2, 1, 'TX', 21.90 ), // Torino

@@ -285,13 +285,27 @@ function bnc_bb_risultati( $ev ) {
 		if ( count( $inv ) < 10 ) { // pochi risultati: tabella incompleta, meglio non usarla
 			continue;
 		}
-		$base = array_sum( array_intersect_key( $code, $inv ) );
-		if ( $base > 0 ) {
-			$scala = array_sum( $inv ) / $base;
-			foreach ( array_diff_key( $code, $inv ) as $k => $v ) {
-				$inv[ $k ] = $v * $scala;
+		// 0.9.251: sui risultati rari i bookmaker caricano piu' margine, quindi non si toglie uguale su tutti: le probabilita'
+		// implicite si elevano a $e, scelto perche' la tabella torni a 1 insieme ai risultati che mancano.
+		$coda = array_diff_key( $code, $inv );
+		$a    = 1.0;
+		$b    = 2.0;
+		for ( $i = 0; $i < 30; $i++ ) {
+			$e = ( $a + $b ) / 2;
+			$t = array_sum( $coda );
+			foreach ( $inv as $v ) {
+				$t += pow( $v, $e );
+			}
+			if ( $t > 1 ) {
+				$a = $e;
+			} else {
+				$b = $e;
 			}
 		}
+		foreach ( $inv as $k => $v ) {
+			$inv[ $k ] = pow( $v, $e );
+		}
+		$inv += $coda;
 		$t = array_sum( $inv );
 		foreach ( $inv as $k => $v ) {
 			$sum[ $k ] = ( isset( $sum[ $k ] ) ? $sum[ $k ] : 0 ) + $v / $t;
@@ -458,12 +472,30 @@ function bnc_bb_tempi( $ev, $ris ) {
 }
 
 /**
- * Parte della quota equa che il bookmaker paga: 85% fino a quota equa 7,5, poi scende fino al 77% da 12 in su.
- * 0.9.240: tarato su 13 Bet Builder veri di Eurobet (elenco in tools/test-betbuilder.php); prima 92% e 79%, sempre sopra Eurobet.
- * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: nessun esempio sotto quota equa 3, da rivedere con altri casi
+ * Parte della quota equa che il bookmaker paga: 85%. Con un esito del primo tempo ($tempo) scende da quota equa 7,5 fino al 77% da 12 in su.
+ * 0.9.251: tarato su 17 Bet Builder veri di Eurobet (tools/test-betbuilder.php); prima scendeva sempre, e 1 + Over 2,5 + No Goal era troppo basso.
+ * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: solo 3 esempi con il primo tempo sopra 7,5, da rivedere con altri casi
  */
-function bnc_bb_margine( $equa ) {
-	return 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) );
+function bnc_bb_margine( $equa, $tempo ) {
+	return $tempo ? 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) ) : 0.85;
+}
+
+/** 0.9.251 (Andrea): la partita con i risultati esatti del solo bookmaker $book. Se non li da' (Betsson), restano quelli di tutti. */
+function bnc_bb_di( $ev, $book ) {
+	$di = array();
+	foreach ( (array) $ev['odds'] as $b => $list ) {
+		foreach ( (array) $list as $i => $m ) {
+			if ( isset( $m['name'], $m['odds'] ) && 'correct score' === strtolower( (string) $m['name'] ) ) {
+				$di[ $b ][ $i ] = count( (array) $m['odds'] );
+			}
+		}
+	}
+	if ( isset( $di[ $book ] ) && max( $di[ $book ] ) >= 10 ) { // stessa soglia di bnc_bb_risultati()
+		foreach ( array_diff_key( $di, array( $book => 1 ) ) as $b => $righe ) {
+			$ev['odds'][ $b ] = array_diff_key( $ev['odds'][ $b ], $righe );
+		}
+	}
+	return $ev;
 }
 
 /**
@@ -475,7 +507,8 @@ function bnc_bb_stima( $ev, $codes ) {
 	if ( ! $ris || ! $codes ) {
 		return null;
 	}
-	if ( preg_grep( '/^[TP]/', $codes ) ) {
+	$tempo = (bool) preg_grep( '/^[TP]/', $codes );
+	if ( $tempo ) {
 		$righe = bnc_bb_tempi( $ev, $ris );
 	} else {
 		$righe = array();
@@ -500,7 +533,7 @@ function bnc_bb_stima( $ev, $codes ) {
 	if ( $p < 0.00001 ) { // 0.9.237: era 0,005, ma cosi' un esito raro (quota oltre 184) risultava impossibile
 		return array( 'p' => 0, 'q' => 0 );
 	}
-	$q = bnc_bb_margine( 1 / $p ) / $p;
+	$q = bnc_bb_margine( 1 / $p, $tempo ) / $p;
 	if ( preg_match( '/(?:^|,)R(\d)(\d)(?:,|$)/', implode( ',', $codes ), $m ) ) { // 0.9.242
 		$pz = bnc_bb_prezzo_esatto( $ev, $m[1], $m[2] );
 		$qe = $pz ? bnc_bb_esatto( $pz, (int) $m[1], (int) $m[2], $codes ) : 0;
@@ -519,12 +552,18 @@ add_action( 'rest_api_init', function () {
 		'args'                => array(
 			'ev' => array( 'type' => 'integer', 'required' => true ),
 			's'  => array( 'type' => 'string', 'required' => true ), // "2.O.NG"
+			'b'  => array( 'type' => 'string', 'default' => '' ), // bookmaker, come in data-b
 		),
 		'callback'            => function ( $req ) {
 			$codes = array_values( array_unique( array_filter( array_slice( explode( '.', (string) $req['s'] ), 0, 10 ), function ( $c ) {
 				return null !== bnc_bb_vince( $c, 0, 0 );
 			} ) ) );
 			$ev  = bnc_odds_event( (int) $req['ev'] );
+			foreach ( $ev && $req['b'] ? bnc_odds_shown_books() : array() as $book => $op ) {
+				if ( bnc_odds_book_label( $op['name'] ) === $req['b'] ) {
+					$ev = bnc_bb_di( $ev, $book );
+				}
+			}
 			$res = $ev ? bnc_bb_stima( $ev, $codes ) : null;
 			ini_set( 'serialize_precision', '-1' ); // phpcs:ignore WordPress.PHP.IniSet -- il server ha 17: 1.29 usciva come 1.2900000000000000355...
 			$out = rest_ensure_response( $res ? $res : array( 'p' => null ) );

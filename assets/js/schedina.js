@@ -1040,15 +1040,15 @@
 		l.push( x );
 		return null;
 	}
-	// probabilita' e quota stimata dal sito per gli esiti $codes di una partita; la risposta arriva dopo e ridisegna
-	function stimaDi( ev, codes ) {
-		var s = codes.slice().sort().join( '.' ), k = ev + ':' + s;
+	// probabilita' e quota stimata dal sito per gli esiti $codes di una partita, con i risultati esatti di $b; la risposta arriva dopo e ridisegna
+	function stimaDi( ev, codes, b ) {
+		var s = codes.slice().sort().join( '.' ), k = ev + ':' + s + ':' + b;
 		if ( ! combo[ k ] ) {
 			if ( ! window.bnsCombo ) {
 				return { na: 1 };
 			}
 			combo[ k ] = { busy: 1 };
-			fetch( window.bnsCombo + ( window.bnsCombo.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( ev ) + '&s=' + encodeURIComponent( s ) )
+			fetch( window.bnsCombo + ( window.bnsCombo.indexOf( '?' ) > -1 ? '&' : '?' ) + 'ev=' + encodeURIComponent( ev ) + '&s=' + encodeURIComponent( s ) + '&b=' + encodeURIComponent( b ) )
 				.then( function ( r ) { return r.json(); } )
 				.then( function ( j ) { combo[ k ] = 'number' === typeof j.p ? { p: j.p, q: j.q } : { na: 1 }; } )
 				.catch( function () { combo[ k ] = { na: 1 }; } )
@@ -1056,7 +1056,7 @@
 		}
 		return combo[ k ];
 	}
-	// esiti di una sola partita. shortcut: stessa stima per tutti gli operatori (margine tarato su Eurobet), da dividere quando avremo quote vere di Betsson
+	// esiti di una sola partita. shortcut: stesso margine per tutti gli operatori (tarato su Eurobet), da dividere quando avremo quote vere di Betsson
 	function stimaBb( legs ) {
 		if ( legs.length < 2 ) {
 			return { q: legs[ 0 ].q, red: {} };
@@ -1069,7 +1069,7 @@
 		if ( 1 === v.length ) {
 			return { q: v[ 0 ].q, red: red };
 		}
-		var c = stimaDi( legs[ 0 ].ev, v.map( bcCode ) );
+		var c = stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}
@@ -1297,7 +1297,7 @@
 			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
 			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: accanto al logo toglie tutto, accanto a una partita toglie quella, accanto a un esito solo l\'esito. Con "Annulla" lo riprendi.</div></li></ul>'
 			+ '<h3>Bet-Check</h3><p>Stima la probabilità e indica l\'evento più rischioso.</p>'
-			+ '<h3>Quota stimata</h3><p>La quota del Bet Builder è una nostra stima, uguale per tutti i bookmaker: quella vera la trovi sul sito del bookmaker, prima di giocare. Controlla lì anche se puoi unire al Bet Builder quote di altre partite.</p></dialog>';
+			+ '<h3>Quota stimata</h3><p>La quota del Bet Builder è una nostra stima: quella vera la trovi sul sito del bookmaker, prima di giocare. Controlla lì anche se puoi unire al Bet Builder quote di altre partite.</p></dialog>';
 	}
 	function soldi( id, st, q ) {
 		return '<strong class="bns-win" data-w="' + id + '" data-q="' + q + '">' + fmt( num( st ) * q ) + ' €</strong>';
@@ -1324,7 +1324,7 @@
 	}
 	// Bet-Check di un Bet Builder: le probabilita' vengono dalla stessa stima della quota
 	function bcBb( x, legs, q ) {
-		var id = 'b' + x.id, w = [], us = units( legs ), prob = function ( ev, l ) { return stimaDi( ev, l.map( bcCode ) ); }, attesa = false,
+		var id = 'b' + x.id, w = [], us = units( legs ), prob = function ( ev, l ) { return stimaDi( ev, l.map( bcCode ), l[ 0 ].b ); }, attesa = false,
 			ok = us.filter( function ( u ) {
 				u.p = u.legs.every( bcCode ) ? prob( u.ev, u.legs ) : {};
 				attesa = attesa || u.p.busy;

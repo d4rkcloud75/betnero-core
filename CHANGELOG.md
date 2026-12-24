@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.251
+
+- Bet Builder (Andrea): la stima usa i risultati esatti del bookmaker scelto, non la media con gli altri. Se non li fornisce (Betsson), resta la media.
+- Bet Builder: sui risultati rari (3-0, 0-3...) si toglie piu' margine, come fanno i bookmaker; il margine del 23% sulle quote alte vale solo con un esito del primo tempo, altrimenti 15%. Tarato su 17 prezzi veri di Eurobet: Udinese-Atalanta, 1 + Over 2,5 + No Goal da 26,93 a circa 35, Eurobet 38,38.
+
 ## 0.9.250
 
 - Popup della quota: colori nel grafico. Apertura blu, piu' alta verde, piu' bassa arancio, con i punti dello stesso colore sulla linea; area sfumata sotto la curva; quota ferma in evidenza.
