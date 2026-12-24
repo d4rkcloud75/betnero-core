@@ -996,8 +996,14 @@
 	function massimo( b ) {
 		return 'Betsson' === b ? 2 : 99;
 	}
-	// 0.9.254: Betsson moltiplica le due quote singole e toglie circa il 5% (7 prezzi veri del 24/12/2026, in tools/test-bb.js)
+	// 0.9.254: Betsson moltiplica le due quote singole e toglie circa il 5% (8 prezzi veri del 24/12/2026, in tools/test-bb.js)
 	var BETSSON = 0.945;
+	// 0.9.256 (Andrea): bonus multipla di Betsson su tutta la vincita, ma il Bet Builder non conta tra gli eventi: solo le quote singole da $mq in su.
+	// shortcut: ricavato da una multipla vera; gli altri bookmaker restano senza bonus finche' non si controllano
+	function bonusBb( b, legs ) {
+		var o = libro( b );
+		return 'Betsson' === b ? pctAt( o.s || [], units( legs ).filter( function ( u ) { return u.legs.length < 2 && u.legs[ 0 ].q >= ( o.mq || 1 ); } ).length ) : 0;
+	}
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
 	}
@@ -1089,13 +1095,11 @@
 		if ( 1 === v.length ) {
 			return { q: v[ 0 ].q, red: red };
 		}
-		var c = stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
+		var c = 'Betsson' === legs[ 0 ].b ? { q: Math.round( 100 * BETSSON * v[ 0 ].q * v[ 1 ].q ) / 100 } : stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}
-		// mai sopra la quota equa 1/p: per gli esiti molto legati (2 + Over 2,5) il prodotto darebbe troppo
-		var q = 'Betsson' === legs[ 0 ].b ? Math.round( 100 * Math.min( BETSSON * v[ 0 ].q * v[ 1 ].q, 1 / c.p ) ) / 100 : c.q;
-		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
+		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( c.q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
 	}
 	// tutto si moltiplica: Bet Builder e quote singole. q = 0 se una stima manca o deve ancora arrivare
 	function totale( legs ) {
@@ -1339,8 +1343,8 @@
 		var h = '';
 		if ( tot ) {
 			u.altri.forEach( function ( y ) {
-				var q = bookQ( y, x.b );
-				h += '<div class="bbs-n"><b>' + esc( y.m ) + ', ' + esc( nome( y ) ) + '</b> è in schedina su ' + esc( eff( y ).b ) + '.<br>Con la quota ' + esc( x.b ) + ' (' + fmt( q ) + ') entra anche qui: vincita ' + '<b data-w="' + x.id + '" data-q="' + tot * q + '">' + fmt( num( x.st ) * tot * q ) + ' €</b>' + '. <button type="button" class="bbs-lk" data-az="usa" data-ev="' + esc( y.ev ) + '" data-m="' + esc( y.m ) + '" data-es="' + esc( y.es ) + '" data-b="' + esc( x.b ) + '">Usa la quota ' + esc( x.b ) + '</button></div>';
+				var q = bookQ( y, x.b ), w = tot * q * ( 1 + bonusBb( x.b, u.v.concat( u.sole, leg( y, x.b ) ) ) / 100 );
+				h += '<div class="bbs-n"><b>' + esc( y.m ) + ', ' + esc( nome( y ) ) + '</b> è in schedina su ' + esc( eff( y ).b ) + '.<br>Con la quota ' + esc( x.b ) + ' (' + fmt( q ) + ') entra anche qui: vincita ' + '<b data-w="' + x.id + '" data-q="' + w + '">' + fmt( num( x.st ) * w ) + ' €</b>' + '. <button type="button" class="bbs-lk" data-az="usa" data-ev="' + esc( y.ev ) + '" data-m="' + esc( y.m ) + '" data-es="' + esc( y.es ) + '" data-b="' + esc( x.b ) + '">Usa la quota ' + esc( x.b ) + '</button></div>';
 			} );
 		}
 		u.stessa.forEach( function ( y ) {
@@ -1422,10 +1426,10 @@
 			return h + avvisiBb( x, u, 0 ) + '</section>';
 		}
 		var tutte = v.concat( u.sole ), tot = totale( tutte ).q, fuori = units( tutte ).filter( function ( g ) { return g.legs.length < 2; } ).map( function ( g ) { return g.legs[ 0 ]; } ),
-			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 );
+			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 ), bo = bonusBb( x.b, tutte );
 		return h + '<div class="bbs-tot"><div class="bns-row"><label for="bbs-st' + x.id + '">Puntata</label><span class="bns-in"><input class="bbs-st" id="bbs-st' + x.id + '" data-st="' + x.id + '" type="number" min="1" step="1" inputmode="decimal" value="' + esc( x.st ) + '"><i>€</i></span></div><b class="bbs-vt">Vincita potenziale</b>'
 			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + '</small></span>' + soldi( x.id, x.st, solo ) + '</div>'
-			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + '</small></span>' + soldi( x.id, x.st, tot ) + '</div>'
+			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + ( bo ? ' + bonus ' + pcx( bo ) : '' ) + '</small></span>' + soldi( x.id, x.st, tot * ( 1 + bo / 100 ) ) + '</div>'
 				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
 			+ '</div>' + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
 			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )

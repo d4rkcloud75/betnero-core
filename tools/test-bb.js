@@ -5,7 +5,7 @@ const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8
 const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 // 0.9.254: Bet Builder veri di Betsson, 24/12/2026 (Andrea e Carmelo): quote singole, prezzo vero
 const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
-[ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ] ].forEach( ( [ x, y, v ] ) => {
+[ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ], [ 2.85, 2.36, 6.29 ] ].forEach( ( [ x, y, v ] ) => {
 	assert.ok( Math.abs( x * y * BETSSON / v - 1 ) < 0.06, x + ' x ' + y + ' contro ' + v );
 } );
 ( async () => {
@@ -188,13 +188,10 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			assert.match( await testo( 0 ), /Betsson accetta al massimo 2 esiti per partita: togline 1\./ );
 			assert.strictEqual( await op( 0 ).locator( '.bns-go, .bbs-win' ).count(), 0, 'niente stima con 3 esiti' );
 			await foto( 'max' );
-			const risp = p.waitForResponse( r => /schedina\/combo.*b=Betsson/.test( r.url() ) );
 			await js( '[data-az=delleg][data-es="Goal"]' );
-			const equa = 1 / ( await ( await risp ).json() ).p;
 			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
 			const sing = ( await op( 0 ).locator( '.bns-bbl li > span' ).allInnerTexts() ).map( num );
-			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 100 * Math.min( BETSSON * sing[ 0 ] * sing[ 1 ], equa ) ) / 100, 'prodotto ' + sing + ', equa ' + equa );
-			console.log( n, 'Betsson', sing, 'equa', equa.toFixed( 2 ) );
+			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 100 * BETSSON * sing[ 0 ] * sing[ 1 ] ) / 100 );
 			await quota( 'Goal', 'Betsson' );
 			await js( '.bbs-piu' );
 			assert.match( await p.locator( '.bbs-menu button:disabled' ).innerText(), /Betsson accetta al massimo 2 esiti per partita/ );
@@ -223,6 +220,24 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			await js( '.bnqp-add' );
 			await js( '[data-az=tab][data-k=b]' );
 			assert.match( await testo( 0 ), /Under 2,5 di .+ è in schedina ma non entra qui: Betsson non accetta questi due esiti insieme\./ );
+			// 0.9.256: multipla vera di Andrea su Betsson, 24/12/2026: 10 euro, bonus 2% con 4 quote singole, vincita 1548,56
+			const multi = async ( b, q ) => {
+				await p.evaluate( ( [ k, l ] ) => {
+					const e = ( ev, es, q ) => ( { ev: ev, es: es, q: q, b: k, a: {}, m: 'Casa' + ev + ' – Ospite' + ev, u: '', t: Date.now() / 1000 + 9e4 } );
+					localStorage.bn_schedina = '[]';
+					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: k, n: 1, st: '10', legs: [ e( '1', '2', 2.85 ), e( '1', 'Over 2,5', 2.36 ) ].concat( l.map( ( x, i ) => e( String( i + 2 ), '2', x ) ) ) } ], act: 1, id: 2 } );
+				}, [ b, q ] );
+				await apri( urls[ 0 ] );
+				await js( '.bns-pill' );
+				await js( '[data-az=tab][data-k=b]' );
+				return testo( 0 );
+			};
+			assert.match( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.75 ] ), /Quota [\d.,]+ \+ bonus 2%/ );
+			const v4 = num( ( await vinc( 0 ) )[ 1 ] );
+			assert.ok( Math.abs( v4 / 1548.56 - 1 ) < 0.02, 'vincita ' + v4 );
+			await foto( 'bonus' );
+			assert.doesNotMatch( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.2 ] ), /bonus/, 'sotto 1,25 non conta' );
+			assert.match( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.75, 1.5 ] ), /bonus 6%/ );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );
