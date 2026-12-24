@@ -996,6 +996,8 @@
 	function massimo( b ) {
 		return 'Betsson' === b ? 2 : 99;
 	}
+	// 0.9.254: Betsson moltiplica le due quote singole e toglie circa il 5% (7 prezzi veri del 24/12/2026, in tools/test-bb.js)
+	var BETSSON = 0.945;
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
 	}
@@ -1083,7 +1085,9 @@
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}
-		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( c.q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
+		// mai sopra la quota equa 1/p: per gli esiti molto legati (X + Under 2,5) il prodotto darebbe troppo
+		var q = 'Betsson' === legs[ 0 ].b ? Math.round( 100 * Math.min( BETSSON * v[ 0 ].q * v[ 1 ].q, 1 / c.p ) ) / 100 : c.q;
+		return { q: Math.max.apply( null, v.map( function ( x ) { return x.q; } ).concat( q ) ), red: red }; // 0.9.238: una selezione in piu' non abbassa mai la quota
 	}
 	// tutto si moltiplica: Bet Builder e quote singole. q = 0 se una stima manca o deve ancora arrivare
 	function totale( legs ) {

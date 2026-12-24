@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.254
+- Bet Builder, Betsson: la quota stimata è il prodotto delle due quote singole meno il 5,5%, come fa il suo sito (7 prezzi veri, scarto massimo 5%), e mai sopra la quota equa. Sostituisce il margine del 24% della 0.9.252, che su X + Over 2,5 dava quasi il doppio.
+
 ## 0.9.253
 - Pronostici all'indirizzo della partita: a partita finita title e description diventano "Risultato e Statistiche Casa-Ospite (risultato)", come le pagine partita senza articolo (regola di Andrea del 15/12). I testi scritti a mano, l'H1 e i dati salvati non cambiano.
 

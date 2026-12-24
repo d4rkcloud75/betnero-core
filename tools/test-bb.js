@@ -3,6 +3,11 @@
 const { chromium } = require( 'playwright' ), fs = require( 'fs' ), path = require( 'path' ), assert = require( 'assert' );
 const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8' );
 const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
+// 0.9.254: Bet Builder veri di Betsson, 24/12/2026 (Andrea e Carmelo): quote singole, prezzo vero
+const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
+[ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ] ].forEach( ( [ x, y, v ] ) => {
+	assert.ok( Math.abs( x * y * BETSSON / v - 1 ) < 0.06, x + ' x ' + y + ' contro ' + v );
+} );
 ( async () => {
 	const b = await chromium.launch();
 	try {
@@ -183,8 +188,13 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 			assert.match( await testo( 0 ), /Betsson accetta al massimo 2 esiti per partita: togline 1\./ );
 			assert.strictEqual( await op( 0 ).locator( '.bns-go, .bbs-win' ).count(), 0, 'niente stima con 3 esiti' );
 			await foto( 'max' );
+			const risp = p.waitForResponse( r => /schedina\/combo.*b=Betsson/.test( r.url() ) );
 			await js( '[data-az=delleg][data-es="Goal"]' );
+			const equa = 1 / ( await ( await risp ).json() ).p;
 			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
+			const sing = ( await op( 0 ).locator( '.bns-bbl li > span' ).allInnerTexts() ).map( num );
+			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 100 * Math.min( BETSSON * sing[ 0 ] * sing[ 1 ], equa ) ) / 100, 'prodotto ' + sing + ', equa ' + equa );
+			console.log( n, 'Betsson', sing, 'equa', equa.toFixed( 2 ) );
 			await quota( 'Goal', 'Betsson' );
 			await js( '.bbs-piu' );
 			assert.match( await p.locator( '.bbs-menu button:disabled' ).innerText(), /Betsson accetta al massimo 2 esiti per partita/ );

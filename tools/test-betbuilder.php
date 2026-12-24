@@ -75,15 +75,11 @@ foreach ( array(
 	array( 'lazio', '1.GG', 5.20, 0.05 ), // Fiorentina-Lazio
 	array( 'napoli', '1.O.NG', 142.28, 0.08 ), // Parma-Napoli
 	array( 'sassuolo', '2.O.NG', 200.37, 0.08 ), // Inter-Sassuolo
-	array( 'lazio', '1.GG', 4.97, 0.05, 'Betsson' ),
-	array( 'lazio', '1.O35', 7.27, 0.05, 'Betsson' ),
-) as $r ) {
-	list( $k, $es, $vera, $max ) = $r;
-	$b     = isset( $r[4] ) ? $r[4] : 'Eurobet';
-	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri[ $k ] ), $b . ' IT' ), explode( '.', $es ), $b )['q'];
+) as list( $k, $es, $vera, $max ) ) {
+	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri[ $k ] ), 'Eurobet IT' ), explode( '.', $es ) )['q'];
 	$ok    = abs( $q / $vera - 1 ) <= $max;
 	$male += $ok ? 0 : 1;
-	printf( "%s %s %s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $b, $k, $es, $q, $vera, 100 * ( $q / $vera - 1 ) );
+	printf( "%s %s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $es, $q, $vera, 100 * ( $q / $vera - 1 ) );
 }
 $ev    = array( 'odds' => $veri['udinese'] );
 $ok    = bnc_bb_di( $ev, 'Betsson IT' ) === $ev && abs( bnc_bb_prezzo_esatto( bnc_bb_di( $ev, 'Eurobet IT' ), 3, 0 ) - 46 ) < 0.01;
