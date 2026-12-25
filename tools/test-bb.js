@@ -263,6 +263,27 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.match( bg, /\+ bonus 5%/ );
 			assert.match( bg, /Manca 1 evento con quota da 1,20 in su per il bonus multipla Bgame del 10%/ );
 			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 285 * 2.36 * K( 'Bgame' ) ) / 100 );
+			// 0.9.260: prezzi veri di Fiorentina-Lazio (Andrea, 25/12/2026): bookmaker, quote singole, prezzo; 0 = coppia rifiutata
+			const VERI = [
+				[ 'Bgame', '1', 3.35, 'Over 1,5', 1.18, 3.36 ], [ 'Bgame', '1', 3.35, 'Goal', 1.54, 4.9 ], [ 'Bgame', '2', 2, 'Over 2,5', 1.58, 2.42 ], [ 'Bgame', '1', 3.35, 'Under 2,5', 2.19, 5.66 ], [ 'Bgame', 'X', 3.8, 'Goal', 1.54, 0 ],
+				[ 'Marathonbet', '1', 3.31, 'Over 1,5', 1.18, 3.32 ], [ 'Marathonbet', '1', 3.31, 'Goal', 1.56, 4.91 ], [ 'Marathonbet', '2', 1.99, 'Over 2,5', 1.59, 2.43 ], [ 'Marathonbet', '1', 3.31, 'Under 2,5', 2.21, 5.63 ], [ 'Marathonbet', 'X', 3.77, 'Goal', 1.56, 4.93 ], [ 'Marathonbet', 'X', 3.77, 'Under 2,5', 2.21, 0 ],
+			];
+			for ( const [ b, e1, q1, e2, q2, v ] of VERI ) {
+				await p.evaluate( ( [ b, l ] ) => {
+					localStorage.bn_schedina = '[]';
+					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: b, n: 1, st: '10', legs: l.map( x => ( { ev: '1', es: x[ 0 ], q: x[ 1 ], b: b, a: {}, m: 'Casa – Ospite', u: '', t: Date.now() / 1000 + 86400 } ) ) } ], act: 1, id: 2 } );
+				}, [ b, [ [ e1, q1 ], [ e2, q2 ] ] ] );
+				await apri( urls[ 0 ] );
+				await js( '.bns-pill' );
+				await js( '[data-az=tab][data-k=b]' );
+				const nome = b + ' ' + e1 + ' + ' + e2;
+				if ( v ) {
+					const q = num( await op( 0 ).locator( '.bns-go strong' ).innerText() );
+					assert.ok( Math.abs( q - v ) <= 0.03, nome + ': ' + q + ' contro ' + v );
+				} else {
+					assert.ok( ( await testo( 0 ) ).includes( b + ' non accetta questi due esiti insieme' ), nome );
+				}
+			}
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );

@@ -1019,8 +1019,14 @@
 	}
 	// 0.9.258 (Andrea): regole del Bet Builder viste sui siti il 24 e 25/12/2026. max: esiti per partita. k: il prezzo e' il prodotto delle due quote singole per k.
 	// conta: ogni esito del Bet Builder vale un evento per il bonus multipla; senza, il Bet Builder non conta.
-	// shortcut: k e' verificato su 8 prezzi per Betsson, su uno solo per Bgame e Marathonbet: ritoccarlo quando ne arrivano altri
-	var REGOLE = { Eurobet: { conta: 1 }, Betsson: { max: 2, k: 0.945 }, Bgame: { max: 2, k: 0.77 }, Marathonbet: { max: 2, k: 0.77 } };
+	// kk: le coppie col loro k, se diverso. no: coppie che il bookmaker rifiuta (0.9.255: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal, X + No Goal).
+	// 0.9.260: per Bgame e Marathonbet il k cambia col tipo di esiti: 11 prezzi veri di Andrea, 25/12/2026.
+	// shortcut: quei prezzi coprono solo 1 o 2 con Over/Under 2,5, Over 1,5 e Goal, e X + Goal; le altre coppie usano 0,77 finche' non ne arrivano altri
+	var NO = [ 'U.X', 'GG.O', 'NG.U', 'NG.X' ], KK = { '1.GG': 0.95, '2.GG': 0.95, 'GG.X': 0.84, '1.O15': 0.85, '2.O15': 0.85 },
+		REGOLE = { Eurobet: { conta: 1 }, Betsson: { max: 2, k: 0.945, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
+	function coppia( legs ) {
+		return legs.map( bcCode ).sort().join( '.' );
+	}
 	function massimo( b ) {
 		return ( REGOLE[ b ] || {} ).max || 99;
 	}
@@ -1057,12 +1063,9 @@
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
 	}
-	// 0.9.255 (Andrea): coppie che Betsson manda a sistema: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal, X + No Goal.
-	// shortcut: viste a mano il 24/12/2026, le ultime tre su una partita sola; la sua regola non si conosce, aggiungere qui le altre
-	var NO_BETSSON = [ 'U.X', 'GG.O', 'NG.U', 'NG.X' ];
 	// perche' $b non fa il Bet Builder con questi esiti di una partita; vuoto se lo fa
 	function rifiuta( b, legs ) {
-		return legs.length > massimo( b ) ? alMassimo( b ) : ( 'Betsson' === b && NO_BETSSON.indexOf( legs.map( bcCode ).sort().join( '.' ) ) > -1 ? 'Betsson non accetta questi due esiti insieme' : '' );
+		return legs.length > massimo( b ) ? alMassimo( b ) : ( ( ( REGOLE[ b ] || {} ).no || [] ).indexOf( coppia( legs ) ) > -1 ? b + ' non accetta questi due esiti insieme' : '' );
 	}
 	function logo( b ) {
 		var l = libro( b ).l;
@@ -1145,7 +1148,7 @@
 		if ( 1 === v.length ) {
 			return { q: v[ 0 ].q, red: red };
 		}
-		var k = ( REGOLE[ legs[ 0 ].b ] || {} ).k, c = k ? { q: Math.round( 100 * k * v[ 0 ].q * v[ 1 ].q ) / 100 } : stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
+		var r = REGOLE[ legs[ 0 ].b ] || {}, k = ( r.kk || {} )[ coppia( v ) ] || r.k, c = k ? { q: Math.round( 100 * k * v[ 0 ].q * v[ 1 ].q ) / 100 } : stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.260 (Andrea)
+- Bet Builder, Bgame e Marathonbet: la quota stimata tiene conto del tipo di esiti. Con il Goal era troppo bassa (1 + Goal: 3,97 contro 4,90 vero).
+- Bgame e Marathonbet rifiutano le stesse quattro coppie di Betsson; Bgame anche X + Goal.
+
 ## 0.9.259
 - Quote: "Aggiorna adesso" non parte se un aggiornamento e' gia' in corso, e un aggiornamento lungo non perde il blocco.
 - Schedina da telefono: il pannello e' dichiarato come finestra modale e il tasto Tab resta al suo interno.
