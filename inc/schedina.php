@@ -11,6 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// 0.9.262: colori della modalita' scura, caricati dal tema (0.11.0) solo quando e' attiva.
+add_filter( 'betnero_scuro_css', function ( $css ) {
+	$css[] = BETNERO_CORE_URL . 'assets/css/scuro.css?ver=' . BETNERO_CORE_VERSION;
+	return $css;
+} );
+
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'betnero-schedina', BETNERO_CORE_URL . 'assets/css/schedina.css', array(), BETNERO_CORE_VERSION );
 	wp_enqueue_script( 'betnero-schedina', BETNERO_CORE_URL . 'assets/js/schedina.js', array(), BETNERO_CORE_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );

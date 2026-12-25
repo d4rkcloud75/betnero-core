@@ -1,0 +1,25 @@
+/* Modalita' scura: correzioni a mano, in coda al CSS generato. */
+/* Testo sul riquadro blu dei pulsanti nelle recensioni */
+html.bn-dark .bns-cta .bns-adm, html.bn-dark .bns-cta .bns-go { color: #fff !important; }
+/* Grafico delle quote: colori scritti dallo script */
+html.bn-dark svg line[stroke="#E6E9EF"] { stroke: #2B3A56; }
+html.bn-dark svg text[fill="#5D6676"] { fill: #9FACC1; }
+html.bn-dark svg path[stroke="#036AA9"] { stroke: #6DB6E6; }
+/* Schede dei pronostici (stile in linea) */
+html.bn-dark .bn-qtabs a { border-color: #6DB6E6; color: #6DB6E6; }
+html.bn-dark .bn-qtabs a:hover { background: #036AA9; color: #fff; }
+/* .bns-go esiste sia nelle recensioni (pulsante blu) sia nella schedina (riga del bookmaker): qui stanno nello stesso file */
+html.bn-dark .bns-drawer .bns-go { background: #1C2942 !important; }
+html.bn-dark .bns-drawer a.bns-go:hover { background: #24365A !important; }
+/* Loghi dei bookmaker: pensati per il fondo bianco, quindi targhetta bianca */
+html.bn-dark .bnk-logo, html.bn-dark .bns-logo, html.bn-dark .bnqc-badge { background: #fff; }
+html.bn-dark .bnp-logo img, html.bn-dark .bnt-logo img, html.bn-dark .bntm-logo img, html.bn-dark .bnb-logo img, html.bn-dark .bns2-logo img,
+html.bn-dark .bnq-logo img, html.bn-dark .bnq-bk.is-logo img, html.bn-dark .bnm-logo img, html.bn-dark .bnf-bk img, html.bn-dark .bn-dr-logo img,
+html.bn-dark .bns-drawer img, html.bn-dark .bnqp-go img, html.bn-dark .bns-mb-bk img, html.bn-dark .bns-qdi img { background: #fff; border-radius: 4px; padding: 2px 4px; box-sizing: border-box; }
+html.bn-dark img.bns-lg, html.bn-dark .bnq-lgh img { background: #fff; border-radius: 3px; }
+/* Campo senza sfondo suo: prenderebbe il grigio del browser */
+html.bn-dark .bns-search input { background: #0F1829; color: #E8EDF5; }
+/* Stati attivi che nel chiaro sono scuri: qui sparirebbero */
+html.bn-dark .bnk .bnk-ind, html.bn-dark .bnk .bnk-tabs:not(.bnk-has-ind) button.bnk-tab[aria-selected="true"] { background: #31436A; }
+html.bn-dark .bnk button.bnk-chip[aria-pressed="true"], html.bn-dark .bnk-sel.is-active select { background-color: #036AA9; border-color: #6DB6E6; }
+html.bn-dark .bbs-toast { border: 1px solid #2B3A56; }

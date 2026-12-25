@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.262
+- Modalita' scura (con il tema 0.11.0): colori scuri per quote, schedina, tabelle, schede e home. Il file assets/css/scuro.css e' generato da tools/scuro.py: va rigenerato a ogni modifica dei CSS.
+
 ## 0.9.261 (Andrea)
 - Bet Builder, Bgame e Marathonbet: corrette le quote stimate di 1 + No Goal (3,34 contro 3,63 vero su Bgame) e X + Over 2,5 (4,90 contro 6,36). La correzione del No Goal vale anche per il 2.
 
