@@ -501,8 +501,11 @@
 		return qk > 1 && Math.abs( qk - y.q ) > 0.001 ? ' · su ' + esc( c.k ) + ' ' + fmt( qk ) : '';
 	}
 	// 0.9.257 (Andrea): dal regolamento di Eurobet, una sola partita oltre 7 giorni dalla giocata azzera il bonus multipla
-	function oltre7( b ) {
-		return 'Eurobet' === b && list.some( function ( x ) { return x.t * 1000 > Date.now() + 7 * 864e5; } );
+	function oltre7( b, l ) {
+		return 'Eurobet' === b && l.some( function ( x ) { return x.t * 1000 > Date.now() + 7 * 864e5; } );
+	}
+	function no7( b ) {
+		return 'Niente bonus ' + b + ': una partita si gioca oltre 7 giorni da adesso';
 	}
 	function rank() {
 		var books = window.bnsBooks || {}, rows = [];
@@ -521,7 +524,7 @@
 					manca++;
 				}
 			} );
-			var p = manca || oltre7( k ) ? 0 : pctAt( sc, n );
+			var p = manca || oltre7( k, list ) ? 0 : pctAt( sc, n );
 			rows.push( { k: k, o: o, t: manca ? 0 : t, manca: manca, n: n, p: p, min: sc.length ? sc[ 0 ][ 0 ] : 0, w: manca ? 0 : t * ( 1 + p / 100 ) } );
 		} );
 		return rows.sort( function ( a, b ) { return b.w - a.w; } );
@@ -548,8 +551,8 @@
 				tx = 'Non quota ' + ( 1 === r.manca ? 'una partita' : r.manca + ' partite' ) + ' della schedina';
 			} else if ( r.p ) {
 				tx = '<b>+' + pcx( r.p ) + '</b> con ' + r.n + ' eventi validi · <b data-t="' + r.t + '" data-p="' + r.p + '" data-b="1"></b>';
-			} else if ( r.min && oltre7( r.k ) ) {
-				tx = 'Niente bonus ' + esc( r.k ) + ': una partita si gioca oltre 7 giorni da adesso';
+			} else if ( r.min && oltre7( r.k, list ) ) {
+				tx = esc( no7( r.k ) );
 			} else if ( r.min > r.n ) {
 				tx = ( 1 === r.min - r.n ? 'Manca 1 evento valido' : 'Mancano ' + ( r.min - r.n ) + ' eventi validi' ) + ' per il +' + pcx( r.o.s[ 0 ][ 1 ] ) + ( r.o.mq ? ' (quota min. ' + fmt( r.o.mq ) + ')' : '' );
 				// 0.9.192 (Andrea, punto 7): manca un solo evento per il bonus, lo proponiamo noi con un tap
@@ -995,20 +998,48 @@
 	function libro( b ) {
 		return ( window.bnsBooks || {} )[ b ] || {};
 	}
+	function elenco( l, c ) {
+		return l.length > 1 ? l.slice( 0, -1 ).join( ', ' ) + c + l[ l.length - 1 ] : l.join();
+	}
 	function libriBb() {
 		return Object.keys( window.bnsBooks || {} ).filter( function ( b ) { return libro( b ).bb; } );
 	}
-	// 0.9.252 (Andrea): con 3 esiti della stessa partita Betsson toglie il Bet Builder. shortcut: provato a mano il 24/12/2026, non e' scritto nelle sue regole
+	// 0.9.258 (Andrea): regole del Bet Builder viste sui siti il 24 e 25/12/2026. max: esiti per partita. k: il prezzo e' il prodotto delle due quote singole per k.
+	// conta: ogni esito del Bet Builder vale un evento per il bonus multipla; senza, il Bet Builder non conta.
+	// shortcut: k e' verificato su 8 prezzi per Betsson, su uno solo per Bgame e Marathonbet: ritoccarlo quando ne arrivano altri
+	var REGOLE = { Eurobet: { conta: 1 }, Betsson: { max: 2, k: 0.945 }, Bgame: { max: 2, k: 0.77 }, Marathonbet: { max: 2, k: 0.77 } };
 	function massimo( b ) {
-		return 'Betsson' === b ? 2 : 99;
+		return ( REGOLE[ b ] || {} ).max || 99;
 	}
-	// 0.9.254: Betsson moltiplica le due quote singole e toglie circa il 5% (8 prezzi veri del 24/12/2026, in tools/test-bb.js)
-	var BETSSON = 0.945;
-	// 0.9.256 (Andrea): bonus multipla di Betsson su tutta la vincita, ma il Bet Builder non conta tra gli eventi: solo le quote singole da $mq in su.
-	// shortcut: ricavato da una multipla vera; gli altri bookmaker restano senza bonus finche' non si controllano
+	// eventi validi per il bonus multipla di $b; serve piu' di una partita
+	function validiBb( b, legs ) {
+		var us = units( legs );
+		return us.length < 2 ? 0 : us.reduce( function ( n, u ) {
+			var red = ridondanti( u.legs );
+			return n + ( u.legs.length > 1 && ! REGOLE[ b ].conta ? 0 : u.legs.filter( function ( l, i ) { return ! red[ i ] && l.q >= ( libro( b ).mq || 1 ); } ).length );
+		}, 0 );
+	}
+	// 0.9.256: il bonus vale su tutta la vincita; un bookmaker senza regole qui sopra resta senza bonus
 	function bonusBb( b, legs ) {
-		var o = libro( b );
-		return 'Betsson' === b ? pctAt( o.s || [], units( legs ).filter( function ( u ) { return u.legs.length < 2 && u.legs[ 0 ].q >= ( o.mq || 1 ); } ).length ) : 0;
+		return ! REGOLE[ b ] || oltre7( b, legs ) ? 0 : pctAt( libro( b ).s || [], validiBb( b, legs ) );
+	}
+	// 0.9.258 (Andrea): quanto manca al bonus, o al gradino dopo
+	function notaBonus( b, legs ) {
+		var o = libro( b ), n, p, su, k;
+		if ( ! REGOLE[ b ] || ! ( o.s || [] ).length || units( legs ).length < 2 ) {
+			return '';
+		}
+		if ( oltre7( b, legs ) ) {
+			return '<p class="bbs-n">' + esc( no7( b ) ) + '.</p>';
+		}
+		n = validiBb( b, legs );
+		p = pctAt( o.s, n );
+		su = o.s.filter( function ( r ) { return r[ 0 ] > n && r[ 1 ] > p; } )[ 0 ];
+		if ( ! su ) {
+			return '';
+		}
+		k = su[ 0 ] - n;
+		return '<p class="bbs-n">' + ( 1 === k ? 'Manca 1 evento' : 'Mancano ' + k + ' eventi' ) + ( o.mq ? ' con quota da ' + fmt( o.mq ) + ' in su' : '' ) + ' per il <b>bonus multipla ' + esc( b ) + ' del ' + pcx( su[ 1 ] ) + '</b>. ' + ( REGOLE[ b ].conta ? 'Conta ogni esito del Bet Builder.' : 'Gli esiti del Bet Builder non contano.' ) + '</p>';
 	}
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
@@ -1101,7 +1132,7 @@
 		if ( 1 === v.length ) {
 			return { q: v[ 0 ].q, red: red };
 		}
-		var c = 'Betsson' === legs[ 0 ].b ? { q: Math.round( 100 * BETSSON * v[ 0 ].q * v[ 1 ].q ) / 100 } : stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
+		var k = ( REGOLE[ legs[ 0 ].b ] || {} ).k, c = k ? { q: Math.round( 100 * k * v[ 0 ].q * v[ 1 ].q ) / 100 } : stimaDi( legs[ 0 ].ev, v.map( bcCode ), legs[ 0 ].b );
 		if ( c.busy || ! c.q ) {
 			return { busy: c.busy, na: ! c.busy, red: red };
 		}
@@ -1329,7 +1360,7 @@
 	var ICO = { duplica: ico( 'M9 9h11v11H9zM5 15H4V4h11v1' ), converti: ico( 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' ), cestino: ico( 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' ) };
 	function guida() {
 		return '<dialog class="bbs-guida" aria-labelledby="bbs-gt"><div class="bbs-gh"><h2 id="bbs-gt">Come funziona il Bet Builder</h2><button type="button" class="bns-rm" aria-label="Chiudi la guida">×</button></div>'
-			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( libriBb().join( ' e ' ) ) + ', per il calcio.</p>'
+			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( elenco( libriBb(), ' e ' ) ) + ', per il calcio.</p>'
 			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.' + libriBb().filter( function ( b ) { return massimo( b ) < 99; } ).map( function ( b ) { return ' ' + esc( alMassimo( b ) ) + '.'; } ).join( '' ) + '</p>'
 			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
 			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: accanto al logo toglie tutto, accanto a una partita toglie quella, accanto a un esito solo l\'esito. Con "Annulla" lo riprendi.</div></li></ul>'
@@ -1432,18 +1463,18 @@
 			return h + avvisiBb( x, u, 0 ) + '</section>';
 		}
 		var tutte = v.concat( u.sole ), tot = totale( tutte ).q, fuori = units( tutte ).filter( function ( g ) { return g.legs.length < 2; } ).map( function ( g ) { return g.legs[ 0 ]; } ),
-			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 ), bo = bonusBb( x.b, tutte );
+			solo = tot / fuori.reduce( function ( p, l ) { return p * l.q; }, 1 ), bo = bonusBb( x.b, tutte ), piuB = bo ? ' + bonus ' + pcx( bo ) : '';
 		return h + '<div class="bbs-tot"><div class="bns-row"><label for="bbs-st' + x.id + '">Puntata</label><span class="bns-in"><input class="bbs-st" id="bbs-st' + x.id + '" data-st="' + x.id + '" type="number" min="1" step="1" inputmode="decimal" value="' + esc( x.st ) + '"><i>€</i></span></div><b class="bbs-vt">Vincita potenziale</b>'
-			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + '</small></span>' + soldi( x.id, x.st, solo ) + '</div>'
-			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + ( bo ? ' + bonus ' + pcx( bo ) : '' ) + '</small></span>' + soldi( x.id, x.st, tot * ( 1 + bo / 100 ) ) + '</div>'
+			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + ( fuori.length ? '' : piuB ) + '</small></span>' + soldi( x.id, x.st, fuori.length ? solo : solo * ( 1 + bo / 100 ) ) + '</div>'
+			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + piuB + '</small></span>' + soldi( x.id, x.st, tot * ( 1 + bo / 100 ) ) + '</div>'
 				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
-			+ '</div>' + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
+			+ '</div>' + notaBonus( x.b, tutte ) + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
 			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )
 			+ '<small class="bns-note">Quote del Bet Builder stimate: controlla quella vera sul sito del bookmaker.</small></section>';
 	}
 	function bbTab() {
 		return bb.op.length ? bb.op.map( schedaHtml ).join( '' )
-			: '<div class="bbs-vuoto"><b>Nessun Bet Builder</b>Nella pagina di una partita di calcio tocca una quota di ' + esc( libriBb().join( ' o ' ) ) + ' e scegli "Aggiungi al Bet Builder".</div>';
+			: '<div class="bbs-vuoto"><b>Nessun Bet Builder</b>Nella pagina di una partita di calcio tocca una quota di ' + esc( elenco( libriBb(), ' o ' ) ) + ' e scegli "Aggiungi al Bet Builder".</div>';
 	}
 	// totali nel menu del popup: arrivano dopo la stima
 	function menuQ() {

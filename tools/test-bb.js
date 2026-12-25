@@ -4,7 +4,10 @@ const { chromium } = require( 'playwright' ), fs = require( 'fs' ), path = requi
 const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8' );
 const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 // 0.9.254: Bet Builder veri di Betsson, 24/12/2026 (Andrea e Carmelo): quote singole, prezzo vero
-const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
+const K = b => +file( 'js/schedina.js' ).match( new RegExp( b + ': \\{ max: 2, k: ([\\d.]+)' ) )[ 1 ], BETSSON = K( 'Betsson' );
+// 0.9.258: Modena-Palermo, 2 + Over 2,5 (Andrea, 25/12/2026)
+[ [ 'Bgame', 3.2, 1.78, 4.38 ], [ 'Marathonbet', 3.3, 1.76, 4.47 ] ].forEach( ( [ b, x, y, v ] ) => assert.ok( Math.abs( x * y * K( b ) / v - 1 ) < 0.01, b ) );
+const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 [ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ], [ 2.85, 2.36, 6.29 ] ].forEach( ( [ x, y, v ] ) => {
 	assert.ok( Math.abs( x * y * BETSSON / v - 1 ) < 0.06, x + ' x ' + y + ' contro ' + v );
 } );
@@ -20,7 +23,7 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			p.setDefaultTimeout( 15000 );
 			p.on( 'pageerror', e => errs.push( e.message ) );
 			// il PHP in produzione puo' essere piu' vecchio: il segno "offre il Bet Builder" si mette qui
-			await c.route( /schedina(\.min)?\.js/, r => r.fulfill( { contentType: 'application/javascript', body: '["Eurobet","Betsson"].forEach(function(k){if(window.bnsBooks[k])window.bnsBooks[k].bb=1});' + file( 'js/schedina.js' ) } ) );
+			await c.route( /schedina(\.min)?\.js/, r => r.fulfill( { contentType: 'application/javascript', body: JSON.stringify( LIBRI ) + '.forEach(function(k){if(window.bnsBooks[k])window.bnsBooks[k].bb=1});' + file( 'js/schedina.js' ) } ) );
 			await c.route( /schedina(\.min)?\.css/, r => r.fulfill( { contentType: 'text/css', body: file( 'css/schedina.css' ) } ) );
 			const foto = async k => { if ( process.env.FOTO ) { await p.waitForTimeout( 150 ); await p.screenshot( { path: path.join( process.env.FOTO, k + '_' + n + '.png' ) } ); } };
 			const apri = async u => {
@@ -44,17 +47,17 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			// il segno BB sul logo c'e' solo nei mercati dove il popup ha "Aggiungi al Bet Builder"
 			const mercati = await p.locator( '.bnm-mk' ).count();
 			for ( let i = 0; i < mercati; i++ ) {
-				const [ t, bb, ok ] = await p.evaluate( k => {
-					const m = document.querySelectorAll( '.bnm-mk' )[ k ], a = [ ...m.querySelectorAll( 'a.bnm-odd[data-b]' ) ].find( x => [ 'Eurobet', 'Betsson' ].includes( x.dataset.b ) );
+				const [ t, bb, ok ] = await p.evaluate( ( [ k, LIBRI ] ) => {
+					const m = document.querySelectorAll( '.bnm-mk' )[ k ], a = [ ...m.querySelectorAll( 'a.bnm-odd[data-b]' ) ].find( x => LIBRI.includes( x.dataset.b ) );
 					if ( a ) { a.click(); }
 					const r = [ m.querySelector( 'strong' ).textContent, !! m.querySelector( '.bnm-bb' ), !! document.querySelector( '.bbs-piu' ) ];
 					if ( a ) { document.querySelector( '.bnqp-x' ).click(); }
 					return r;
-				}, i );
+				}, [ i, LIBRI ] );
 				assert.strictEqual( bb, ok, 'segno BB in ' + t );
 			}
 			// niente Bet Builder per gli altri bookmaker
-			const altro = await p.evaluate( () => [ ...document.querySelectorAll( 'a.bnm-odd[data-b]' ) ].map( a => a.dataset.b ).find( k => ! [ 'Eurobet', 'Betsson' ].includes( k ) ) );
+			const altro = await p.evaluate( l => [ ...document.querySelectorAll( 'a.bnm-odd[data-b]' ) ].map( a => a.dataset.b ).find( k => ! l.includes( k ) ), LIBRI );
 			await quota( '1', altro );
 			assert.strictEqual( await p.locator( '.bbs-piu' ).count(), 0 );
 			await js( '.bnqp-x' );
@@ -116,7 +119,7 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 
 			// Duplica su Betsson, Converti, Elimina
 			await js( '[data-m=duplica]' );
-			assert.strictEqual( await p.locator( '.bbs-scelta button' ).count(), 2 );
+			assert.strictEqual( await p.locator( '.bbs-scelta button' ).count(), LIBRI.length );
 			assert.match( await p.locator( '.bbs-scelta' ).innerText(), /Crea una copia su[^]*copia identica[^]*Stessi esiti, con le quote Betsson/ );
 			await foto( 'duplica' );
 			await p.keyboard.press( 'Escape' );
@@ -221,23 +224,45 @@ const BETSSON = +file( 'js/schedina.js' ).match( /BETSSON = ([\d.]+)/ )[ 1 ];
 			await js( '[data-az=tab][data-k=b]' );
 			assert.match( await testo( 0 ), /Under 2,5 di .+ è in schedina ma non entra qui: Betsson non accetta questi due esiti insieme\./ );
 			// 0.9.256: multipla vera di Andrea su Betsson, 24/12/2026: 10 euro, bonus 2% con 4 quote singole, vincita 1548,56
-			const multi = async ( b, q ) => {
-				await p.evaluate( ( [ k, l ] ) => {
-					const e = ( ev, es, q ) => ( { ev: ev, es: es, q: q, b: k, a: {}, m: 'Casa' + ev + ' – Ospite' + ev, u: '', t: Date.now() / 1000 + 9e4 } );
+			// la stima di Eurobet per le partite inventate: 5,00, il prezzo vero di Modena-Palermo
+			await p.route( /schedina\/combo\?.*ev=1&/, r => r.fulfill( { json: { p: 0.17, q: 5 } } ) );
+			const multi = async ( b, q, giorni = 1 ) => {
+				await p.evaluate( ( [ k, l, g ] ) => {
+					const e = ( ev, es, q ) => ( { ev: ev, es: es, q: q, b: k, a: {}, m: 'Casa' + ev + ' – Ospite' + ev, u: '', t: Date.now() / 1000 + g * 86400 } );
 					localStorage.bn_schedina = '[]';
 					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: k, n: 1, st: '10', legs: [ e( '1', '2', 2.85 ), e( '1', 'Over 2,5', 2.36 ) ].concat( l.map( ( x, i ) => e( String( i + 2 ), '2', x ) ) ) } ], act: 1, id: 2 } );
-				}, [ b, q ] );
+				}, [ b, q, giorni ] );
 				await apri( urls[ 0 ] );
 				await js( '.bns-pill' );
 				await js( '[data-az=tab][data-k=b]' );
+				await op( 0 ).locator( '.bbs-win' ).first().waitFor();
 				return testo( 0 );
 			};
 			assert.match( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.75 ] ), /Quota [\d.,]+ \+ bonus 2%/ );
 			const v4 = num( ( await vinc( 0 ) )[ 1 ] );
 			assert.ok( Math.abs( v4 / 1548.56 - 1 ) < 0.02, 'vincita ' + v4 );
 			await foto( 'bonus' );
-			assert.doesNotMatch( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.2 ] ), /bonus/, 'sotto 1,25 non conta' );
+			assert.doesNotMatch( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.2 ] ), /\+ bonus/, 'sotto 1,25 non conta' );
 			assert.match( await multi( 'Betsson', [ 2.05, 3.2, 2.1, 1.75, 1.5 ] ), /bonus 6%/ );
+			// 0.9.258: su Eurobet conta ogni esito del Bet Builder (schermata di Andrea: 562,70), entro 7 giorni
+			const eu = [ 1.83, 2.15, 1.77, 1.48 ], te = await multi( 'Eurobet', eu );
+			assert.match( te, /Quota 51,53 \+ bonus 9,2%/ );
+			assert.match( te, /Manca 1 evento con quota da 1,25 in su per il bonus multipla Eurobet del 14,1%\. Conta ogni esito/ );
+			const ve = num( ( await vinc( 0 ) )[ 1 ] );
+			assert.ok( Math.abs( ve - 562.7 ) < 0.2, 'vincita Eurobet ' + ve );
+			await foto( 'eurobet' );
+			const lon = await multi( 'Eurobet', eu, 7.1 );
+			assert.match( lon, /Niente bonus Eurobet: una partita si gioca oltre 7 giorni da adesso\./ );
+			assert.doesNotMatch( lon, /\+ bonus/ );
+			// Marathonbet e Bgame: il Bet Builder non conta (schermate di Andrea: 4 singole niente, 5 singole 5%)
+			const ma = await multi( 'Marathonbet', [ 1.84, 2.15, 1.52, 1.91 ] );
+			assert.match( ma, /Manca 1 evento con quota da 1,25 in su per il bonus multipla Marathonbet del 5%\. Gli esiti del Bet Builder non contano/ );
+			assert.doesNotMatch( ma, /\+ bonus/ );
+			await foto( 'marathon' );
+			const bg = await multi( 'Bgame', [ 2.15, 1.83, 1.51, 2.23, 1.9 ] );
+			assert.match( bg, /\+ bonus 5%/ );
+			assert.match( bg, /Manca 1 evento con quota da 1,20 in su per il bonus multipla Bgame del 10%/ );
+			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 285 * 2.36 * K( 'Bgame' ) ) / 100 );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );

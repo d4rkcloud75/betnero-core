@@ -38,10 +38,10 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';window.bnsCombo=' . wp_json_encode( rest_url( 'betnero/v1/schedina/combo' ) ) . ';window.bnsTrend=' . wp_json_encode( rest_url( 'betnero/v1/quote/andamento' ) ) . ';', 'before' );
 } );
 
-/** 0.9.243: l'operatore offre il Bet Builder? Dal campo nella sua scheda; vuoto = si' per Eurobet e Betsson, i due verificati finora. */
+/** 0.9.243: l'operatore offre il Bet Builder? Dal campo nella sua scheda; vuoto = si' per quelli provati (0.9.258: anche Bgame e Marathonbet), le cui regole stanno in REGOLE di schedina.js. */
 function bnc_sch_bb( $op ) {
 	$v = (string) bnc_get( $op['id'], 'bet_builder' );
-	return '' === $v ? in_array( bnc_odds_book_label( $op['name'] ), array( 'Eurobet', 'Betsson' ), true ) : 'Sì' === $v;
+	return '' === $v ? in_array( bnc_odds_book_label( $op['name'] ), array( 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ), true ) : 'Sì' === $v;
 }
 
 /**

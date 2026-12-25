@@ -52,7 +52,7 @@ function bnc_fields() {
 		'senza_deposito'    => array( 'label' => 'Bonus senza deposito', 'type' => 'yesno', 'tipo' => $casino, 'group' => 'tabella' ),
 		'spid'              => array( 'label' => 'Registrazione SPID', 'type' => 'yesno', 'tipo' => $casino, 'group' => 'tabella' ),
 		'multipla'          => array( 'label' => 'Bonus multipla', 'type' => 'yesno', 'tipo' => $sport, 'group' => 'tabella' ),
-		'bet_builder'       => array( 'label' => 'Offre il Bet Builder', 'type' => 'yesno', 'tipo' => $sport, 'group' => 'tabella', 'help' => 'Con Sì le sue quote di calcio si possono mettere nel tab Bet Builder della schedina. Vuoto vale Sì solo per Eurobet e Betsson.' ),
+		'bet_builder'       => array( 'label' => 'Offre il Bet Builder', 'type' => 'yesno', 'tipo' => $sport, 'group' => 'tabella', 'help' => 'Con Sì le sue quote di calcio si possono mettere nel tab Bet Builder della schedina. Vuoto vale Sì solo per Eurobet, Betsson, Bgame e Marathonbet.' ),
 		'parere'            => array( 'label' => "Il parere dell'esperto", 'type' => 'html', 'tipo' => $both, 'group' => 'tabella', 'help' => 'Mostrato sotto la riga nella tabella completa.' ),
 		'in_tabella'        => array( 'label' => 'Mostra in tabelle e toplist', 'type' => 'bool', 'tipo' => $both, 'group' => 'tabella', 'default' => '1' ),
 

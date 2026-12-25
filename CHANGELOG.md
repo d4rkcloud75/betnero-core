@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.258
+- Bet Builder anche con Bgame e Marathonbet: massimo 2 esiti per partita, quota stimata dal prodotto delle due quote singole.
+- Bonus multipla nel Bet Builder anche per Eurobet (conta ogni esito del Bet Builder, tutto entro 7 giorni), Bgame e Marathonbet (il Bet Builder non conta).
+- Un avviso dice quanti eventi mancano al bonus, o al gradino successivo, con le regole di quel bookmaker.
+
 ## 0.9.257
 - Schedina, bonus multipla di Eurobet: se una partita si gioca oltre 7 giorni da adesso il bonus è zero, come da regolamento. In Confronta un avviso lo spiega.
 
