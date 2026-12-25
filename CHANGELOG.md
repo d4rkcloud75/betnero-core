@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.261 (Andrea)
+- Bet Builder, Bgame e Marathonbet: corrette le quote stimate di 1 + No Goal (3,34 contro 3,63 vero su Bgame) e X + Over 2,5 (4,90 contro 6,36). La correzione del No Goal vale anche per il 2.
+
 ## 0.9.260 (Andrea)
 - Bet Builder, Bgame e Marathonbet: la quota stimata tiene conto del tipo di esiti. Con il Goal era troppo bassa (1 + Goal: 3,97 contro 4,90 vero).
 - Bgame e Marathonbet rifiutano le stesse quattro coppie di Betsson; Bgame anche X + Goal.

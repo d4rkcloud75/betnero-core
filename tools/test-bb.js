@@ -267,6 +267,8 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			const VERI = [
 				[ 'Bgame', '1', 3.35, 'Over 1,5', 1.18, 3.36 ], [ 'Bgame', '1', 3.35, 'Goal', 1.54, 4.9 ], [ 'Bgame', '2', 2, 'Over 2,5', 1.58, 2.42 ], [ 'Bgame', '1', 3.35, 'Under 2,5', 2.19, 5.66 ], [ 'Bgame', 'X', 3.8, 'Goal', 1.54, 0 ],
 				[ 'Marathonbet', '1', 3.31, 'Over 1,5', 1.18, 3.32 ], [ 'Marathonbet', '1', 3.31, 'Goal', 1.56, 4.91 ], [ 'Marathonbet', '2', 1.99, 'Over 2,5', 1.59, 2.43 ], [ 'Marathonbet', '1', 3.31, 'Under 2,5', 2.21, 5.63 ], [ 'Marathonbet', 'X', 3.77, 'Goal', 1.56, 4.93 ], [ 'Marathonbet', 'X', 3.77, 'Under 2,5', 2.21, 0 ],
+				[ 'Bgame', '1', 2.25, 'No Goal', 1.93, 3.63 ], [ 'Bgame', 'X', 3.3, 'Over 2,5', 1.93, 6.36 ], [ 'Bgame', '2', 3.2, 'Goal', 1.74, 5.3 ], [ 'Bgame', '1', 2.25, 'Over 3,5', 3.2, 5.53 ], [ 'Bgame', '1', 2.25, 'Under 3,5', 1.28, 2.25 ],
+				[ 'Marathonbet', '1', 2.23, 'No Goal', 1.97, 3.69 ], [ 'Marathonbet', 'X', 3.28, 'Over 2,5', 1.95, 6.39 ], [ 'Marathonbet', '2', 3.15, 'Goal', 1.78, 5.33 ], [ 'Marathonbet', '1X', 1.34, 'Over 3,5', 3.3, 3.39 ], [ 'Marathonbet', '1', 2.23, 'Under 3,5', 1.29, 2.22 ]
 			];
 			for ( const [ b, e1, q1, e2, q2, v ] of VERI ) {
 				await p.evaluate( ( [ b, l ] ) => {
