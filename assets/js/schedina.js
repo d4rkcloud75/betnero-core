@@ -432,6 +432,17 @@
 			if ( 'Escape' === e.key && ! drawer.hidden && ! pop && ! document.querySelector( '.bbs-guida[open]' ) && ! chiudiScelta() ) {
 				open( false );
 			}
+			// 0.9.259: da telefono il pannello copre la pagina, Tab resta dentro
+			if ( 'Tab' === e.key && drawer.hasAttribute( 'aria-modal' ) && ! pop && ! document.querySelector( '.bbs-guida[open]' ) ) {
+				var f = [].filter.call( drawer.querySelectorAll( 'a[href],button:not([disabled]),input,summary' ), function ( x ) {
+						var d = x.closest( 'details:not([open])' );
+						return x.getClientRects().length && ( ! d || ( x.parentNode === d && 'SUMMARY' === x.tagName && ! d.parentNode.closest( 'details:not([open])' ) ) );
+					} ), u = f[ f.length - 1 ], a = document.activeElement;
+				if ( f.length && ( ! drawer.contains( a ) || a === ( e.shiftKey ? f[ 0 ] : u ) ) ) {
+					e.preventDefault();
+					( e.shiftKey ? u : f[ 0 ] ).focus();
+				}
+			}
 		} );
 		document.body.appendChild( pill );
 		document.body.appendChild( drawer );
@@ -442,6 +453,7 @@
 	}
 	function sideSync() {
 		var sd = side() && ! drawer.hidden;
+		drawer[ drawer.hidden || sd ? 'removeAttribute' : 'setAttribute' ]( 'aria-modal', 'true' );
 		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden && ! sd );
 		document.documentElement.classList.toggle( 'bns-col', sd );
 	}
@@ -912,8 +924,9 @@
 		var S = '' !== cop.s ? num( cop.s ) : d.s, W = '' !== cop.w ? num( cop.w ) : d.w, q = num( cop.q ), o = num( cop.o ),
 			eur = function ( v ) { return ( v < 0 ? '−' : '+' ) + fmt( Math.abs( v ) ) + ' €'; }, h = '';
 		if ( S > 0 && W > S && q > 1 ) {
-			var C = W / q, hedge = W - S - C, co = o > 0 ? o - S : null, v, warn = false, pos = function ( x ) { return fmt( Math.abs( x ) ) + ' €'; };
-			h += '<p>Copertura: servono <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano <b>' + fmt( W - C ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
+			var C = Math.round( 100 * W / q ) / 100, hedge = Math.min( W, C * q ) - S - C, // 0.9.259: la copertura si gioca al centesimo, vale l'uscita peggiore
+				co = o > 0 ? o - S : null, v, warn = false, pos = function ( x ) { return fmt( Math.abs( x ) ) + ' €'; };
+			h += '<p>Copertura: servono <b>' + fmt( C ) + ' €</b> sull\'esito opposto. Comunque finisca, tolta la copertura ti restano almeno <b>' + fmt( hedge + S ) + ' €</b>, cioè <b>' + eur( hedge ) + '</b> rispetto alla puntata iniziale.</p>';
 			if ( null !== co ) {
 				h += '<p>Cash-Out: <b>' + eur( co ) + '</b> rispetto alla puntata iniziale.</p>';
 			}
@@ -921,7 +934,7 @@
 			if ( null === co ) {
 				warn = hedge <= 0;
 				v = warn ? 'Attenzione: copertura in perdita. A questa quota la copertura porta a una perdita di ' + eur( hedge ) + ' e richiede altri ' + pos( C ) + ': sconsigliata.'
-					: 'Copertura in attivo: saldo netto di ' + eur( hedge ) + ' con qualunque risultato.';
+					: 'Copertura in attivo: saldo netto di almeno ' + eur( hedge ) + ' con qualunque risultato.';
 			} else if ( co > 0 && co >= hedge ) {
 				v = 'Cash-Out più favorevole: ' + eur( co - hedge ) + ' rispetto alla copertura (saldo netto ' + eur( co ) + '), senza importi aggiuntivi.';
 			} else if ( hedge > 0 ) {

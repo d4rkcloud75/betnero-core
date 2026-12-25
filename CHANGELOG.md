@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.259
+- Quote: "Aggiorna adesso" non parte se un aggiornamento e' gia' in corso, e un aggiornamento lungo non perde il blocco.
+- Schedina da telefono: il pannello e' dichiarato come finestra modale e il tasto Tab resta al suo interno.
+- Copertura Live: calcolo sulla puntata arrotondata al centesimo, si mostra il saldo dell'uscita peggiore ("almeno").
+- Tolta cop.png, una schermata di prova finita nel plugin con la 0.9.177.
+
 ## 0.9.258
 - Bet Builder anche con Bgame e Marathonbet: massimo 2 esiti per partita, quota stimata dal prodotto delle due quote singole.
 - Bonus multipla nel Bet Builder anche per Eurobet (conta ogni esito del Bet Builder, tutto entro 7 giorni), Bgame e Marathonbet (il Bet Builder non conta).

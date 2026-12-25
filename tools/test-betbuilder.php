@@ -107,4 +107,9 @@ $solo = bnc_bb_stima( array( 'odds' => array( 'x' => array( $dati['roma']['Eurob
 $ok   = isset( $solo['q'] ) && $solo['q'] > 1;
 $male += $ok ? 0 : 1;
 echo ( $ok ? 'ok    ' : 'ERRORE' ) . " solo risultati esatti, senza 1X2 e Under/Over\n";
+// 0.9.259: con un aggiornamento delle quote in corso non ne parte un altro, nemmeno a mano
+function get_transient( $k ) { return 'bnc_odds_lock' === $k; }
+$ok    = isset( bnc_odds_sync( true )['skip'] );
+$male += $ok ? 0 : 1;
+echo ( $ok ? 'ok    ' : 'ERRORE' ) . " aggiornamento gia' in corso: il secondo non parte\n";
 exit( $male ? 1 : 0 );

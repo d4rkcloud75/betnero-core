@@ -272,8 +272,8 @@ function bnc_odds_score( $ev ) {
  *    0.9.35: anche le partite annullate o rinviate (status "cancelled"): le quote restano
  *    visibili ma non si aggiornano e non sono piu' giocabili.
  */
-function bnc_odds_sync( $force = false ) {
-	if ( get_transient( 'bnc_odds_lock' ) && ! $force ) {
+function bnc_odds_sync() {
+	if ( get_transient( 'bnc_odds_lock' ) ) { // 0.9.259: vale anche per "Aggiorna adesso", altrimenti una risposta piu' vecchia puo' coprire quella nuova
 		return array( 'skip' => 'giro gia\' in corso' );
 	}
 	set_transient( 'bnc_odds_lock', 1, 5 * MINUTE_IN_SECONDS );
@@ -352,6 +352,7 @@ function bnc_odds_sync( $force = false ) {
 			$hour
 		) );
 		foreach ( array_chunk( array_map( 'intval', $ids ), 10 ) as $chunk ) {
+			set_transient( 'bnc_odds_lock', 1, 5 * MINUTE_IN_SECONDS ); // 0.9.259: un giro lungo non perde il blocco
 			$res = bnc_odds_get( '/odds/multi', array(
 				'eventIds'   => implode( ',', $chunk ),
 				'bookmakers' => implode( ',', $books ),
@@ -1258,8 +1259,8 @@ function bnc_odds_page() {
 			$notice[] = array( 'success', 'Impostazioni salvate.' );
 		}
 		if ( 'sync' === $act ) {
-			$rep      = bnc_odds_sync( true );
-			$notice[] = array( empty( $rep['errori'] ) ? 'success' : 'warning', 'Aggiornamento: ' . ( isset( $rep['partite'] ) ? sprintf( '%d partite, %d con quote, %d richieste.', $rep['partite'], $rep['quote'], $rep['richieste'] ) : '' ) . ( empty( $rep['errori'] ) ? '' : ' Errori: ' . implode( ' | ', array_slice( array_unique( $rep['errori'] ), 0, 3 ) ) ) );
+			$rep      = bnc_odds_sync();
+			$notice[] = isset( $rep['skip'] ) ? array( 'warning', 'Un aggiornamento e\' gia\' in corso: riprova tra qualche minuto.' ) : array( empty( $rep['errori'] ) ? 'success' : 'warning', 'Aggiornamento: ' . ( isset( $rep['partite'] ) ? sprintf( '%d partite, %d con quote, %d richieste.', $rep['partite'], $rep['quote'], $rep['richieste'] ) : '' ) . ( empty( $rep['errori'] ) ? '' : ' Errori: ' . implode( ' | ', array_slice( array_unique( $rep['errori'] ), 0, 3 ) ) ) );
 		}
 		if ( 'key_delete' === $act ) {
 			delete_option( 'bnc_odds_key' );

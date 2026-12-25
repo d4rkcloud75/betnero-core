@@ -5,7 +5,8 @@ const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8
 const URL_ = 'https://www.betnero.it/scommesse-sportive/calcio/serie-a.html?nc=';
 // Puntata 10, vincita 288,21: quota live, Cash-Out, classe, testo
 const CASI = [
-	[ '3,05', '', 'bns-copv', 'Copertura in attivo: saldo netto di +183,71 € con qualunque risultato.' ],
+	[ '3,05', '', 'bns-copv', 'Copertura in attivo: saldo netto di almeno +183,71 € con qualunque risultato.' ],
+	[ '7', '', 'bns-copv', 'Copertura in attivo: saldo netto di almeno +237,02 € con qualunque risultato.' ], // 41,17 x 7 = 288,19
 	[ '3,05', '150', 'bns-copv', 'Copertura più favorevole: +43,71 € rispetto al Cash-Out (saldo netto +183,71 €).' ],
 	[ '1,35', '120', 'bns-copv', 'Cash-Out più favorevole: +45,28 € rispetto alla copertura (saldo netto +110,00 €), senza importi aggiuntivi.' ],
 	[ '1,02', '2', 'bns-copv is-warn', 'Entrambe le opzioni sono in perdita: la copertura limita la perdita a −4,35 € (3,65 € in meno rispetto al Cash-Out), ma richiede altri 282,56 €.' ],
@@ -42,6 +43,23 @@ const CASI = [
 		} );
 		await click( '.bns-pill' );
 		await p.waitForSelector( '.bns-ct', { state: 'attached' } );
+
+		// 0.9.259: da telefono Tab non esce dal pannello, nelle due direzioni
+		for ( const k of [ 'Tab', 'Shift+Tab' ] ) {
+			const visti = new Set();
+			for ( let i = 0; i < 45; i++ ) {
+				await p.keyboard.press( k );
+				const [ dentro, t ] = await p.evaluate( () => [ !! document.activeElement.closest( '.bns-drawer[aria-modal=true]' ), document.activeElement.outerHTML.slice( 0, 200 ) ] );
+				assert.ok( dentro, k + ' ' + i + ' esce: ' + t );
+				visti.add( t );
+			}
+			assert.ok( visti.size > 8, k + ' scorre i controlli: ' + visti.size );
+		}
+		const vp = p.viewportSize(); // da computer resta una colonna, non una finestra
+		await p.setViewportSize( { width: 1200, height: 800 } );
+		await p.waitForSelector( '.bns-drawer:not([aria-modal])' );
+		await p.setViewportSize( vp );
+		await p.waitForSelector( '.bns-drawer[aria-modal=true]' );
 
 		const VUOTO = /^Seleziona i siti dove sei già registrato/, tot = await p.evaluate( () => Object.keys( window.bnsBooks ).length );
 		assert.match( await sub(), VUOTO );
