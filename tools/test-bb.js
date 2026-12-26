@@ -316,6 +316,23 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+No Goal+Over 2,5' ] );
 			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
 			assert.strictEqual( await op( 0 ).locator( '.bbs-dom, .is-red' ).count(), 0 );
+			// 0.9.265: la stima arriva col menu Converti aperto: il menu resta, col focus, e funziona
+			let via;
+			await p.route( /schedina\/combo\?.*ev=1&/, async r => { await new Promise( ok => { via = ok; } ); await r.fulfill( { json: { p: 0.17, q: 5 } } ); }, { times: 1 } );
+			await p.evaluate( () => { const d = JSON.parse( localStorage.bn_bb ); d.op[ 0 ].legs = d.op[ 0 ].legs.filter( l => 'No Goal' !== l.es ).map( l => ( { ...l, a: { Betsson: l.q } } ) ); localStorage.bn_bb = JSON.stringify( d ); } );
+			await apri( urls[ 0 ] );
+			await js( '.bns-pill' );
+			await js( '[data-az=tab][data-k=b]' );
+			await js( '[data-m=converti]' );
+			assert.strictEqual( await op( 0 ).locator( '.bbs-win' ).count(), 0, 'la stima non e ancora arrivata' );
+			while ( ! via ) { await p.waitForTimeout( 20 ); }
+			via();
+			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
+			assert.strictEqual( await p.locator( '.bbs-scelta' ).count(), 1 );
+			assert.strictEqual( await p.evaluate( () => document.querySelector( '.bbs-scelta' ).contains( document.activeElement ) ), true );
+			await js( '.bbs-scelta [data-b=Betsson]' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Betsson1:1+Over 2,5' ] );
+			assert.strictEqual( await p.locator( '.bbs-scelta' ).count(), 0 );
 			// comprese da due esiti insieme, non da uno solo: nessun avviso unico
 			await apriBb( [ [ '1', 2 ], [ 'Goal', 1.8 ], [ 'Over 2,5', 1.8 ] ] );
 			assert.strictEqual( await op( 0 ).locator( '.bbs-dom' ).count(), 0 );

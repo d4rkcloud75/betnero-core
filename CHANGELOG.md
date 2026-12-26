@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.265
+- Bet Builder: il menu Duplica o Converti non si chiude piu' da solo se la stima arriva mentre e' aperto.
+
 ## 0.9.264 (Andrea)
 - Bet Builder, Bet-Check: "Verifica la quota del tuo bookmaker". Si scrive la quota letta sul sito e si vede se e' sopra, in linea (entro il 4%) o sotto la nostra stima.
 - Bet Builder: quando un esito comprende da solo tutti gli altri (3-0 con 1, No Goal e Over 2,5) c'e' un solo avviso, con i pulsanti per toglierlo o per tenere solo quello come quota singola in schedina.

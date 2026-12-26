@@ -1151,7 +1151,7 @@
 				.then( function ( r ) { return r.json(); } )
 				.then( function ( j ) { combo[ k ] = 'number' === typeof j.p ? { p: j.p, q: j.q } : { na: 1 }; } )
 				.catch( function () { combo[ k ] = { na: 1 }; } )
-				.then( render );
+				.then( ridisegna );
 		}
 		return combo[ k ];
 	}
@@ -1405,6 +1405,19 @@
 			k.focus();
 		}
 		return !! m;
+	}
+	// 0.9.265: la stima arriva mentre e' aperto Duplica o Converti: il menu resta aperto
+	function ridisegna() {
+		var m = drawer && drawer.querySelector( '.bbs-scelta' ), k = m && m.previousElementSibling.querySelector( '[aria-expanded="true"]' ), f = document.activeElement;
+		render();
+		k = k && drawer.querySelector( '[data-az="scelta"][data-i="' + k.dataset.i + '"][data-m="' + k.dataset.m + '"]' );
+		if ( k ) {
+			k.setAttribute( 'aria-expanded', 'true' );
+			k.parentNode.insertAdjacentElement( 'afterend', m );
+			if ( m.contains( f ) ) {
+				f.focus( { preventScroll: true } );
+			}
+		}
 	}
 	function ico( d ) {
 		return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
