@@ -1,7 +1,7 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
 	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, sel = '', allBk = false,
-		KB = 'bn_bb', bb = loadBb(), tab = 's', stakeS = '10', undo = null, det = {}; // 0.9.243: Bet Builder, puntata della schedina, ultima modifica da annullare, fisarmoniche aperte
+		KB = 'bn_bb', bb = loadBb(), tab = 's', stakeS = '10', undo = null, det = {}, offerte = {}; // 0.9.243: Bet Builder, puntata della schedina, ultima modifica da annullare, fisarmoniche aperte
 
 	/* 0.9.231: il bookmaker non escluso che paga piu' della quota in schedina (null se e' gia' la piu' alta) */
 	function piuAlta( x, q ) {
@@ -420,6 +420,10 @@
 					localStorage.setItem( KB, JSON.stringify( bb ) );
 				} catch ( err ) {}
 				drawer.querySelectorAll( '[data-w="' + e.target.dataset.st + '"]' ).forEach( function ( w ) { w.textContent = fmt( num( e.target.value ) * w.dataset.q ) + ' €'; } );
+			} else if ( e.target.dataset.of ) {
+				offerte[ e.target.dataset.of ] = e.target.value;
+				var g = e.target.closest( '.bbs-ver' ).querySelector( '.bbs-giu' );
+				g.innerHTML = giudizio( e.target.value, +g.dataset.q, g.dataset.b );
 			} else if ( e.target.classList.contains( 'bns-stake' ) ) {
 				stakeS = e.target.value;
 				win();
@@ -669,8 +673,27 @@
 		return false;
 	}
 	// selezioni del Bet Builder gia' contenute nelle altre (Over 2,5 con Over 3,5, X2 con 2): come Eurobet le segnaliamo e non contano nella stima
+	// 0.9.264 (Andrea): l'esito che da solo comprende tutti gli altri (3-0 con 1, Over 2,5 e No Goal); -1 se non c'e'
+	function dominante( legs ) {
+		var cs = legs.map( bcCode ), k = -1;
+		if ( legs.length > 1 && cs.every( Boolean ) ) {
+			cs.some( function ( c, i ) {
+				k = cs.every( function ( o, j ) { return j === i || ! esiste( [ c ], o ); } ) ? i : -1;
+				return k > -1;
+			} );
+		}
+		return k;
+	}
 	function ridondanti( legs ) {
-		var red = {};
+		var red = {}, k = dominante( legs );
+		if ( k > -1 ) {
+			legs.forEach( function ( l, i ) {
+				if ( i !== k ) {
+					red[ i ] = 1;
+				}
+			} );
+			return red;
+		}
 		legs.forEach( function ( l, i ) {
 			var c = bcCode( l ), al = legs.filter( function ( o, j ) { return j !== i && ! red[ j ] && bcCode( o ); } );
 			if ( c && al.length && ! esiste( al.map( bcCode ), c ) ) {
@@ -1334,6 +1357,18 @@
 				bb.op = bb.op.filter( function ( y ) { return y.legs.length; } );
 			} );
 		},
+		// 0.9.264: resta solo l'esito che comprende gli altri, come quota singola in schedina
+		tieni: function ( d ) {
+			fai( nome( d ) + ' è ora una quota singola in schedina', function () {
+				var x = trova( d.i ), y = dentro( x ).filter( function ( l ) { return stesso( l, d ); } )[ 0 ], via = function ( l ) { return String( l.ev ) !== d.ev; };
+				cambiaLibro( y, x.b, y.q );
+				list = list.filter( function ( l ) { return via( l ) || l.bo || eff( l ).b !== x.b; } );
+				inserisci( list, y );
+				x.legs = x.legs.filter( via );
+				bb.op = bb.op.filter( function ( o ) { return o.legs.length; } );
+				tab = 's';
+			} );
+		},
 		usa: function ( d ) {
 			fai( nome( d ) + ' ora è su ' + d.b, function () {
 				var y = list.filter( function ( l ) { return stesso( l, d ); } )[ 0 ];
@@ -1409,6 +1444,22 @@
 		return h;
 	}
 	// Bet-Check di un Bet Builder: le probabilita' vengono dalla stessa stima della quota
+	// 0.9.264 (Andrea): la quota letta sul sito del bookmaker a confronto con la nostra stima, in linea entro il 4%
+	function giudizio( v, q, b ) {
+		var d = Math.round( 1000 * ( num( v ) / q - 1 ) ) / 10;
+		if ( ! ( num( v ) > 1 ) ) {
+			return '';
+		}
+		return d > 4 ? '<div class="is-su"><b>Sopra la nostra stima (+' + pcx( d ) + ')</b>Buona quota: ' + esc( b ) + ' paga più di quanto stimiamo (' + fmt( q ) + ').</div>'
+			: ( d < -4 ? '<div class="is-giu"><b>Sotto la nostra stima (' + pcx( d ) + ')</b>' + esc( b ) + ' paga meno di quanto stimiamo (' + fmt( q ) + '). Prima di giocare confronta la stessa giocata su un altro bookmaker ADM.</div>'
+				: '<div><b>In linea con la nostra stima</b>La quota di ' + esc( b ) + ' è vicina a quella che stimiamo (' + fmt( q ) + ').</div>' );
+	}
+	function verifica( x, legs, q ) {
+		var k = [ x.id, x.b ].concat( legs.map( function ( l ) { return l.ev + ':' + l.es; } ) ).join( '|' ), v = offerte[ k ] || ''; // cambiando gli esiti la quota scritta non vale piu'
+		return '<div class="bbs-ver"><b>Verifica la quota del tuo bookmaker</b><p class="bns-note">Hai già composto questa giocata su ' + esc( x.b ) + '? Scrivi la quota finale, senza bonus.</p>'
+			+ '<div class="bns-row"><label for="bbs-of' + x.id + '">Quota offerta da ' + esc( x.b ) + '</label><span class="bns-in"><input class="bbs-st bbs-of" id="bbs-of' + x.id + '" data-of="' + esc( k ) + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 8,50" value="' + esc( v ) + '"></span></div>'
+			+ '<div class="bbs-giu" role="status" data-q="' + q + '" data-b="' + esc( x.b ) + '">' + giudizio( v, q, x.b ) + '</div></div>';
+	}
 	function bcBb( x, legs, q ) {
 		var id = 'b' + x.id, w = [], us = units( legs ), prob = function ( ev, l ) { return stimaDi( ev, l.map( bcCode ), l[ 0 ].b ); }, attesa = false,
 			ok = us.filter( function ( u ) {
@@ -1442,10 +1493,11 @@
 				w.push( skip + ( 1 === skip ? ' evento non controllato' : ' eventi non controllati' ) + ': mercato non coperto. La probabilità riguarda solo gli altri.' );
 			}
 		}
-		return box( 'probabilità stimata ' + pc0( p ) + ( p < 0.5 ? ' · circa 1 su ' + Math.round( 1 / p ).toLocaleString( 'it-IT' ) : '' ),
+		return box( 'probabilità stimata ' + pc0( p ) + ( p < 0.5 ? ' · circa 1 su ' + Math.round( 1 / p ).toLocaleString( 'it-IT' ) : '' ) + ( q ? ' · verifica la quota' : '' ),
 			'<div class="bns-bct is-due"><div><span>Probabilità</span><b>' + pc0( p ) + '</b></div><div><span>Profilo</span><b class="bns-pf">' + profilo( p ) + '</b></div></div>'
 			+ ( us.length > 1 && q ? '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( q, 1 / us.length ) ) + '</b></span></p>' : '' )
 			+ ( w.length ? '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>' : '' )
+			+ ( q ? verifica( x, legs, q ) : '' )
 			+ '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
 	}
 	function schedaHtml( x ) {
@@ -1464,11 +1516,12 @@
 				h += sola( g.legs[ 0 ] );
 				return;
 			}
-			var s = stimaBb( g.legs );
+			var s = stimaBb( g.legs ), kd = s.q ? dominante( g.legs ) : -1, dom = g.legs[ kd ], corto = dom ? nome( dom ).replace( /^Risultato esatto: /, '' ) : '', dati = dom ? ' data-i="' + x.id + '" data-ev="' + esc( dom.ev ) + '" data-m="' + esc( dom.m ) + '" data-es="' + esc( dom.es ) + '">' : '';
 			h += '<li class="bns-it bns-bb">' + testa( g.legs[ 0 ], '<span class="bns-bbt">Bet Builder</span> ' + g.legs.length + ' esiti della stessa partita' ) + '<button type="button" class="bns-rm" data-az="delleg" data-i="' + x.id + '" data-ev="' + esc( g.ev ) + '" data-m="' + esc( g.legs[ 0 ].m ) + '" title="Togli questa partita" aria-label="Togli ' + esc( g.legs[ 0 ].m ) + ' dal Bet Builder">×</button></div>' + ( s.imp ? '<p class="bns-bbx">Questi esiti non possono uscire insieme: togline uno.</p>' : '' ) + ( s.max ? '<p class="bns-bbx">' + esc( s.max ) + ': togline ' + Math.max( 1, g.legs.length - massimo( x.b ) ) + '.</p>' : '' ) + '<ul class="bns-bbl">'
 				+ g.legs.map( function ( l, i ) {
 					var ko = s.inc && s.inc.con[ i ];
-					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? '<small>Già compreso negli altri: non cambia la quota.</small>' : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>';
+					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? ( dom ? '<small>Già incluso in ' + esc( corto ) + '</small>' : '<small>Già compreso negli altri: non cambia la quota.</small>' ) : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>' + ( i !== kd ? '' : '<li class="bbs-dom"><span>Questo esito include già ' + esc( elenco( nomi( g.legs.filter( function ( o ) { return o !== l; } ) ), ' e ' ) ) + ': la quota dipende solo da ' + esc( corto ) + '.</span>'
+						+ '<button type="button" data-az="delleg"' + dati + 'Rimuovi ' + esc( corto ) + '</button><button type="button" data-az="tieni"' + dati + 'Tieni solo ' + esc( corto ) + ' (singola ' + fmt( l.q ) + ')</button></li>' );
 				} ).join( '' ) + '</ul>'
 				+ ( s.imp || s.max ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
 		} );
@@ -1581,7 +1634,7 @@
 		pill.hidden = ! n && ! m;
 		pill.innerHTML = ( n || ! m ? '<span class="bns-n">' + n + '</span> Schedina' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-n">' + m + '</span> Bet Builder' : '' );
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
-		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && af.dataset.st;
+		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && ( af.dataset.st || af.dataset.of ) && af.id;
 		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'Le tue combinazioni' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
 			+ ( libriBb().length ? '<div class="bbs-tabs">' + [ [ 's', 'Schedina', n, 'Svuota la schedina' ], [ 'b', 'Bet Builder', m, 'Elimina tutti i Bet Builder' ] ].map( function ( x ) {
 				return '<div class="bbs-tab' + ( tab === x[ 0 ] ? ' is-on' : '' ) + '"><button type="button" data-az="tab" data-k="' + x[ 0 ] + '" aria-pressed="' + ( tab === x[ 0 ] ) + '">' + x[ 1 ] + '<span>' + x[ 2 ] + '</span></button>' + ( x[ 2 ] ? '<button type="button" class="bbs-ce" data-az="svuota" data-k="' + x[ 0 ] + '" aria-label="' + x[ 3 ] + '" title="' + x[ 3 ] + '">' + ICO.cestino + '</button>' : '' ) + '</div>';
@@ -1596,8 +1649,12 @@
 			sb.scrollTop += bx.getBoundingClientRect().top - sb.getBoundingClientRect().top - 8;
 		}
 		bcScroll = false;
-		if ( fs && drawer.querySelector( '[data-st="' + fs + '"]' ) ) { // la stima arriva mentre si scrive la puntata
-			drawer.querySelector( '[data-st="' + fs + '"]' ).focus();
+		fs = fs && document.getElementById( fs );
+		if ( fs ) { // la stima arriva mentre si scrive la puntata o la quota
+			fs.focus();
+			if ( fs.dataset.of ) {
+				fs.setSelectionRange( 99, 99 );
+			}
 		}
 	}
 

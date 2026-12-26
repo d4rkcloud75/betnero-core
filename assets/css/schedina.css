@@ -390,3 +390,19 @@ a.bnm-odd.is-mia { position: relative; background: #036AA9; color: #fff !importa
 .bbs-guida ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .bbs-guida li { display: flex; align-items: center; gap: 10px; margin: 0; }
 .bbs-guida li > span { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #CFE2F1; border-radius: 50%; background: #EEF5FB; color: #036AA9; }
+
+/* 0.9.264: esito che comprende gli altri, verifica della quota */
+.bns-bbl li.bbs-dom { flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; padding: 8px 10px; border: 1px solid #CFE2F1; border-radius: 8px; background: #EEF5FB; line-height: 1.4; }
+.bns-bbl li.bbs-dom span { flex: 1 1 100%; color: #1D2433; }
+.bbs-dom button { flex: 1 1 auto; min-height: 40px; padding: 6px 10px; border: 1px solid #036AA9; border-radius: 8px; background: #fff; color: #036AA9; font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.bbs-dom button:hover { background: #DCEBF7; }
+.bbs-dom button:focus-visible { outline: 2px solid #036AA9; outline-offset: 2px; }
+.bbs-ver { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E6E9EF; }
+.bns-bc .bbs-ver .bns-note { margin: 2px 0 6px; }
+.bbs-ver .bbs-of { width: 96px !important; max-width: 96px; }
+.bbs-giu > div { margin-top: 8px; padding: 8px 10px; border: 1px solid #CFE2F1; border-radius: 8px; background: #EEF5FB; }
+.bbs-giu b { display: block; }
+.bbs-giu > .is-su { border-color: #A6DDBF; background: #E9F8F0; }
+.bbs-giu > .is-su b { color: #067647; }
+.bbs-giu > .is-giu { border-color: #E3C77A; background: #FEF6DD; }
+.bbs-giu > .is-giu b { color: #8A4B00; }

@@ -565,6 +565,17 @@ html.bn-dark .bbs-guida::backdrop{background:rgba(16,24,40,.55)}
 html.bn-dark .bbs-gh{background:#131D31}
 html.bn-dark .bbs-guida h3{color:#6CBDEF}
 html.bn-dark .bbs-guida li > span{border:1px solid #2B3A56;background:#1C2942;color:#6CBDEF}
+html.bn-dark .bns-bbl li.bbs-dom{border:1px solid #2B3A56;background:#1C2942}
+html.bn-dark .bns-bbl li.bbs-dom span{color:#E8EDF5}
+html.bn-dark .bbs-dom button{border:1px solid #036AA9;background:#131D31;color:#6CBDEF}
+html.bn-dark .bbs-dom button:hover{background:#1C2942}
+html.bn-dark .bbs-dom button:focus-visible{outline:2px solid #036AA9}
+html.bn-dark .bbs-ver{border-top:1px solid #2B3A56}
+html.bn-dark .bbs-giu > div{border:1px solid #2B3A56;background:#1C2942}
+html.bn-dark .bbs-giu > .is-su{border-color:#2B3A56;background:#1A372A}
+html.bn-dark .bbs-giu > .is-su b{color:#6CEFB8}
+html.bn-dark .bbs-giu > .is-giu{border-color:#E3C77A;background:#37301A}
+html.bn-dark .bbs-giu > .is-giu b{color:#EFB36C}
 html.bn-dark .bns-hero{background:#1C2942;border:1px solid #2B3A56}
 html.bn-dark .bns-logo{background:#131D31}
 html.bn-dark .bns-title,html.bn-dark h1.bns-title{color:#E8EDF5}

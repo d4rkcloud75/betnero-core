@@ -1,5 +1,5 @@
 // Prova il tab Bet Builder sul sito vero, con schedina.js e schedina.css di questa cartella (desktop e telefono insieme).
-// Uso: node tools/test-bb.js (serve Playwright). FOTO=cartella salva le schermate.
+// Uso: node tools/test-bb.js (serve Playwright). PARTE=1 e PARTE=2 si possono lanciare insieme. FOTO=cartella salva le schermate.
 const { chromium } = require( 'playwright' ), fs = require( 'fs' ), path = require( 'path' ), assert = require( 'assert' );
 const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8' );
 const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
@@ -43,7 +43,10 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			const dati = () => p.evaluate( () => ( { s: JSON.parse( localStorage.bn_schedina || '[]' ).map( x => x.es + '@' + x.b ), b: JSON.parse( localStorage.bn_bb || '{"op":[]}' ).op.map( x => x.b + x.n + ':' + x.legs.map( l => l.es ).join( '+' ) ) } ) );
 			const vinc = i => op( i ).locator( '.bbs-win strong' ).allInnerTexts();
 
+			// la stima di Eurobet per le partite inventate: 5,00, il prezzo vero di Modena-Palermo
+			await p.route( /schedina\/combo\?.*ev=1&/, r => r.fulfill( { json: { p: 0.17, q: 5 } } ) );
 			await apri( urls[ 0 ] );
+			if ( '2' !== process.env.PARTE ) {
 			// il segno BB sul logo c'e' solo nei mercati dove il popup ha "Aggiungi al Bet Builder"
 			const mercati = await p.locator( '.bnm-mk' ).count();
 			for ( let i = 0; i < mercati; i++ ) {
@@ -82,7 +85,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5' ] );
 			assert.strictEqual( num( ( await op( 0 ).locator( '.bns-go strong' ).innerText() ) ), attesa );
 			assert.deepStrictEqual( ( await vinc( 0 ) ).map( num ), [ Math.round( attesa * 1000 ) / 100 ] );
-			await op( 0 ).locator( '.bbs-st' ).fill( '20' );
+			await op( 0 ).locator( '[data-st]' ).fill( '20' );
 			assert.deepStrictEqual( ( await vinc( 0 ) ).map( num ), [ Math.round( attesa * 2000 ) / 100 ] );
 
 			// altra partita, in schedina: stesso operatore entra da sola, altro operatore solo con l'avviso
@@ -128,7 +131,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			await js( '[data-m=duplica]' );
 			await js( '.bbs-scelta [data-b=Betsson]' );
 			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+Over 2,5', 'Betsson1:1+Over 2,5+1' ] );
-			assert.strictEqual( await op( 1 ).locator( '.bbs-st' ).inputValue(), '20' );
+			assert.strictEqual( await op( 1 ).locator( '[data-st]' ).inputValue(), '20' );
 			await js( '[data-m=converti]', 1 );
 			await foto( 'converti' );
 			await js( '.bbs-scelta [data-b=Eurobet]' );
@@ -224,8 +227,6 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			await js( '[data-az=tab][data-k=b]' );
 			assert.match( await testo( 0 ), /Under 2,5 di .+ è in schedina ma non entra qui: Betsson non accetta questi due esiti insieme\./ );
 			// 0.9.256: multipla vera di Andrea su Betsson, 24/12/2026: 10 euro, bonus 2% con 4 quote singole, vincita 1548,56
-			// la stima di Eurobet per le partite inventate: 5,00, il prezzo vero di Modena-Palermo
-			await p.route( /schedina\/combo\?.*ev=1&/, r => r.fulfill( { json: { p: 0.17, q: 5 } } ) );
 			const multi = async ( b, q, giorni = 1 ) => {
 				await p.evaluate( ( [ k, l, g ] ) => {
 					const e = ( ev, es, q ) => ( { ev: ev, es: es, q: q, b: k, a: {}, m: 'Casa' + ev + ' – Ospite' + ev, u: '', t: Date.now() / 1000 + g * 86400 } );
@@ -263,6 +264,8 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.match( bg, /\+ bonus 5%/ );
 			assert.match( bg, /Manca 1 evento con quota da 1,20 in su per il bonus multipla Bgame del 10%/ );
 			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), Math.round( 285 * 2.36 * K( 'Bgame' ) ) / 100 );
+			}
+			if ( '1' === process.env.PARTE ) { await c.close(); assert.deepStrictEqual( errs, [] ); return; }
 			// 0.9.260: prezzi veri di Fiorentina-Lazio (Andrea, 25/12/2026): bookmaker, quote singole, prezzo; 0 = coppia rifiutata
 			const VERI = [
 				[ 'Bgame', '1', 3.35, 'Over 1,5', 1.18, 3.36 ], [ 'Bgame', '1', 3.35, 'Goal', 1.54, 4.9 ], [ 'Bgame', '2', 2, 'Over 2,5', 1.58, 2.42 ], [ 'Bgame', '1', 3.35, 'Under 2,5', 2.19, 5.66 ], [ 'Bgame', 'X', 3.8, 'Goal', 1.54, 0 ],
@@ -286,6 +289,48 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 					assert.ok( ( await testo( 0 ) ).includes( b + ' non accetta questi due esiti insieme' ), nome );
 				}
 			}
+			// 0.9.264: un esito che comprende gli altri ha un solo avviso con due pulsanti; la quota del bookmaker si confronta con la stima
+			const apriBb = async l => {
+				await p.evaluate( l => {
+					localStorage.bn_schedina = '[]';
+					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: 'Eurobet', n: 1, st: '10', legs: l.map( x => ( { ev: '1', es: x[ 0 ], q: x[ 1 ], b: 'Eurobet', a: {}, m: 'Casa – Ospite', u: '', t: Date.now() / 1000 + 86400 } ) ) } ], act: 1, id: 2 } );
+				}, l );
+				await apri( urls[ 0 ] );
+				await js( '.bns-pill' );
+				await js( '[data-az=tab][data-k=b]' );
+				await op( 0 ).locator( '.bbs-win' ).first().waitFor();
+			};
+			const TRE = [ [ 'Risultato esatto: 3-0', 13 ], [ '1', 2 ], [ 'No Goal', 1.9 ], [ 'Over 2,5', 1.8 ] ];
+			await apriBb( TRE );
+			assert.match( await testo( 0 ), /include già Vince Casa \(1\), No Goal e Over 2,5: la quota dipende solo da 3-0\./ );
+			assert.strictEqual( await op( 0 ).locator( '.is-red' ).count(), 3 );
+			assert.strictEqual( await op( 0 ).locator( '.bbs-dom' ).count(), 1 );
+			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), 13 );
+			await foto( 'incluso' );
+			await js( '[data-az=tieni]' );
+			assert.deepStrictEqual( await dati(), { s: [ 'Risultato esatto: 3-0@Eurobet' ], b: [] } );
+			await js( '.bbs-toast button' );
+			assert.deepStrictEqual( await dati(), { s: [], b: [ 'Eurobet1:Risultato esatto: 3-0+1+No Goal+Over 2,5' ] } );
+			await js( '[data-az=tab][data-k=b]' );
+			await js( '.bbs-dom [data-az=delleg]' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Eurobet1:1+No Goal+Over 2,5' ] );
+			await op( 0 ).locator( '.bbs-win' ).first().waitFor();
+			assert.strictEqual( await op( 0 ).locator( '.bbs-dom, .is-red' ).count(), 0 );
+			// comprese da due esiti insieme, non da uno solo: nessun avviso unico
+			await apriBb( [ [ '1', 2 ], [ 'Goal', 1.8 ], [ 'Over 2,5', 1.8 ] ] );
+			assert.strictEqual( await op( 0 ).locator( '.bbs-dom' ).count(), 0 );
+			assert.match( await testo( 0 ), /Over 2,5\s*Già compreso negli altri/ );
+			await js( '.bbs-op details summary' );
+			const campo = op( 0 ).locator( '[data-of]' ), giu = () => op( 0 ).locator( '.bbs-giu' ).innerText();
+			await campo.waitFor();
+			for ( const [ v, t ] of [ [ '5,25', /Sopra la nostra stima \(\+5%\)/ ], [ '5.20', /In linea/ ], [ '4,80', /In linea/ ], [ '4,75', /Sotto la nostra stima \(-5%\)/ ], [ '1', /^$/ ], [ 'abc', /^$/ ], [ '5,50', /\+10%/ ] ] ) {
+				await campo.fill( v );
+				assert.match( await giu(), t, v );
+			}
+			await foto( 'verifica' );
+			await js( '[data-az=delleg][data-es="Over 2,5"]' );
+			await campo.waitFor();
+			assert.strictEqual( await campo.inputValue(), '', 'esiti cambiati: la quota scritta non vale piu' );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );

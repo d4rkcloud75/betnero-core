@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.264 (Andrea)
+- Bet Builder, Bet-Check: "Verifica la quota del tuo bookmaker". Si scrive la quota letta sul sito e si vede se e' sopra, in linea (entro il 4%) o sotto la nostra stima.
+- Bet Builder: quando un esito comprende da solo tutti gli altri (3-0 con 1, No Goal e Over 2,5) c'e' un solo avviso, con i pulsanti per toglierlo o per tenere solo quello come quota singola in schedina.
+
 ## 0.9.263
 - Elenchi delle partite: quelle in programma ancora senza quote mostrano "Quote in arrivo" al posto dei tre trattini. Partite iniziate, finite e annullate restano come prima.
 
