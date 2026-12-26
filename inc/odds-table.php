@@ -252,7 +252,8 @@ function bnc_odds_table_render( $a ) {
 				unset( $ro['X'] );
 			}
 		}
-		$h .= '<div class="bnq-o3' . ( 2 === count( $ro ) ? ' is-2' : '' ) . '">';
+		$celle = '';
+		$quota = false;
 		foreach ( $ro as $ok => $ol ) {
 			$best = 0.0;
 			$bop  = null;
@@ -267,18 +268,22 @@ function bnc_odds_table_render( $a ) {
 					}
 				}
 			}
+			$quota = $quota || $best > 0;
 			$inner = '<span class="bnq-ol">' . esc_html( $ol ) . '</span><strong>' . esc_html( bnc_odds_fmt( $best ) ) . '</strong>';
 			if ( $bop && ! $started && ! empty( $bop['go_url'] ) ) {
 				// 0.9.29: sotto la quota il logo del bookmaker (mail di Francesco del 27/11); senza logo resta il nome.
 				$blogo  = ( ! empty( $bop['logo_id'] ) || ! empty( $bop['logo_url'] ) ) ? bnc_logo( $bop ) : '';
 				$inner .= '' !== $blogo ? '<span class="bnq-bk is-logo"' . bnc_logo_fit_style( $bop ) . '>' . $blogo . '</span>' : '<span class="bnq-bk">' . esc_html( bnc_odds_book_label( $bop['name'] ) ) . '</span>';
 				// 0.9.125: "+" per la schedina accanto al link del bookmaker (un pulsante non puo' stare dentro un link).
-				$h     .= '<span class="bnq-ocw"><a class="bnq-oc" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Quota ' . $ol . ' su ' . $bop['name'] ) . '">' . $inner . '</a>' . ( function_exists( 'bnc_sch_btn' ) ? bnc_sch_btn( $r, (string) $ok, $best, bnc_odds_book_label( $bop['name'] ), $bop, $all ) : '' ) . '</span>';
+				$celle .= '<span class="bnq-ocw"><a class="bnq-oc" href="' . esc_url( $bop['go_url'] ) . '" rel="nofollow sponsored noopener"' . ( ! empty( $bop['go_blank'] ) ? ' target="_blank"' : '' ) . ' title="' . esc_attr( 'Quota ' . $ol . ' su ' . $bop['name'] ) . '">' . $inner . '</a>' . ( function_exists( 'bnc_sch_btn' ) ? bnc_sch_btn( $r, (string) $ok, $best, bnc_odds_book_label( $bop['name'] ), $bop, $all ) : '' ) . '</span>';
 			} else {
-				$h .= '<span class="bnq-oc is-off">' . $inner . '<span class="bnq-bk">&nbsp;</span></span>';
+				$celle .= '<span class="bnq-oc is-off">' . $inner . '<span class="bnq-bk">&nbsp;</span></span>';
 			}
 		}
-		$h .= '</div>';
+		// 0.9.263: partita in programma senza nessuna quota, un messaggio al posto dei tre trattini.
+		$h .= $quota || $started
+			? '<div class="bnq-o3' . ( 2 === count( $ro ) ? ' is-2' : '' ) . '">' . $celle . '</div>'
+			: '<div class="bnq-o3 is-attesa"><p class="bnq-attesa"><strong>Quote in arrivo</strong><span>Appena i bookmaker le pubblicano</span></p></div>';
 		// 0.9.5: "Quote e pronostico" se c'e' l'articolo, altrimenti "Quote" (pagina partita).
 		if ( $pid ) {
 			$h .= '<a class="bnq-go is-tip" href="' . esc_url( get_permalink( $pid ) ) . '">Quote e pronostico</a>';

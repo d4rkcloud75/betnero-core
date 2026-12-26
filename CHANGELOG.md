@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.263
+- Elenchi delle partite: quelle in programma ancora senza quote mostrano "Quote in arrivo" al posto dei tre trattini. Partite iniziate, finite e annullate restano come prima.
+
 ## 0.9.262
 - Modalita' scura (con il tema 0.11.0): colori scuri per quote, schedina, tabelle, schede e home. Il file assets/css/scuro.css e' generato da tools/scuro.py: va rigenerato a ogni modifica dei CSS.
 

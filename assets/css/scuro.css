@@ -71,6 +71,9 @@ html.bn-dark a.bnq-oc strong{color:#6CBDEF}
 html.bn-dark .bnq-ol{color:#9FACC1}
 html.bn-dark .bnq-bk{color:#9FACC1}
 html.bn-dark .bnq-oc.is-off{background:#131D31}
+html.bn-dark .bnq-attesa{border:1px dashed #2B3A56}
+html.bn-dark .bnq-attesa strong{color:#6CBDEF}
+html.bn-dark .bnq-attesa span{color:#9FACC1}
 @media (max-width: 640px){
 html.bn-dark .bnq-teams2 > span + span::before{color:#9FACC1}
 html.bn-dark .bnq-sc b + b::before{color:#9FACC1}
