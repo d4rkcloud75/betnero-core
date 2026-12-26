@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.269 (Andrea)
+- Bet Builder con un esito del primo tempo: la stima di Eurobet usa le quote del primo tempo di Eurobet, non la media con Bwin. Il parziale/finale di Bwin resta solo per le rimonte (1 nel primo tempo e 2 finale, o il contrario). Arezzo-Vicenza, X + 2 nel primo tempo: 15,03 invece di 13,31, contro 14,50 vero.
+
 ## 0.9.268 (Andrea)
 - Bet Builder con un esito del primo tempo: abbassate le quote stimate molto alte (Modena-Palermo, 2 + Over 2,5 + No Goal + X nel primo tempo: 189 invece di 208, contro 189,62 vero su Eurobet). Sotto circa quota 31 non cambia nulla.
 

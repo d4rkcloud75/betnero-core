@@ -398,10 +398,11 @@ function bnc_bb_prezzo_esatto( $ev, $h, $a ) {
  * 0.9.237: ogni risultato finale diviso per risultato dell'intervallo: [ [ h, a, i, j, p ], ... ].
  * Ogni gol cade nel primo tempo con la stessa probabilita' $f, scelta perche' torni l'Under/Over 1,5 del primo tempo;
  * poi si riallinea all'1X2 e all'Under/Over del primo tempo, senza cambiare le probabilita' dei risultati finali.
+ * 0.9.269: il parziale/finale (solo Bwin) si usa solo con $rimonta: negli altri casi allontanava la stima dai prezzi veri di Eurobet.
  */
-function bnc_bb_tempi( $ev, $ris ) {
+function bnc_bb_tempi( $ev, $ris, $rimonta = false ) {
 	$ht = array( 'odds' => array() ); // le quote del primo tempo con i nomi della partita intera, per riusare gli stessi calcoli
-	$pf = array(); // parziale/finale: [ '1/X' => probabilita' ], servono soprattutto per le rimonte, che i soli gol a caso rendono troppo rare
+	$pf = array(); // parziale/finale: [ '1/X' => probabilita' ], servono per le rimonte 1/2 e 2/1, che i soli gol a caso rendono troppo rare
 	foreach ( (array) $ev['odds'] as $b => $list ) {
 		foreach ( (array) $list as $m ) {
 			$n = isset( $m['name'] ) ? strtolower( (string) $m['name'] ) : '';
@@ -453,7 +454,7 @@ function bnc_bb_tempi( $ev, $ris ) {
 	if ( $fair ) {
 		array_unshift( $giri, array( function ( $r ) { return array( '2', 'X', '1' )[ ( $r[2] <=> $r[3] ) + 1 ]; }, $fair ) );
 	}
-	if ( 9 === count( $pf ) ) {
+	if ( $rimonta && 9 === count( $pf ) ) {
 		$t = array_sum( $pf );
 		array_unshift( $giri, array( function ( $r ) { return array( '2', 'X', '1' )[ ( $r[2] <=> $r[3] ) + 1 ] . '/' . array( '2', 'X', '1' )[ ( $r[0] <=> $r[1] ) + 1 ]; }, array_map( function ( $v ) use ( $t ) { return $v / $t; }, $pf ) ) );
 	}
@@ -482,19 +483,21 @@ function bnc_bb_margine( $equa, $tempo ) {
 	return $tempo ? 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) ) - 0.07 * min( 1, max( 0, log( $equa / 40 ) / log( 270 / 40 ) ) ) : 0.85;
 }
 
-/** 0.9.251 (Andrea): la partita con i risultati esatti del solo bookmaker $book. Se non li da' (Betsson), restano quelli di tutti. */
+/** 0.9.251 (Andrea): la partita con i risultati esatti del solo bookmaker $book. Se non li da' (Betsson), restano quelli di tutti. 0.9.269: anche le quote del primo tempo. */
 function bnc_bb_di( $ev, $book ) {
-	$di = array();
-	foreach ( (array) $ev['odds'] as $b => $list ) {
-		foreach ( (array) $list as $i => $m ) {
-			if ( isset( $m['name'], $m['odds'] ) && 'correct score' === strtolower( (string) $m['name'] ) ) {
-				$di[ $b ][ $i ] = count( (array) $m['odds'] );
+	foreach ( array( 'correct score' => 10, 'ml ht' => 1, 'totals ht' => 1 ) as $n => $min ) { // 10: stessa soglia di bnc_bb_risultati()
+		$di = array();
+		foreach ( (array) $ev['odds'] as $b => $list ) {
+			foreach ( (array) $list as $i => $m ) {
+				if ( isset( $m['name'], $m['odds'] ) && strtolower( (string) $m['name'] ) === $n ) {
+					$di[ $b ][ $i ] = count( (array) $m['odds'] );
+				}
 			}
 		}
-	}
-	if ( isset( $di[ $book ] ) && max( $di[ $book ] ) >= 10 ) { // stessa soglia di bnc_bb_risultati()
-		foreach ( array_diff_key( $di, array( $book => 1 ) ) as $b => $righe ) {
-			$ev['odds'][ $b ] = array_diff_key( $ev['odds'][ $b ], $righe );
+		if ( isset( $di[ $book ] ) && max( $di[ $book ] ) >= $min ) {
+			foreach ( array_diff_key( $di, array( $book => 1 ) ) as $b => $righe ) {
+				$ev['odds'][ $b ] = array_diff_key( $ev['odds'][ $b ], $righe );
+			}
 		}
 	}
 	return $ev;
@@ -511,7 +514,8 @@ function bnc_bb_stima( $ev, $codes ) {
 	}
 	$tempo = (bool) preg_grep( '/^[TP]/', $codes );
 	if ( $tempo ) {
-		$righe = bnc_bb_tempi( $ev, $ris );
+		// 1 nel primo tempo e 2 finale o il contrario, oppure un esito parziale/finale
+		$righe = bnc_bb_tempi( $ev, $ris, preg_grep( '/^P/', $codes ) || ! array_diff( array( 'T1', '2' ), $codes ) || ! array_diff( array( 'T2', '1' ), $codes ) );
 	} else {
 		$righe = array();
 		foreach ( $ris as $k => $v ) {
