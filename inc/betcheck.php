@@ -474,11 +474,12 @@ function bnc_bb_tempi( $ev, $ris ) {
 /**
  * Parte della quota equa che il bookmaker paga: 85%. Con un esito del primo tempo ($tempo) scende da quota equa 7,5 fino al 77% da 12 in su.
  * 0.9.251: tarato su 17 Bet Builder veri di Eurobet (tools/test-betbuilder.php); prima scendeva sempre, e 1 + Over 2,5 + No Goal era troppo basso.
- * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: solo 3 esempi con il primo tempo sopra 7,5, da rivedere con altri casi
+ * 0.9.268: con il primo tempo, da quota equa 40 a 270 scende ancora, fino al 70% (Parma 43,99, Roma 53,11, Modena-Palermo 189,62).
+ * Con un risultato esatto non si usa: vedi bnc_bb_esatto(). shortcut: solo 6 esempi con il primo tempo sopra 7,5, uno solo sopra 71, da rivedere con altri casi
  * 0.9.254: non vale per Betsson, che moltiplica le quote singole: vedi stimaBb() in schedina.js
  */
 function bnc_bb_margine( $equa, $tempo ) {
-	return $tempo ? 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) ) : 0.85;
+	return $tempo ? 0.85 - 0.08 * min( 1, max( 0, ( $equa - 7.5 ) / 4.5 ) ) - 0.07 * min( 1, max( 0, log( $equa / 40 ) / log( 270 / 40 ) ) ) : 0.85;
 }
 
 /** 0.9.251 (Andrea): la partita con i risultati esatti del solo bookmaker $book. Se non li da' (Betsson), restano quelli di tutti. */

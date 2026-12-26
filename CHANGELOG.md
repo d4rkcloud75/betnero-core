@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.268 (Andrea)
+- Bet Builder con un esito del primo tempo: abbassate le quote stimate molto alte (Modena-Palermo, 2 + Over 2,5 + No Goal + X nel primo tempo: 189 invece di 208, contro 189,62 vero su Eurobet). Sotto circa quota 31 non cambia nulla.
+
 ## 0.9.267 (Andrea)
 - Bet-Check del Bet Builder: nella multipla con bonus, tra Probabilita' e Profilo c'e' il riquadro "Valore bonus" in euro, che segue la puntata.
 
