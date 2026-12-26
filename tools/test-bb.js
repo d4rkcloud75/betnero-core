@@ -251,10 +251,20 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.match( te, /Manca 1 evento con quota da 1,25 in su per il bonus multipla Eurobet del 14,1%\. Conta ogni esito/ );
 			const ve = num( ( await vinc( 0 ) )[ 1 ] );
 			assert.ok( Math.abs( ve - 562.7 ) < 0.2, 'vincita Eurobet ' + ve );
+			// 0.9.267: valore del bonus nel Bet-Check, segue la puntata; vincita con bonus = vincita senza + valore
+			await js( '.bns-bc summary' );
+			const vb = op( 0 ).locator( '.bns-bct .bns-ok' );
+			await vb.waitFor();
+			assert.ok( Math.abs( num( await vb.innerText() ) - ve * 9.2 / 109.2 ) < 0.05, 'valore bonus ' + await vb.innerText() );
+			await op( 0 ).locator( '[data-st]' ).fill( '20' );
+			assert.ok( Math.abs( num( await vb.innerText() ) - 2 * ve * 9.2 / 109.2 ) < 0.1 );
 			await foto( 'eurobet' );
 			const lon = await multi( 'Eurobet', eu, 7.1 );
 			assert.match( lon, /Niente bonus Eurobet: una partita si gioca oltre 7 giorni da adesso\./ );
 			assert.doesNotMatch( lon, /\+ bonus/ );
+			await js( '.bns-bc summary' );
+			await op( 0 ).locator( '.bns-bct' ).waitFor();
+			assert.strictEqual( await vb.count(), 0, 'senza bonus niente riquadro' );
 			// Marathonbet e Bgame: il Bet Builder non conta (schermate di Andrea: 4 singole niente, 5 singole 5%)
 			const ma = await multi( 'Marathonbet', [ 1.84, 2.15, 1.52, 1.91 ] );
 			assert.match( ma, /Manca 1 evento con quota da 1,25 in su per il bonus multipla Marathonbet del 5%\. Gli esiti del Bet Builder non contano/ );

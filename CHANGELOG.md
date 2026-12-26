@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.267 (Andrea)
+- Bet-Check del Bet Builder: nella multipla con bonus, tra Probabilita' e Profilo c'e' il riquadro "Valore bonus" in euro, che segue la puntata.
+
 ## 0.9.266 (Andrea)
 - Bet Builder: sotto la quota stimata si legge da dove viene: dai risultati esatti (Eurobet) o dalle quote singole (Betsson, Bgame, Marathonbet). Se un esito comprende tutti gli altri la quota e' quella vera, quindi l'etichetta e' solo "Quota".
 - Bet-Check del Bet Builder: la nota finale spiega che la probabilita' viene dai risultati esatti, senza il margine dei bookmaker.

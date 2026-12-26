@@ -1473,7 +1473,7 @@
 			+ '<div class="bns-row"><label for="bbs-of' + x.id + '">Quota offerta da ' + esc( x.b ) + '</label><span class="bns-in"><input class="bbs-st bbs-of" id="bbs-of' + x.id + '" data-of="' + esc( k ) + '" type="text" inputmode="decimal" autocomplete="off" placeholder="Es. 8,50" value="' + esc( v ) + '"></span></div>'
 			+ '<div class="bbs-giu" role="status" data-q="' + q + '" data-b="' + esc( x.b ) + '">' + giudizio( v, q, x.b ) + '</div></div>';
 	}
-	function bcBb( x, legs, q ) {
+	function bcBb( x, legs, q, bo ) {
 		var id = 'b' + x.id, w = [], us = units( legs ), prob = function ( ev, l ) { return stimaDi( ev, l.map( bcCode ), l[ 0 ].b ); }, attesa = false,
 			ok = us.filter( function ( u ) {
 				u.p = u.legs.every( bcCode ) ? prob( u.ev, u.legs ) : {};
@@ -1507,7 +1507,8 @@
 			}
 		}
 		return box( 'probabilità stimata ' + pc0( p ) + ( p < 0.5 ? ' · circa 1 su ' + Math.round( 1 / p ).toLocaleString( 'it-IT' ) : '' ) + ( q ? ' · verifica la quota' : '' ),
-			'<div class="bns-bct is-due"><div><span>Probabilità</span><b>' + pc0( p ) + '</b></div><div><span>Profilo</span><b class="bns-pf">' + profilo( p ) + '</b></div></div>'
+			'<div class="bns-bct' + ( bo ? '' : ' is-due' ) + '"><div><span>Probabilità</span><b>' + pc0( p ) + '</b></div>'
+			+ ( bo ? '<div><span>Valore bonus</span><b class="bns-ok" data-w="' + x.id + '" data-q="' + q * bo / 100 + '">' + fmt( num( x.st ) * q * bo / 100 ) + ' €</b></div>' : '' ) + '<div><span>Profilo</span><b class="bns-pf">' + profilo( p ) + '</b></div></div>'
 			+ ( us.length > 1 && q ? '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( q, 1 / us.length ) ) + '</b></span></p>' : '' )
 			+ ( w.length ? '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>' : '' )
 			+ ( q ? verifica( x, legs, q ) : '' )
@@ -1552,7 +1553,7 @@
 			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + ( fuori.length ? '' : piuB ) + '</small></span>' + soldi( x.id, x.st, fuori.length ? solo : solo * ( 1 + bo / 100 ) ) + '</div>'
 			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + piuB + '</small></span>' + soldi( x.id, x.st, tot * ( 1 + bo / 100 ) ) + '</div>'
 				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
-			+ '</div>' + notaBonus( x.b, tutte ) + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot )
+			+ '</div>' + notaBonus( x.b, tutte ) + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot, bo )
 			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )
 			+ '<small class="bns-note">Quote del Bet Builder stimate: controlla quella vera sul sito del bookmaker.</small></section>';
 	}
