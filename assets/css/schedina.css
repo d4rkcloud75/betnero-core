@@ -409,3 +409,19 @@ a.bnm-odd.is-mia { position: relative; background: #036AA9; color: #fff !importa
 .bns-bb .bbs-come { margin: 4px 2px 0; }
 .bns-bb .bns-go .bns-bk { font-size: 14px; line-height: 1.25; }
 @media (max-width: 360px) { .bbs-op .bns-bct div { padding: 5px 6px; } .bbs-op .bns-bct:not(.is-due) b { font-size: 13px; } }
+
+/* 0.9.270 (Andrea): Split-Slip nel Bet-Check */
+.bns-sp { margin: 10px 0 0; padding: 10px; border: 1px solid #CFE2F1; border-radius: 10px; background: #EEF5FB; color: #1D2433; }
+.bns-sp h4 { margin: 0; font-size: 14px; font-weight: 800; color: #1D2433; }
+.bns-sp h5 { margin: 10px 0 4px; font-size: 13px; font-weight: 800; color: #1D2433; }
+.bns-sp p { margin: 6px 0 0; }
+.bns-sp small { display: block; font-size: 11px; color: #5D6676; }
+.bns-sp .bns-spv { margin: 8px 0; padding: 0; list-style: none; }
+.bns-sp .bns-spv li { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 5px 0; border-top: 1px solid #CFE2F1; }
+.bns-spv b { white-space: nowrap; }
+.bns-sp .bns-sps { padding: 6px 8px; border: 1px solid #E6E9EF; border-radius: 8px; background: #fff; }
+.bns-sp details { margin-top: 8px; }
+.bns-sp details summary { display: block; min-height: 24px; padding: 8px; border: 1px solid #036AA9; border-radius: 8px; color: #036AA9; font-weight: 700; text-align: center; }
+.bns-sp details summary::after { content: ' ▾'; }
+.bns-sp details[open] summary::after { content: ' ▴'; }
+.bns-sp ol { margin: 0 0 8px; padding: 0 0 0 20px; }

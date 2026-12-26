@@ -523,7 +523,8 @@
 	function no7( b ) {
 		return 'Niente bonus ' + b + ': una partita si gioca oltre 7 giorni da adesso';
 	}
-	function rank() {
+	function rank( l ) { // l: solo queste partite (Split-Slip); senza, tutta la schedina
+		l = l || list;
 		var books = window.bnsBooks || {}, rows = [];
 		var tutti = esclusi().length >= Object.keys( books ).length;
 		Object.keys( books ).forEach( function ( k ) {
@@ -531,7 +532,7 @@
 				return;
 			}
 			var o = books[ k ], sc = o.s || [], t = 1, manca = 0, n = 0;
-			list.forEach( function ( x ) {
+			l.forEach( function ( x ) {
 				var q = bookQ( x, k );
 				if ( q > 1 ) {
 					t *= q;
@@ -540,7 +541,7 @@
 					manca++;
 				}
 			} );
-			var p = manca || oltre7( k, list ) ? 0 : pctAt( sc, n );
+			var p = manca || oltre7( k, l ) ? 0 : pctAt( sc, n );
 			rows.push( { k: k, o: o, t: manca ? 0 : t, manca: manca, n: n, p: p, min: sc.length ? sc[ 0 ][ 0 ] : 0, w: manca ? 0 : t * ( 1 + p / 100 ) } );
 		} );
 		return rows.sort( function ( a, b ) { return b.w - a.w; } );
@@ -756,6 +757,42 @@
 	function pc0( v ) {
 		return ( v * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: v < 0.1 ? 1 : 0 } ) + '%';
 	}
+	/* 0.9.270 (Andrea): Split-Slip. Multipla di almeno 10 partite, tutte con una probabilita', sotto il 5% in tutto: divisa in due
+	   schedine di probabilita' simile su due bookmaker diversi, con meta' puntata l'una. Le vincite sono accanto a quella intera */
+	function splitHtml( c, ok, prob ) {
+		if ( ! c || ok.length < 10 || ok.length < list.length || prob >= 0.05 ) {
+			return '';
+		}
+		var due = [ [], [] ], best = null;
+		ok.slice().sort( function ( a, b ) { return b.r.p - a.r.p; } ).forEach( function ( o, i ) { due[ i % 4 % 3 ? 1 : 0 ].push( o ); } ); // A B B A
+		var rk = due.map( function ( d ) { return rank( d.map( function ( o ) { return o.x; } ) ).filter( function ( r ) { return r.t; } ); } );
+		rk[ 0 ].forEach( function ( a ) {
+			rk[ 1 ].forEach( function ( b ) {
+				if ( a.k !== b.k && ( ! best || a.w + b.w > best[ 0 ].w + best[ 1 ].w ) ) {
+					best = [ a, b ];
+				}
+			} );
+		} );
+		if ( ! best ) {
+			return '';
+		}
+		var p = due.map( function ( d ) { return d.reduce( function ( t, o ) { return t * o.r.p; }, 1 ); } ),
+			euro = function ( w ) { return '<b data-t="' + w + '"></b>'; },
+			riga = function ( t, pr, w ) { return '<li><span>' + t + '<small>probabilità ' + pc0( pr ) + '</small></span>' + w + '</li>'; };
+		return '<section class="bns-sp"><h4>Split-Slip · Dividi la multipla</h4><p>Questa multipla da ' + ok.length + ' eventi è difficile da prendere: probabilità ' + pc0( prob ) + '. Divisa in 2 schedine da '
+			+ ( due[ 0 ].length === due[ 1 ].length ? due[ 0 ].length : due[ 0 ].length + ' e ' + due[ 1 ].length ) + ' eventi, con metà puntata su ognuna, è più probabile incassare qualcosa, ma la vincita è molto più bassa.</p><ul class="bns-spv">'
+			+ riga( 'Multipla intera · ' + esc( c.k ), prob, euro( c.w ) )
+			+ riga( 'Almeno una delle due', 1 - ( 1 - p[ 0 ] ) * ( 1 - p[ 1 ] ), '<span>da ' + euro( Math.min( best[ 0 ].w, best[ 1 ].w ) / 2 ) + '</span>' )
+			+ riga( 'Tutte e due', p[ 0 ] * p[ 1 ], euro( ( best[ 0 ].w + best[ 1 ].w ) / 2 ) ) + '</ul>'
+			+ best.map( function ( r, i ) {
+				return '<p class="bns-sps"><b>Schedina ' + 'AB'[ i ] + ' · ' + esc( r.k ) + ' (' + due[ i ].length + ' eventi)</b><small>Prob. ' + pc0( p[ i ] ) + ' · Quota ' + fmt( r.t ) + ( r.p ? ' (+' + pcx( r.p ) + ' bonus)' : ' (senza bonus)' ) + '</small></p>';
+			} ).join( '' )
+			+ '<details data-det="sp"' + ( det.sp ? ' open' : '' ) + '><summary>Vedi le 2 schedine divise</summary>' + best.map( function ( r, i ) {
+				return '<h5>Schedina ' + 'AB'[ i ] + ' · ' + esc( r.k ) + '</h5><ol>' + due[ i ].map( function ( o ) {
+					return '<li>' + esc( o.x.m ) + ': ' + esc( nome( o.x ) ) + ' <b>' + fmt( bookQ( o.x, r.k ) ) + '</b></li>';
+				} ).join( '' ) + '</ol>' + ( r.o.g ? '<a class="bns-go" href="' + esc( r.o.g ) + '" rel="nofollow sponsored noopener"' + ( r.o.gb ? ' target="_blank"' : '' ) + '><span class="bns-bk">' + esc( r.k ) + '</span><span class="bns-cta">Vai al sito</span></a>' : '' );
+			} ).join( '' ) + '</details></section>';
+	}
 	function bcHtml( c, rk ) { // 0.9.209: a fisarmonica, con i riquadri di sintesi
 		var s = sig(), sub = 'controllo statistico della schedina', h = '', dt = function ( b ) {
 			return '<details class="bns-bc" data-det="bc"' + ( det.bc ? ' open' : '' ) + '><summary><strong>Bet-Check</strong><small>' + sub + '</small></summary>' + b + '</details>';
@@ -823,7 +860,7 @@
 		if ( w.length ) {
 			h += '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>';
 		}
-		return dt( h + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
+		return dt( h + splitHtml( c, ok, prob ) + '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
 	}
 	/* 0.9.176: condivisione. La schedina viaggia nel link (?bns=...), chi lo apre la ritrova nel cassetto */
 	var SK = [ 'ev', 'es', 'q', 'b', 'm', 'u', 't', 'c', 'bo', 'mg', 'a' ];

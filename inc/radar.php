@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function bnc_radar_soglie() {
 	return (array) apply_filters( 'bnc_radar_soglie', array(
 		'calo'    => 5,  // calo della media dall'apertura
-		'crollo'  => 10, // crollo forte
+		'crollo'  => 15, // crollo forte (0.9.270, Andrea: prima 10)
 		'valore'  => 2,  // quota massima sopra la quota reale
 		'ritardo' => 1,  // ore minime senza variazioni per il bookmaker in ritardo
 	) );
@@ -414,7 +414,7 @@ function bnc_radar_faq() {
 		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
 		array( 'Cosa vuol dire che una quota è in calo?', 'Che la quota media dei nostri bookmaker è scesa rispetto alla prima quota rilevata (apertura). Di solito succede quando i bookmaker ritengono quell\'esito più probabile di prima, per le giocate ricevute o per notizie sulla partita.' ),
 		// 0.9.207 (Andrea): mancava il crollo forte
-		array( 'Cos\'è un crollo forte?', 'È un calo della quota media di almeno il ' . (int) bnc_radar_soglie()['crollo'] . '% rispetto alla prima quota rilevata, il doppio della soglia di una quota in calo (' . (int) bnc_radar_soglie()['calo'] . '%). È il segnale più forte del Radar: di solito arriva con notizie importanti sulla partita, come formazioni o infortuni, o con molte giocate sullo stesso esito. Con il filtro "Crolli forti" vedi solo questi.' ),
+		array( 'Cos\'è un crollo forte?', 'È un calo della quota media di almeno il ' . (int) bnc_radar_soglie()['crollo'] . '% rispetto alla prima quota rilevata (per una quota in calo basta il ' . (int) bnc_radar_soglie()['calo'] . '%). È il segnale più forte del Radar: di solito arriva con notizie importanti sulla partita, come formazioni o infortuni, o con molte giocate sullo stesso esito. Con il filtro "Crolli forti" vedi solo questi.' ),
 		array( 'Cos\'è la quota reale?', 'È la quota senza il margine del bookmaker. Si ricava dalle quote medie di tutti gli esiti di un mercato (per esempio 1, X e 2, oppure Over e Under) togliendo la parte che i bookmaker trattengono, e serve a stimare la probabilità di ogni esito.' ),
 		array( 'Cosa significa "Valore"?', 'Che il bookmaker con la quota più alta paga più della quota reale stimata. Non è una vincita sicura: vuol dire solo che quella quota è più alta di quanto indichi la media del mercato.' ),
 		array( 'Cosa vuol dire "fermo da" alcune ore?', 'Che quel bookmaker non ha cambiato la sua quota da qualche ora, mentre la media degli altri è scesa. Finché non la aggiorna, la sua quota può restare più alta.' ),

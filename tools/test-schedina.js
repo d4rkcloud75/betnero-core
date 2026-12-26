@@ -91,8 +91,8 @@ const CASI = [
 		await p.waitForSelector( '.bns-ct', { state: 'attached' } );
 		assert.ok( ( await sub() ).startsWith( ( tot - 1 ) + ' operator' ), await sub() );
 
-		// Pagina partita: in schedina entra la quota cliccata, con l'avviso della piu' alta.
-		await p.goto( 'https://www.betnero.it/scommesse-sportive.html?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 90000 } );
+		// Pagina partita: in schedina entra la quota cliccata, con l'avviso della piu' alta. Dalla Serie A: la pagina generale la sera e' vuota.
+		await p.goto( URL_ + Date.now(), { waitUntil: 'domcontentloaded', timeout: 90000 } );
 		const partite = await p.evaluate( () => { localStorage.clear(); return [ ...new Set( [ ...document.querySelectorAll( '.bnq-mt[data-href]' ) ].map( x => x.dataset.href ) ) ].slice( 0, 8 ); } );
 		let bassa = null;
 		for ( const u of partite ) {
@@ -157,8 +157,45 @@ const CASI = [
 		rk = await bonus( 7.1 );
 		assert.strictEqual( rk.Eurobet, 'Niente bonus Eurobet: una partita si gioca oltre 7 giorni da adesso' );
 		assert.match( rk.Betsson, /^\+6% con 5 eventi validi/ );
+		// 0.9.270: Split-Slip con almeno 10 partite, tutte con probabilita', sotto il 5%
+		let prob = [ 0.8, 0.8, 0.7, 0.7, 0.7, 0.65, 0.65, 0.6, 0.6, 0.6 ];
+		await c.route( /schedina\/check/, r => r.fulfill( { json: { e: prob.map( ( v, i ) => ( { ev: String( i + 1 ), p: v, lg: 'L' + i, t: 1, h: 'C' + i, a: 'O' + i } ) ).filter( e => e.p ) } } ) );
+		const split = async n => {
+			await p.evaluate( k => {
+				localStorage.clear();
+				localStorage.bn_schedina = JSON.stringify( [ ...Array( k ).keys() ].map( i => ( { ev: String( i + 1 ), es: '1', q: 1.5, b: 'Eurobet', a: { Eurobet: 1.5, Betsson: 1.5, Bwin: 1.4 }, m: 'Casa' + i + ' – Ospite' + i, u: '', t: Math.round( Date.now() / 1000 + 86400 ) } ) ) );
+			}, n );
+			await p.reload( { waitUntil: 'domcontentloaded', timeout: 90000 } );
+			await p.mouse.move( 100, 300 );
+			await p.mouse.move( 120, 340 );
+			await p.waitForSelector( '.bns-pill', { state: 'attached' } );
+			await click( '.bns-pill' );
+			await click( '.bns-bcgo' );
+			await p.waitForSelector( '.bns-bct', { state: 'attached' } );
+			return p.evaluate( () => ( document.querySelector( '.bns-sp' ) || {} ).textContent || '' );
+		};
+		const sp = await split( 10 ), pr = prob.reduce( ( a, v ) => a * v, 1 ), it = v => v.toLocaleString( 'it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false } ), q5 = 1.5 ** 5;
+		assert.ok( sp.includes( 'probabilità ' + ( pr * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: 1 } ) + '%' ), sp );
+		assert.ok( sp.includes( '(+6% bonus)' ) && sp.includes( '(+11% bonus)' ) === false && sp.includes( '(+4,5% bonus)' ), sp ); // Betsson ed Eurobet: Bwin paga meno
+		assert.ok( sp.replace( /\./g, '' ).includes( it( 10 * 1.5 ** 10 * 1.302 ) + ' €' ), 'intera: ' + sp );
+		assert.ok( sp.includes( 'da ' + it( 5 * q5 * 1.045 ) + ' €' ) && sp.includes( it( 5 * q5 * ( 1.06 + 1.045 ) ) + ' €' ), 'divisa: ' + sp );
+		assert.deepStrictEqual( await p.evaluate( () => [ ...document.querySelectorAll( '.bns-sp ol' ) ].map( o => [ ...o.children ].map( l => +/Casa(\d)/.exec( l.textContent )[ 1 ] ) ) ), [ [ 0, 3, 4, 7, 8 ], [ 1, 2, 5, 6, 9 ] ] );
+		if ( process.env.FOTO_SPLIT ) {
+			await p.addStyleTag( { content: file( 'css/scuro.css' ) + '.bns-foot{display:none!important}' } );
+			await p.evaluate( () => document.querySelectorAll( 'body *' ).forEach( e => { if ( 'fixed' === getComputedStyle( e ).position && ! e.querySelector( '.bns-sp' ) && ! e.closest( '.bns-drawer' ) ) { e.style.setProperty( 'display', 'none', 'important' ); } } ) );
+			for ( const [ k, w ] of [ [ 'chiaro', 390 ], [ 'stretto', 320 ], [ 'scuro', 390 ] ] ) {
+				await p.setViewportSize( { width: w, height: 1500 } );
+				await p.evaluate( s => { document.documentElement.classList.toggle( 'bn-dark', s ); document.querySelector( '[data-det=bc]' ).open = true; document.querySelector( '[data-det=sp]' ).open = true; }, 'scuro' === k );
+				await p.locator( '.bns-sp' ).screenshot( { path: process.env.FOTO_SPLIT + k + '.png' } );
+			}
+		}
+		assert.strictEqual( await split( 9 ), '', 'con 9 partite non compare' );
+		prob[ 4 ] = 0;
+		assert.strictEqual( await split( 10 ), '', 'un evento senza probabilità: non compare' );
+		prob = Array( 10 ).fill( 0.8 );
+		assert.strictEqual( await split( 10 ), '', 'sopra il 5% non compare' );
 		assert.deepStrictEqual( errs, [] );
-		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto, quota cliccata, bonus entro 7 giorni' );
+		console.log( 'OK: esclusi, ' + CASI.length + ' casi della Copertura, operatore tolto, quota cliccata, bonus entro 7 giorni, Split-Slip' );
 	} finally {
 		await b.close();
 	}

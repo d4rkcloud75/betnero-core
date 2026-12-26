@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.270 (Andrea)
+- Radar: un crollo forte parte dal 15% (prima 10%), anche nella domanda frequente e nell'archivio.
+- Bet-Check, Split-Slip: con almeno 10 partite e una probabilita' sotto il 5% si vede la multipla divisa in due schedine su due bookmaker diversi, con probabilita', quote, bonus e vincite accanto a quelle della multipla intera. Non compare se un evento non ha una probabilita' o se nella schedina c'e' un Bet Builder.
+
 ## 0.9.269 (Andrea)
 - Bet Builder con un esito del primo tempo: la stima di Eurobet usa le quote del primo tempo di Eurobet, non la media con Bwin. Il parziale/finale di Bwin resta solo per le rimonte (1 nel primo tempo e 2 finale, o il contrario). Arezzo-Vicenza, X + 2 nel primo tempo: 15,03 invece di 13,31, contro 14,50 vero.
 
