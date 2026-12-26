@@ -406,3 +406,5 @@ a.bnm-odd.is-mia { position: relative; background: #036AA9; color: #fff !importa
 .bbs-giu > .is-su b { color: #067647; }
 .bbs-giu > .is-giu { border-color: #E3C77A; background: #FEF6DD; }
 .bbs-giu > .is-giu b { color: #8A4B00; }
+.bns-bb .bbs-come { margin: 4px 2px 0; }
+.bns-bb .bns-go .bns-bk { font-size: 14px; line-height: 1.25; }

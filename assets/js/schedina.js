@@ -1511,7 +1511,7 @@
 			+ ( us.length > 1 && q ? '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( q, 1 / us.length ) ) + '</b></span></p>' : '' )
 			+ ( w.length ? '<ul>' + w.map( function ( t ) { return '<li>' + t + '</li>'; } ).join( '' ) + '</ul>' : '' )
 			+ ( q ? verifica( x, legs, q ) : '' )
-			+ '<p class="bns-note">Stime dalle quote medie dei bookmaker senza il loro margine: aiutano a capire il rischio, non sono una previsione.</p>' );
+			+ '<p class="bns-note">Probabilità calcolata dalle quote dei risultati esatti, senza il margine dei bookmaker, che invece nella quota stimata è compreso. Aiuta a valutare rischio e convenienza, non è una previsione.</p>' );
 	}
 	function schedaHtml( x ) {
 		var u = unione( x ), v = u.v, us = units( v ), t = totale( v ), num2 = nOp( x ).slice( x.b.length + 1 ), o = libro( x.b ), piu = libriBb(),
@@ -1536,7 +1536,8 @@
 					return '<li' + ( s.red[ i ] ? ' class="is-red"' : ( ko ? ' class="is-ko"' : '' ) ) + '><b>' + tag( l ) + esc( nome( l ) ) + ( s.red[ i ] ? ( dom ? '<small>Già incluso in ' + esc( corto ) + '</small>' : '<small>Già compreso negli altri: non cambia la quota.</small>' ) : ( ko ? '<small>Incompatibile con ' + esc( ko.join( ', ' ) ) + '.</small>' : '' ) ) + '</b><span>' + fmt( l.q ) + '</span>' + togliHtml( x, l ) + '</li>' + ( i !== kd ? '' : '<li class="bbs-dom"><span>Questo esito include già ' + esc( elenco( nomi( g.legs.filter( function ( o ) { return o !== l; } ) ), ' e ' ) ) + ': la quota dipende solo da ' + esc( corto ) + '.</span>'
 						+ '<button type="button" data-az="delleg"' + dati + 'Rimuovi ' + esc( corto ) + '</button><button type="button" data-az="tieni"' + dati + 'Tieni solo ' + esc( corto ) + ' (singola ' + fmt( l.q ) + ')</button></li>' );
 				} ).join( '' ) + '</ul>'
-				+ ( s.imp || s.max ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">Quota stimata</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>' ) ) + '</li>';
+				+ ( s.imp || s.max ? '' : ( s.na ? '<p class="bns-bbx">Per questi esiti non abbiamo ancora una stima.</p>' : '<div class="bns-go is-off"><span class="bns-bk">' + ( dom ? 'Quota' : 'Quota stimata Bet Builder' ) + '</span><strong>' + ( s.q ? fmt( s.q ) : '…' ) + '</strong></div>'
+					+ ( dom ? '' : '<p class="bns-note bbs-come">Calcolata da Betnero partendo dalle quote ' + ( ( REGOLE[ x.b ] || {} ).k ? 'singole di ' + esc( x.b ) + ' per questi due esiti' : 'dei risultati esatti' ) + ', con il margine del bookmaker.</p>' ) ) ) + '</li>';
 		} );
 		h += ( t.bb ? u.sole.map( sola ).join( '' ) : '' ) + '</ul>';
 		if ( ! t.bb ) {

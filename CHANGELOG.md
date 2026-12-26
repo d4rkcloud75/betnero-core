@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.266 (Andrea)
+- Bet Builder: sotto la quota stimata si legge da dove viene: dai risultati esatti (Eurobet) o dalle quote singole (Betsson, Bgame, Marathonbet). Se un esito comprende tutti gli altri la quota e' quella vera, quindi l'etichetta e' solo "Quota".
+- Bet-Check del Bet Builder: la nota finale spiega che la probabilita' viene dai risultati esatti, senza il margine dei bookmaker.
+
 ## 0.9.265
 - Bet Builder: il menu Duplica o Converti non si chiude piu' da solo se la stima arriva mentre e' aperto.
 

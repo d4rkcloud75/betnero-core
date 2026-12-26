@@ -283,6 +283,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 				await js( '[data-az=tab][data-k=b]' );
 				const nome = b + ' ' + e1 + ' + ' + e2;
 				if ( v ) {
+					assert.ok( ( await testo( 0 ) ).includes( 'partendo dalle quote singole di ' + b + ' per questi due esiti' ), nome );
 					const q = num( await op( 0 ).locator( '.bns-go strong' ).innerText() );
 					assert.ok( Math.abs( q - v ) <= 0.03, nome + ': ' + q + ' contro ' + v );
 				} else {
@@ -306,6 +307,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 			assert.strictEqual( await op( 0 ).locator( '.is-red' ).count(), 3 );
 			assert.strictEqual( await op( 0 ).locator( '.bbs-dom' ).count(), 1 );
 			assert.strictEqual( num( await op( 0 ).locator( '.bns-go strong' ).innerText() ), 13 );
+			assert.doesNotMatch( await testo( 0 ), /Quota stimata Bet Builder|Calcolata da Betnero/, 'la quota del 3-0 e vera, non stimata' );
 			await foto( 'incluso' );
 			await js( '[data-az=tieni]' );
 			assert.deepStrictEqual( await dati(), { s: [ 'Risultato esatto: 3-0@Eurobet' ], b: [] } );
@@ -345,6 +347,8 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
 				assert.match( await giu(), t, v );
 			}
 			await foto( 'verifica' );
+			assert.match( await testo( 0 ), /Quota stimata Bet Builder[^]*partendo dalle quote dei risultati esatti, con il margine/ );
+			assert.match( await testo( 0 ), /Probabilità calcolata dalle quote dei risultati esatti, senza il margine dei bookmaker/ );
 			await js( '[data-az=delleg][data-es="Over 2,5"]' );
 			await campo.waitFor();
 			assert.strictEqual( await campo.inputValue(), '', 'esiti cambiati: la quota scritta non vale piu' );
