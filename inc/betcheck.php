@@ -507,7 +507,7 @@ function bnc_bb_di( $ev, $book ) {
  * Stima: probabilita' che vincano insieme gli esiti $codes (dai risultati esatti), quota equa 1/p
  * e quota stimata: l'equa meno il margine del bookmaker.
  */
-function bnc_bb_stima( $ev, $codes ) {
+function bnc_bb_stima( $ev, $codes, $rimonta = null ) {
 	$ris = bnc_bb_risultati( $ev );
 	if ( ! $ris || ! $codes ) {
 		return null;
@@ -515,7 +515,7 @@ function bnc_bb_stima( $ev, $codes ) {
 	$tempo = (bool) preg_grep( '/^[TP]/', $codes );
 	if ( $tempo ) {
 		// 1 nel primo tempo e 2 finale o il contrario, oppure un esito parziale/finale
-		$righe = bnc_bb_tempi( $ev, $ris, preg_grep( '/^P/', $codes ) || ! array_diff( array( 'T1', '2' ), $codes ) || ! array_diff( array( 'T2', '1' ), $codes ) );
+		$righe = bnc_bb_tempi( $ev, $ris, null !== $rimonta ? $rimonta : preg_grep( '/^P/', $codes ) || ! array_diff( array( 'T1', '2' ), $codes ) || ! array_diff( array( 'T2', '1' ), $codes ) );
 	} else {
 		$righe = array();
 		foreach ( $ris as $k => $v ) {
@@ -535,6 +535,11 @@ function bnc_bb_stima( $ev, $codes ) {
 		if ( $ok ) {
 			$p += $v;
 		}
+	}
+	// 0.9.272: pareggio dopo un vantaggio nel primo tempo: senza il parziale/finale la quota veniva alta, col solo parziale/finale bassa: media geometrica
+	// shortcut: 3 prezzi veri di Eurobet (Arezzo-Vicenza, Mantova-Padova), da ricontrollare quando ne arrivano altri
+	if ( null === $rimonta && in_array( 'X', $codes, true ) && array_intersect( array( 'T1', 'T2' ), $codes ) ) {
+		$p = sqrt( $p * bnc_bb_stima( $ev, $codes, true )['p'] );
 	}
 	if ( $p < 0.00001 ) { // 0.9.237: era 0,005, ma cosi' un esito raro (quota oltre 184) risultava impossibile
 		return array( 'p' => 0, 'q' => 0 );

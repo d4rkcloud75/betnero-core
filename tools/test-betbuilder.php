@@ -78,7 +78,7 @@ foreach ( array(
 	array( 'modena', '2.O.NG.TX', 189.62, 0.05 ), // da qui: Andrea, 26/12/2026
 	array( 'arezzo', '1.T1', 3.46, 0.05 ),
 	array( 'arezzo', '2.T2', 5.80, 0.05 ),
-	array( 'arezzo', 'X.T2', 14.50, 0.05 ),
+	array( 'arezzo', 'X.T2', 14.50, 0.02 ),
 ) as list( $k, $es, $vera, $max ) ) {
 	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri[ $k ] ), 'Eurobet IT' ), explode( '.', $es ) )['q'];
 	$ok    = abs( $q / $vera - 1 ) <= $max;

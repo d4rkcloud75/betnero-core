@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.272 (Andrea)
+- Bet Builder, X finale con 1 o 2 nel primo tempo: la stima di Eurobet era tra il 5 e il 10% troppo alta. Ora e' la media tra il nostro calcolo e quello col parziale/finale di Bwin. Arezzo-Vicenza, X + 2 nel primo tempo: 14,55 invece di 15,03, contro 14,50 vero.
+
 ## 0.9.271
 - Bet-Check: una probabilita' sotto lo 0,05% si legge "<0,1%" e non piu' "0%".
 
