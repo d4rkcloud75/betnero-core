@@ -79,6 +79,8 @@ foreach ( array(
 	array( 'arezzo', '1.T1', 3.46, 0.05 ),
 	array( 'arezzo', '2.T2', 5.80, 0.05 ),
 	array( 'arezzo', 'X.T2', 14.50, 0.02 ),
+	array( 'mantova', 'X.T1', 17.00, 0.02 ),
+	array( 'mantova', 'X.T2', 17.01, 0.06 ),
 ) as list( $k, $es, $vera, $max ) ) {
 	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri[ $k ] ), 'Eurobet IT' ), explode( '.', $es ) )['q'];
 	$ok    = abs( $q / $vera - 1 ) <= $max;
