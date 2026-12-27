@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function bnc_radar_soglie() {
 	return (array) apply_filters( 'bnc_radar_soglie', array(
 		'calo'    => 5,  // calo della media dall'apertura
-		'crollo'  => 15, // crollo forte (0.9.270, Andrea: prima 10)
+		'crollo'  => 10, // crollo forte (0.9.273, Andrea: col 15 il filtro restava vuoto)
 		'valore'  => 2,  // quota massima sopra la quota reale
 		'ritardo' => 1,  // ore minime senza variazioni per il bookmaker in ritardo
 	) );

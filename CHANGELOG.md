@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.273 (Andrea)
+- Radar: un crollo forte torna a partire dal 10%. Col 15% il filtro restava vuoto.
+
 ## 0.9.272 (Andrea)
 - Bet Builder, X finale con 1 o 2 nel primo tempo: la stima di Eurobet era tra il 5 e il 10% troppo alta. Ora e' la media tra il nostro calcolo e quello col parziale/finale di Bwin. Arezzo-Vicenza, X + 2 nel primo tempo: 14,55 invece di 15,03, contro 14,50 vero.
 
