@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.276 (Andrea)
+- Bet Builder di Sisal: calcolato il bonus multipla. Il Bet Builder di una partita vale un evento solo, con la sua quota totale; su Eurobet conta invece ogni esito.
+
 ## 0.9.275 (Andrea)
 - Bet Builder: aggiunto Sisal. Quota stimata come per Eurobet, dai risultati esatti e dal primo tempo di Sisal: su 6 prezzi veri di Bologna-Juventus lo scarto va da -2,5% a +5,3%. Senza bonus multipla finche' non sappiamo se il Bet Builder conta.
 

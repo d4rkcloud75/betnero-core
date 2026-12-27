@@ -1081,13 +1081,13 @@
 		return Object.keys( window.bnsBooks || {} ).filter( function ( b ) { return libro( b ).bb; } );
 	}
 	// 0.9.258 (Andrea): regole del Bet Builder viste sui siti il 24 e 25/12/2026. max: esiti per partita. k: il prezzo e' il prodotto delle due quote singole per k.
-	// conta: ogni esito del Bet Builder vale un evento per il bonus multipla; senza, il Bet Builder non conta.
+	// conta: ogni esito del Bet Builder vale un evento per il bonus multipla; 'uno' (0.9.276, Sisal): tutto il Bet Builder vale un evento, con la sua quota totale; senza, non conta.
 	// kk: le coppie col loro k, se diverso. no: coppie che il bookmaker rifiuta (0.9.255: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal, X + No Goal).
 	// 0.9.260: per Bgame e Marathonbet il k cambia col tipo di esiti: 11 prezzi veri di Andrea, 25/12/2026.
 	// 0.9.261: altri 10 prezzi veri (Torino-Venezia): 1 + No Goal e X + Over 2,5 corretti, 2 + Goal e Over/Under 3,5 confermati.
 	// shortcut: 2 + No Goal e 2 + Over 1,5 copiano il k dell'1; le coppie senza prezzi veri usano 0,77 finche' non ne arrivano altri
 	var NO = [ 'U.X', 'GG.O', 'NG.U', 'NG.X' ], KK = { '1.GG': 0.95, '2.GG': 0.95, 'GG.X': 0.84, '1.O15': 0.85, '2.O15': 0.85, '1.NG': 0.84, '2.NG': 0.84, 'O.X': 1 },
-		REGOLE = { Eurobet: { conta: 1 }, Betsson: { max: 2, k: 0.945, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
+		REGOLE = { Eurobet: { conta: 1 }, Sisal: { conta: 'uno' }, Betsson: { max: 2, k: 0.945, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
 	function coppia( legs ) {
 		return legs.map( bcCode ).sort().join( '.' );
 	}
@@ -1098,6 +1098,9 @@
 	function validiBb( b, legs ) {
 		var us = units( legs );
 		return us.length < 2 ? 0 : us.reduce( function ( n, u ) {
+			if ( 'uno' === REGOLE[ b ].conta ) {
+				return n + ( stimaBb( u.legs ).q >= ( libro( b ).mq || 1 ) ? 1 : 0 );
+			}
 			var red = ridondanti( u.legs );
 			return n + ( u.legs.length > 1 && ! REGOLE[ b ].conta ? 0 : u.legs.filter( function ( l, i ) { return ! red[ i ] && l.q >= ( libro( b ).mq || 1 ); } ).length );
 		}, 0 );
@@ -1122,7 +1125,7 @@
 			return '';
 		}
 		k = su[ 0 ] - n;
-		return '<p class="bbs-n">' + ( 1 === k ? 'Manca 1 evento' : 'Mancano ' + k + ' eventi' ) + ( o.mq ? ' con quota da ' + fmt( o.mq ) + ' in su' : '' ) + ' per il <b>bonus multipla ' + esc( b ) + ' del ' + pcx( su[ 1 ] ) + '</b>. ' + ( REGOLE[ b ].conta ? 'Conta ogni esito del Bet Builder.' : 'Gli esiti del Bet Builder non contano.' ) + '</p>';
+		return '<p class="bbs-n">' + ( 1 === k ? 'Manca 1 evento' : 'Mancano ' + k + ' eventi' ) + ( o.mq ? ' con quota da ' + fmt( o.mq ) + ' in su' : '' ) + ' per il <b>bonus multipla ' + esc( b ) + ' del ' + pcx( su[ 1 ] ) + '</b>. ' + ( 'uno' === REGOLE[ b ].conta ? 'Il Bet Builder di una partita conta come un evento solo.' : REGOLE[ b ].conta ? 'Conta ogni esito del Bet Builder.' : 'Gli esiti del Bet Builder non contano.' ) + '</p>';
 	}
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
