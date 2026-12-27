@@ -192,6 +192,8 @@ const CASI = [
 		assert.strictEqual( await split( 9 ), '', 'con 9 partite non compare' );
 		prob[ 4 ] = 0;
 		assert.strictEqual( await split( 10 ), '', 'un evento senza probabilità: non compare' );
+		prob = Array( 10 ).fill( 0.4 );
+		assert.match( await split( 10 ), /probabilità <0,1%/, 'mai 0%' );
 		prob = Array( 10 ).fill( 0.8 );
 		assert.strictEqual( await split( 10 ), '', 'sopra il 5% non compare' );
 		assert.deepStrictEqual( errs, [] );

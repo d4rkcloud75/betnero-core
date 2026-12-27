@@ -755,6 +755,9 @@
 		return p >= 0.3 ? 'Prudente' : ( p >= 0.08 ? 'Equilibrata' : 'Ambiziosa' );
 	}
 	function pc0( v ) {
+		if ( v > 0 && v < 0.0005 ) { // 0.9.271: si leggeva "0%"
+			return '&lt;0,1%';
+		}
 		return ( v * 100 ).toLocaleString( 'it-IT', { maximumFractionDigits: v < 0.1 ? 1 : 0 } ) + '%';
 	}
 	/* 0.9.270 (Andrea): Split-Slip. Multipla di almeno 10 partite, tutte con una probabilita', sotto il 5% in tutto: divisa in due

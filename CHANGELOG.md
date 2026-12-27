@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.271
+- Bet-Check: una probabilita' sotto lo 0,05% si legge "<0,1%" e non piu' "0%".
+
 ## 0.9.270 (Andrea)
 - Radar: un crollo forte parte dal 15% (prima 10%), anche nella domanda frequente e nell'archivio.
 - Bet-Check, Split-Slip: con almeno 10 partite e una probabilita' sotto il 5% si vede la multipla divisa in due schedine su due bookmaker diversi, con probabilita', quote, bonus e vincite accanto a quelle della multipla intera. Non compare se un evento non ha una probabilita' o se nella schedina c'e' un Bet Builder.
