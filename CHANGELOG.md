@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.278 (Andrea)
+- Multipla equilibrata: dalla schedina vuota si crea una multipla di 2, 3 o 4 partite, "Prudente" (dal 30% in su) o "Equilibrata" (tra 8% e 30%), con le stesse probabilita' del Bet-Check. Tutti i campionati nei prossimi 3 giorni, uno solo nei prossimi 7; se le partite non bastano si completa con gli altri campionati e lo si scrive. "Rigenera altre partite" sotto la combinazione.
+- Pulsante "Schedina" nella testata, visibile anche a schedina vuota (serve il tema 0.12.0).
+- In fondo alla schedina: dipendenza patologica, probabilita' di vincita e commissioni.
+- Bet-Check anche per Over e Under 3,5.
+
 ## 0.9.277
 - Bet Builder, nota sul bonus multipla: "dell'8%" e "dell'11%" al posto di "del 8%" e "del 11%".
 

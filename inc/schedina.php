@@ -41,7 +41,7 @@ add_action( 'wp_enqueue_scripts', function () {
 			}, $scala );
 		}
 	}
-	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';window.bnsCombo=' . wp_json_encode( rest_url( 'betnero/v1/schedina/combo' ) ) . ';window.bnsTrend=' . wp_json_encode( rest_url( 'betnero/v1/quote/andamento' ) ) . ';', 'before' );
+	wp_add_inline_script( 'betnero-schedina', 'window.bnsBooks=' . wp_json_encode( $map ) . ';window.bnsCheck=' . wp_json_encode( rest_url( 'betnero/v1/schedina/check' ) ) . ';window.bnsSug=' . wp_json_encode( rest_url( 'betnero/v1/schedina/suggerisci' ) ) . ';window.bnsMulti=' . wp_json_encode( array( 'u' => rest_url( 'betnero/v1/schedina/multipla' ), 'l' => array_values( bnc_me_leghe() ) ) ) . ';window.bnsCombo=' . wp_json_encode( rest_url( 'betnero/v1/schedina/combo' ) ) . ';window.bnsTrend=' . wp_json_encode( rest_url( 'betnero/v1/quote/andamento' ) ) . ';', 'before' );
 } );
 
 /** 0.9.243: l'operatore offre il Bet Builder? Dal campo nella sua scheda; vuoto = si' per quelli provati (0.9.258: anche Bgame e Marathonbet; 0.9.275: Sisal, stimato come Eurobet dai suoi risultati esatti), le cui regole stanno in REGOLE di schedina.js. */

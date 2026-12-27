@@ -583,6 +583,20 @@ html.bn-dark .bns-sp small{color:#9FACC1}
 html.bn-dark .bns-sp .bns-spv li{border-top:1px solid #2B3A56}
 html.bn-dark .bns-sp .bns-sps{border:1px solid #2B3A56;background:#131D31}
 html.bn-dark .bns-sp details summary{border:1px solid #036AA9;color:#6CBDEF}
+html.bn-dark .bns-apri{border:1px solid #2B3A56;background:#131D31;color:#E8EDF5}
+html.bn-dark .bns-apri:hover{border-color:#036AA9}
+html.bn-dark .bns-apri svg{color:#6CBDEF}
+html.bn-dark .bns-apri i{background:#F0A500;color:#1D2433}
+html.bn-dark .bns-apri:focus-visible,html.bn-dark .bns-me button:focus-visible,html.bn-dark .bns-me select:focus-visible,html.bn-dark .bns-mex button:focus-visible{outline:2px solid #036AA9}
+html.bn-dark .bns-me{border:1px solid #2B3A56;background:#131D31;color:#E8EDF5}
+html.bn-dark .bns-me h4{color:#E8EDF5}
+html.bn-dark .bns-mer button,html.bn-dark .bns-mer select{border:1px solid #2B3A56;background:#131D31;color:#E8EDF5}
+html.bn-dark .bns-mer button[aria-pressed="true"]{background:#036AA9;border-color:#036AA9;color:#fff}
+html.bn-dark .bns-mep{background:#1C2942;color:#E8EDF5}
+html.bn-dark .bns-mef{background:#37301A;color:#EFCB6C}
+html.bn-dark .bns-meg{border:0;background:#036AA9;color:#fff}
+html.bn-dark .bns-mex button{border:0;background:none;color:#6CBDEF}
+html.bn-dark .bns-adm a{color:inherit}
 html.bn-dark .bns-hero{background:#1C2942;border:1px solid #2B3A56}
 html.bn-dark .bns-logo{background:#131D31}
 html.bn-dark .bns-title,html.bn-dark h1.bns-title{color:#E8EDF5}

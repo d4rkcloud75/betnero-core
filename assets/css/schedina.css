@@ -425,3 +425,32 @@ a.bnm-odd.is-mia { position: relative; background: #036AA9; color: #fff !importa
 .bns-sp details summary::after { content: ' ▾'; }
 .bns-sp details[open] summary::after { content: ' ▴'; }
 .bns-sp ol { margin: 0 0 8px; padding: 0 0 0 20px; }
+
+/* 0.9.278 (Andrea): pulsante nella testata e multipla equilibrata */
+.bns-apri { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 40px; padding: 0 10px; border: 1px solid #CBD5E1; border-radius: 10px; background: #fff; color: #1D2433; font: 700 14px/1 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
+.bns-apri:hover { border-color: #036AA9; }
+.bns-apri svg { width: 18px; height: 18px; color: #036AA9; }
+.bns-apri i { display: grid; place-items: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #F0A500; color: #1D2433; font-size: 12px; font-style: normal; }
+.bns-apri:focus-visible, .bns-me button:focus-visible, .bns-me select:focus-visible, .bns-mex button:focus-visible { outline: 2px solid #036AA9; outline-offset: 2px; }
+html.bns-col .bns-apri { display: none; }
+@media (max-width: 480px) { .bns-apri { gap: 5px; padding: 0 7px; font-size: 13px; } .bns-apri svg { width: 16px; height: 16px; } }
+/* solo icona e numero dove il nome non ci sta: telefoni stretti, col pulsante della modalita' scura, menu completo su schermi piccoli */
+@media (max-width: 359px), (min-width: 1100px) and (max-width: 1279px) { .bns-apri span { display: none; } }
+@media (max-width: 480px) { .bn-azioni:has(.bn-tema) .bns-apri span { display: none; } }
+.bns-me { border: 1px solid #D5DCE6; border-radius: 12px; background: #fff; padding: 14px; color: #1D2433; }
+.bns-me h4 { margin: 0 0 12px; font-size: 16px; font-weight: 700; line-height: 1.2; color: #1D2433; }
+.bns-mer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.bns-mer div { display: flex; gap: 6px; }
+.bns-mer button, .bns-mer select { min-height: 44px; min-width: 44px; width: auto; padding: 0 12px; border: 1px solid #CBD5E1; border-radius: 8px; background: #fff; color: #1D2433; font: inherit; font-weight: 700; cursor: pointer; }
+.bns-mer button[aria-pressed="true"] { background: #036AA9; border-color: #036AA9; color: #fff; }
+.bns-mep { margin: 2px 0 12px; padding: 9px 11px; border-radius: 8px; background: #EAF4FB; color: #1D2433; font-size: 13px; line-height: 1.45; }
+.bns-mef { margin: 0 0 10px; padding: 9px 11px; border-radius: 8px; background: #FEF6DD; color: #5C4300; font-size: 13px; line-height: 1.45; }
+.bns-body > .bns-mef { margin: 0; }
+.bns-meg { width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 10px; background: #036AA9; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.bns-meg:disabled, .bns-mex button:disabled { opacity: .65; cursor: default; }
+.bns-me .bns-note { margin-top: 10px; font-size: 12px; }
+.bns-mex { text-align: center; }
+.bns-mex button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #036AA9; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.bns-mex p[role="alert"] { margin: 0 0 4px; font-size: 13px; }
+.bns-adm { line-height: 1.4; }
+.bns-adm a { color: inherit; text-decoration: underline; }

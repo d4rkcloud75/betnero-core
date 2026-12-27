@@ -1,7 +1,7 @@
 /* Betnero Core 0.9.125: schedina salvata nel browser (localStorage), uguale su tutte le pagine. */
 ( function () {
 	var sugBusy = '', sugNo = '', KEY = 'bn_schedina', MAX = 30, list = load(), pill, drawer, KC = 'bn_conti', conti = loadConti(), combo = {}, bc = null, bcSig = '', bcBusy = false, bcScroll = false, cop = { s: '', w: '', q: '', o: '' }, sel = '', allBk = false,
-		KB = 'bn_bb', bb = loadBb(), tab = 's', stakeS = '10', undo = null, det = {}, offerte = {}; // 0.9.243: Bet Builder, puntata della schedina, ultima modifica da annullare, fisarmoniche aperte
+		KB = 'bn_bb', bb = loadBb(), tab = 's', stakeS = '10', undo = null, det = {}, offerte = {}, top, KM = 'bn_multipla', me = { n: 3, p: 'equilibrata', l: null, busy: false, no: '' }, creata = loadMe(); // 0.9.243: Bet Builder, puntata della schedina, ultima modifica da annullare, fisarmoniche aperte
 
 	/* 0.9.231: il bookmaker non escluso che paga piu' della quota in schedina (null se e' gia' la piu' alta) */
 	function piuAlta( x, q ) {
@@ -58,7 +58,100 @@
 			return [];
 		}
 	}
+	/* 0.9.278 (Andrea): multipla equilibrata. $creata = l'ultima combinazione creata dal sito, con le scelte fatte */
+	function loadMe() {
+		try {
+			return JSON.parse( localStorage.getItem( KM ) || 'null' );
+		} catch ( e ) {
+			return null;
+		}
+	}
+	function meSig( l ) {
+		return l.map( function ( x ) { return x.ev + ':' + x.es; } ).join();
+	}
+	function meLeghe() {
+		return ( window.bnsMulti || {} ).l || [];
+	}
+	function meNome( l ) {
+		return ( meLeghe().filter( function ( x ) { return x[ 0 ] === l; } )[ 0 ] || [] )[ 1 ] || '';
+	}
+	function meForm() {
+		if ( ! window.bnsMulti ) {
+			return '';
+		}
+		if ( null === me.l ) { // nella pagina di un campionato (o di una sua partita) e' gia' scelto quello
+			var m = /\/calcio\/([a-z0-9-]+)/.exec( location.pathname );
+			me.l = m && meNome( m[ 1 ] ) ? m[ 1 ] : '';
+		}
+		var scelta = function ( k, v, t ) {
+			return '<button type="button" data-az="me" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + ( String( me[ k ] ) === String( v ) ) + '">' + t + '</button>';
+		}, eq = 'equilibrata' === me.p;
+		return '<div class="bns-me"><h4>Crea una multipla equilibrata</h4>'
+			+ '<div class="bns-mer" role="group" aria-label="Eventi"><span>Eventi</span><div>' + [ 2, 3, 4 ].map( function ( n ) { return scelta( 'n', n, n ); } ).join( '' ) + '</div></div>'
+			+ '<div class="bns-mer" role="group" aria-label="Profilo"><span>Profilo</span><div>' + scelta( 'p', 'prudente', 'Prudente' ) + scelta( 'p', 'equilibrata', 'Equilibrata' ) + '</div></div>'
+			+ '<label class="bns-mer"><span>Campionato</span><select data-me="l"><option value="">Tutti</option>' + meLeghe().map( function ( l ) { return '<option value="' + esc( l[ 0 ] ) + '"' + ( l[ 0 ] === me.l ? ' selected' : '' ) + '>' + esc( l[ 1 ] ) + '</option>'; } ).join( '' ) + '</select></label>'
+			+ '<p class="bns-mep">' + ( eq ? 'Equilibrata: probabilità stimata della multipla <b>tra 8% e 30%</b>' : 'Prudente: probabilità stimata della multipla <b>dal 30% in su</b>' ) + ', come nel Bet-Check.</p>'
+			+ ( me.no ? '<p class="bns-mef" role="alert">' + esc( me.no ) + '</p>' : '' )
+			+ '<button type="button" class="bns-meg" data-az="genera"' + ( me.busy ? ' disabled' : '' ) + '>' + ( me.busy ? 'Cerco le partite…' : 'Genera combinazione' ) + '</button>'
+			+ '<p class="bns-note">Partite ' + ( me.l ? 'di ' + esc( meNome( me.l ) ) + ' dei prossimi 7' : 'dei prossimi 3' ) + ' giorni, scelte in base a quota e probabilità stimata. È una simulazione, non un pronostico.</p></div>';
+	}
+	function meCreata() {
+		return creata && list.length && creata.s === meSig( list ) ? creata : null;
+	}
+	function meAncora() { // sotto le partite, finche' la combinazione resta quella creata
+		return meCreata() ? '<div class="bns-mex"><button type="button" data-az="rigenera"' + ( me.busy ? ' disabled' : '' ) + '>↻ Rigenera altre partite</button>' + ( me.no ? '<p role="alert">' + esc( me.no ) + '</p>' : '' )
+			+ '<p class="bns-note">Combinazione creata in automatico da quote e probabilità stimata. È una simulazione, non un pronostico.</p></div>' : '';
+	}
+	function meGenera( o, x ) {
+		if ( me.busy ) {
+			return;
+		}
+		var prima = meSig( list ), u = window.bnsMulti.u;
+		me.busy = true;
+		me.no = '';
+		render();
+		fetch( u + ( u.indexOf( '?' ) > -1 ? '&' : '?' ) + 'n=' + o.n + '&p=' + o.p + '&l=' + encodeURIComponent( o.l ) + '&x=' + x )
+			.then( function ( r ) {
+				if ( ! r.ok ) {
+					throw r;
+				}
+				return r.json();
+			} )
+			.then( function ( j ) {
+				if ( prima !== meSig( list ) ) { // nel frattempo la schedina e' cambiata: non si tocca
+					return;
+				}
+				var l = j.e.map( function ( e ) {
+					var b = libro( e.b );
+					return { ev: String( e.ev ), es: e.es, q: e.q, b: e.b, a: e.a, m: e.m, u: e.u, t: e.t, g: b.g || '', gb: b.gb || 0, l: b.l || '' };
+				} );
+				if ( ! l.length ) {
+					me.no = 'Non ci sono abbastanza partite per questa combinazione. Prova con meno eventi o con un altro profilo o campionato.';
+				} else if ( prima === meSig( l ) ) {
+					me.no = 'Per ora non ci sono altre combinazioni con queste scelte.';
+				} else {
+					creata = { s: meSig( l ), n: o.n, p: o.p, l: o.l, f: j.f };
+					try {
+						localStorage.setItem( KM, JSON.stringify( creata ) );
+					} catch ( e ) {}
+					fai( 'Combinazione creata', function () { list = l; } );
+				}
+			} )
+			.catch( function () { me.no = 'Non riesco a creare la combinazione. Riprova tra poco.'; } )
+			.then( function () {
+				me.busy = false;
+				render();
+				var f = drawer.querySelector( '[data-az="rigenera"], [data-az="genera"]' );
+				if ( f && ! drawer.hidden && 's' === tab ) {
+					f.focus( { preventScroll: true } );
+				}
+				if ( ! x && ! me.no ) {
+					drawer.querySelector( '.bns-body' ).scrollTop = 0;
+				}
+			} );
+	}
 	function save() {
+		me.no = '';
 		try {
 			localStorage.setItem( KEY, JSON.stringify( list ) );
 			localStorage.setItem( KB, JSON.stringify( bb ) );
@@ -448,7 +541,19 @@
 				}
 			}
 		} );
+		drawer.addEventListener( 'change', function ( e ) {
+			if ( e.target.dataset.me ) {
+				me.l = e.target.value;
+				me.no = '';
+				render();
+				drawer.querySelector( '[data-me]' ).focus();
+			}
+		} );
 		document.body.appendChild( pill );
+		top = document.querySelector( '.bns-apri' ); // nella testata, dal tema
+		if ( top ) {
+			top.addEventListener( 'click', apriTop );
+		}
 		document.body.appendChild( drawer );
 	}
 	/* 0.9.178: su schermi larghi il cassetto e' una colonna laterale: la pagina resta usabile e la colonna resta aperta tra le pagine */
@@ -460,6 +565,14 @@
 		drawer[ drawer.hidden || sd ? 'removeAttribute' : 'setAttribute' ]( 'aria-modal', 'true' );
 		document.documentElement.classList.toggle( 'bns-lock', ! drawer.hidden && ! sd );
 		document.documentElement.classList.toggle( 'bns-col', sd );
+	}
+	function apriTop() { // dalla testata si apre sempre la schedina, anche vuota
+		tab = 's';
+		render();
+		open( true );
+		if ( 's' !== tab ) {
+			AZ.tab( { k: 's' } );
+		}
 	}
 	function open( on, quiet ) {
 		var was = ! drawer.hidden;
@@ -478,7 +591,7 @@
 				x.focus();
 			}
 		} else {
-			pill.focus();
+			( pill.hidden && top ? top : pill ).focus();
 		}
 	}
 	function win() {
@@ -1339,6 +1452,18 @@
 				}
 			} );
 		},
+		me: function ( d ) {
+			me[ d.k ] = 'n' === d.k ? +d.v : d.v;
+			me.no = '';
+			render();
+			drawer.querySelector( '[data-az="me"][data-k="' + d.k + '"][data-v="' + d.v + '"]' ).focus();
+		},
+		genera: function () {
+			meGenera( { n: me.n, p: me.p, l: me.l }, '' );
+		},
+		rigenera: function () {
+			meGenera( creata, list.map( function ( x ) { return x.ev; } ).join() );
+		},
 		aiuto: function () {
 			var g = document.querySelector( '.bbs-guida' );
 			if ( ! g ) {
@@ -1659,12 +1784,12 @@
 	}
 	function schTab() { // [ corpo, piede ]
 		if ( ! list.length ) {
-			return [ '<div class="bbs-vuoto"><b>La schedina è vuota</b>Tocca una quota e scegli "Aggiungi alla schedina".</div>', '' ];
+			return [ '<div class="bbs-vuoto"><b>La schedina è vuota</b>Tocca una quota e scegli "Aggiungi alla schedina"' + ( window.bnsMulti ? ', oppure parti da qui' : '' ) + '.</div>' + meForm(), '' ];
 		}
 		var dop = doppi(), rows = list.length > 1 && ! dop ? rank() : [], c = cur( rows ), tot = c ? c.t : total(),
-			h = '<ul class="bns-list">' + units().map( function ( u ) {
+			h = ( meCreata() && creata.f ? '<p class="bns-mef">Completata con altri campionati: in ' + esc( meNome( creata.l ) ) + ' non ci sono abbastanza partite adatte nei prossimi 7 giorni.</p>' : '' ) + '<ul class="bns-list">' + units().map( function ( u ) {
 				return u.legs.map( function ( x, k ) { return quotaHtml( x, u.idx[ k ], c ); } ).join( '' ) + ( u.legs.length > 1 ? doppiHtml( u ) : '' );
-			} ).join( '' ) + '</ul>' + ( dop ? contiHtml() : rankHtml( rows, c ) + contiHtml() + bcHtml( c, rows ) + copHtml() + shareHtml() ) + '<p class="bns-note">Le quote si aggiornano ogni 10 minuti.</p>', f = '';
+			} ).join( '' ) + '</ul>' + meAncora() + ( dop ? contiHtml() : rankHtml( rows, c ) + contiHtml() + bcHtml( c, rows ) + copHtml() + shareHtml() ) + '<p class="bns-note">Le quote si aggiornano ogni 10 minuti.</p>', f = '';
 		if ( dop ) {
 			return [ h, '' ];
 		}
@@ -1689,6 +1814,10 @@
 			return;
 		}
 		var n = list.length, m = bb.op.length, c = cur( n > 1 && ! doppi() ? rank() : [] ), q = n && ! doppi() ? fmt( c ? c.t : total() ) : '';
+		if ( top ) {
+			top.querySelector( 'i' ).textContent = n;
+			top.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) );
+		}
 		pill.hidden = ! n && ! m;
 		pill.innerHTML = ( n || ! m ? '<span class="bns-n">' + n + '</span> Schedina' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-n">' + m + '</span> Bet Builder' : '' );
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
@@ -1697,7 +1826,7 @@
 			+ ( libriBb().length ? '<div class="bbs-tabs">' + [ [ 's', 'Schedina', n, 'Svuota la schedina' ], [ 'b', 'Bet Builder', m, 'Elimina tutti i Bet Builder' ] ].map( function ( x ) {
 				return '<div class="bbs-tab' + ( tab === x[ 0 ] ? ' is-on' : '' ) + '"><button type="button" data-az="tab" data-k="' + x[ 0 ] + '" aria-pressed="' + ( tab === x[ 0 ] ) + '">' + x[ 1 ] + '<span>' + x[ 2 ] + '</span></button>' + ( x[ 2 ] ? '<button type="button" class="bbs-ce" data-az="svuota" data-k="' + x[ 0 ] + '" aria-label="' + x[ 3 ] + '" title="' + x[ 3 ] + '">' + ICO.cestino + '</button>' : '' ) + '</div>';
 			} ).join( '' ) + '</div>' : '' )
-			+ '<div class="bns-body">' + t[ 0 ] + '</div><div class="bns-foot">' + t[ 1 ] + '<p class="bns-adm">18+ | Gioca responsabilmente | Solo bookmaker con licenza ADM</p></div></div>';
+			+ '<div class="bns-body">' + t[ 0 ] + '</div><div class="bns-foot">' + t[ 1 ] + '<p class="bns-adm">18+ | Gioca responsabilmente: il gioco può causare dipendenza patologica | <a href="https://www.adm.gov.it/portale/" target="_blank" rel="noopener">Probabilità di vincita</a> | Solo bookmaker con licenza ADM. Betnero riceve commissioni dagli operatori, senza influenza sui calcoli.</p></div></div>';
 		win();
 		drawer.hidden = ! was;
 		sb = drawer.querySelector( '.bns-body' );
@@ -1736,6 +1865,8 @@
 		render();
 		if ( fromUrl() ) { // 0.9.220 (Carmelo): niente piu' riapertura automatica tra le pagine, con Velox arrivava al primo movimento del mouse e la pagina si stringeva
 			open( true );
+		} else if ( top && top.dataset.tap ) { // toccato prima che Velox caricasse questo file
+			apriTop();
 		}
 		place();
 		window.addEventListener( 'resize', place );
@@ -1754,6 +1885,7 @@
 				render();
 			}
 			if ( KEY === e.key || KB === e.key ) {
+				creata = loadMe();
 				list = load();
 				bb = loadBb();
 				render();

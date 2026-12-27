@@ -74,6 +74,8 @@ function bnc_bc_due() {
 		'O'   => array( 'uo', 'over', 'under', 2.5 ),
 		'U15' => array( 'uo', 'under', 'over', 1.5 ),
 		'O15' => array( 'uo', 'over', 'under', 1.5 ),
+		'U35' => array( 'uo', 'under', 'over', 3.5 ), // 0.9.278: li usa la multipla equilibrata
+		'O35' => array( 'uo', 'over', 'under', 3.5 ),
 		'GG'  => array( 'gg', 'yes', 'no', 2.5 ),
 		'NG'  => array( 'gg', 'no', 'yes', 2.5 ),
 	);
