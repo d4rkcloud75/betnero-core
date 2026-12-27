@@ -88,7 +88,7 @@ foreach ( array(
 	printf( "%s %s %s: stima %.2f, vera %.2f (%+.1f%%)\n", $ok ? 'ok    ' : 'ERRORE', $k, $es, $q, $vera, 100 * ( $q / $vera - 1 ) );
 }
 // 0.9.275: Sisal (Andrea, 27/12/2026, Bologna-Juventus): stessa stima di Eurobet, con i risultati esatti e il primo tempo di Sisal
-foreach ( array( '1.O' => 6.30, '1.GG' => 7.08, '2.U35' => 2.47, 'X.O15' => 4.25, '1.T1' => 5.99, '1.O15.GG' => 7.04 ) as $es => $vera ) {
+foreach ( array( '1.O' => 6.30, '1.GG' => 7.08, '2.U35' => 2.47, 'X.O15' => 4.25, '1.T1' => 5.99, '1.O15.GG' => 7.04, 'X.U' => 3.73, 'O.GG' => 2.43 ) as $es => $vera ) {
 	$q     = bnc_bb_stima( bnc_bb_di( array( 'odds' => $veri['sisal'] ), 'Sisal IT' ), explode( '.', $es ) )['q'];
 	$ok    = abs( $q / $vera - 1 ) <= 0.06;
 	$male += $ok ? 0 : 1;
