@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.275 (Andrea)
+- Bet Builder: aggiunto Sisal. Quota stimata come per Eurobet, dai risultati esatti e dal primo tempo di Sisal: su 6 prezzi veri di Bologna-Juventus lo scarto va da -2,5% a +5,3%. Senza bonus multipla finche' non sappiamo se il Bet Builder conta.
+
 ## 0.9.274 (Andrea)
 - Bet-Check: "Primo e ultimo bookmaker" diventa "Differenza vincita tra 1° e ultimo bookmaker".
 

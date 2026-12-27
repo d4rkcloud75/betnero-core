@@ -7,7 +7,7 @@ const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
 const K = b => +file( 'js/schedina.js' ).match( new RegExp( b + ': \\{ max: 2, k: ([\\d.]+)' ) )[ 1 ], BETSSON = K( 'Betsson' );
 // 0.9.258: Modena-Palermo, 2 + Over 2,5 (Andrea, 25/12/2026)
 [ [ 'Bgame', 3.2, 1.78, 4.38 ], [ 'Marathonbet', 3.3, 1.76, 4.47 ] ].forEach( ( [ b, x, y, v ] ) => assert.ok( Math.abs( x * y * K( b ) / v - 1 ) < 0.01, b ) );
-const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet' ];
+const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 [ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ], [ 2.85, 2.36, 6.29 ] ].forEach( ( [ x, y, v ] ) => {
 	assert.ok( Math.abs( x * y * BETSSON / v - 1 ) < 0.06, x + ' x ' + y + ' contro ' + v );
 } );
