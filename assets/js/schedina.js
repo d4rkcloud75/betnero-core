@@ -817,7 +817,7 @@
 			var T = c ? c.t : total(), okr = rk.filter( function ( r ) { return r.t; } ), last = okr[ okr.length - 1 ];
 			sub = 'probabilità stimata ' + pc0( prob ) + ( prob < 0.5 ? ' · circa 1 su ' + Math.round( 1 / prob ).toLocaleString( 'it-IT' ) : '' );
 			h += '<div class="bns-bct"><div><span>Probabilità</span><b>' + pc0( prob ) + '</b></div><div><span>Valore bonus</span>' + ( c && c.p ? '<b class="bns-ok" data-t="' + c.t + '" data-p="' + c.p + '" data-b="1"></b>' : '<b>nessuno</b>' ) + '</div><div><span>Profilo</span><b class="bns-pf">' + profilo( prob ) + '</b></div></div>';
-			h += '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( T, 1 / list.length ) ) + '</b></span>' + ( c && last && last !== okr[ 0 ] ? '<span>Primo e ultimo bookmaker: <b class="bns-ok" data-t="' + ( okr[ 0 ].w - last.w ) + '" data-s="1"></b></span>' : '' ) + '</p>';
+			h += '<p class="bns-bcm"><span>Quota media per evento: <b>' + fmt( Math.pow( T, 1 / list.length ) ) + '</b></span>' + ( c && last && last !== okr[ 0 ] ? '<span>Differenza vincita tra 1° e ultimo bookmaker: <b class="bns-ok" data-t="' + ( okr[ 0 ].w - last.w ) + '" data-s="1"></b></span>' : '' ) + '</p>';
 			if ( skip ) {
 				h += '<p class="bns-bcp">La probabilità riguarda solo ' + ( 1 === ok.length ? "l'evento controllato" : 'i ' + ok.length + ' eventi controllati' ) + '.</p>';
 			}

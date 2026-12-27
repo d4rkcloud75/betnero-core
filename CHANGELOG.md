@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.274 (Andrea)
+- Bet-Check: "Primo e ultimo bookmaker" diventa "Differenza vincita tra 1° e ultimo bookmaker".
+
 ## 0.9.273 (Andrea)
 - Radar: un crollo forte torna a partire dal 10%. Col 15% il filtro restava vuoto.
 
