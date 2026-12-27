@@ -274,7 +274,9 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			const s3 = await multi( 'Sisal', [ 1.84, 2.15, 1.52 ] );
 			assert.match( s3, /Manca 1 evento con quota da 1,25 in su per il bonus multipla Sisal del 4%\. Il Bet Builder di una partita conta come un evento solo/ );
 			assert.doesNotMatch( s3, /\+ bonus/ );
-			assert.match( await multi( 'Sisal', [ 1.84, 2.15, 1.52, 1.91 ] ), /\+ bonus 4%/ );
+			const s4 = await multi( 'Sisal', [ 1.84, 2.15, 1.52, 1.91 ] );
+			assert.match( s4, /\+ bonus 4%/ );
+			assert.match( s4, /bonus multipla Sisal dell'8%/ ); // 0.9.277
 			assert.doesNotMatch( await multi( 'Sisal', [ 1.84, 2.15, 1.52, 1.2 ] ), /\+ bonus/, 'sotto 1,25 non conta' );
 			const bg = await multi( 'Bgame', [ 2.15, 1.83, 1.51, 2.23, 1.9 ] );
 			assert.match( bg, /\+ bonus 5%/ );

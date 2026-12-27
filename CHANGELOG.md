@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.277
+- Bet Builder, nota sul bonus multipla: "dell'8%" e "dell'11%" al posto di "del 8%" e "del 11%".
+
 ## 0.9.276 (Andrea)
 - Bet Builder di Sisal: calcolato il bonus multipla. Il Bet Builder di una partita vale un evento solo, con la sua quota totale; su Eurobet conta invece ogni esito.
 

@@ -1125,7 +1125,7 @@
 			return '';
 		}
 		k = su[ 0 ] - n;
-		return '<p class="bbs-n">' + ( 1 === k ? 'Manca 1 evento' : 'Mancano ' + k + ' eventi' ) + ( o.mq ? ' con quota da ' + fmt( o.mq ) + ' in su' : '' ) + ' per il <b>bonus multipla ' + esc( b ) + ' del ' + pcx( su[ 1 ] ) + '</b>. ' + ( 'uno' === REGOLE[ b ].conta ? 'Il Bet Builder di una partita conta come un evento solo.' : REGOLE[ b ].conta ? 'Conta ogni esito del Bet Builder.' : 'Gli esiti del Bet Builder non contano.' ) + '</p>';
+		return '<p class="bbs-n">' + ( 1 === k ? 'Manca 1 evento' : 'Mancano ' + k + ' eventi' ) + ( o.mq ? ' con quota da ' + fmt( o.mq ) + ' in su' : '' ) + ' per il <b>bonus multipla ' + esc( b ) + ( /^(1|8|11|8\d)(,|%)/.test( pcx( su[ 1 ] ) ) ? ' dell\'' : ' del ' ) + pcx( su[ 1 ] ) + '</b>. ' + ( 'uno' === REGOLE[ b ].conta ? 'Il Bet Builder di una partita conta come un evento solo.' : REGOLE[ b ].conta ? 'Conta ogni esito del Bet Builder.' : 'Gli esiti del Bet Builder non contano.' ) + '</p>';
 	}
 	function alMassimo( b ) {
 		return b + ' accetta al massimo ' + massimo( b ) + ' esiti per partita';
