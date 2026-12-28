@@ -23,3 +23,4 @@ html.bn-dark .bns-search input { background: #0F1829; color: #E8EDF5; }
 html.bn-dark .bnk .bnk-ind, html.bn-dark .bnk .bnk-tabs:not(.bnk-has-ind) button.bnk-tab[aria-selected="true"] { background: #31436A; }
 html.bn-dark .bnk button.bnk-chip[aria-pressed="true"], html.bn-dark .bnk-sel.is-active select { background-color: #036AA9; border-color: #6DB6E6; }
 html.bn-dark .bbs-toast { border: 1px solid #2B3A56; }
+html.bn-dark .bnm-mk > summary::after{border-color:#fff} /* 0.9.283: freccetta dei mercati, su fondo blu */

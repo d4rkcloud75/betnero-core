@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.283
+- Modalita' scura: la freccetta che apre e chiude i mercati della partita e' bianca, prima si vedeva poco.
+
 ## 0.9.282
 - Pulsante in basso: sigla BB al posto dell'icona del Bet Builder, come sui loghi dei bookmaker.
 
