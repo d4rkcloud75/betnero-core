@@ -20,6 +20,7 @@ function bnc_odds_league_label( $s ) { return $s; }
 function bnc_go_button() { return ''; }
 function bnc_sch_btn() { return ''; }
 function bnc_odds_shown_books() { return array( 'A' => array( 'name' => 'Alfa' ), 'B' => array( 'name' => 'Beta' ), 'C' => array( 'name' => 'Gamma' ) ); }
+function wp_list_pluck( $a, $k ) { return array_map( function ( $x ) use ( $k ) { return $x[ $k ]; }, $a ); }
 function get_transient() { return $GLOBALS['dati']; }
 require __DIR__ . '/../inc/radar.php';
 
@@ -35,9 +36,9 @@ function radar( $x, $apertura ) {
 	$open = array();
 	foreach ( array( 'A', 'B', 'C' ) as $i => $b ) {
 		$now[ $b ]  = array( '1' => 1.33, 'X' => $x[ $i ], '2' => 9 );
-		$open[ $b ] = array( 'X' => $apertura );
+		$open['X'][ $b ] = array( array( time() - 2 * 86400, $apertura ), array( time() - 86400 * 1.5, $x[ $i ] ) );
 	}
-	$GLOBALS['dati'] = array( array( 'ev' => 1, 'url' => '', 'quote' => $now, 'home' => 'Inter', 'away' => 'Sassuolo', 'start' => '2099-01-01 12:00:00', 'league_name' => 'Serie A', 'league_slug' => 'a' ) + bnc_radar_calcola( $now, $open, array(), time() ) );
+	$GLOBALS['dati'] = array( array( 'ev' => 1, 'url' => '', 'quote' => $now, 'home' => 'Inter', 'away' => 'Sassuolo', 'start' => '2099-01-01 12:00:00', 'league_name' => 'Serie A', 'league_slug' => 'a' ) + bnc_radar_calcola( $now, $open, time() ) );
 	return bnc_radar_render( array() );
 }
 function conta( $h, $filtro ) {
@@ -73,3 +74,35 @@ foreach ( $attese as $mk => $esiti ) {
 		verifica( false !== strpos( $t, "reale è {$f[0]} di A" ) && false !== strpos( $t, "forte è {$f[1]} di A" ), $f[0] . ', ' . $f[1] );
 	}
 }
+
+// 0.9.286: indicatori. $st = [ book => [ [ ore fa, quota ], ... ] ] sul segno X
+function lettura( $st ) {
+	$now  = array();
+	$hist = array();
+	foreach ( $st as $b => $r ) {
+		$now[ $b ] = array( '1' => 1.33, 'X' => end( $r )[1], '2' => 9 );
+		foreach ( array( '1' => 1.33, '2' => 9 ) as $e => $q ) {
+			$hist[ $e ][ $b ] = array( array( time() - 50 * 3600, $q ) );
+		}
+		$hist['X'][ $b ] = array_map( function ( $z ) { return array( time() - (int) ( $z[0] * 3600 ), $z[1] ); }, $r );
+	}
+	$c = bnc_radar_calcola( $now, $hist, time() );
+	return strip_tags( bnc_radar_lettura( '1x2', $c['mercati']['1x2'], bnc_odds_shown_books() ) );
+}
+$casi = array(
+	'Segno X: 3 bookmaker su 3 in caloCalo oltre 24h fa' => array( 'A' => array( array( 60, 8 ), array( 40, 7 ) ), 'B' => array( array( 60, 8 ), array( 40, 7 ) ), 'C' => array( array( 60, 8 ), array( 40, 7 ) ) ),
+	'Segno X: 3 bookmaker su 3 in caloIn calo: −12,5% in 24 ore' => array( 'A' => array( array( 60, 8 ), array( 10, 7 ) ), 'B' => array( array( 60, 8 ), array( 10, 7 ) ), 'C' => array( array( 60, 8 ), array( 10, 7 ) ) ),
+	'Segno X: 3 bookmaker su 3 in caloCalo nelle ultime 24 ore' => array( 'A' => array( array( 9, 8 ), array( 5, 7 ) ), 'B' => array( array( 9, 8 ), array( 5, 7 ) ), 'C' => array( array( 9, 8 ), array( 5, 7 ) ) ),
+	"Segno X: 3 bookmaker su 3 in caloCrollo lampo: −8,3% in 3 oreGamma è ancora a 8,00: fermo da 20 ore, mentre la media degli altri è scesa del 12,5%" => array( 'A' => array( array( 60, 8 ), array( 2, 7 ) ), 'B' => array( array( 60, 8 ), array( 2, 7 ) ), 'C' => array( array( 60, 8.1 ), array( 20, 8 ), array( 20, 8 ) ) ),
+	'Segno X: solo 1 bookmaker su 3 in caloMovimento isolato' => array( 'A' => array( array( 60, 8 ), array( 40, 6 ) ), 'B' => array( array( 60, 7 ) ), 'C' => array( array( 60, 7 ) ) ),
+	'Stabile da 24 ore' => array( 'A' => array( array( 60, 7 ) ), 'B' => array( array( 60, 7 ) ), 'C' => array( array( 60, 7.1 ) ) ),
+	'' => array( 'A' => array( array( 60, 7 ), array( 5, 7.2 ) ), 'B' => array( array( 60, 7 ), array( 5, 7.2 ) ), 'C' => array( array( 60, 7 ) ) ),
+	'Segno X: quota di un solo bookmakerMovimento isolato' => array( 'A' => array( array( 60, 8 ), array( 2, 7 ) ) ),
+);
+foreach ( $casi as $atteso => $st ) {
+	$t = html_entity_decode( lettura( $st ), ENT_QUOTES );
+	verifica( $t === $atteso, 'indicatori: ' . ( '' === $atteso ? 'piccoli movimenti, niente riga' : $atteso ) . ( $t === $atteso ? '' : ' | uscito: ' . $t ) );
+}
+// il caso Roma – Frosinone: C e' fermo e piu' alto, ma gli altri erano gia' scesi prima
+$t = lettura( array( 'A' => array( array( 60, 8 ), array( 30, 7 ) ), 'B' => array( array( 60, 8 ), array( 30, 7 ) ), 'C' => array( array( 60, 8 ), array( 20, 7.5 ) ) ) );
+verifica( false === strpos( $t, 'è ancora a' ), 'fermo ma non in ritardo: nessun avviso' );

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.286
+- Radar, 4 indicatori (Andrea): quanti bookmaker sono in calo (o "Movimento isolato"), quando e' avvenuto il calo (crollo lampo, ultime 24 ore, oltre 24h fa), margine di ogni bookmaker nella tabella.
+- Radar: "bookmaker fermo" esce solo se gli altri sono scesi di almeno il 2% dopo che si e' fermato, e non oltre 24 ore.
+
 ## 0.9.285
 - Radar: il testo iniziale cita un calo o un valore solo se supera la stessa soglia dei filtri (5% e 2%).
 - Radar: l'etichetta Valore dice su quale bookmaker, che sta in cima alla tabella "Confronta i bookmaker".

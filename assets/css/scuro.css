@@ -342,7 +342,16 @@ html.bn-dark .bnr-es.is-giu .bnr-ap{color:#EC786F}
 html.bn-dark .bnr-es.is-su{background:#1A372A;border-color:#2B3A56}
 html.bn-dark .bnr-es.is-su .bnr-ap{color:#70EAAC}
 html.bn-dark .bnr-tag.is-val{background:#1A372A;color:#70EAAC}
-html.bn-dark .bnr-tag.is-rit{background:#372F1A;color:#EFC16C}
+html.bn-dark .bnr-pip i{background:#1C2942}
+html.bn-dark .bnr-pip i.is-on{background:#B42318}
+html.bn-dark .bnr-vel{background:#1C2942;color:#9FACC1}
+html.bn-dark .bnr-vel.is-lampo{background:#B42318;color:#fff}
+html.bn-dark .bnr-vel.is-rec{background:#371A1A;color:#EC786F}
+html.bn-dark .bnr-vel.is-poco{background:#372F1A;color:#EFC16C}
+html.bn-dark .bnr-rit{background:#372F1A;color:#EFC26C}
+html.bn-dark .bnr-conf .bnr-mg{color:#9FACC1}
+html.bn-dark .bnr-conf td.bnr-mgv:not(.is-max){color:#9FACC1}
+html.bn-dark .bnr-conf abbr[title]{border:0}
 html.bn-dark .bnr-conf summary{color:#6CBDEF}
 html.bn-dark .bnr-conf table{border:0 !important}
 html.bn-dark .bnr-conf th,html.bn-dark .bnr-conf td{border:0 !important;border-bottom:1px solid #2B3A56 !important;background:none !important}
