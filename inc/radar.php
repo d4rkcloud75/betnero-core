@@ -114,8 +114,8 @@ function bnc_radar_calcola_mercato( $esiti, $tot, $now, $open, $last_ts, $time )
 			}
 		}
 		$apertura = $ap ? array_sum( $ap ) / count( $ap ) : 0;
-		$calo     = $apertura ? ( $media - $apertura ) / $apertura * 100 : 0;
-		$valore   = ( $v[ $max_b ] / $reale - 1 ) * 100;
+		$calo     = $apertura ? round( ( $media - $apertura ) / $apertura * 100, 1 ) : 0; // 0.9.285: arrotondati qui, cosi' testo, etichette e filtri danno lo stesso esito
+		$valore   = round( ( $v[ $max_b ] / $reale - 1 ) * 100, 1 );
 		$ritardo  = null;
 		if ( -$calo >= $sog['calo'] ) {
 			foreach ( $v as $b => $q ) { // dalla quota piu' alta
@@ -129,12 +129,12 @@ function bnc_radar_calcola_mercato( $esiti, $tot, $now, $open, $last_ts, $time )
 		$out[ $e ] = array(
 			'media'    => round( $media, 2 ),
 			'apertura' => round( $apertura, 2 ),
-			'calo'     => round( $calo, 1 ),
+			'calo'     => $calo,
 			'reale'    => round( $reale, 2 ),
 			'max'      => round( $v[ $max_b ], 2 ),
 			'max_book' => $max_b,
 			'tutte'    => $v, // 0.9.173: per "Ho gia' un conto su" nella schedina
-			'valore'   => round( $valore, 1 ),
+			'valore'   => $valore,
 			'ritardo'  => $ritardo,
 		);
 		if ( -$calo >= $sog['crollo'] ) {
@@ -261,6 +261,7 @@ function bnc_radar_pct( $v ) {
 
 /** Testo per Google e per chi legge: quante partite, il calo piu' forte, il valore migliore. */
 function bnc_radar_testo( $items, $nome, $tot ) {
+	$sog  = bnc_radar_soglie(); // 0.9.285 (Andrea): il testo cita un segnale solo se lo conta anche il filtro
 	$calo = null;
 	$val  = null;
 	foreach ( $items as $it ) {
@@ -277,13 +278,13 @@ function bnc_radar_testo( $items, $nome, $tot ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
 	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome );
-	if ( $calo && $calo[2]['calo'] <= -1 ) {
-		$t .= sprintf( ' Il calo più forte è sul %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
+	if ( $calo && -$calo[2]['calo'] >= $sog['calo'] ) {
+		$t .= sprintf( ' Il calo più forte è sul segno %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
 	} else {
 		$t .= ' Per ora le quote sono stabili, senza cali importanti.';
 	}
-	if ( $val && $val[2]['valore'] > 0 ) {
-		$t .= sprintf( ' La quota più alta rispetto alla quota reale è il %s di %s a %s, %s sopra la quota senza margine (%s).', $val[1], $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
+	if ( $val && $val[2]['valore'] >= $sog['valore'] ) {
+		$t .= sprintf( ' La quota più alta rispetto alla quota reale è il segno %s di %s a %s, %s sopra la quota senza margine (%s).', $val[1], $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
 	}
 	return $t;
 }
@@ -358,7 +359,7 @@ function bnc_radar_render( $a ) {
 				$h  .= '<span class="bnr-re">reale ' . esc_html( bnc_odds_fmt( $x['reale'] ) ) . '</span>';
 				$h  .= bnc_sch_btn( $it, $lbl, $x['max'], isset( $books[ $x['max_book'] ] ) ? bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '', isset( $books[ $x['max_book'] ] ) ? $books[ $x['max_book'] ] : null, isset( $x['tutte'] ) ? $x['tutte'] : array() ); // 0.9.125: schedina
 				if ( $x['valore'] >= $sog['valore'] ) {
-					$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) ) . '</span>';
+					$h .= '<span class="bnr-tag is-val">' . esc_html( 'Valore ' . bnc_radar_pct( $x['valore'] ) . ( isset( $books[ $x['max_book'] ] ) ? ' su ' . bnc_odds_book_label( $books[ $x['max_book'] ]['name'] ) : '' ) ) . '</span>';
 				}
 				if ( $x['ritardo'] && isset( $books[ $x['ritardo']['book'] ] ) ) {
 					$h .= '<span class="bnr-tag is-rit">' . esc_html( sprintf( '%s fermo da %s h a %s', bnc_odds_book_label( $books[ $x['ritardo']['book'] ]['name'] ), number_format_i18n( $x['ritardo']['ore'], 0 ), bnc_odds_fmt( $x['ritardo']['quota'] ) ) ) . '</span>';
@@ -370,7 +371,17 @@ function bnc_radar_render( $a ) {
 				$h .= '<th>' . esc_html( bnc_radar_lbl( $mk, $e ) ) . '</th>';
 			}
 			$h .= '<th></th></tr></thead><tbody>';
-			foreach ( $it['quote'] as $b => $q ) {
+			$primi = array(); // 0.9.285 (Andrea): in cima chi offre la quota con "Valore"
+			foreach ( $esiti as $e => $x ) {
+				if ( $x['valore'] >= $sog['valore'] ) {
+					foreach ( $it['quote'] as $b => $q ) {
+						if ( isset( $q[ $e ] ) && abs( $q[ $e ] - $x['max'] ) < 0.001 ) {
+							$primi[ $b ] = $q;
+						}
+					}
+				}
+			}
+			foreach ( $primi + $it['quote'] as $b => $q ) {
 				if ( ! isset( $books[ $b ] ) || ! array_intersect_key( $q, $esiti ) ) {
 					continue;
 				}
