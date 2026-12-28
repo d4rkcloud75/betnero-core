@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.291
+- Radar: il "+" apre la finestra della quota (schedina, Bet Builder, andamento) come nelle altre pagine. Prima aggiungeva subito alla schedina.
+
 ## 0.9.290
 - Avvisi Telegram sulla quota (Andrea): nelle card del Radar "Avvisami se la quota sale", con esito e quota. AVVIA su Telegram solo la prima volta; un solo messaggio per avviso, a ogni aggiornamento delle quote. Bot con /alert (vedi, elimina) e /stop (cancella tutto).
 - Pagina Operatori > Avvisi Telegram: token del bot, collegamento, in prova o visibile a tutti. Senza bot collegato sul sito non cambia niente.

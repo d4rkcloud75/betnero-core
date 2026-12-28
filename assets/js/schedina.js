@@ -221,6 +221,10 @@
 			return;
 		}
 		e.preventDefault();
+		if ( b.dataset.g && b.closest( '.bnr' ) ) { // 0.9.291 (Carmelo): nel Radar il "+" apre il popup, per scegliere tra schedina e Bet Builder
+			popOpen( b, b );
+			return;
+		}
 		aggiungi( b.dataset, b.dataset );
 		save();
 	} );
@@ -335,7 +339,7 @@
 		pop.className = 'bnqp-bg';
 		pop.innerHTML = '<div class="bnqp" role="dialog" aria-modal="true" aria-label="' + esc( d.m + ', ' + es ) + '">'
 			+ '<div class="bnqp-hd"><div><small>' + esc( d.m ) + ( t ? ' · ' + esc( new Date( t * 1000 ).toLocaleString( 'it-IT', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' } ).replace( ',', '' ) ) : '' ) + '</small><strong>' + esc( es ) + ' @ ' + fmt( q ) + '</strong></div><button type="button" class="bnqp-x" aria-label="Chiudi">×</button></div>'
-			+ '<a class="bnqp-go" href="' + esc( a.href ) + '" rel="nofollow sponsored noopener"' + ( a.target ? ' target="' + esc( a.target ) + '"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Vai su ' + esc( c.b ) + '</span>›</a>'
+			+ '<a class="bnqp-go" href="' + esc( a.href || d.g ) + '" rel="nofollow sponsored noopener"' + ( ( a.href ? a.target : d.gb ) ? ' target="_blank"' : '' ) + '>' + ( c.l ? '<img src="' + esc( c.l ) + '" alt="">' : '' ) + '<span>Vai su ' + esc( c.b ) + '</span>›</a>'
 			+ ( altaA ? '<button type="button" class="bns-alta">Più alta: <b>' + fmt( alta.q ) + '</b> su ' + esc( alta.b ) + ' · usa questa</button>' : '' )
 			+ popBb( d, c )
 			+ '<div class="bnqp-tr"><h4>Andamento della quota</h4><p>Caricamento…</p></div>'
