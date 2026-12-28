@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.289
+- Archivio del Radar (ancora spento): quota media, esiti attesi e resa a puntata fissa accanto alla percentuale; conta da quando c'e' il registro, non solo 30 giorni. Quando si accende esce solo sotto le FAQ, quindi nella pagina Calcio e non in ogni campionato.
+
 ## 0.9.288
 - Pagina Calcio: spazio sopra le FAQ del Radar.
 

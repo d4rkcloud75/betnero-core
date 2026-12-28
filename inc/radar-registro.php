@@ -112,13 +112,13 @@ function bnc_radar_reg_codice( $esito ) {
 }
 
 /**
- * Crolli forti (soglia attuale del Radar) delle partite finite negli ultimi $giorni, col risultato.
+ * Crolli forti (soglia attuale del Radar) di tutte le partite finite da quando c'e' il registro, col risultato.
  * Ogni riga: partita, esito, calo, risultato e se l'esito e' uscito (true/false).
  */
-function bnc_radar_archivio_dati( $slug, $giorni = 30 ) {
+function bnc_radar_archivio_dati( $slug ) {
 	global $wpdb;
 	$sog   = bnc_radar_soglie();
-	$where = $wpdb->prepare( 'r.calo <= %f AND r.start >= %s AND r.start < %s', - (float) $sog['crollo'], gmdate( 'Y-m-d H:i:s', time() - $giorni * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS ) );
+	$where = $wpdb->prepare( 'r.calo <= %f AND r.start < %s', - (float) $sog['crollo'], gmdate( 'Y-m-d H:i:s', time() - 2 * HOUR_IN_SECONDS ) );
 	if ( 'tutti' !== $slug ) {
 		$where .= $wpdb->prepare( ' AND r.league_slug = %s', $slug );
 	}
@@ -140,25 +140,53 @@ function bnc_radar_archivio_dati( $slug, $giorni = 30 ) {
 	return $out;
 }
 
+/**
+ * 0.9.289: conti dell'archivio, puntando sempre 1 euro alla quota media segnata nel momento del calo piu' forte.
+ * attesi = esiti che dovrebbero uscire secondo quelle quote (margine compreso), resa = guadagno o perdita in %.
+ */
+function bnc_radar_archivio_conti( $rows ) {
+	$c = array( 'n' => 0, 'ok' => 0, 'quota' => 0, 'attesi' => 0, 'resa' => 0 );
+	foreach ( $rows as $r ) {
+		$q = (float) $r['quota_calo'];
+		if ( $q <= 1 ) {
+			continue;
+		}
+		$c['n']++;
+		$c['ok']     += $r['ok'] ? 1 : 0;
+		$c['quota']  += $q;
+		$c['attesi'] += 1 / $q;
+		$c['resa']   += $r['ok'] ? $q - 1 : -1;
+	}
+	if ( $c['n'] ) {
+		$c['quota'] /= $c['n'];
+		$c['resa']  *= 100 / $c['n'];
+	}
+	return $c;
+}
+
 /** Sezione dell'archivio, chiusa in un <details> ma nella pagina per Google. Vuota sotto le $min segnalazioni verificate. */
 function bnc_radar_archivio_html( $slug, $min = 5 ) {
 	$rows = bnc_radar_archivio_dati( $slug );
-	$n    = count( $rows );
+	$c    = bnc_radar_archivio_conti( $rows );
+	$n    = $c['n'];
 	if ( $n < $min || ! $n ) {
 		return '';
 	}
-	$ok  = count( array_filter( wp_list_pluck( $rows, 'ok' ) ) );
-	$pct = number_format_i18n( $ok / $n * 100, 0 ) . '%';
+	$pct = number_format_i18n( $c['ok'] / $n * 100, 0 ) . '%';
+	$dal = wp_date( 'j F Y', strtotime( min( wp_list_pluck( $rows, 'start' ) ) . ' UTC' ) );
+	$par = count( array_unique( wp_list_pluck( $rows, 'ev' ) ) );
+	$ult = array_slice( $rows, 0, 100 ); // shortcut: solo le ultime 100 in elenco, pagine se servono tutte
 	$sog = bnc_radar_soglie();
 	$h   = '<section class="bnm-faq bnr-arch"><h2 class="bnm-h2">Archivio del Radar: i crolli di quota e com\'è finita</h2>';
-	$h  .= '<p class="bnr-arch-s">' . esc_html( sprintf( 'Negli ultimi 30 giorni il Radar ha segnalato %d crolli di quota oltre il %d%% prima della partita: in %d casi l\'esito è poi uscito (%s).', $n, (int) $sog['crollo'], $ok, $pct ) ) . '</p>';
-	$h  .= '<details><summary>' . esc_html( sprintf( 'Vedi le %d segnalazioni', $n ) ) . '</summary><ul class="bnr-arch-l">';
-	foreach ( $rows as $r ) { // 0.9.215: tutte, come dice "Vedi le N segnalazioni"
+	$h  .= '<p class="bnr-arch-s">' . esc_html( sprintf( 'Dal %s il Radar ha segnalato %d crolli di quota di almeno il %d%% prima della partita, su %d partite: in %d casi l\'esito è poi uscito (%s). La quota media era %s e, secondo quelle quote, ne erano attesi circa %d.', $dal, $n, (int) $sog['crollo'], $par, $c['ok'], $pct, bnc_odds_fmt( $c['quota'] ), (int) round( $c['attesi'] ) ) ) . '</p>'
+		. '<p class="bnr-arch-s">' . esc_html( sprintf( 'Puntando sempre la stessa cifra su ogni crollo, alla quota media di quel momento, il risultato sarebbe stato %s.', bnc_radar_pct( $c['resa'] ) ) ) . '</p>';
+	$h  .= '<details><summary>' . esc_html( sprintf( count( $rows ) > count( $ult ) ? 'Vedi le ultime %d segnalazioni' : 'Vedi le %d segnalazioni', count( $ult ) ) ) . '</summary><ul class="bnr-arch-l">';
+	foreach ( $ult as $r ) {
 		$h .= '<li class="' . ( $r['ok'] ? 'is-ok' : 'is-ko' ) . '"><span>' . esc_html( wp_date( 'j/n', strtotime( $r['start'] . ' UTC' ) ) . ' · ' . bnc_odds_team( $r['home'] ) . ' – ' . bnc_odds_team( $r['away'] ) ) . '</span>'
 			. '<span>' . esc_html( bnc_radar_lbl( $r['mercato'], $r['esito'] ) . ' ' . bnc_radar_pct( (float) $r['calo'] ) . ' (da ' . bnc_odds_fmt( (float) $r['apertura'] ) . ' a ' . bnc_odds_fmt( (float) $r['quota_calo'] ) . ')' ) . '</span>'
 			. '<span>' . esc_html( 'Finale ' . str_replace( '-', ' - ', $r['ris'] ) ) . ' <b>' . ( $r['ok'] ? '✓' : '✗' ) . '</b></span></li>';
 	}
-	$h .= '</ul></details><p class="bnr-arch-n">Un calo di quota racconta cosa si aspetta il mercato, non garantisce il risultato. 18+ | Gioca responsabilmente</p></section>';
+	$h .= '</ul></details><p class="bnr-arch-n">Un calo di quota racconta cosa si aspetta il mercato, non garantisce il risultato. I risultati passati non dicono come andranno i prossimi. 18+ | Gioca responsabilmente</p></section>';
 	return $h;
 }
 

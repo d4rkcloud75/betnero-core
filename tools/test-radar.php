@@ -106,3 +106,12 @@ foreach ( $casi as $atteso => $st ) {
 // il caso Roma – Frosinone: C e' fermo e piu' alto, ma gli altri erano gia' scesi prima
 $t = lettura( array( 'A' => array( array( 60, 8 ), array( 30, 7 ) ), 'B' => array( array( 60, 8 ), array( 30, 7 ) ), 'C' => array( array( 60, 8 ), array( 20, 7.5 ) ) ) );
 verifica( false === strpos( $t, 'è ancora a' ), 'fermo ma non in ritardo: nessun avviso' );
+
+// 0.9.289: conti dell'archivio
+require __DIR__ . '/../inc/radar-registro.php';
+$riga = function ( $q, $ok ) { return array( 'quota_calo' => $q, 'ok' => $ok ); };
+$c = bnc_radar_archivio_conti( array( $riga( 2.0, true ), $riga( 4.0, false ), $riga( 5.0, false ), $riga( 5.0, true ), $riga( 0, true ) ) );
+verifica( 4 === $c['n'] && 2 === $c['ok'], 'archivio: la riga senza quota non conta' );
+verifica( abs( $c['quota'] - 4 ) < .001 && abs( $c['attesi'] - 1.15 ) < .001, 'archivio: quota media e attesi' );
+verifica( abs( $c['resa'] - 75 ) < .001, 'archivio: resa (+1 -1 -1 +4) / 4 = 75%' );
+verifica( 0 === bnc_radar_archivio_conti( array() )['n'], 'archivio vuoto senza divisioni per zero' );

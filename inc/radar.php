@@ -512,11 +512,7 @@ function bnc_radar_block( $a ) {
 		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in arrivo con quote per questo campionato. Controlla lo slug (es. italy-serie-a, italy-serie-b).</p>' : '';
 	}
 	wp_enqueue_script( 'betnero-quote' );
-	$faq = ! isset( $raw['faq'] ) || $raw['faq'] ? bnc_radar_faq() : ''; // 0.9.178: fuori dalla parte che si ricarica
-	// 0.9.201: archivio sotto le FAQ, spento finche' Andrea non da' l'ok (poi: add_filter( 'bnc_radar_archivio', '__return_true' ) o default a true)
-	if ( apply_filters( 'bnc_radar_archivio', false ) && function_exists( 'bnc_radar_archivio_html' ) ) {
-		$faq .= bnc_radar_archivio_html( $a['campionato'] );
-	}
+	$faq = ! isset( $raw['faq'] ) || $raw['faq'] ? bnc_radar_faq( $a['campionato'] ) : ''; // 0.9.178: fuori dalla parte che si ricarica
 	return '<div class="bnq-live" data-top="' . esc_attr( wp_json_encode( $a ) ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/radar/blocco' ) ) . '">' . $inner . '</div>' . $faq;
 }
 
@@ -524,7 +520,7 @@ function bnc_radar_block( $a ) {
  * 0.9.178: domande frequenti del Radar e della schedina, anche nei dati strutturati FAQPage.
  * Testi in bozza, da rileggere con Andrea e Francesco.
  */
-function bnc_radar_faq() {
+function bnc_radar_faq( $campionato = 'tutti' ) {
 	$qa = array(
 		array( 'Cos\'è il Radar quote?', 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance dei bookmaker ADM che confrontiamo e mostra come cambiano dalla prima rilevazione: le quote in calo, quelle con valore e i bookmaker rimasti indietro. Si aggiorna ogni 10 minuti.' ),
 		array( 'Cosa vuol dire che una quota è in calo?', 'Che la quota media dei nostri bookmaker è scesa rispetto alla prima quota rilevata (apertura). Di solito succede quando i bookmaker ritengono quell\'esito più probabile di prima, per le giocate ricevute o per notizie sulla partita.' ),
@@ -547,7 +543,9 @@ function bnc_radar_faq() {
 			bnc_faq_extra( $x[0], $x[1] );
 		}
 	}
-	return $h . '</section>';
+	$h .= '</section>';
+	// 0.9.201: archivio sotto le FAQ, spento finche' Andrea non da' l'ok (poi: add_filter( 'bnc_radar_archivio', '__return_true' ) o default a true)
+	return apply_filters( 'bnc_radar_archivio', false ) ? $h . bnc_radar_archivio_html( $campionato ) : $h;
 }
 
 add_action( 'rest_api_init', function () {
