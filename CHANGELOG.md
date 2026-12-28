@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.279
+- Classifica da telefono: bonus ed etichette allineati a sinistra col logo, non piu' centrati. La Single CTA resta centrata.
+- Radar: il testo conta tutte le partite seguite, non solo le card mostrate.
+
 ## 0.9.278 (Andrea)
 - Multipla equilibrata: dalla schedina vuota si crea una multipla di 2, 3 o 4 partite, "Prudente" (dal 30% in su) o "Equilibrata" (tra 8% e 30%), con le stesse probabilita' del Bet-Check. Tutti i campionati nei prossimi 3 giorni, uno solo nei prossimi 7; se le partite non bastano si completa con gli altri campionati e lo si scrive. "Rigenera altre partite" sotto la combinazione.
 - Pulsante "Schedina" nella testata, visibile anche a schedina vuota (serve il tema 0.12.0).

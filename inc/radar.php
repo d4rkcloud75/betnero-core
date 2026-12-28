@@ -260,7 +260,7 @@ function bnc_radar_pct( $v ) {
 }
 
 /** Testo per Google e per chi legge: quante partite, il calo piu' forte, il valore migliore. */
-function bnc_radar_testo( $items, $nome ) {
+function bnc_radar_testo( $items, $nome, $tot ) {
 	$calo = null;
 	$val  = null;
 	foreach ( $items as $it ) {
@@ -276,7 +276,7 @@ function bnc_radar_testo( $items, $nome ) {
 	$m = function ( $it ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
-	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', count( $items ), $nome );
+	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome );
 	if ( $calo && $calo[2]['calo'] <= -1 ) {
 		$t .= sprintf( ' Il calo più forte è sul %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
 	} else {
@@ -302,6 +302,7 @@ function bnc_radar_render( $a ) {
 	usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine; 0.9.196 anche sul singolo campionato (Andrea: max 8 card per rilevanza)
 		return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
 	} );
+	$tot   = count( $items ); // 0.9.279: il testo conta le partite seguite, non le card mostrate
 	$items = array_slice( $items, 0, $a['limite'] );
 	if ( ! $items ) {
 		return '';
@@ -327,7 +328,7 @@ function bnc_radar_render( $a ) {
 	}
 	$sog = bnc_radar_soglie();
 	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . $nome ) ) . '</p>';
-	$h  .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome ) ) . '</p>';
+	$h  .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome, $tot ) ) . '</p>';
 	$h  .= '<div class="bnr-mercati" role="group" aria-label="Scegli il mercato">';
 	foreach ( $mercati as $mk => $def ) {
 		if ( $cnt[ $mk ]['tutti'] ) {
