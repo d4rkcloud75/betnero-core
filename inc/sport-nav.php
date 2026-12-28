@@ -374,14 +374,16 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 	}
 	$hero = bnc_nav_cut_hero( $html );
 	$feat = bnc_featured_render( array( 'limite' => 3 ) + ( '' !== $sp ? array( 'sport' => $sp ) : array() ) ); // 0.9.202: le partite dello sport della pagina (Volley mostrava il calcio)
-	$h    = '<div class="bnm-page bns-bet"><div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
+	$ops  = function_exists( 'bnc_bonus_slider' ) ? array_slice( bnc_operators( 'scommesse' ), 0, 10 ) : array();
+	$h    = '<div class="bnm-page bns-bet">' . ( $ops ? '<div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '' ); // 0.9.283 (Andrea): come nelle pagine campionato
+	$h   .= '<div class="bnm-cols"><div class="bnm-main">' . $html . '</div>';
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
 	return $hero . bnc_nav_inject( $h, $sp, '' );
 }, 40 );
 
 /*
  * 0.9.106: nelle pagine Scommesse la classifica a schede diventa lo slider dei bonus: al posto della tabella
- * in Scommesse sportive, solo su mobile nelle pagine sport (richiesta di Andrea).
+ * in Scommesse sportive. Da telefono lo slider sta in cima a tutte le pagine Scommesse (0.9.283, Andrea).
  */
 add_filter( 'render_block_betnero/classifica', function ( $html, $block ) {
 	$sp = bnc_nav_bet_page();
@@ -392,8 +394,7 @@ add_filter( 'render_block_betnero/classifica', function ( $html, $block ) {
 	if ( ! $ops ) {
 		return $html;
 	}
-	$sl = bnc_bonus_slider( $ops, $block['attrs']['titleSport'] ?? 'I migliori bookmaker ADM', '' );
-	return '' === $sp ? $sl : '<div class="bnm-only-desktop">' . $html . '</div><div class="bnm-only-mobile">' . $sl . '</div>';
+	return '<div class="bnm-only-desktop">' . ( '' === $sp ? bnc_bonus_slider( $ops, $block['attrs']['titleSport'] ?? 'I migliori bookmaker ADM', '' ) : $html ) . '</div>'; // 0.9.283: da telefono lo slider e' in cima alla pagina
 }, 10, 2 );
 
 /** Toglie dal contenuto la fascia del titolo del tema (gruppo .bn-ph) e la restituisce, per metterla sopra le colonne. */

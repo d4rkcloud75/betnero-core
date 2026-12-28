@@ -304,6 +304,8 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 	.bnm-aside { max-width: none; flex-basis: 100%; }
 	.bnm-only-mobile { display: block; }
 	.bnm-only-desktop { display: none; }
+	/* 0.9.283: da telefono lo slider e' in cima: via la sezione rimasta vuota e il titolo che la presentava, se sopra c'e' solo quello */
+	.bn-sec:has(> .bnm-only-desktop:only-child), .bn-article:not(:has(p, ul, ol, table, figure)):has(+ .bn-sec > .bnm-only-desktop:only-child) { display: none; }
 }
 @media (max-width: 640px) {
 	.bnm-om-row { grid-template-columns: minmax(0, 1fr) repeat(3, 52px); padding: 6px 10px; }
