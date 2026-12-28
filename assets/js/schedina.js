@@ -1820,6 +1820,7 @@
 		}
 		pill.hidden = ! n && ! m;
 		pill.innerHTML = ( n || ! m ? '<span class="bns-n">' + n + '</span> Schedina' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-n">' + m + '</span> Bet Builder' : '' );
+		place();
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
 		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && ( af.dataset.st || af.dataset.of ) && af.id;
 		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'Le tue combinazioni' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
@@ -1858,6 +1859,10 @@
 			}
 		} );
 		pill.style.bottom = off + 'px';
+		var su = document.querySelector( '.bn-totop' );
+		if ( su ) { // 0.9.280: la freccia "torna su" del tema sta sopra il pulsante, non sotto
+			su.style.bottom = pill.hidden ? '' : off + pill.offsetHeight + 12 + 'px';
+		}
 	}
 
 	function start() {

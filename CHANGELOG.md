@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.280
+- Il pulsante "Schedina" non copre piu' la freccia "torna su": con la schedina piena la freccia si sposta sopra.
+
 ## 0.9.279
 - Classifica da telefono: bonus ed etichette allineati a sinistra col logo, non piu' centrati. La Single CTA resta centrata.
 - Radar: il testo conta tutte le partite seguite, non solo le card mostrate.
