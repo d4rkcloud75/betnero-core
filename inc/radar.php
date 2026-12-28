@@ -512,6 +512,7 @@ function bnc_radar_block( $a ) {
 		return ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ? '<p class="bnq-empty">Nessuna partita in arrivo con quote per questo campionato. Controlla lo slug (es. italy-serie-a, italy-serie-b).</p>' : '';
 	}
 	wp_enqueue_script( 'betnero-quote' );
+	bnc_tg_script(); // 0.9.290: avvisi Telegram
 	$faq = ! isset( $raw['faq'] ) || $raw['faq'] ? bnc_radar_faq( $a['campionato'] ) : ''; // 0.9.178: fuori dalla parte che si ricarica
 	return '<div class="bnq-live" data-top="' . esc_attr( wp_json_encode( $a ) ) . '" data-url="' . esc_url( rest_url( 'betnero/v1/radar/blocco' ) ) . '">' . $inner . '</div>' . $faq;
 }
@@ -534,10 +535,12 @@ function bnc_radar_faq( $campionato = 'tutti' ) {
 		array( 'Come funziona il filtro "Ho già un conto su…" nella schedina?', 'Segna i bookmaker su cui hai già un conto: la schedina li mette da parte e ti mostra quale altro operatore ADM offre la vincita più alta, così scopri dove conviene aprire un nuovo conto. Se nessun altro bookmaker ha quell\'esito, o se li segni tutti, ti mostra la quota migliore tra i tuoi conti. La scelta resta salvata solo nel tuo browser.' ),
 		array( 'Che differenza c\'è tra Saldo Reale e Fun Bonus nelle quote maggiorate?', 'Nelle quote maggiorate i bookmaker ADM pagano la vincita alla quota normale in Saldo Reale, cioè denaro prelevabile, mentre la differenza fino alla quota maggiorata arriva come Fun Bonus, da rigiocare secondo le regole del bookmaker. La schedina ti mostra i due importi separati prima che tu giochi.' ),
 		array( 'Quando conviene la Copertura Live al posto del Cash-Out?', 'Il Cash-Out offerto dal bookmaker di solito vale meno della vincita ancora in gioco, perché include un suo margine. Nella Copertura Live della schedina inserisci la quota live dell\'esito opposto e l\'offerta di Cash-Out: ti mostriamo quanto puntare per coprirti e se ti conviene di più la copertura o il Cash-Out.' ),
+		// 0.9.290: solo quando gli avvisi sono visibili a tutti
+		bnc_tg_on() && bnc_tg_set()['pub'] ? array( 'Come funzionano gli avvisi su Telegram?', 'Nella card della partita tocca "Avvisami se la quota sale", scegli l\'esito e la quota, poi premi Avvia su Telegram: serve solo la prima volta. Quando un bookmaker ADM raggiunge quella quota ricevi un messaggio, uno solo per avviso. Con /alert vedi o elimini i tuoi avvisi, con /stop cancelli tutto, compreso l\'identificativo della chat, l\'unico dato personale che salviamo.' ) : null,
 		array( 'Il Radar garantisce una vincita?', 'No. Quote e stime aiutano a capire il mercato, ma il risultato di una partita resta incerto. Il gioco è vietato ai minori di 18 anni: gioca solo somme che puoi permetterti di perdere.' ),
 	);
 	$h = '<section class="bnm-faq bnr-faq"><h2 class="bnm-h2">Domande frequenti sul Radar quote</h2>';
-	foreach ( $qa as $x ) {
+	foreach ( array_filter( $qa ) as $x ) {
 		$h .= '<details><summary>' . esc_html( $x[0] ) . '</summary><p>' . esc_html( $x[1] ) . '</p></details>';
 		if ( function_exists( 'bnc_faq_extra' ) ) {
 			bnc_faq_extra( $x[0], $x[1] );

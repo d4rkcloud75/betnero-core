@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.290
+- Avvisi Telegram sulla quota (Andrea): nelle card del Radar "Avvisami se la quota sale", con esito e quota. AVVIA su Telegram solo la prima volta; un solo messaggio per avviso, a ogni aggiornamento delle quote. Bot con /alert (vedi, elimina) e /stop (cancella tutto).
+- Pagina Operatori > Avvisi Telegram: token del bot, collegamento, in prova o visibile a tutti. Senza bot collegato sul sito non cambia niente.
+
 ## 0.9.289
 - Archivio del Radar (ancora spento): quota media, esiti attesi e resa a puntata fissa accanto alla percentuale; conta da quando c'e' il registro, non solo 30 giorni. Quando si accende esce solo sotto le FAQ, quindi nella pagina Calcio e non in ogni campionato.
 

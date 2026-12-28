@@ -358,6 +358,18 @@ html.bn-dark .bnr-conf th,html.bn-dark .bnr-conf td{border:0 !important;border-b
 html.bn-dark .bnr-conf th{color:#9FACC1}
 html.bn-dark .bnr-conf tr:last-child td{border-bottom:0 !important}
 html.bn-dark .bnr-conf td.is-max{color:#70EAAC}
+html.bn-dark .bnr-tg summary{color:#6CBDEF}
+html.bn-dark .bnr-tg-b{background:#1C2942;border:1px solid #2B3A56}
+html.bn-dark .bnr-tg-e button{border:1px solid #2B3A56;background:#131D31;color:#E8EDF5}
+html.bn-dark .bnr-tg-e button[aria-pressed="true"]{background:#036AA9;border-color:#036AA9;color:#fff}
+html.bn-dark .bnr-tg-l input{border:1px solid #7C9DBA;background:#131D31;color:#E8EDF5}
+html.bn-dark .bnr-tg-l input[aria-invalid="true"]{border:2px solid #B42318}
+html.bn-dark .bnr-tg-k{color:#EC786F}
+html.bn-dark .bnr-tg-go{background:#036AA9;color:#fff !important}
+html.bn-dark .bnr-tg-n{color:#9FACC1}
+html.bn-dark .bnr-tg [data-tg="no"]{border:0;background:none;color:#EC786F}
+html.bn-dark .bnr-tg-n a{color:#6CBDEF}
+html.bn-dark .bnr-tg-alt{border:1px solid #7C9DBA;background:#131D31;color:#6CBDEF}
 html.bn-dark .bnr-go{background:#13834A;color:#fff !important}
 html.bn-dark .bnr-vuoto{color:#9FACC1}
 html.bn-dark .bnq-lv{color:#fff;background:#C62828}

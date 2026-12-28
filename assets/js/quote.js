@@ -20,6 +20,7 @@
 		} ).then( function ( j ) {
 			if ( j && j.html ) {
 				box.innerHTML = j.html;
+				box.dispatchEvent( new CustomEvent( 'bnq:load', { bubbles: true } ) ); // 0.9.290: avvisi.js
 			}
 			box.style.opacity = '';
 		} ).catch( function () {

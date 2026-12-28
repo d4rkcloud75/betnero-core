@@ -22,6 +22,7 @@ function bnc_sch_btn() { return ''; }
 function bnc_odds_shown_books() { return array( 'A' => array( 'name' => 'Alfa' ), 'B' => array( 'name' => 'Beta' ), 'C' => array( 'name' => 'Gamma' ) ); }
 function wp_list_pluck( $a, $k ) { return array_map( function ( $x ) use ( $k ) { return $x[ $k ]; }, $a ); }
 function get_transient() { return $GLOBALS['dati']; }
+function bnc_tg_on() { return false; }
 require __DIR__ . '/../inc/radar.php';
 
 function verifica( $ok, $cosa ) {
