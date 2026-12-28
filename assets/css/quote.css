@@ -295,6 +295,7 @@ a.bnq-oc strong { color: var(--bnq-blue); }
 .bnm-om-o { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 40px; border-radius: 6px; border: 1px solid #E6E9EF; font-size: 13px; font-weight: 700; color: #036AA9; line-height: 1.1; }
 .bnm-om-o em { font-style: normal; font-size: 9px; color: #5D6676; font-weight: 400; }
 .bnm-faq { background: #fff; border: 1px solid #E6E9EF; border-radius: 8px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.entry-content + .bnm-faq { margin-top: 24px; } /* 0.9.288: FAQ del Radar in fondo alla pagina Calcio */
 .bnm-faq .bnm-h2 { margin: 0 0 4px; }
 .bnm-faq details { border: 1px solid #E6E9EF; border-radius: 8px; overflow: hidden; }
 .bnm-faq summary { cursor: pointer; padding: 12px 14px; font-weight: 700; font-size: 14px; }

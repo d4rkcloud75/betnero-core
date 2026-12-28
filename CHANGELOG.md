@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.288
+- Pagina Calcio: spazio sopra le FAQ del Radar.
+
 ## 0.9.287
 - Radar in pagina (Andrea): nella pagina Calcio con tutti i campionati e le FAQ, nelle pagine quote dei campionati seguiti solo il loro. Senza partite quotate non si vede.
 
