@@ -1590,7 +1590,7 @@
 	function ico( d ) {
 		return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
 	}
-	var ICO = { duplica: ico( 'M9 9h11v11H9zM5 15H4V4h11v1' ), converti: ico( 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' ), cestino: ico( 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' ), schedina: ico( 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v2M14 11.5V13M14 15.5V17' ), bb: ico( 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5' ) };
+	var ICO = { duplica: ico( 'M9 9h11v11H9zM5 15H4V4h11v1' ), converti: ico( 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4' ), cestino: ico( 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' ), schedina: ico( 'M3 7h18v3.5a1.8 1.8 0 0 0 0 3.5V17H3v-3a1.8 1.8 0 0 0 0-3.5zM14 7v2M14 11.5V13M14 15.5V17' ) };
 	function guida() {
 		return '<dialog class="bbs-guida" aria-labelledby="bbs-gt"><div class="bbs-gh"><h2 id="bbs-gt">Come funziona il Bet Builder</h2><button type="button" class="bns-rm" aria-label="Chiudi la guida">×</button></div>'
 			+ '<h3>Cos\'è</h3><p>Unisce più esiti della stessa partita in una sola giocata, sullo stesso bookmaker. Qui è disponibile con ' + esc( elenco( libriBb(), ' e ' ) ) + ', per il calcio.</p>'
@@ -1819,7 +1819,7 @@
 			top.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) );
 		}
 		pill.hidden = ! n && ! m;
-		pill.innerHTML = ( n || ! m ? ICO.schedina + '<span class="bns-n">' + n + '</span>' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? ICO.bb + '<span class="bns-n">' + m + '</span>' : '' ); // 0.9.281 (Carmelo): icone al posto dei nomi, che restano nell'aria-label
+		pill.innerHTML = ( n || ! m ? ICO.schedina + '<span class="bns-n">' + n + '</span>' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-sigla">BB</span><span class="bns-n">' + m + '</span>' : '' ); // 0.9.281 (Carmelo): icona e sigla BB (0.9.282) al posto dei nomi, che restano nell'aria-label
 		place();
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
 		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && ( af.dataset.st || af.dataset.of ) && af.id;

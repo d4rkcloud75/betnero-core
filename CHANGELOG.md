@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.282
+- Pulsante in basso: sigla BB al posto dell'icona del Bet Builder, come sui loghi dei bookmaker.
+
 ## 0.9.281
 - Pulsante in basso: icone al posto dei testi "Schedina" e "Bet Builder".
 

@@ -8,9 +8,10 @@
 .bns-pill { position: fixed; right: 16px; bottom: 16px; z-index: 9995; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #036AA9; color: #fff; padding: 10px 14px; font: 700 14px/1 inherit; cursor: pointer; box-shadow: 0 6px 20px rgba(3,106,169,.35); transition: bottom .2s; }
 .bns-pill[hidden], .bns-drawer[hidden] { display: none; }
 .bns-n { background: #fff; color: #036AA9; border-radius: 999px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
-/* 0.9.281: icone al posto di "Schedina" e "Bet Builder" */
+/* 0.9.281: icona della schedina e, dalla 0.9.282, sigla BB al posto dei nomi */
 .bns-pill svg { width: 22px; height: 22px; flex: none; }
-.bns-pill .bns-n ~ svg { margin-left: 4px; }
+.bns-sigla { border: 2px solid; border-radius: 6px; padding: 3px 5px; font-size: 12px; font-weight: 800; }
+.bns-n ~ .bns-sigla { margin-left: 4px; }
 .bns-pill strong { background: rgba(255,255,255,.18); border-radius: 6px; padding: 4px 7px; }
 
 /* 0.9.157: cassetto ridisegnato; sotto la barra di WordPress; pulsante "Gioca" verso il bookmaker di ogni quota */

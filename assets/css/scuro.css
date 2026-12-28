@@ -368,6 +368,7 @@ html.bn-dark .bns-add:hover{background:#036AA9;color:#fff;border-color:#036AA9}
 html.bn-dark .bns-add.is-sel{background:#13834A;border-color:#13834A;color:#fff}
 html.bn-dark .bns-pill{border:0;background:#036AA9;color:#fff;box-shadow:0 6px 20px rgba(3,106,169,.35)}
 html.bn-dark .bns-n{background:#131D31;color:#6CBDEF}
+html.bn-dark .bns-sigla{border:2px solid}
 html.bn-dark .bns-pill strong{background:rgba(255,255,255,.18)}
 html.bn-dark .bns-drawer{background:rgba(10,18,34,.45)}
 html.bn-dark .bns-panel{background:#1C2942;color:#E8EDF5;box-shadow:-8px 0 30px rgba(16,24,40,.2)}
