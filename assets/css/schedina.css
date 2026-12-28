@@ -5,9 +5,12 @@
 .bnq-ocw { position: relative; display: grid; min-width: 0; }
 .bnr-es { position: relative; }
 
-.bns-pill { position: fixed; right: 16px; bottom: 16px; z-index: 9995; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #036AA9; color: #fff; padding: 10px 16px 10px 10px; font: 700 14px/1 inherit; cursor: pointer; box-shadow: 0 6px 20px rgba(3,106,169,.35); transition: bottom .2s; }
+.bns-pill { position: fixed; right: 16px; bottom: 16px; z-index: 9995; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #036AA9; color: #fff; padding: 10px 14px; font: 700 14px/1 inherit; cursor: pointer; box-shadow: 0 6px 20px rgba(3,106,169,.35); transition: bottom .2s; }
 .bns-pill[hidden], .bns-drawer[hidden] { display: none; }
 .bns-n { background: #fff; color: #036AA9; border-radius: 999px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+/* 0.9.281: icone al posto di "Schedina" e "Bet Builder" */
+.bns-pill svg { width: 22px; height: 22px; flex: none; }
+.bns-pill .bns-n ~ svg { margin-left: 4px; }
 .bns-pill strong { background: rgba(255,255,255,.18); border-radius: 6px; padding: 4px 7px; }
 
 /* 0.9.157: cassetto ridisegnato; sotto la barra di WordPress; pulsante "Gioca" verso il bookmaker di ogni quota */
@@ -57,7 +60,7 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 	.bns-drawer { align-items: flex-end; }
 	.bns-panel { width: 100%; height: auto; max-height: 85vh; border-radius: 16px 16px 0 0; overflow: hidden; }
 	.bns-foot { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
-	.bns-pill { right: 12px; padding: 9px 14px 9px 9px; font-size: 13px; }
+	.bns-pill { right: 12px; padding: 9px 12px; font-size: 13px; }
 	.bns-add { width: 22px; height: 22px; font-size: 15px; top: -6px; right: -6px; }
 }
 

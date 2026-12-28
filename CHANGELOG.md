@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.281
+- Pulsante in basso: icone al posto dei testi "Schedina" e "Bet Builder".
+
 ## 0.9.280
 - Il pulsante "Schedina" non copre piu' la freccia "torna su": con la schedina piena la freccia si sposta sopra.
 
