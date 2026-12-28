@@ -386,13 +386,18 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
  * in Scommesse sportive. Da telefono lo slider sta in cima a tutte le pagine Scommesse (0.9.283, Andrea).
  */
 add_filter( 'render_block_betnero/classifica', function ( $html, $block ) {
-	$sp = bnc_nav_bet_page();
-	if ( false === $sp || ! function_exists( 'bnc_bonus_slider' ) ) {
+	$sp   = bnc_nav_bet_page();
+	$live = is_page( 'scommesse-live' ); // 0.9.284: non ha menu e colonne, lo slider prende il posto della lista (solo da telefono)
+	if ( ( false === $sp && ! $live ) || ! function_exists( 'bnc_bonus_slider' ) ) {
 		return $html;
 	}
 	$ops = array_slice( bnc_operators( 'scommesse' ), 0, 10 );
 	if ( ! $ops ) {
 		return $html;
+	}
+	if ( $live ) {
+		wp_enqueue_style( 'betnero-quote' );
+		return '<div class="bnm-page"><div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div><div class="bnm-only-desktop">' . $html . '</div></div>';
 	}
 	return '<div class="bnm-only-desktop">' . ( '' === $sp ? bnc_bonus_slider( $ops, $block['attrs']['titleSport'] ?? 'I migliori bookmaker ADM', '' ) : $html ) . '</div>'; // 0.9.283: da telefono lo slider e' in cima alla pagina
 }, 10, 2 );

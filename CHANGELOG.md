@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.284
+- Scommesse Live da telefono: il carosello dei bookmaker al posto della lista di card, come nelle altre pagine Scommesse.
+
 ## 0.9.283
 - Modalita' scura: la freccetta che apre e chiude i mercati della partita e' bianca, prima si vedeva poco.
 - Sigla BB sui loghi: resta nella colonna del suo bookmaker (quella di Bgame sembrava di Bwin) e non e' piu' tagliata in alto.
