@@ -373,6 +373,7 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 		$html = $tab . $html;
 	}
 	$hero = bnc_nav_cut_hero( $html );
+	$html .= false !== strpos( $html, 'class="bnq bnr"' ) ? bnc_radar_faq() : ''; // 0.9.287: solo Calcio, in fondo al testo
 	$feat = bnc_featured_render( array( 'limite' => 3 ) + ( '' !== $sp ? array( 'sport' => $sp ) : array() ) ); // 0.9.202: le partite dello sport della pagina (Volley mostrava il calcio)
 	$ops  = function_exists( 'bnc_bonus_slider' ) ? array_slice( bnc_operators( 'scommesse' ), 0, 10 ) : array();
 	$h    = '<div class="bnm-page bns-bet">' . ( $ops ? '<div class="bnm-only-mobile">' . bnc_bonus_slider( $ops, 'I migliori bookmaker', '' ) . '</div>' : '' ); // 0.9.283 (Andrea): come nelle pagine campionato
@@ -380,6 +381,11 @@ add_filter( 'render_block_core/post-content', function ( $html ) {
 	$h   .= '<aside class="bnm-aside" aria-label="Colonna laterale">' . bnc_side_bonus_render( array( 'limite' => 10 ) ) . $feat . bnc_latest_tips_render( array() ) . '</aside></div></div>';
 	return $hero . bnc_nav_inject( $h, $sp, '' );
 }, 40 );
+
+/* 0.9.287 (Andrea): nella pagina Calcio il Radar di tutti i campionati, sotto le prossime partite. */
+add_filter( 'render_block_betnero/tabella-partite', function ( $html ) {
+	return 'football' === bnc_nav_bet_page() ? $html . bnc_radar_block( array( 'campionato' => 'tutti', 'faq' => false ) ) : $html;
+} );
 
 /*
  * 0.9.106: nelle pagine Scommesse la classifica a schede diventa lo slider dei bonus: al posto della tabella

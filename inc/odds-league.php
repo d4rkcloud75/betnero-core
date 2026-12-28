@@ -117,6 +117,8 @@ function bnc_league_page( $head, $slug, $label, $giorni, $testo = '' ) {
 		$main .= '<a class="bnm-bonusbox" href="#confronto"><span class="bnm-bb-k">BONUS</span><span class="bnm-bb-t"><strong>' . esc_html( 'Bonus di benvenuto per la ' . $label ) . '</strong><span>Confronta i bonus dei bookmaker ADM che usiamo per le quote</span></span><span class="bnm-bb-go">Confronta i bonus &darr;</span></a>';
 	}
 	$main .= $head;
+	// 0.9.287 (Andrea): il Radar del campionato sotto le partite, solo dove c'e' lo storico. Le FAQ del Radar stanno solo nella pagina Calcio.
+	$main .= in_array( $slug, bnc_storico_leagues(), true ) ? bnc_radar_block( array( 'campionato' => $slug, 'faq' => false ) ) : '';
 	// 0.9.30: marcatori del campionato dopo la tabella delle partite, prima del box verde.
 	$main .= bnc_scorer_render( array( 'campionato' => $slug, 'giorni' => $giorni, 'limite' => 5 ) );
 	// 0.9.30: quote maggiorate e quote più alte in un box solo, con la testata verde.

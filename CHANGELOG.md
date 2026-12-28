@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.287
+- Radar in pagina (Andrea): nella pagina Calcio con tutti i campionati e le FAQ, nelle pagine quote dei campionati seguiti solo il loro. Senza partite quotate non si vede.
+
 ## 0.9.286
 - Radar, 4 indicatori (Andrea): quanti bookmaker sono in calo (o "Movimento isolato"), quando e' avvenuto il calo (crollo lampo, ultime 24 ore, oltre 24h fa), margine di ogni bookmaker nella tabella.
 - Radar: "bookmaker fermo" esce solo se gli altri sono scesi di almeno il 2% dopo che si e' fermato, e non oltre 24 ore.
