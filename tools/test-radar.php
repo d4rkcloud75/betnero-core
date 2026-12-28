@@ -57,3 +57,19 @@ verifica( 1 === conta( $h, 'calo' ) && false !== strpos( $h, 'è sul segno X di 
 verifica( 1 === preg_match( '/is-val">Valore \+[\d,]+% su Gamma</', $h ), 'etichetta Valore con il bookmaker' );
 preg_match_all( '/<tr><td>(\w+)/', $h, $m );
 verifica( array( 'Gamma', 'Alfa', 'Beta' ) === $m[1], 'in cima chi offre la quota con valore, gli altri come prima' );
+
+// tabella di Andrea: articolo e "su" davanti a ogni esito
+$attese = array(
+	'1x2'  => array( 'X' => array( 'il segno X', 'sul segno X' ) ),
+	'uo'   => array( 'over' => array( "l'Over 2,5", "sull'Over 2,5" ), 'under' => array( "l'Under 2,5", "sull'Under 2,5" ) ),
+	'uo15' => array( 'o15' => array( "l'Over 1,5", "sull'Over 1,5" ), 'u15' => array( "l'Under 1,5", "sull'Under 1,5" ) ),
+	'gg'   => array( 'yes' => array( 'il Goal', 'sul Goal' ), 'no' => array( 'il No Goal', 'sul No Goal' ) ),
+	'dc'   => array( '1X' => array( 'la Doppia chance 1X', 'sulla Doppia chance 1X' ), '12' => array( 'la Doppia chance 12', 'sulla Doppia chance 12' ) ),
+);
+foreach ( $attese as $mk => $esiti ) {
+	foreach ( $esiti as $e => $f ) {
+		$x = array( 'apertura' => 3, 'media' => 2.7, 'calo' => -10, 'valore' => 5, 'max' => 3, 'reale' => 2.85 );
+		$t = bnc_radar_testo( array( array( 'home' => 'A', 'away' => 'B', 'mercati' => array( $mk => array( $e => $x ) ) ) ), $mk );
+		verifica( false !== strpos( $t, "reale è {$f[0]} di A" ) && false !== strpos( $t, "forte è {$f[1]} di A" ), $f[0] . ', ' . $f[1] );
+	}
+}

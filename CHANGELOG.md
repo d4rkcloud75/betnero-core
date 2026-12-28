@@ -3,7 +3,7 @@
 ## 0.9.285
 - Radar: il testo iniziale cita un calo o un valore solo se supera la stessa soglia dei filtri (5% e 2%).
 - Radar: l'etichetta Valore dice su quale bookmaker, che sta in cima alla tabella "Confronta i bookmaker".
-- Radar: "il segno X", "sul segno 2" al posto di "il X", "sul 2".
+- Radar: il testo segue il mercato scelto (prima parlava solo dell'1X2), con articoli e preposizioni giusti: "il segno X", "sull'Over 2,5", "la Doppia chance 1X".
 
 ## 0.9.284
 - Scommesse Live da telefono: il carosello dei bookmaker al posto della lista di card, come nelle altre pagine Scommesse.

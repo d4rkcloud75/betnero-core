@@ -29,15 +29,16 @@ function bnc_radar_soglie() {
 /**
  * 0.9.188 (Andrea): mercati del Radar. esiti = chiave nello storico (unica tra i mercati) => [ etichetta, esito API ];
  * api = mercato di bnc_odds_markets(), linea = linea dell'Under/Over; tot = somma delle probabilita' reali
- * (1 per i mercati a esiti esclusivi, 2 per la Doppia chance, dove ogni risultato copre due esiti).
+ * (1 per i mercati a esiti esclusivi, 2 per la Doppia chance, dove ogni risultato copre due esiti);
+ * art = cosa va davanti all'esito nelle frasi: [ con l'articolo, con "su" ] (0.9.285, tabella di Andrea).
  */
 function bnc_radar_mercati() {
 	return array(
-		'1x2'  => array( 'nome' => '1X2', 'api' => '1x2', 'tot' => 1, 'esiti' => array( '1' => array( '1', '1' ), 'X' => array( 'X', 'X' ), '2' => array( '2', '2' ) ) ),
-		'uo'   => array( 'nome' => 'Under/Over 2,5', 'api' => 'uo', 'linea' => 2.5, 'tot' => 1, 'esiti' => array( 'over' => array( 'Over 2,5', 'over' ), 'under' => array( 'Under 2,5', 'under' ) ) ),
-		'uo15' => array( 'nome' => 'Under/Over 1,5', 'api' => 'uo', 'linea' => 1.5, 'tot' => 1, 'esiti' => array( 'o15' => array( 'Over 1,5', 'over' ), 'u15' => array( 'Under 1,5', 'under' ) ) ),
-		'gg'   => array( 'nome' => 'Goal/No Goal', 'api' => 'gg', 'tot' => 1, 'esiti' => array( 'yes' => array( 'Goal', 'yes' ), 'no' => array( 'No Goal', 'no' ) ) ),
-		'dc'   => array( 'nome' => 'Doppia chance', 'api' => 'dc', 'tot' => 2, 'esiti' => array( '1X' => array( '1X', '1X' ), 'X2' => array( 'X2', 'X2' ), '12' => array( '12', '12' ) ) ),
+		'1x2'  => array( 'nome' => '1X2', 'art' => array( 'il segno ', 'sul segno ' ), 'api' => '1x2', 'tot' => 1, 'esiti' => array( '1' => array( '1', '1' ), 'X' => array( 'X', 'X' ), '2' => array( '2', '2' ) ) ),
+		'uo'   => array( 'nome' => 'Under/Over 2,5', 'art' => array( "l'", "sull'" ), 'api' => 'uo', 'linea' => 2.5, 'tot' => 1, 'esiti' => array( 'over' => array( 'Over 2,5', 'over' ), 'under' => array( 'Under 2,5', 'under' ) ) ),
+		'uo15' => array( 'nome' => 'Under/Over 1,5', 'art' => array( "l'", "sull'" ), 'api' => 'uo', 'linea' => 1.5, 'tot' => 1, 'esiti' => array( 'o15' => array( 'Over 1,5', 'over' ), 'u15' => array( 'Under 1,5', 'under' ) ) ),
+		'gg'   => array( 'nome' => 'Goal/No Goal', 'art' => array( 'il ', 'sul ' ), 'api' => 'gg', 'tot' => 1, 'esiti' => array( 'yes' => array( 'Goal', 'yes' ), 'no' => array( 'No Goal', 'no' ) ) ),
+		'dc'   => array( 'nome' => 'Doppia chance', 'art' => array( 'la Doppia chance ', 'sulla Doppia chance ' ), 'api' => 'dc', 'tot' => 2, 'esiti' => array( '1X' => array( '1X', '1X' ), 'X2' => array( 'X2', 'X2' ), '12' => array( '12', '12' ) ) ),
 	);
 }
 
@@ -259,13 +260,13 @@ function bnc_radar_pct( $v ) {
 	return ( $v > 0 ? '+' : ( $v < 0 ? '−' : '' ) ) . number_format_i18n( abs( $v ), 1 ) . '%';
 }
 
-/** Testo per Google e per chi legge: quante partite, il calo piu' forte, il valore migliore. */
-function bnc_radar_testo( $items, $nome, $tot ) {
+/** Testo per Google e per chi legge: il calo piu' forte e il valore migliore di un mercato. 0.9.285: uno per mercato, cambia con i filtri. */
+function bnc_radar_testo( $items, $mk ) {
 	$sog  = bnc_radar_soglie(); // 0.9.285 (Andrea): il testo cita un segnale solo se lo conta anche il filtro
 	$calo = null;
 	$val  = null;
 	foreach ( $items as $it ) {
-		foreach ( $it['mercati']['1x2'] as $e => $x ) { // il testo resta sull'1X2, il mercato principale
+		foreach ( isset( $it['mercati'][ $mk ] ) ? $it['mercati'][ $mk ] : array() as $e => $x ) {
 			if ( $x['apertura'] && ( ! $calo || $x['calo'] < $calo[2]['calo'] ) ) {
 				$calo = array( $it, $e, $x );
 			}
@@ -277,14 +278,14 @@ function bnc_radar_testo( $items, $nome, $tot ) {
 	$m = function ( $it ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
-	$t = sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome );
+	$art = bnc_radar_mercati()[ $mk ]['art'];
 	if ( $calo && -$calo[2]['calo'] >= $sog['calo'] ) {
-		$t .= sprintf( ' Il calo più forte è sul segno %s di %s: da %s a %s (%s).', $calo[1], $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
+		$t = sprintf( 'Il calo più forte è %s di %s: da %s a %s (%s).', $art[1] . bnc_radar_lbl( $mk, $calo[1] ), $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
 	} else {
-		$t .= ' Per ora le quote sono stabili, senza cali importanti.';
+		$t = 'Per ora le quote sono stabili, senza cali importanti.';
 	}
 	if ( $val && $val[2]['valore'] >= $sog['valore'] ) {
-		$t .= sprintf( ' La quota più alta rispetto alla quota reale è il segno %s di %s a %s, %s sopra la quota senza margine (%s).', $val[1], $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
+		$t .= sprintf( ' La quota più alta rispetto alla quota reale è %s di %s a %s, %s sopra la quota senza margine (%s).', $art[0] . bnc_radar_lbl( $mk, $val[1] ), $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
 	}
 	return $t;
 }
@@ -329,7 +330,13 @@ function bnc_radar_render( $a ) {
 	}
 	$sog = bnc_radar_soglie();
 	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . $nome ) ) . '</p>';
-	$h  .= '<p class="bnr-intro">' . esc_html( bnc_radar_testo( $items, $nome, $tot ) ) . '</p>';
+	$h  .= '<p class="bnr-intro">' . esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) );
+	foreach ( $mercati as $mk => $def ) {
+		if ( $cnt[ $mk ]['tutti'] ) {
+			$h .= ' <span class="bnr-mk" data-m="' . esc_attr( $mk ) . '">' . esc_html( bnc_radar_testo( $items, $mk ) ) . '</span>';
+		}
+	}
+	$h .= '</p>';
 	$h  .= '<div class="bnr-mercati" role="group" aria-label="Scegli il mercato">';
 	foreach ( $mercati as $mk => $def ) {
 		if ( $cnt[ $mk ]['tutti'] ) {
