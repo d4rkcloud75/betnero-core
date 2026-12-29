@@ -37,7 +37,7 @@ function dbDelta( $q ) { $GLOBALS['wpdb']->query( $q ); }
 function wp_hash( $s ) { return md5( 'sale' . $s ); }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? $GLOBALS['ora'] ); }
 function wp_parse_url( $u, $c ) { return parse_url( $u, $c ); }
-function home_url() { return 'https://www.betnero.it'; }
+function home_url( $p = '' ) { return 'https://www.betnero.it' . $p; }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function sanitize_key( $s ) { return $s; }
 function wp_unslash( $s ) { return $s; }
@@ -47,6 +47,9 @@ function current_user_can() { return true; }
 function check_admin_referer() { return true; }
 function wp_nonce_field() {}
 function wp_schedule_single_event() { $GLOBALS['svuota'] = 1; }
+function add_query_arg( $a, $u ) { return $u . '?' . http_build_query( $a ); }
+function esc_url( $u ) { return esc_attr( $u ); }
+function bnc_sitemap_eventi_urls() { return array( 'https://www.betnero.it/scommesse-sportive/calcio/ligue-1.html' => 1, 'https://www.betnero.it/scommesse-sportive/calcio/serie-a/roma-milan.html' => 1 ); }
 function register_rest_route( $a, $b, $c ) { $GLOBALS['via'] = $c['callback']; }
 require __DIR__ . '/../inc/uso.php';
 function verifica( $ok, $cosa ) {
@@ -95,6 +98,13 @@ verifica( 2 === $r['viste'] && 1 === $r['prima'], 'il periodo prima non si mesco
 $tra['bnc_uso_pieno'] = 1;
 manda( $SA, array( array( 'v', '', 1 ) ) );
 verifica( 2 === bnc_uso_dati( $SA, 7, '' )['viste'], 'oltre il tetto di righe del giorno non si salva' );
+
+$tra = array();
+manda( $SA, array( array( 'm', 'a.bnq-go||3', 2 ), array( 'm', '.bns-nav a|/scommesse-sportive/calcio/serie-b.html|0', 1 ), array( 'm', '</script>|x|1', 1 ), array( 'm', 'a|/x|', 1 ) ) );
+verifica( array( 'a.bnq-go||3' => 2, '.bns-nav a|/scommesse-sportive/calcio/serie-b.html|0' => 1 ) === bnc_uso_voci( 'm', $SA, 't', gmdate( 'Y-m-d', $ora ), gmdate( 'Y-m-d', $ora ) ), 'mappa: si salvano solo i punti scritti bene' );
+$h = bnc_uso_mappa( $SA, 28, '' );
+verifica( 2 === substr_count( $h, '<iframe' ) && false !== strpos( $h, 'serie-a.html?bnc-mappa=t&amp;giorni=28' ) && 1 === substr_count( bnc_uso_mappa( $SA, 7, 'c' ), '<iframe' ), 'mappa: un riquadro per dispositivo' );
+verifica( false !== strpos( bnc_uso_mappa( BNC_USO_PARTITE, 7, 't' ), '/serie-a/roma-milan.html?' ) && false === strpos( bnc_uso_mappa( '', 7, '' ), '<iframe' ) && false === strpos( bnc_uso_mappa( '//altro.it"', 7, '' ), '<iframe' ), 'mappa: partita di esempio, nessuna pagina, pagina strana' );
 
 $_GET = array( 'pag' => $SA );
 ob_start();

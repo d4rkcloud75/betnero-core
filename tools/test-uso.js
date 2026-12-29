@@ -50,6 +50,8 @@ const JS = fs.readFileSync( path.join( __dirname, '../assets/js/uso.js' ), 'utf8
 			assert.ok( n( x, 'v', '' ) === 1 && n( x, 'd', 'Motori di ricerca' ) === 1, JSON.stringify( x ) );
 			[ [ 'c', 'Radar: pulsante "+"' ], [ 'c', 'Quota messa in schedina' ], [ 'c', 'Radar: cambio mercato' ], [ 'c', 'Quote delle partite' ], [ 'c', 'Finestra quota: vai dal bookmaker' ], [ 'z', 'Testo o riquadro · Radar: altro' ] ].forEach( k => assert.strictEqual( n( x, ...k ), 1, k + JSON.stringify( x.r ) ) );
 			assert.strictEqual( x.r.filter( r => 'b' === r[ 0 ] ).reduce( ( s, r ) => s + r[ 2 ], 0 ), 1, 'un solo clic verso il bookmaker: aprire la finestra non conta' );
+			const punti = x.r.filter( r => 'm' === r[ 0 ] );
+			assert.ok( punti.length >= 5 && punti.every( r => /^[a-z0-9. -]{1,60}\|[A-Za-z0-9/_.-]*\|\d{1,4}$/.test( r[ 1 ] ) ), 'punti della mappa: ' + JSON.stringify( punti ) );
 			assert.ok( n( x, 's', '25' ) && n( x, 'h', 'Radar quote' ) && ! n( x, 's', '100' ), JSON.stringify( x.r ) );
 			i = await fine();
 			assert.strictEqual( i.length, 1, 'senza novità non si rimanda nulla' );

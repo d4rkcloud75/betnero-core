@@ -1,6 +1,30 @@
 // 0.9.293: conteggi anonimi di uso (inc/uso.php). Niente cookie, niente salvato nel browser, nessun codice del visitatore, nessun testo scritto o letto dalla persona: solo etichette fisse.
 ( function () {
 	var C = window.bnUso, n = {}, visti = {}, giu = 0, inizio = false, ultimo = null, colpi = 0, quando = 0;
+	// Punto toccato, per la mappa: tipo di elemento, indirizzo se e' un link fisso del sito, posizione tra quelli uguali. Partite e quote cambiano ogni giorno: per loro conta il posto.
+	function indirizzo( e ) {
+		return 'A' === e.tagName && e.host === location.host && '#' !== ( e.getAttribute( 'href' ) || '' )[ 0 ] && ! /^\/visita\/|^\/scommesse-sportive\/[^/]+\/[^/]+\/./.test( e.pathname ) ? e.pathname : '';
+	}
+	function gruppo( s, p ) {
+		return [].filter.call( document.querySelectorAll( s ), function ( e ) { return indirizzo( e ) === p; } );
+	}
+	function classe( e ) {
+		return [].find.call( e.classList, function ( c ) { return /^(bn|bbs)[a-z0-9]*-?[a-z0-9-]*$/.test( c ); } );
+	}
+	function chiave( e ) {
+		var tag = e.tagName.toLowerCase(), s = classe( e ), su = e.parentElement, p = indirizzo( e );
+		s = s ? tag + '.' + s : '';
+		while ( ! s && su ) {
+			s  = classe( su ) ? '.' + classe( su ) + ' ' + tag : '';
+			su = su.parentElement;
+		}
+		s = s || tag;
+		return s + '|' + p + '|' + gruppo( s, p ).indexOf( e );
+	}
+	if ( C && C.k ) { // pagina aperta con la mappa: qui non si conta
+		window.bnUsoG = gruppo;
+		return;
+	}
 	if ( ! C || ! navigator.sendBeacon || navigator.webdriver || navigator.globalPrivacyControl || document.body.classList.contains( 'logged-in' ) ) {
 		return;
 	}
@@ -130,6 +154,7 @@
 		if ( t.closest( CLICCA ) ) {
 			t = t.closest( CLICCA );
 			piu( 'c', nome( t, 'Altri pulsanti' ) );
+			piu( 'm', chiave( t ) );
 			a = t.closest( 'a[href*="/visita/"]' );
 			// nelle liste la quota apre la finestra: verso il bookmaker si va da li', o con un clic che apre una scheda nuova
 			if ( a && ( ! a.matches( '.bnq-ocw > a,a.bnm-odd,.bnf-odds > a,a.bnm-om-o' ) || e.ctrlKey || e.metaKey ) ) {
