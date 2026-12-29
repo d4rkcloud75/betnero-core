@@ -38,6 +38,10 @@ foreach ( array(
 	array( 'basketball-italy-serie-a', '/scommesse-sportive/basket/serie-a/a-b.html', true ),
 	array( 'basketball-italy-serie-a2', '/scommesse-sportive/basket/italy-serie-a2/', false ),
 	array( 'volleyball-italy-serie-a1-women', '/scommesse-sportive/volley/italy-serie-a1-women/', true ),
+	array( 'volleyball-international-champions-league-pool-a', '/scommesse-sportive/volley/international-champions-league-pool-a/', true ),
+	array( 'volleyball-international-champions-league-women-pool-b', '/scommesse-sportive/volley/international-champions-league-women-pool-b/a-b.html', true ),
+	array( 'volleyball-international-cev-champions-league-knockout-stage', '/scommesse-sportive/volley/international-cev-champions-league-knockout-stage/', true ),
+	array( 'volleyball-international-cev-cup', '/scommesse-sportive/volley/international-cev-cup/', false ),
 	array( 'volleyball-international-mevza', '/scommesse-sportive/volley/international-mevza/', false ),
 	array( 'portugal-liga-portugal', '/scommesse-sportive/calcio/portugal-liga-portugal/', true ),
 ) as $c ) {

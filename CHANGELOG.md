@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.295
+- robots.txt: Champions League di volley (maschile e femminile) con gli indirizzi veri, uno per girone, piu' la fase finale. Di conseguenza index e sitemap.
+
 ## 0.9.294
 - robots.txt (Andrea): Superlega e Serie A1 femminile con l'indirizzo vero (volley/italy-superlega, volley/italy-serie-a1-women).
 - Supercoppa Italiana: il fornitore l'ha rinominata e le partite erano finite sotto calcio/italy-supercoppa. Tornano sotto calcio/supercoppa-italiana, con un 301 dall'altro indirizzo.

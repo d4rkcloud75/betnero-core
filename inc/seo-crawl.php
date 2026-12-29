@@ -228,7 +228,8 @@ function bnc_seo_robots_txt() {
 		. "\n# Volley\n"
 		. "Allow: /scommesse-sportive/volley/italy-superlega/*\n" // 0.9.294 (Andrea): il nome che la pagina ha davvero, con il paese davanti
 		. "Allow: /scommesse-sportive/volley/italy-serie-a1-women/*\n"
-		. "Allow: /scommesse-sportive/volley/champions-league/*\n"
+		. "Allow: /scommesse-sportive/volley/international-champions-league-*\n" // 0.9.295: gironi, maschile e femminile (un torneo per girone dal fornitore)
+		. "Allow: /scommesse-sportive/volley/international-cev-champions-league-*\n" // fase finale
 		. "Allow: /scommesse-sportive/volley/mondiali/*\n"
 		. "Allow: /scommesse-sportive/volley/europei/*\n"
 		. "Allow: /scommesse-sportive/volley/nations-league/*\n"
