@@ -65,6 +65,8 @@ foreach ( array( // sport, nome del torneo, deve avvisare
 	array( 'football', 'Italy - Supercoppa', false ),
 	array( 'football', 'England - National League', false ),
 	array( 'basketball', 'International - EuroCup, Group A', false ),
+	array( 'basketball', 'International - Euroleague Women, Main Round, Group E', false ),
+	array( 'basketball', 'International - World Cup, Group A', true ),
 ) as $c ) {
 	$r = bnc_tornei_chiusi( array( array( 'sport' => $c[0], 'league_slug' => $c[0] . '-' . sanitize_title( $c[1] ), 'league_name' => $c[1], 'n' => 3 ) ) );
 	echo ( $c[2] === (bool) $r ? 'ok   ' : 'ERRORE ' ) . 'avviso ' . $c[0] . ' ' . $c[1] . "\n";

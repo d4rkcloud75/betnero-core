@@ -24,7 +24,7 @@ function bnc_tornei_chiusi( $righe ) {
 		$nome = sanitize_title( (string) $r['league_name'] );
 		$url  = home_url( '/' . BNC_EV_ROOT . '/' . $sp . '/' . bnc_ev_league_slug( $r ) . '/' );
 		if ( isset( $forti[ $sp ] ) && preg_match( '/' . $forti[ $sp ] . '/', $nome )
-			&& ! preg_match( '/qualif|(^|-)(u|under-)\d\d|youth|junior|boys|girls|doubles|challenger|(^|-)itf(-|$)|(^|-)srl(-|$)|friendl' . ( 'calcio' === $sp ? '|women' : '' ) . '/', $nome )
+			&& ! preg_match( '/qualif|(^|-)(u|under-)\d\d|youth|junior|boys|girls|doubles|challenger|(^|-)itf(-|$)|(^|-)srl(-|$)|friendl' . ( in_array( $sp, array( 'calcio', 'basket' ), true ) ? '|women' : '' ) . '/', $nome )
 			&& ! bnc_seo_lega_ok( $r['league_slug'], $url ) ) {
 			$out[ $r['league_slug'] ] = array( 'sport' => $sp, 'league_name' => $r['league_name'], 'n' => (int) $r['n'], 'url' => $url );
 		}

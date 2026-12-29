@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.301
+- Avviso sui tornei: niente avviso per il basket femminile, come gia' per il calcio (l'Eurolega femminile resta chiusa a Google).
+
 ## 0.9.300
 - Mappa dei clic: vista con numeri di esempio, segnata come finta e solo per chi amministra; le pagine principali si scelgono anche prima dei primi dati.
 
