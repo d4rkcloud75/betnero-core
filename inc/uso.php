@@ -94,7 +94,7 @@ add_action( 'template_redirect', function () {
 		$punti  = '' === $pag ? array() : bnc_uso_voci( 'm', $pag, 't' === $_GET['bnc-mappa'] ? 't' : 'c', wp_date( 'Y-m-d', time() - ( $giorni - 1 ) * DAY_IN_SECONDS ), wp_date( 'Y-m-d' ) );
 		// phpcs:enable
 		wp_enqueue_script( 'betnero-uso', BETNERO_CORE_URL . 'assets/js/uso.js', array(), BETNERO_CORE_VERSION, true );
-		wp_add_inline_script( 'betnero-uso', 'window.bnUso={k:1};window.bnMappa=' . wp_json_encode( (object) $punti, JSON_HEX_TAG ) . ';', 'before' );
+		wp_add_inline_script( 'betnero-uso', 'window.bnUso={k:1};window.bnMappa=' . wp_json_encode( isset( $_GET['esempio'] ) ? 'esempio' : (object) $punti, JSON_HEX_TAG ) . ';', 'before' );
 		wp_enqueue_script( 'betnero-uso-mappa', BETNERO_CORE_URL . 'assets/js/uso-mappa.js', array( 'betnero-uso' ), BETNERO_CORE_VERSION, true );
 	} );
 	add_action( 'wp_head', function () {
@@ -116,17 +116,18 @@ function bnc_uso_mappa_url( $pag ) {
 }
 
 /** I riquadri della mappa: telefono e computer, ognuno con i suoi clic. */
-function bnc_uso_mappa( $pag, $giorni, $disp ) {
+function bnc_uso_mappa( $pag, $giorni, $disp, $es = false ) {
 	$url = '' === $pag ? '' : bnc_uso_mappa_url( $pag );
 	if ( '' === $url ) {
 		return '<p>Scegli una pagina in alto per vedere la mappa.</p>';
 	}
-	$h = '<p>Il numero è quante volte è stato toccato quel punto negli ultimi ' . (int) $giorni . ' giorni. Quote e partite cambiano ogni giorno: per loro conta il posto nella pagina, non la squadra.' . ( BNC_USO_PARTITE === $pag ? ' La pagina è solo un esempio: i clic sono di tutte le partite insieme.' : '' ) . ' I punti dentro finestre e schede chiuse si vedono aprendole.</p><p class="bnc-uso-leg">Pochi clic <i></i> Molti clic</p><div class="bnc-uso-m">';
+	$h = ( $es ? '<div class="notice notice-warning inline"><p><strong>Numeri di esempio, non sono clic veri.</strong> <button class="button" form="bnc-uso-f" name="esempio" value="">Torna ai numeri veri</button></p></div>' : '<p><button class="button" form="bnc-uso-f" name="esempio" value="1">Mostra numeri di esempio</button></p>' )
+		. '<p>Il numero è quante volte è stato toccato quel punto negli ultimi ' . (int) $giorni . ' giorni. Quote e partite cambiano ogni giorno: per loro conta il posto nella pagina, non la squadra.' . ( BNC_USO_PARTITE === $pag ? ' La pagina è solo un esempio: i clic sono di tutte le partite insieme.' : '' ) . ' I punti dentro finestre e schede chiuse si vedono aprendole.</p><p class="bnc-uso-leg">Pochi clic <i></i> Molti clic</p><div class="bnc-uso-m">';
 	foreach ( array( 't' => array( 'Telefono', 390 ), 'c' => array( 'Computer e tablet', 1366 ) ) as $k => $d ) {
 		if ( '' !== $disp && $disp !== $k ) {
 			continue;
 		}
-		$h .= '<section class="is-' . $k . '"><h2>' . $d[0] . '</h2><div><iframe title="Mappa dei clic, ' . esc_attr( $d[0] ) . '" src="' . esc_url( add_query_arg( array( 'bnc-mappa' => $k, 'giorni' => (int) $giorni ), $url ) ) . '" width="' . $d[1] . '" height="800"></iframe></div></section>';
+		$h .= '<section class="is-' . $k . '"><h2>' . $d[0] . '</h2><div><iframe title="Mappa dei clic, ' . esc_attr( $d[0] ) . '" src="' . esc_url( add_query_arg( array( 'bnc-mappa' => $k, 'giorni' => (int) $giorni ) + ( $es ? array( 'esempio' => 1 ) : array() ), $url ) ) . '" width="' . $d[1] . '" height="800"></iframe></div></section>';
 	}
 	// la pagina del computer e' larga 1366px: si rimpicciolisce fino a stare nel riquadro
 	return $h . '</div><script>(function(){var d=document.querySelector(".bnc-uso-m .is-c div"),f=d&&d.firstChild;function m(){var s=Math.min(1,d.clientWidth/1366);f.style.transform="scale("+s+")";f.height=800/s}if(d){m();addEventListener("resize",m)}}())</script>';
@@ -311,10 +312,15 @@ function bnc_uso_page() {
 	$giorni = isset( $_GET['giorni'] ) && in_array( (int) $_GET['giorni'], array( 28, 90 ), true ) ? (int) $_GET['giorni'] : 7;
 	$disp   = isset( $_GET['disp'] ) && in_array( $_GET['disp'], array( 't', 'c' ), true ) ? sanitize_key( $_GET['disp'] ) : '';
 	$vista  = isset( $_GET['vista'] ) && in_array( $_GET['vista'], array( 'mappa', 'percorsi' ), true ) ? sanitize_key( $_GET['vista'] ) : ( empty( $_GET['mappa'] ) ? '' : 'mappa' );
+	$es     = 'mappa' === $vista && ! empty( $_GET['esempio'] );
 	// phpcs:enable
 	$pagine = bnc_uso_voci( 'v', '', '', wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ), wp_date( 'Y-m-d' ), 'pag' );
 	if ( BNC_USO_PARTITE === $pag || ( '' !== $pag && bnc_uso_pag( $pag ) === $pag ) ) {
 		$pagine += array( $pag => 0 ); // 0.9.297: senza dati non era nell'elenco e cambiando periodo si perdeva
+	}
+	if ( 'mappa' === $vista ) { // le pagine principali ci sono anche prima dei primi dati
+		$pag     = '' === $pag ? '/' . BNC_EV_ROOT . '/calcio/serie-a.html' : $pag;
+		$pagine += array_fill_keys( array( '/', '/' . BNC_EV_ROOT . '.html', '/' . BNC_EV_ROOT . '/calcio.html', '/' . BNC_EV_ROOT . '/calcio/serie-a.html', BNC_USO_PARTITE, '/casino.html' ), 0 );
 	}
 	$scelta = function ( $nome, $val, $voci ) {
 		$h = '';
@@ -323,13 +329,13 @@ function bnc_uso_page() {
 		}
 		return '<span class="bnc-uso-s">' . $h . '</span>';
 	};
-	echo '<form method="get" class="bnc-uso-f"><input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso"><select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
+	echo '<form method="get" id="bnc-uso-f" class="bnc-uso-f">' . ( $es ? '<input type="hidden" name="esempio" value="1">' : '' ) . '<input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso"><select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
 	foreach ( $pagine as $k => $n ) {
 		echo '<option value="' . esc_attr( $k ) . '"' . ( $k === $pag ? ' selected' : '' ) . '>' . esc_html( BNC_USO_PARTITE === $k || '/' === $k ? bnc_uso_nome( $k ) : $k ) . ' (' . esc_html( number_format( $n, 0, ',', '.' ) ) . ')</option>';
 	}
 	echo '</select>' . $scelta( 'giorni', $giorni, array( 7 => '7 giorni', 28 => '28 giorni', 90 => '90 giorni' ) ) . $scelta( 'disp', $disp, array( '' => 'Tutti', 't' => 'Telefono', 'c' => 'Computer e tablet' ) ) . $scelta( 'vista', $vista, array( '' => 'Numeri', 'mappa' => 'Mappa dei clic', 'percorsi' => 'Percorsi' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $vista ) {
-		echo ( 'mappa' === $vista ? bnc_uso_mappa( $pag, $giorni, $disp ) : bnc_perc_scheda( $pag, $giorni, $disp ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo ( 'mappa' === $vista ? bnc_uso_mappa( $pag, $giorni, $disp, $es ) : bnc_perc_scheda( $pag, $giorni, $disp ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		return;
 	}
 

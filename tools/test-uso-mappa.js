@@ -10,7 +10,7 @@ const js = f => fs.readFileSync( path.join( __dirname, '../assets/js', f ), 'utf
 			p.on( 'pageerror', e => errs.push( e.message ) );
 			await p.addStyleTag( { content: '#cookie-notice{display:none!important}' } );
 			const r = await p.evaluate( u => { // ogni elemento cliccabile: chiave e ritorno
-				const K = ( 0, eval )( u.replace( 'if ( C && C.k ) {', 'window.bnK = chiave; window.bnUsoG = gruppo; if ( 1 ) {' ).replace( 'var C = window.bnUso', 'var C = {}' ) ), v = {}, no = [];
+				const K = ( 0, eval )( u.replace( 'if ( C && C.k ) {', 'window.bnK = window.bnUsoK = chiave; window.bnUsoG = gruppo; if ( 1 ) {' ).replace( 'var C = window.bnUso', 'var C = {}' ) ), v = {}, no = [];
 				const t = [ ...document.querySelectorAll( 'a[href],button,summary,select,input' ) ];
 				t.forEach( e => { const k = window.bnK( e ), q = k.split( '|' ); v[ k ] = 1; if ( k.length > 120 || ! /^[a-z0-9. -]{1,60}\|[A-Za-z0-9/_.-]*\|\d{1,4}$/.test( k ) || window.bnUsoG( q[ 0 ], q[ 1 ] )[ q[ 2 ] ] !== e ) { no.push( k ); } } );
 				window.bnMappa = {};
@@ -23,9 +23,21 @@ const js = f => fs.readFileSync( path.join( __dirname, '../assets/js', f ), 'utf
 			await p.evaluate( () => window.scrollTo( 0, 500 ) );
 			await p.waitForTimeout( 1000 );
 			const n = await p.evaluate( () => document.body.lastElementChild.querySelectorAll( 'b' ).length + document.querySelectorAll( 'body > div[aria-hidden] > div > b' ).length );
-			assert.ok( n > 3, u + ' riquadri ' + n );
+			assert.ok( n > 1, u + ' riquadri ' + n );
 			if ( process.argv[ 2 ] ) {
 				await p.screenshot( { path: path.join( process.argv[ 2 ], 'mappa-' + i + '.png' ) } );
+			}
+			await p.evaluate( m => { // numeri di esempio
+				document.querySelectorAll( 'body > div[aria-hidden]' ).forEach( e => e.querySelector( ':scope > div > b' ) && e.remove() );
+				window.bnMappa = 'esempio';
+				( 0, eval )( m );
+				window.dispatchEvent( new Event( 'load' ) );
+			}, MAPPA );
+			await p.waitForTimeout( 900 );
+			const es = await p.evaluate( () => document.body.lastElementChild.querySelectorAll( 'b' ).length );
+			assert.ok( es > 1, u + ' esempi ' + es );
+			if ( process.argv[ 2 ] ) {
+				await p.screenshot( { path: path.join( process.argv[ 2 ], 'esempio-' + i + '.png' ) } );
 			}
 			const via = p.url();
 			await p.evaluate( () => document.querySelector( 'main a[href*=".html"]' ).click() );

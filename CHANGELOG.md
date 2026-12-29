@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.300
+- Mappa dei clic: vista con numeri di esempio, segnata come finta e solo per chi amministra; le pagine principali si scelgono anche prima dei primi dati.
+
 ## 0.9.299
 - Avviso in wp-admin quando arriva un torneo importante (calcio, tennis, basket, volley) che il robots.txt tiene chiuso, con "Ignora" (Andrea).
 

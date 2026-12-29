@@ -4,11 +4,30 @@
 	if ( ! M || ! G ) {
 		return;
 	}
-	voci = Object.keys( M ).map( function ( k ) {
-		var p = k.split( '|' );
-		return { s: p[ 0 ], p: p[ 1 ], i: +p[ 2 ], n: M[ k ] };
-	} );
-	max  = Math.max.apply( null, voci.map( function ( v ) { return v.n; } ).concat( 1 ) );
+	function leggi() {
+		voci = Object.keys( M ).map( function ( k ) {
+			var p = k.split( '|' );
+			return { s: p[ 0 ], p: p[ 1 ], i: +p[ 2 ], n: M[ k ] };
+		} );
+		max = Math.max.apply( null, voci.map( function ( v ) { return v.n; } ).concat( 1 ) );
+	}
+	if ( 'esempio' === M ) { // 0.9.300: numeri finti ma sempre uguali, ricavati dal nome del punto; niente viene salvato
+		M = {};
+		window.addEventListener( 'load', function () {
+			document.querySelectorAll( 'a[href],button,summary,select' ).forEach( function ( e, i ) {
+				var k = window.bnUsoK( e ), h = window.innerWidth < 700 ? 7 : 3, j, n;
+				for ( j = 0; j < k.length; j++ ) {
+					h = ( h * 31 + k.charCodeAt( j ) ) % 9973;
+				}
+				n = Math.round( 420 * Math.pow( Math.abs( Math.sin( h ) * 1e4 ) % 1, 5 ) / ( 1 + i / 250 ) );
+				if ( n > 2 ) {
+					M[ k ] = n;
+				}
+			} );
+			leggi();
+		} );
+	}
+	leggi();
 	tela = document.createElement( 'div' );
 	tela.setAttribute( 'aria-hidden', 'true' );
 	tela.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden';

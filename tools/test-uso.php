@@ -143,6 +143,15 @@ foreach ( array( '/casino.html' => true, '/Strana"x' => false ) as $p => $si ) {
 	verifica( $si === ( false !== strpos( ob_get_clean(), '" selected>' ) ), 'pagina senza dati ' . $p . ( $si ? ': resta scelta' : ': rifiutata' ) );
 }
 
+$_POST = array();
+foreach ( array( '' => 0, '1' => 1 ) as $e => $si ) {
+	$_GET = array( 'vista' => 'mappa', 'esempio' => (string) $e );
+	ob_start();
+	bnc_uso_page();
+	$h = ob_get_clean();
+	verifica( 2 === substr_count( $h, '/serie-a.html?bnc-mappa=' ) && $si === (int) ( false !== strpos( $h, 'non sono clic veri' ) ) && 2 * $si === substr_count( $h, 'esempio=1"' ), $si ? 'mappa con numeri di esempio, segnata' : 'mappa senza pagina scelta: Serie A, numeri veri' );
+}
+
 /* 0.9.298: consenso e percorsi */
 function passi( $w = '1' ) { return (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM wp_bnc_perc WHERE $w" ); }
 function biscotti() { $h = implode( "\n", preg_grep( '/^Set-Cookie/', headers_list() ) ); header_remove( 'Set-Cookie' ); return $h; }

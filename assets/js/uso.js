@@ -23,6 +23,7 @@
 	}
 	if ( C && C.k ) { // pagina aperta con la mappa: qui non si conta
 		window.bnUsoG = gruppo;
+		window.bnUsoK = chiave;
 		return;
 	}
 	if ( ! C || ! navigator.sendBeacon || navigator.webdriver || navigator.globalPrivacyControl || document.body.classList.contains( 'logged-in' ) ) {
