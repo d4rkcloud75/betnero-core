@@ -1,6 +1,6 @@
 // 0.9.296: mappa dei clic sopra la pagina vera (Operatori > Comportamento). Solo per chi amministra: i visitatori non la caricano.
 ( function () {
-	var M = window.bnMappa, G = window.bnUsoG, voci, max, tela, atteso = 0;
+	var M = window.bnMappa, G = window.bnUsoG, voci, max, tela, atteso = 0, colori, CAL = window.bnCalore;
 	if ( ! M || ! G ) {
 		return;
 	}
@@ -32,8 +32,43 @@
 	tela.setAttribute( 'aria-hidden', 'true' );
 	tela.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden';
 	document.body.appendChild( tela );
+	function macchie( punti ) { // 0.9.302: vista Calore. Si disegna a meta' misura: e' sfumata, non si nota e pesa un quarto
+		var c = tela.firstChild || tela.appendChild( document.createElement( 'canvas' ) ), x = c.getContext( '2d', { willReadFrequently: true } ), y, d, i, a;
+		if ( ! colori ) {
+			y = document.createElement( 'canvas' );
+			y.width = 256;
+			y.height = 1;
+			y = y.getContext( '2d' );
+			d = y.createLinearGradient( 0, 0, 256, 0 );
+			[ [ 0, '#2b6cff' ], [ 0.3, '#18c8d8' ], [ 0.5, '#2fd15a' ], [ 0.72, '#ffe22e' ], [ 1, '#f0261a' ] ].forEach( function ( s ) { d.addColorStop( s[ 0 ], s[ 1 ] ); } );
+			y.fillStyle = d;
+			y.fillRect( 0, 0, 256, 1 );
+			colori = y.getImageData( 0, 0, 256, 1 ).data;
+		}
+		c.style.cssText = 'width:100%;height:100%';
+		c.width = Math.ceil( window.innerWidth / 2 );
+		c.height = Math.ceil( window.innerHeight / 2 );
+		punti.forEach( function ( p ) {
+			var X = p[ 0 ] / 2, Y = p[ 1 ] / 2, R = p[ 2 ] / 2, g = x.createRadialGradient( X, Y, 0, X, Y, R );
+			g.addColorStop( 0, 'rgba(0,0,0,' + ( 0.18 + 0.8 * p[ 3 ] ) + ')' );
+			g.addColorStop( 1, 'rgba(0,0,0,0)' );
+			x.fillStyle = g;
+			x.fillRect( X - R, Y - R, 2 * R, 2 * R );
+		} );
+		d = x.getImageData( 0, 0, c.width, c.height );
+		for ( i = 0; i < d.data.length; i += 4 ) {
+			a = d.data[ i + 3 ];
+			if ( a ) {
+				d.data[ i ] = colori[ a * 4 ];
+				d.data[ i + 1 ] = colori[ a * 4 + 1 ];
+				d.data[ i + 2 ] = colori[ a * 4 + 2 ];
+				d.data[ i + 3 ] = Math.min( 190, a * 1.5 );
+			}
+		}
+		x.putImageData( d, 0, 0 );
+	}
 	function disegna() {
-		var h = '', L = window.innerWidth, A = window.innerHeight, gruppi = {};
+		var punti = [], h = '', L = window.innerWidth, A = window.innerHeight, gruppi = {};
 		atteso = 0;
 		voci.forEach( function ( v ) {
 			var g = v.s + '|' + v.p, e = ( gruppi[ g ] = gruppi[ g ] || G( v.s, v.p ) )[ v.i ], r = e && e.getBoundingClientRect(), x, y, q, f;
@@ -47,9 +82,19 @@
 				return; // fuori vista, in un carosello o sotto un altro riquadro
 			}
 			f = Math.sqrt( v.n / max );
+			if ( CAL ) {
+				punti.push( [ x, y, Math.max( 26, Math.min( 60, r.width / 2.6 ) ), f ] );
+				return;
+			}
 			h += '<div style="position:absolute;box-sizing:border-box;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border:1.5px solid rgba(154,52,18,' + ( 0.45 + 0.55 * f ) + ');border-radius:8px;background:rgba(217,83,30,' + ( 0.15 + 0.5 * f ) + ')"><b style="position:absolute;top:-9px;right:-5px;padding:0 6px;border:1px solid #9A3412;border-radius:9px;background:#fff;color:#7C2D12;font:700 11px/16px system-ui,sans-serif">' + v.n.toLocaleString( 'it-IT' ) + '</b></div>';
 		} );
-		if ( h !== tela.bnH ) {
+		if ( CAL ) {
+			h = L + 'x' + A + ' ' + punti.join( ';' );
+			if ( h !== tela.bnH ) {
+				tela.bnH = h;
+				macchie( punti );
+			}
+		} else if ( h !== tela.bnH ) {
 			tela.innerHTML = tela.bnH = h;
 		}
 	}

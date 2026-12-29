@@ -152,6 +152,16 @@ foreach ( array( '' => 0, '1' => 1 ) as $e => $si ) {
 	verifica( 2 === substr_count( $h, '/serie-a.html?bnc-mappa=' ) && $si === (int) ( false !== strpos( $h, 'non sono clic veri' ) ) && 2 * $si === substr_count( $h, 'esempio=1"' ), $si ? 'mappa con numeri di esempio, segnata' : 'mappa senza pagina scelta: Serie A, numeri veri' );
 }
 
+$_GET = array( 'vista' => 'mappa', 'calore' => '1', 'esempio' => '1' );
+ob_start();
+bnc_uso_page();
+$h = ob_get_clean();
+verifica( 2 === substr_count( $h, 'esempio=1&#038;calore=1"' ) + substr_count( $h, 'esempio=1&calore=1"' ) + substr_count( $h, 'esempio=1&amp;calore=1"' ) && false !== strpos( $h, 'is-cal' ) && 1 === preg_match( '/value="1" checked[^>]*>Calore/', $h ), 'mappa: vista Calore' );
+$_GET = array( 'calore' => '1' );
+ob_start();
+bnc_uso_page();
+verifica( false === strpos( ob_get_clean(), '>Calore<' ), 'Calore solo nella mappa' );
+
 /* 0.9.298: consenso e percorsi */
 function passi( $w = '1' ) { return (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM wp_bnc_perc WHERE $w" ); }
 function biscotti() { $h = implode( "\n", preg_grep( '/^Set-Cookie/', headers_list() ) ); header_remove( 'Set-Cookie' ); return $h; }

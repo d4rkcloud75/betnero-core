@@ -13,6 +13,7 @@ const JS = fs.readFileSync( path.join( __dirname, '../assets/js/uso.js' ), 'utf8
 			await c.addCookies( [ { name: 'cookie_notice_accepted', value: 'false', url: S } ] );
 		}
 		await c.route( '**/v1/uso', r => { inv.push( JSON.parse( r.request().postData() ) ); return r.fulfill( { status: 204 } ); } );
+		await c.route( /\/uso(\.min)?\.js/, r => r.fulfill( { contentType: 'text/javascript', body: '' } ) ); // quello gia' online
 		await p.goto( S + u + '?nc=' + Date.now() + Math.random(), { waitUntil: 'load', timeout: 45000, referer: o.da } );
 		await p.addStyleTag( { content: '#cookie-notice{display:none!important}' } );
 		await p.evaluate( g => { window.bnUso = { u: '/wp-json/betnero/v1/uso', p: location.pathname, f: 'x', g }; }, /serie-a\/.+/.test( u ) ? 1 : 0 );

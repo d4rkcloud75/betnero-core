@@ -12,6 +12,8 @@ const PIEDE = php( 'piede' ), TESTA = php( 'testa' ), MENU = php( 'menu' );
 		await c.route( /googletagmanager/, r => { x.ga++; return r.fulfill( { contentType: 'text/javascript', body: '' } ); } );
 		await c.route( /betnero\.it\/casino\.html/, async r => {
 			const f = await r.fetch(), h = ( await f.text() )
+				.replace( /<style id="bnck-css">[\s\S]*?<script[^>]*id="bnck-js"[\s\S]*?<\/script>/, '' ) // il banner gia' online
+				.replace( /<li[^>]*><button[^>]*bnck-apri[\s\S]*?<\/li>/g, '' )
 				.replace( /<script>\(function\(\)\{var id='G-[\s\S]*?<\/script>/, () => TESTA )
 				.replace( /<script[^>]*cookie-notice-front-js-before[\s\S]*?<\/script>/, '' )
 				.replace( /<(script|link)[^>]*cookie-notice-front[^>]*>(<\/script>)?/g, '' )

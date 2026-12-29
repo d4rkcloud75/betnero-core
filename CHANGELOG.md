@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.302
+- Mappa dei clic: vista Calore (heatmap), con gli stessi dati dei riquadri. Nella mappa non compare piu' il banner cookie nuovo.
+
 ## 0.9.301
 - Avviso sui tornei: niente avviso per il basket femminile, come gia' per il calcio (l'Eurolega femminile resta chiusa a Google).
 

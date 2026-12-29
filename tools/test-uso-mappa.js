@@ -8,7 +8,7 @@ const js = f => fs.readFileSync( path.join( __dirname, '../assets/js', f ), 'utf
 			const p = await ( await b.newContext( { viewport: { width: w, height: 800 } } ) ).newPage(), errs = [];
 			await p.goto( 'https://www.betnero.it' + u + '?nc=' + Date.now() + i, { waitUntil: 'load', timeout: 45000 } );
 			p.on( 'pageerror', e => errs.push( e.message ) );
-			await p.addStyleTag( { content: '#cookie-notice{display:none!important}' } );
+			await p.addStyleTag( { content: '#cookie-notice,#bnck{display:none!important}' } );
 			const r = await p.evaluate( u => { // ogni elemento cliccabile: chiave e ritorno
 				const K = ( 0, eval )( u.replace( 'if ( C && C.k ) {', 'window.bnK = window.bnUsoK = chiave; window.bnUsoG = gruppo; if ( 1 ) {' ).replace( 'var C = window.bnUso', 'var C = {}' ) ), v = {}, no = [];
 				const t = [ ...document.querySelectorAll( 'a[href],button,summary,select,input' ) ];
@@ -38,6 +38,24 @@ const js = f => fs.readFileSync( path.join( __dirname, '../assets/js', f ), 'utf
 			assert.ok( es > 1, u + ' esempi ' + es );
 			if ( process.argv[ 2 ] ) {
 				await p.screenshot( { path: path.join( process.argv[ 2 ], 'esempio-' + i + '.png' ) } );
+			}
+			await p.evaluate( m => { // vista Calore: macchie colorate dove ci sono i riquadri, niente altrove
+				document.body.lastElementChild.remove();
+				window.bnCalore = 1;
+				window.bnMappa = 'esempio';
+				( 0, eval )( m );
+				window.dispatchEvent( new Event( 'load' ) );
+			}, MAPPA );
+			await p.waitForTimeout( 900 );
+			const cal = await p.evaluate( () => {
+				const c = document.querySelector( 'body > div[aria-hidden] > canvas' ), d = c.getContext( '2d' ).getImageData( 0, 0, c.width, c.height ).data;
+				let n = 0;
+				for ( let i = 3; i < d.length; i += 4 ) { n += d[ i ] > 20; }
+				return n / ( d.length / 4 );
+			} );
+			assert.ok( cal > 0.002 && cal < 0.8, u + ' calore ' + cal );
+			if ( process.argv[ 2 ] ) {
+				await p.screenshot( { path: path.join( process.argv[ 2 ], 'calore-' + i + '.png' ) } );
 			}
 			const via = p.url();
 			await p.evaluate( () => document.querySelector( 'main a[href*=".html"]' ).click() );
