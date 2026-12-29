@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.297
+- Comportamento: cambiando periodo o dispositivo la pagina scelta resta, anche se non ha ancora dati.
+
 ## 0.9.296
 - Operatori > Comportamento: mappa dei clic sopra la pagina vera, per telefono e per computer. Si conta anche il punto toccato (tipo di elemento, indirizzo del link, posizione), sempre senza dati sulle persone.
 

@@ -311,6 +311,9 @@ function bnc_uso_page() {
 	$mappa  = ! empty( $_GET['mappa'] );
 	// phpcs:enable
 	$pagine = bnc_uso_voci( 'v', '', '', wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ), wp_date( 'Y-m-d' ), 'pag' );
+	if ( BNC_USO_PARTITE === $pag || ( '' !== $pag && bnc_uso_pag( $pag ) === $pag ) ) {
+		$pagine += array( $pag => 0 ); // 0.9.297: senza dati non era nell'elenco e cambiando periodo si perdeva
+	}
 	$scelta = function ( $nome, $val, $voci ) {
 		$h = '';
 		foreach ( $voci as $k => $t ) {

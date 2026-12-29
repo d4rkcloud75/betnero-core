@@ -120,3 +120,10 @@ ob_start();
 bnc_uso_page();
 $h = ob_get_clean();
 verifica( false === strpos( $h, '<script>' ) && false !== strpos( $h, 'Raccolta spenta' ) && 0 === $opz['bnc_uso_on'] && ! empty( $svuota ), 'spegnimento, pagina senza dati e parametri strani' );
+$_POST = array();
+foreach ( array( '/casino.html' => true, '/Strana"x' => false ) as $p => $si ) {
+	$_GET = array( 'pag' => $p, 'mappa' => 1 );
+	ob_start();
+	bnc_uso_page();
+	verifica( $si === ( false !== strpos( ob_get_clean(), '" selected>' ) ), 'pagina senza dati ' . $p . ( $si ? ': resta scelta' : ': rifiutata' ) );
+}
