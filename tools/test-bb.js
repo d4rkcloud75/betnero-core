@@ -291,6 +291,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 				[ 'Bgame', '1', 2.25, 'No Goal', 1.93, 3.63 ], [ 'Bgame', 'X', 3.3, 'Over 2,5', 1.93, 6.36 ], [ 'Bgame', '2', 3.2, 'Goal', 1.74, 5.3 ], [ 'Bgame', '1', 2.25, 'Over 3,5', 3.2, 5.53 ], [ 'Bgame', '1', 2.25, 'Under 3,5', 1.28, 2.25 ],
 				[ 'Marathonbet', '1', 2.23, 'No Goal', 1.97, 3.69 ], [ 'Marathonbet', 'X', 3.28, 'Over 2,5', 1.95, 6.39 ], [ 'Marathonbet', '2', 3.15, 'Goal', 1.78, 5.33 ], [ 'Marathonbet', '1X', 1.34, 'Over 3,5', 3.3, 3.39 ], [ 'Marathonbet', '1', 2.23, 'Under 3,5', 1.29, 2.22 ],
 				[ 'Bgame', 'X', 3.3, 'Over 1,5', 1.35, 4.31 ], [ 'Bgame', '2', 2.05, 'No Goal', 1.79, 3.08 ], [ 'Bgame', '1', 3.7, 'Over 2,5', 2.08, 5.91 ], // Bologna-Juventus, 29/12/2026
+				[ 'Marathonbet', 'X', 3.31, 'Over 1,5', 1.35, 4.32 ], [ 'Marathonbet', '2', 2.05, 'Over 1,5', 1.35, 2.12 ], [ 'Marathonbet', '2', 2.05, 'No Goal', 1.82, 3.12 ], [ 'Marathonbet', '1', 3.71, 'Over 2,5', 2.1, 5.99 ], [ 'Marathonbet', '1X', 1.74, 'Goal', 1.92, 2.55 ],
 				[ 'Betsson', 'X', 3.3, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'Goal', 1.92, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'No Goal', 1.82, 'Over 2,5', 2.01, 0 ], [ 'Betsson', '1X', 1.75, 'Goal', 1.92, 3.18 ] // Bologna-Juventus, 29/12/2026
 			];
 			for ( const [ b, e1, q1, e2, q2, v ] of VERI ) {

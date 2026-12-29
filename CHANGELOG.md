@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.305
+- Bet Builder, Bgame e Marathonbet: 2 + Over 1,5 dava una quota troppo alta dell'11% (2,35 contro 2,12 vero di Marathonbet). Altri 5 prezzi veri nei test.
+
 ## 0.9.304
 - Bet Builder, Bgame e Marathonbet: X + Over 1,5 dava una quota troppo bassa del 20% (3,43 contro 4,31 vero di Bgame). Altri 3 prezzi veri nei test.
 
