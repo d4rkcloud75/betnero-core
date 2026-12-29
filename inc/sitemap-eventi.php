@@ -63,7 +63,7 @@ function bnc_sitemap_allowed( $url ) {
 	static $allow = null;
 	if ( null === $allow ) {
 		preg_match_all( '#^Allow:\s*(/' . BNC_EV_ROOT . '/\S+)#m', function_exists( 'bnc_seo_robots_txt' ) ? bnc_seo_robots_txt() : '', $m );
-		$allow = $m[1];
+		$allow = array_map( function ( $a ) { return rtrim( $a, '*' ); }, $m[1] ); // 0.9.294: con l'asterisco finale (0.9.216) nessuna partita passava
 	}
 	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 	if ( substr_count( trim( $path, '/' ), '/' ) < 3 ) {

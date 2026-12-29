@@ -22,6 +22,13 @@ const BNC_USO_GIORNI  = 400;
 const BNC_USO_RIGHE   = 30000; // shortcut: tetto di righe al giorno contro chi manda voci inventate, da alzare se le pagine vere lo raggiungono
 const BNC_USO_FUORI   = array( 'Motori di ricerca', 'Assistenti AI', 'Social', 'Altri siti', 'Diretto', 'Ritorno o ricarica' );
 
+/** 0.9.294: ogni ora, non solo quando si apre la pagina. */
+function bnc_uso_pulisci() {
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . bnc_uso_table() . ' WHERE giorno < %s', wp_date( 'Y-m-d', time() - BNC_USO_GIORNI * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+}
+add_action( 'bnc_data_auto_check', 'bnc_uso_pulisci' );
+
 function bnc_uso_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'bnc_uso';
@@ -239,7 +246,7 @@ function bnc_uso_page() {
 		wp_schedule_single_event( time() + 5, 'bnc_purge_page_cache' ); // le pagine in cache hanno la configurazione vecchia
 		echo '<div class="notice notice-success"><p>' . ( get_option( 'bnc_uso_on' ) ? 'Raccolta accesa: i primi numeri arrivano appena le pagine si aggiornano.' : 'Raccolta spenta. I dati già raccolti restano.' ) . '</p></div>';
 	}
-	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . bnc_uso_table() . ' WHERE giorno < %s', wp_date( 'Y-m-d', time() - BNC_USO_GIORNI * DAY_IN_SECONDS ) ) ); // phpcs:ignore WordPress.DB
+	bnc_uso_pulisci();
 	$on = (bool) get_option( 'bnc_uso_on' );
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended
 	$pag    = isset( $_GET['pag'] ) ? sanitize_text_field( wp_unslash( $_GET['pag'] ) ) : '';

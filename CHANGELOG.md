@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.294
+- robots.txt (Andrea): Superlega e Serie A1 femminile con l'indirizzo vero (volley/italy-superlega, volley/italy-serie-a1-women); aggiunta calcio/italy-supercoppa, dove sta Inter-Lazio.
+- eventi-sitemap.xml: tornano le partite. Dalla 0.9.216 l'asterisco finale delle righe Allow le scartava tutte, anche dalle segnalazioni a IndexNow.
+- Comportamento: i conteggi oltre i 400 giorni si cancellano da soli, senza aprire la pagina.
+
 ## 0.9.293
 - Nuova pagina Operatori > Comportamento: cosa toccano, fin dove scorrono, da dove arrivano e dove vanno i visitatori, clic verso i bookmaker, uso degli strumenti, clic a vuoto. Solo conteggi: niente cookie, IP o codici del visitatore. Spenta finché non si accende dalla pagina.
 

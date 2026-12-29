@@ -213,6 +213,7 @@ function bnc_seo_robots_txt() {
 		. "Allow: /scommesse-sportive/calcio/europei/*\n"
 		. "Allow: /scommesse-sportive/calcio/nations-league/*\n"
 		. "Allow: /scommesse-sportive/calcio/supercoppa-italiana/*\n" // 0.9.213 (Andrea)
+		. "Allow: /scommesse-sportive/calcio/italy-supercoppa/*\n" // 0.9.294: Inter-Lazio e' qui
 		. "\n# Tennis\n"
 		. "Allow: /scommesse-sportive/tennis/australian-open/*\n"
 		. "Allow: /scommesse-sportive/tennis/roland-garros/*\n"
@@ -226,8 +227,8 @@ function bnc_seo_robots_txt() {
 		. "Allow: /scommesse-sportive/basket/eurolega/*\n"
 		. "Allow: /scommesse-sportive/basket/serie-a/*\n"
 		. "\n# Volley\n"
-		. "Allow: /scommesse-sportive/volley/superlega/*\n"
-		. "Allow: /scommesse-sportive/volley/serie-a1-femminile/*\n"
+		. "Allow: /scommesse-sportive/volley/italy-superlega/*\n" // 0.9.294 (Andrea): il nome che la pagina ha davvero, con il paese davanti
+		. "Allow: /scommesse-sportive/volley/italy-serie-a1-women/*\n"
 		. "Allow: /scommesse-sportive/volley/champions-league/*\n"
 		. "Allow: /scommesse-sportive/volley/mondiali/*\n"
 		. "Allow: /scommesse-sportive/volley/europei/*\n"
