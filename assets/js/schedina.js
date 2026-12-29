@@ -1224,9 +1224,10 @@
 	// 0.9.261: altri 10 prezzi veri (Torino-Venezia): 1 + No Goal e X + Over 2,5 corretti, 2 + Goal e Over/Under 3,5 confermati.
 	// 0.9.304: X + Over 1,5 e 2 + No Goal da prezzi veri (Bologna-Juventus, 29/12/2026).
 	// 0.9.305: 1 e 2 + Over 1,5 senza k loro: con 0,77 e la quota singola come minimo tornano tutti e tre i prezzi veri.
-	// shortcut: ogni k vale per tutti e due i bookmaker, che finora danno prezzi uguali; le coppie senza prezzi veri usano 0,77 finche' non ne arrivano altri
+	// 0.9.307: Betsson, 2 + No Goal e X + Over 1,5 da prezzi veri (stessa partita): stessi k degli altri due. 1 + No Goal copia il 2, da rivedere col primo prezzo vero.
+	// shortcut: in KK ogni k vale per tutti e due i bookmaker, che finora danno prezzi uguali; le coppie senza prezzi veri usano 0,77 finche' non ne arrivano altri
 	var NO = [ 'U.X', 'GG.O', 'NG.U', 'NG.X', 'U35.X', 'GG.U35', 'NG.O' ], KK = { '1.GG': 0.95, '2.GG': 0.95, 'GG.X': 0.84, '1.NG': 0.84, '2.NG': 0.84, 'O.X': 1, 'O15.X': 0.967 },
-		REGOLE = { Eurobet: { conta: 1 }, Sisal: { conta: 'uno' }, Betsson: { max: 2, k: 0.945, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
+		REGOLE = { Eurobet: { conta: 1 }, Sisal: { conta: 'uno' }, Betsson: { max: 2, k: 0.945, kk: { '1.NG': 0.84, '2.NG': 0.84, 'O15.X': 0.967 }, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
 	function coppia( legs ) {
 		return legs.map( bcCode ).sort().join( '.' );
 	}

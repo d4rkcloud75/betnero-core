@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.307
+- Bet Builder, Betsson: 2 + No Goal dava una quota troppo alta del 13% (3,61 contro 3,20 vero); corretta anche 1 + No Goal. X + Over 1,5 piu' precisa. Altri 4 prezzi veri nei test.
+
 ## 0.9.306
 - Bet Builder, Bgame e Marathonbet: anche X + Under 3,5, Goal + Under 3,5 e No Goal + Over 2,5 non si possono unire, come già per Betsson.
 
