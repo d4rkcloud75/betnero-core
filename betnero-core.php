@@ -3,7 +3,7 @@
  * Plugin Name:       Betnero Core
  * Plugin URI:        https://www.betnero.it/
  * Description:       Operatori (casino e bookmaker), tabelle, toplist, schede recensione e barra in basso di Betnero. Sostituisce JetEngine, JetSmartFilters, JetPopup e lo snippet della toplist.
- * Version:           0.9.298
+ * Version:           0.9.299
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Carmelo Brischetto
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BETNERO_CORE_VERSION', '0.9.298' );
+define( 'BETNERO_CORE_VERSION', '0.9.299' );
 define( 'BETNERO_CORE_FILE', __FILE__ );
 define( 'BETNERO_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BETNERO_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -77,6 +77,7 @@ require_once BETNERO_CORE_DIR . 'inc/radar.php';
 require_once BETNERO_CORE_DIR . 'inc/radar-registro.php'; // 0.9.195: registro dei segnali per l'archivio del Radar
 require_once BETNERO_CORE_DIR . 'inc/telegram.php'; // 0.9.290: avvisi Telegram sulla quota
 require_once BETNERO_CORE_DIR . 'inc/uso.php'; // 0.9.293: conteggi anonimi di uso
+require_once BETNERO_CORE_DIR . 'inc/tornei-avviso.php'; // 0.9.299: tornei importanti chiusi dal robots.txt
 require_once BETNERO_CORE_DIR . 'inc/consenso.php'; // 0.9.298: banner dei cookie e percorsi di chi accetta
 require_once BETNERO_CORE_DIR . 'inc/schedina.php';
 require_once BETNERO_CORE_DIR . 'inc/multipla.php'; // 0.9.278

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.299
+- Avviso in wp-admin quando arriva un torneo importante (calcio, tennis, basket, volley) che il robots.txt tiene chiuso, con "Ignora" (Andrea).
+
 ## 0.9.298
 - Banner dei cookie di Betnero, spento: Rifiuto e Accetto uguali, "Preferenze cookie" in fondo a ogni pagina, scelta valida 180 giorni. Prova solo per chi amministra con ?prova-banner=1.
 - Comportamento: scheda Percorsi per chi accetta, con un codice casuale. Dati separati dai conteggi, cancellati dopo 90 giorni o subito con "Rifiuto". Raccolta solo con banner e conteggi accesi.

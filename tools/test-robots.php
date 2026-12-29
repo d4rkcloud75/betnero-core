@@ -10,6 +10,7 @@ function sanitize_title( $t ) { return trim( preg_replace( '/[^a-z0-9]+/', '-', 
 require __DIR__ . '/../inc/event-urls.php';
 require __DIR__ . '/../inc/seo-crawl.php';
 require __DIR__ . '/../inc/sitemap-eventi.php';
+require __DIR__ . '/../inc/tornei-avviso.php';
 foreach ( array(
 	'calcio/serie-a/roma-milan.html'                                    => true,
 	'calcio/supercoppa-italiana/inter-lazio.html'                       => true,
@@ -48,4 +49,23 @@ foreach ( array(
 	array( 'portugal-liga-portugal', '/scommesse-sportive/calcio/portugal-liga-portugal/', true ),
 ) as $c ) {
 	echo ( bnc_seo_lega_ok( $c[0], $c[1] ) === $c[2] ? 'ok   ' : 'ERRORE ' ) . 'indicizza ' . $c[1] . "\n";
+}
+foreach ( array( // sport, nome del torneo, deve avvisare
+	array( 'volleyball', 'International - World Championship, Pool A', true ),
+	array( 'volleyball', 'International - Nations League Women', true ),
+	array( 'volleyball', 'International - Champions League, Pool A', false ),
+	array( 'volleyball', 'Italy - Superlega', false ),
+	array( 'volleyball', 'International - MEVZA', false ),
+	array( 'tennis', 'ATP - Australian Open, Melbourne, Australia, Men Singles', true ),
+	array( 'tennis', 'ATP Challenger - Rome, Italy', false ),
+	array( 'tennis', 'ITF Men - Bali, R1', false ),
+	array( 'football', 'International - World Cup, Group A', true ),
+	array( 'football', 'International - World Cup, European Qualifiers, Group I', false ),
+	array( 'football', 'International - UEFA Nations League, Finals', true ),
+	array( 'football', 'Italy - Supercoppa', false ),
+	array( 'football', 'England - National League', false ),
+	array( 'basketball', 'International - EuroCup, Group A', false ),
+) as $c ) {
+	$r = bnc_tornei_chiusi( array( array( 'sport' => $c[0], 'league_slug' => $c[0] . '-' . sanitize_title( $c[1] ), 'league_name' => $c[1], 'n' => 3 ) ) );
+	echo ( $c[2] === (bool) $r ? 'ok   ' : 'ERRORE ' ) . 'avviso ' . $c[0] . ' ' . $c[1] . "\n";
 }
