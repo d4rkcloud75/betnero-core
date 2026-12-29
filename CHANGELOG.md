@@ -3,7 +3,7 @@
 ## 0.9.298
 - Banner dei cookie di Betnero, spento: Rifiuto e Accetto uguali, "Preferenze cookie" in fondo a ogni pagina, scelta valida 180 giorni. Prova solo per chi amministra con ?prova-banner=1.
 - Comportamento: scheda Percorsi per chi accetta, con un codice casuale. Dati separati dai conteggi, cancellati dopo 90 giorni o subito con "Rifiuto". Raccolta solo con banner e conteggi accesi.
-- robots.txt (Andrea): Champions League di volley aperta anche senza girone nel nome.
+- robots.txt (Andrea): Champions League di volley aperta anche senza girone nel nome, stessa forma per mondiali, europei e Nations League; chiuso anche /wp-admin senza barra finale.
 
 ## 0.9.297
 - Comportamento: cambiando periodo o dispositivo la pagina scelta resta, anche se non ha ancora dati.

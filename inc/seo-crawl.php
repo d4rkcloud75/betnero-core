@@ -177,6 +177,7 @@ add_filter( 'wpseo_sitemap_exclude_author', function ( $users ) {
 
 function bnc_seo_robots_txt() {
 	return "User-agent: *\n"
+		. "Disallow: /wp-admin\n" // 0.9.298 (Andrea): anche senza barra finale
 		. "Disallow: /wp-admin/\n"
 		. "Allow: /wp-admin/admin-ajax.php\n"
 		. "Disallow: /cdn-cgi/\n"
@@ -230,9 +231,9 @@ function bnc_seo_robots_txt() {
 		. "Allow: /scommesse-sportive/volley/italy-serie-a1-women/*\n"
 		. "Allow: /scommesse-sportive/volley/international-champions-league*\n" // 0.9.298: gironi, maschile e femminile, e un'eventuale fase senza girone nel nome
 		. "Allow: /scommesse-sportive/volley/international-cev-champions-league*\n" // fase finale
-		. "Allow: /scommesse-sportive/volley/mondiali/*\n"
-		. "Allow: /scommesse-sportive/volley/europei/*\n"
-		. "Allow: /scommesse-sportive/volley/nations-league/*\n"
+		. "Allow: /scommesse-sportive/volley/mondiali*\n"
+		. "Allow: /scommesse-sportive/volley/europei*\n"
+		. "Allow: /scommesse-sportive/volley/nations-league*\n"
 		. "\n# Ciclismo\n"
 		. "Allow: /scommesse-sportive/ciclismo/giro-d-italia/*\n"
 		. "Allow: /scommesse-sportive/ciclismo/tour-de-france/*\n"
