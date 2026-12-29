@@ -194,6 +194,7 @@ function bnc_uso_salva( $d ) {
 	if ( $pieno ) {
 		return 0;
 	}
+	bnc_perc_salva( $d['p'], 't' === ( $d['d'] ?? '' ) ? 't' : 'c', $righe );
 	ksort( $righe ); // sempre nello stesso ordine: due visite insieme non si bloccano a vicenda
 	$wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB
 		'INSERT INTO ' . bnc_uso_table() . ' (giorno, pag, disp, tipo, voce, n) VALUES ' . implode( ', ', array_fill( 0, count( $righe ), '(%s, %s, %s, %s, %s, %d)' ) ) . ' ON DUPLICATE KEY UPDATE n = n + VALUES(n)',
@@ -296,11 +297,12 @@ function bnc_uso_page() {
 		return;
 	}
 	global $wpdb;
-	echo '<div class="wrap bnc-uso"><h1>Comportamento</h1><p>Cosa toccano e dove vanno i visitatori. Solo conteggi, nessun dato personale.</p>';
+	echo '<div class="wrap bnc-uso"><h1>Comportamento</h1><p>Cosa toccano e dove vanno i visitatori. Numeri e mappa sono solo conteggi, senza dati personali.</p>';
 	if ( isset( $_POST['bnc_uso_action'] ) && check_admin_referer( 'bnc_uso' ) ) {
-		update_option( 'bnc_uso_on', 'accendi' === $_POST['bnc_uso_action'] ? 1 : 0 );
+		$ban = 0 === strpos( sanitize_key( $_POST['bnc_uso_action'] ), 'banner-' );
+		update_option( $ban ? 'bnc_cons_on' : 'bnc_uso_on', in_array( $_POST['bnc_uso_action'], array( 'accendi', 'banner-accendi' ), true ) ? 1 : 0 );
 		wp_schedule_single_event( time() + 5, 'bnc_purge_page_cache' ); // le pagine in cache hanno la configurazione vecchia
-		echo '<div class="notice notice-success"><p>' . ( get_option( 'bnc_uso_on' ) ? 'Raccolta accesa: i primi numeri arrivano appena le pagine si aggiornano.' : 'Raccolta spenta. I dati già raccolti restano.' ) . '</p></div>';
+		echo '<div class="notice notice-success"><p>' . ( $ban ? 'Banner ' . ( get_option( 'bnc_cons_on' ) ? 'nuovo acceso' : 'nuovo spento, torna quello di prima' ) . ': le pagine si aggiornano tra poco.' : ( get_option( 'bnc_uso_on' ) ? 'Raccolta accesa: i primi numeri arrivano appena le pagine si aggiornano.' : 'Raccolta spenta. I dati già raccolti restano.' ) ) . '</p></div>';
 	}
 	bnc_uso_pulisci();
 	$on = (bool) get_option( 'bnc_uso_on' );
@@ -308,7 +310,7 @@ function bnc_uso_page() {
 	$pag    = isset( $_GET['pag'] ) ? sanitize_text_field( wp_unslash( $_GET['pag'] ) ) : '';
 	$giorni = isset( $_GET['giorni'] ) && in_array( (int) $_GET['giorni'], array( 28, 90 ), true ) ? (int) $_GET['giorni'] : 7;
 	$disp   = isset( $_GET['disp'] ) && in_array( $_GET['disp'], array( 't', 'c' ), true ) ? sanitize_key( $_GET['disp'] ) : '';
-	$mappa  = ! empty( $_GET['mappa'] );
+	$vista  = isset( $_GET['vista'] ) && in_array( $_GET['vista'], array( 'mappa', 'percorsi' ), true ) ? sanitize_key( $_GET['vista'] ) : ( empty( $_GET['mappa'] ) ? '' : 'mappa' );
 	// phpcs:enable
 	$pagine = bnc_uso_voci( 'v', '', '', wp_date( 'Y-m-d', time() - 90 * DAY_IN_SECONDS ), wp_date( 'Y-m-d' ), 'pag' );
 	if ( BNC_USO_PARTITE === $pag || ( '' !== $pag && bnc_uso_pag( $pag ) === $pag ) ) {
@@ -321,13 +323,13 @@ function bnc_uso_page() {
 		}
 		return '<span class="bnc-uso-s">' . $h . '</span>';
 	};
-	echo '<form method="get" class="bnc-uso-f"><input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso">' . ( $mappa ? '<input type="hidden" name="mappa" value="1">' : '' ) . '<select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
+	echo '<form method="get" class="bnc-uso-f"><input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso"><select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
 	foreach ( $pagine as $k => $n ) {
 		echo '<option value="' . esc_attr( $k ) . '"' . ( $k === $pag ? ' selected' : '' ) . '>' . esc_html( BNC_USO_PARTITE === $k || '/' === $k ? bnc_uso_nome( $k ) : $k ) . ' (' . esc_html( number_format( $n, 0, ',', '.' ) ) . ')</option>';
 	}
-	echo '</select>' . $scelta( 'giorni', $giorni, array( 7 => '7 giorni', 28 => '28 giorni', 90 => '90 giorni' ) ) . $scelta( 'disp', $disp, array( '' => 'Tutti', 't' => 'Telefono', 'c' => 'Computer e tablet' ) ) . '<span class="bnc-uso-s"><button class="button' . ( $mappa ? '' : ' button-primary' ) . '" name="mappa" value="">Numeri</button><button class="button' . ( $mappa ? ' button-primary' : '' ) . '" name="mappa" value="1">Mappa dei clic</button></span></form>'; // phpcs:ignore WordPress.Security.EscapeOutput
-	if ( $mappa ) {
-		echo bnc_uso_mappa( $pag, $giorni, $disp ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '</select>' . $scelta( 'giorni', $giorni, array( 7 => '7 giorni', 28 => '28 giorni', 90 => '90 giorni' ) ) . $scelta( 'disp', $disp, array( '' => 'Tutti', 't' => 'Telefono', 'c' => 'Computer e tablet' ) ) . $scelta( 'vista', $vista, array( '' => 'Numeri', 'mappa' => 'Mappa dei clic', 'percorsi' => 'Percorsi' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	if ( $vista ) {
+		echo ( 'mappa' === $vista ? bnc_uso_mappa( $pag, $giorni, $disp ) : bnc_perc_scheda( $pag, $giorni, $disp ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		return;
 	}
 
@@ -371,5 +373,7 @@ function bnc_uso_page() {
 		. $box( 'Clic a vuoto', 'Punti toccati almeno tre volte di fila che non fanno nulla: spesso chi li tocca si aspetta un link.', bnc_uso_barre( $x['vuoto'], max( 1, array_sum( $x['vuoto'] ) ), 10, false, false ) ) . '</div>';
 	echo '<p>Bot, persone collegate a WordPress e chi ha premuto "Rifiuto" sul banner non vengono contati. Non si contano le persone: chi apre due volte la pagina vale due pagine viste. I dati si cancellano dopo ' . (int) BNC_USO_GIORNI . ' giorni.</p><form method="post">';
 	wp_nonce_field( 'bnc_uso' );
-	echo '<p><strong>Raccolta ' . ( $on ? 'accesa' : 'spenta' ) . '.</strong> ' . ( $on ? '' : 'Prima di accenderla, aggiorna l\'informativa privacy. ' ) . '<button class="button' . ( $on ? '' : ' button-primary' ) . '" name="bnc_uso_action" value="' . ( $on ? 'spegni' : 'accendi' ) . '">' . ( $on ? 'Spegni' : 'Accendi' ) . ' la raccolta</button></p></form></div>';
+	echo '<p><strong>Raccolta ' . ( $on ? 'accesa' : 'spenta' ) . '.</strong> ' . ( $on ? '' : 'Prima di accenderla, aggiorna l\'informativa privacy. ' ) . '<button class="button' . ( $on ? '' : ' button-primary' ) . '" name="bnc_uso_action" value="' . ( $on ? 'spegni' : 'accendi' ) . '">' . ( $on ? 'Spegni' : 'Accendi' ) . ' la raccolta</button></p>';
+	$ban = (bool) get_option( 'bnc_cons_on' );
+	echo '<p><strong>Banner cookie nuovo ' . ( $ban ? 'acceso' : 'spento' ) . '.</strong> ' . ( $ban ? '' : 'Prima di accenderlo, aggiorna l\'informativa privacy: chiede il consenso anche per i percorsi. ' ) . '<button class="button" name="bnc_uso_action" value="banner-' . ( $ban ? 'spegni' : 'accendi' ) . '">' . ( $ban ? 'Spegni' : 'Accendi' ) . ' il banner nuovo</button> <a class="button" target="_blank" href="' . esc_url( home_url( '/?prova-banner=1' ) ) . '">Provalo solo tu</a></p></form></div>';
 }

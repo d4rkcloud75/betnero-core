@@ -1,4 +1,15 @@
 <?php
+if ( 'cli' === PHP_SAPI && getenv( 'BNC_DB' ) ) { // da riga di comando i cookie non si leggono: il test gira dentro il server di prova di PHP
+	$p = proc_open( array( PHP_BINARY, '-S', '127.0.0.1:8397', __FILE__ ), array( 2 => array( 'file', '/dev/null', 'w' ) ), $x );
+	for ( $i = 0, $r = false; $i < 50 && false === $r; $i++ ) {
+		usleep( 100000 );
+		$r = @file_get_contents( 'http://127.0.0.1:8397/' );
+	}
+	proc_terminate( $p );
+	echo $r;
+	exit( false === strpos( $r, 'ERRORE' ) && false !== strpos( $r, 'FINE' ) ? 0 : 1 );
+}
+ob_start(); // setcookie() vuole l'uscita ferma
 // BNC_DB=/percorso/socket php tools/test-uso.php : conteggi di uso con un MySQL vero (database "t"). Senza BNC_DB si salta.
 if ( ! getenv( 'BNC_DB' ) ) {
 	echo "ok   saltato: manca BNC_DB\n";
@@ -50,8 +61,10 @@ function wp_schedule_single_event() { $GLOBALS['svuota'] = 1; }
 function add_query_arg( $a, $u ) { return $u . '?' . http_build_query( $a ); }
 function esc_url( $u ) { return esc_attr( $u ); }
 function bnc_sitemap_eventi_urls() { return array( 'https://www.betnero.it/scommesse-sportive/calcio/ligue-1.html' => 1, 'https://www.betnero.it/scommesse-sportive/calcio/serie-a/roma-milan.html' => 1 ); }
-function register_rest_route( $a, $b, $c ) { $GLOBALS['via'] = $c['callback']; }
+function register_rest_route( $a, $b, $c ) { $GLOBALS[ '/uso' === $b ? 'via' : 'cons' ] = $c['callback']; }
+function delete_transient( $k ) { unset( $GLOBALS['tra'][ $k ] ); }
 require __DIR__ . '/../inc/uso.php';
+require __DIR__ . '/../inc/consenso.php';
 function verifica( $ok, $cosa ) {
 	echo ( $ok ? 'ok   ' : 'ERRORE ' ) . $cosa . "\n";
 	if ( ! $ok ) {
@@ -59,9 +72,11 @@ function verifica( $ok, $cosa ) {
 		exit( 1 );
 	}
 }
-$wpdb->query( 'DROP TABLE IF EXISTS wp_bnc_uso' );
+$wpdb->query( 'DROP TABLE IF EXISTS wp_bnc_uso, wp_bnc_perc' );
 $az['plugins_loaded'][0]();
+$az['plugins_loaded'][1]();
 $az['rest_api_init'][0]();
+$az['rest_api_init'][1]();
 function manda( $pag, $righe, $d = 't', $h = array(), $firma = null ) {
 	global $via;
 	$via( new Req( json_encode( array( 'p' => $pag, 'f' => $firma ?? bnc_uso_firma( $pag ), 'd' => $d, 'r' => $righe ) ), $h + array( 'origin' => 'https://www.betnero.it', 'user_agent' => 'Mozilla/5.0 (iPhone)' ) ) );
@@ -127,3 +142,60 @@ foreach ( array( '/casino.html' => true, '/Strana"x' => false ) as $p => $si ) {
 	bnc_uso_page();
 	verifica( $si === ( false !== strpos( ob_get_clean(), '" selected>' ) ), 'pagina senza dati ' . $p . ( $si ? ': resta scelta' : ': rifiutata' ) );
 }
+
+/* 0.9.298: consenso e percorsi */
+function passi( $w = '1' ) { return (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM wp_bnc_perc WHERE $w" ); }
+function biscotti() { $h = implode( "\n", preg_grep( '/^Set-Cookie/', headers_list() ) ); header_remove( 'Set-Cookie' ); return $h; }
+function scegli( $s, $o = 'https://www.betnero.it' ) { global $cons; $cons( new Req( $s, array( 'origin' => $o ) ) ); }
+$_GET = array();
+$tra  = array();
+$_POST = array();
+$opz['bnc_uso_on'] = 1;
+$V    = array( array( 'v', '', 1 ), array( 'd', 'Motori di ricerca', 1 ) );
+$_COOKIE = array( 'bn_consenso' => 'si', 'bn_visita' => 'aaaabbbbccccdddd' );
+manda( $SA, $V );
+verifica( 0 === passi() && '' === biscotti(), 'banner spento: nessun percorso e nessun codice' );
+$opz['bnc_cons_on'] = 1;
+foreach ( array( array(), array( 'cookie_notice_accepted' => 'true' ), array( 'bn_consenso' => 'no', 'bn_visita' => 'aaaabbbbccccdddd' ), array( 'bn_consenso' => array( 'si' ) ) ) as $_COOKIE ) {
+	manda( $SA, $V );
+}
+verifica( 0 === passi() && '' === biscotti(), 'senza "Accetto" sul banner nuovo: nessun percorso e nessun codice' );
+scegli( 'si', 'https://altro.it' );
+scegli( 'forse' );
+verifica( '' === biscotti(), 'scelta da un altro sito o strana: ignorata' );
+$_COOKIE = array();
+scegli( 'si' );
+$h = biscotti();
+verifica( (bool) preg_match( '/bn_consenso=si;[^\n]*Max-Age=15552000; path=\/; secure; SameSite=Lax/i', $h ) && preg_match( '/bn_visita=([0-9a-f]{16});[^\n]*Max-Age=7776000; path=\/; secure; HttpOnly; SameSite=Lax/i', $h, $m ), 'Accetto: scelta per 180 giorni, codice per 90 illeggibile dagli script' );
+$_COOKIE = array( 'bn_consenso' => 'si', 'bn_visita' => $m[1] );
+manda( $SA, $V );
+manda( BNC_USO_PARTITE, array( array( 'v', '', 1 ), array( 'd', $SA, 1 ), array( 'c', 'Quote delle partite', 2 ), array( 'c', 'Schedina aperta', 1 ), array( 'b', 'betsson-scommesse', 1 ) ) );
+verifica( 5 === passi() && 5 === passi( "cod='$m[1]'" ) && '' === biscotti(), 'si salvano solo provenienza da fuori, pagine, strumenti e bookmaker' );
+$_COOKIE['bn_visita'] = "x' OR 1";
+manda( '/', $V );
+verifica( 7 === passi() && (bool) preg_match( '/bn_visita=[0-9a-f]{16};/', biscotti() ), 'codice strano: se ne crea uno nuovo' );
+$t = function ( $gg, $min = 0 ) { return gmdate( 'Y-m-d H:i:s', strtotime( gmdate( 'Y-m-d 12:00:00', $GLOBALS['ora'] ) . ' UTC' ) - $gg * 86400 + $min * 60 ); };
+$wpdb->query( 'TRUNCATE wp_bnc_perc' );
+foreach ( array( array( 'a', $t( 5 ), 'd', 'Motori di ricerca' ), array( 'a', $t( 5 ), 'p', $SA ), array( 'a', $t( 5, 3 ), 'p', $SA ), array( 'a', $t( 5, 5 ), 'p', '(partite)' ), array( 'b', $t( 5, 6 ), 'p', '/' ), array( 'a', $t( 5, 6 ), 'b', 'betsson-scommesse' ), array( 'a', $t( 2 ), 'p', '/' ), array( 'a', $t( 2, 31 ), 'p', $SA ), array( 'c', $t( 95 ), 'p', '/' ) ) as $r ) {
+	$wpdb->insert( 'wp_bnc_perc', array( 'cod' => str_repeat( $r[0], 16 ), 'quando' => $r[1], 'disp' => 't', 'tipo' => $r[2], 'voce' => $r[3] ) );
+}
+$x = bnc_perc_dati( $r = bnc_perc_visite( '', 7, '' ) );
+verifica( 4 === count( $r ) && 2 === count( $x['persone'] ) && 1 === $x['arrivano'] && 1 === $x['percorsi']['Motori di ricerca › Serie A › Pagine delle partite › Bookmaker: Betsson Scommesse'] && array( 'Serie A › Pagine delle partite › Bookmaker: Betsson Scommesse' => 1 ) === $x['verso'] && array( 'Home' => 2, 'Serie A' => 1 ) === $x['fine'], 'visite separate dopo mezz\'ora, percorsi, strada verso il bookmaker, dove si fermano' );
+verifica( array( 'Lo stesso giorno' => 1, 'Da 2 a 7 giorni dopo' => 1 ) === $x['torna'] && 2 === count( bnc_perc_visite( $SA, 7, 't' ) ) && 0 === count( bnc_perc_visite( '', 7, 'c' ) ), 'ritorni, filtro pagina e dispositivo' );
+$_GET = array( 'vista' => 'percorsi', 'pag' => $SA );
+ob_start();
+bnc_uso_page();
+$h = ob_get_clean();
+verifica( false !== strpos( $h, 'Ultime visite' ) && false !== strpos( $h, 'AAAA' ) && false === strpos( $h, str_repeat( 'a', 16 ) ) && 0 === passi( "cod LIKE 'cccc%'" ), 'scheda Percorsi, passi oltre 90 giorni cancellati' );
+$_COOKIE = array( 'bn_consenso' => 'si', 'bn_visita' => str_repeat( 'a', 16 ) );
+scegli( 'no' );
+$h = biscotti();
+verifica( 0 === passi( "cod LIKE 'aaaa%'" ) && 1 === passi() && false !== strpos( $h, 'bn_consenso=no' ) && (bool) preg_match( '/bn_visita=deleted/', $h ), 'Rifiuto: codice e percorsi di quella persona cancellati, gli altri restano' );
+foreach ( array( 'banner-spegni', 'banner-accendi' ) as $a ) {
+	$_POST = array( 'bnc_uso_action' => $a );
+	ob_start();
+	bnc_uso_page();
+	ob_end_clean();
+	verifica( ( 'banner-accendi' === $a ? 1 : 0 ) === $opz['bnc_cons_on'] && isset( $opz['bnc_uso_on'] ), $a . ': cambia solo il banner' );
+}
+echo "ok   FINE\n";

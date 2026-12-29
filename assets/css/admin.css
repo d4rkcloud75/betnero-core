@@ -33,6 +33,9 @@
 .bnc-uso-b .n, .bnc-uso-b .p { width: 1%; padding-left: 10px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bnc-uso-b .n { font-weight: 600; }
 .bnc-uso-b .p { color: #50575e; }
+.bnc-uso .bnc-uso-u { margin-top: 12px; }
+.bnc-uso-u td:first-child { white-space: nowrap; }
+.bnc-uso-u td:last-child { overflow-wrap: anywhere; }
 .bnc-uso-leg i { display: inline-block; width: 150px; height: 10px; margin: 0 6px; border: 1px solid #9A3412; border-radius: 5px; background: linear-gradient(90deg, rgba(217, 83, 30, .15), rgba(217, 83, 30, .65)); }
 .bnc-uso-m { display: flex; flex-wrap: wrap; gap: 24px; }
 .bnc-uso-m .is-t { flex: 0 1 390px; }

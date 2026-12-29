@@ -72,6 +72,7 @@
 		[ '.bn-bc', 'Percorso in alto' ],
 		[ '.bn-totop', 'Torna su' ],
 		[ '#cookie-notice', 'Banner dei cookie' ],
+		[ '.bnck,.bnck-apri', 'Banner cookie' ],
 		[ 'a[href*="/visita/"]', 'Altri link ai bookmaker' ],
 		[ 'main a', 'Link nel testo' ]
 	], CLICCA = 'a[href],button,summary,select,input,textarea,label,[role=button],[data-href],video,iframe',
@@ -118,7 +119,7 @@
 		giu = Math.max( giu, window.scrollY + window.innerHeight );
 	}
 	function invia() {
-		var no = /(?:^|;\s*)cookie_notice_accepted=false/.test( document.cookie ), alto = document.documentElement.scrollHeight; // chi ha premuto Rifiuto non si conta
+		var no = /(?:^|;\s*)bn_consenso=no/.test( document.cookie ) || ( /(?:^|;\s*)cookie_notice_accepted=false/.test( document.cookie ) && ! /(?:^|;\s*)bn_consenso=si/.test( document.cookie ) ), alto = document.documentElement.scrollHeight; // chi ha premuto Rifiuto non si conta
 		if ( no || ! inizio ) {
 			n = {};
 			return;
