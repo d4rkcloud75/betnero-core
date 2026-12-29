@@ -1,5 +1,5 @@
 // Prova il tab Bet Builder sul sito vero, con schedina.js e schedina.css di questa cartella (desktop e telefono insieme).
-// Uso: node tools/test-bb.js (serve Playwright). PARTE=1 e PARTE=2 si possono lanciare insieme. FOTO=cartella salva le schermate.
+// Uso: node tools/test-bb.js (serve Playwright). PARTE=1, PARTE=2 e PARTE=3 si possono lanciare insieme. FOTO=cartella salva le schermate.
 const { chromium } = require( 'playwright' ), fs = require( 'fs' ), path = require( 'path' ), assert = require( 'assert' );
 const file = f => fs.readFileSync( path.join( __dirname, '../assets', f ), 'utf8' );
 const num = t => parseFloat( t.replace( /[^\d,]/g, '' ).replace( ',', '.' ) );
@@ -46,7 +46,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			// la stima di Eurobet per le partite inventate: 5,00, il prezzo vero di Modena-Palermo
 			await p.route( /schedina\/combo\?.*ev=1&/, r => r.fulfill( { json: { p: 0.17, q: 5 } } ) );
 			await apri( urls[ 0 ] );
-			if ( '2' !== process.env.PARTE ) {
+			if ( ! [ '2', '3' ].includes( process.env.PARTE ) ) {
 			// il segno BB sul logo c'e' solo nei mercati dove il popup ha "Aggiungi al Bet Builder"
 			const mercati = await p.locator( '.bnm-mk' ).count();
 			for ( let i = 0; i < mercati; i++ ) {
@@ -292,9 +292,11 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 				[ 'Marathonbet', '1', 2.23, 'No Goal', 1.97, 3.69 ], [ 'Marathonbet', 'X', 3.28, 'Over 2,5', 1.95, 6.39 ], [ 'Marathonbet', '2', 3.15, 'Goal', 1.78, 5.33 ], [ 'Marathonbet', '1X', 1.34, 'Over 3,5', 3.3, 3.39 ], [ 'Marathonbet', '1', 2.23, 'Under 3,5', 1.29, 2.22 ],
 				[ 'Bgame', 'X', 3.3, 'Over 1,5', 1.35, 4.31 ], [ 'Bgame', '2', 2.05, 'No Goal', 1.79, 3.08 ], [ 'Bgame', '1', 3.7, 'Over 2,5', 2.08, 5.91 ], // Bologna-Juventus, 29/12/2026
 				[ 'Marathonbet', 'X', 3.31, 'Over 1,5', 1.35, 4.32 ], [ 'Marathonbet', '2', 2.05, 'Over 1,5', 1.35, 2.12 ], [ 'Marathonbet', '2', 2.05, 'No Goal', 1.82, 3.12 ], [ 'Marathonbet', '1', 3.71, 'Over 2,5', 2.1, 5.99 ], [ 'Marathonbet', '1X', 1.74, 'Goal', 1.92, 2.55 ],
-				[ 'Betsson', 'X', 3.3, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'Goal', 1.92, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'No Goal', 1.82, 'Over 2,5', 2.01, 0 ], [ 'Betsson', '1X', 1.75, 'Goal', 1.92, 3.18 ] // Bologna-Juventus, 29/12/2026
+				[ 'Betsson', 'X', 3.3, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'Goal', 1.92, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'No Goal', 1.82, 'Over 2,5', 2.01, 0 ], [ 'Betsson', '1X', 1.75, 'Goal', 1.92, 3.18 ],
+				[ 'Bgame', 'X', 3.3, 'Under 3,5', 1.23, 0 ], [ 'Bgame', 'Goal', 1.88, 'Under 3,5', 1.23, 0 ], [ 'Bgame', 'No Goal', 1.79, 'Over 2,5', 2.08, 0 ],
+				[ 'Marathonbet', 'X', 3.31, 'Under 3,5', 1.24, 0 ], [ 'Marathonbet', 'Goal', 1.92, 'Under 3,5', 1.24, 0 ], [ 'Marathonbet', 'No Goal', 1.82, 'Over 2,5', 2.1, 0 ] // Bologna-Juventus, 29/12/2026
 			];
-			for ( const [ b, e1, q1, e2, q2, v ] of VERI ) {
+			for ( const [ b, e1, q1, e2, q2, v ] of VERI.filter( ( x, i ) => ! process.env.PARTE || i % 2 === process.env.PARTE - 2 ) ) {
 				await p.evaluate( ( [ b, l ] ) => {
 					localStorage.bn_schedina = '[]';
 					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: b, n: 1, st: '10', legs: l.map( x => ( { ev: '1', es: x[ 0 ], q: x[ 1 ], b: b, a: {}, m: 'Casa – Ospite', u: '', t: Date.now() / 1000 + 86400 } ) ) } ], act: 1, id: 2 } );
@@ -311,6 +313,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 					assert.ok( ( await testo( 0 ) ).includes( b + ' non accetta questi due esiti insieme' ), nome );
 				}
 			}
+			if ( '2' === process.env.PARTE ) { await c.close(); assert.deepStrictEqual( errs, [] ); return; }
 			// 0.9.264: un esito che comprende gli altri ha un solo avviso con due pulsanti; la quota del bookmaker si confronta con la stima
 			const apriBb = async l => {
 				await p.evaluate( l => {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.306
+- Bet Builder, Bgame e Marathonbet: anche X + Under 3,5, Goal + Under 3,5 e No Goal + Over 2,5 non si possono unire, come già per Betsson.
+
 ## 0.9.305
 - Bet Builder, Bgame e Marathonbet: 2 + Over 1,5 dava una quota troppo alta dell'11% (2,35 contro 2,12 vero di Marathonbet). Altri 5 prezzi veri nei test.
 
