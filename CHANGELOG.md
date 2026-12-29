@@ -3,6 +3,7 @@
 ## 0.9.294
 - robots.txt (Andrea): Superlega e Serie A1 femminile con l'indirizzo vero (volley/italy-superlega, volley/italy-serie-a1-women).
 - Supercoppa Italiana: il fornitore l'ha rinominata e le partite erano finite sotto calcio/italy-supercoppa. Tornano sotto calcio/supercoppa-italiana, con un 301 dall'altro indirizzo.
+- Indicizzazione (Andrea): vale il robots.txt. Le partite e le pagine dei campionati in Allow (es. Serie A di basket, Eurolega, Superlega, Serie A1 femminile) passano a index, follow ed entrano nella sitemap, anche se non sono tra i Campionati principali.
 - eventi-sitemap.xml: tornano le partite. Dalla 0.9.216 l'asterisco finale delle righe Allow le scartava tutte, anche dalle segnalazioni a IndexNow.
 - Comportamento: i conteggi oltre i 400 giorni si cancellano da soli, senza aprire la pagina.
 

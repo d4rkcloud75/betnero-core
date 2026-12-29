@@ -350,8 +350,8 @@ add_filter( 'wpseo_robots', function ( $robots ) {
 	if ( ! $ev ) {
 		return $robots;
 	}
-	// 0.9.79 (Andrea): si indicizzano solo le partite dei campionati principali; le altre noindex, follow.
-	return in_array( $ev['league_slug'], bnc_odds_principal_slugs(), true ) ? 'index, follow' : 'noindex, follow';
+	// 0.9.79 (Andrea): si indicizzano solo le partite dei campionati principali; le altre noindex, follow. 0.9.294: e quelli in Allow nel robots.txt.
+	return bnc_seo_lega_ok( $ev['league_slug'], bnc_ev_url( $ev ) ) ? 'index, follow' : 'noindex, follow';
 }, 99 );
 /* Il titolo e' nella testata del blocco: niente titolo della pagina dal tema (un solo H1). */
 add_filter( 'render_block', function ( $html, $block ) {

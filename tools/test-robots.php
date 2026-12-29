@@ -32,3 +32,14 @@ foreach ( array(
 	$ok = $c[3] === bnc_ev_league_slug( array( 'sport' => $c[0], 'league_slug' => $c[1], 'league_name' => $c[2] ) );
 	echo ( $ok ? 'ok   ' : 'ERRORE ' ) . $c[0] . ' ' . $c[2] . "\n";
 }
+function bnc_odds_principal_slugs() { return array( 'portugal-liga-portugal' ); }
+foreach ( array(
+	array( 'volleyball-italy-superlega', '/scommesse-sportive/volley/italy-superlega/', true ),
+	array( 'basketball-italy-serie-a', '/scommesse-sportive/basket/serie-a/a-b.html', true ),
+	array( 'basketball-italy-serie-a2', '/scommesse-sportive/basket/italy-serie-a2/', false ),
+	array( 'volleyball-italy-serie-a1-women', '/scommesse-sportive/volley/italy-serie-a1-women/', true ),
+	array( 'volleyball-international-mevza', '/scommesse-sportive/volley/international-mevza/', false ),
+	array( 'portugal-liga-portugal', '/scommesse-sportive/calcio/portugal-liga-portugal/', true ),
+) as $c ) {
+	echo ( bnc_seo_lega_ok( $c[0], $c[1] ) === $c[2] ? 'ok   ' : 'ERRORE ' ) . 'indicizza ' . $c[1] . "\n";
+}

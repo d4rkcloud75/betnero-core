@@ -28,15 +28,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 function bnc_sitemap_eventi_urls() {
 	global $wpdb;
 	$t     = bnc_odds_table();
-	$princ = bnc_odds_principal_slugs();
 	$out   = array();
+	$rest  = array();
 	$mod   = function ( $r ) {
 		return (string) ( ! empty( $r['odds_updated'] ) ? $r['odds_updated'] : ( ! empty( $r['updated'] ) ? $r['updated'] : $r['start'] ) );
 	};
 	// 1. campionati principali senza pagina WordPress (pagina automatica, index, follow)
 	foreach ( (array) $wpdb->get_results( "SELECT sport, league_slug, MAX(league_name) AS league_name, MAX(COALESCE(odds_updated, updated)) AS updated, MAX(start) AS start FROM {$t} WHERE status <> 'calendario' GROUP BY sport, league_slug", ARRAY_A ) as $l ) { // phpcs:ignore WordPress.DB
 		$path = BNC_EV_ROOT . '/' . bnc_ev_sport_slug( $l ) . '/' . bnc_ev_league_slug( $l );
-		if ( in_array( $l['league_slug'], $princ, true ) && ! get_page_by_path( $path ) ) {
+		if ( ! bnc_seo_lega_ok( $l['league_slug'], home_url( '/' . $path . '/' ) ) ) {
+			continue;
+		}
+		$rest[] = $l['league_slug'];
+		if ( ! get_page_by_path( $path ) ) {
 			$out[ home_url( '/' . $path . '.html' ) ] = $mod( $l );
 		}
 	}
@@ -44,7 +48,6 @@ function bnc_sitemap_eventi_urls() {
 	$pron = "SELECT CAST(m1.meta_value AS UNSIGNED) FROM {$wpdb->postmeta} m1 JOIN {$wpdb->postmeta} m2 ON m2.post_id = m1.post_id AND m2.meta_key = '_bn_ev_pagina' AND m2.meta_value = '1' JOIN {$wpdb->posts} p ON p.ID = m1.post_id AND p.post_status = 'publish' WHERE m1.meta_key = '_bn_quote_evento'";
 	$cols = 'id, sport, league_slug, league_name, home, away, start, updated, odds_updated';
 	$oth  = array();
-	$rest = array_values( $princ );
 	if ( $rest ) {
 		$in  = implode( ',', array_fill( 0, count( $rest ), '%s' ) );
 		$oth = (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$cols} FROM {$t} WHERE league_slug IN ({$in}) AND status NOT IN ('cancelled','calendario') AND start >= %s AND id NOT IN ( {$pron} ) ORDER BY start ASC", array_merge( $rest, array( gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ) ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB
@@ -58,6 +61,11 @@ function bnc_sitemap_eventi_urls() {
 	return $out;
 }
 
+/** 0.9.294 (Andrea): campionato da indicizzare = principale, oppure con la cartella in Allow nel robots.txt. $url: la cartella o una sua partita. */
+function bnc_seo_lega_ok( $slug, $url ) {
+	return in_array( $slug, bnc_odds_principal_slugs(), true ) || bnc_sitemap_allowed( $url );
+}
+
 /** L'indirizzo e' riaperto da un Allow del robots.txt (le partite sono tutte sotto Disallow: /scommesse-sportive/*\/*\/). */
 function bnc_sitemap_allowed( $url ) {
 	static $allow = null;
@@ -66,7 +74,7 @@ function bnc_sitemap_allowed( $url ) {
 		$allow = array_map( function ( $a ) { return rtrim( $a, '*' ); }, $m[1] ); // 0.9.294: con l'asterisco finale (0.9.216) nessuna partita passava
 	}
 	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
-	if ( substr_count( trim( $path, '/' ), '/' ) < 3 ) {
+	if ( substr_count( ltrim( $path, '/' ), '/' ) < 3 ) {
 		return true; // pagine di sport e campionato: fuori dal Disallow
 	}
 	foreach ( $allow as $a ) {

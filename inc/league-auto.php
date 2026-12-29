@@ -116,7 +116,8 @@ add_filter( 'wpseo_robots', function ( $r ) {
 		return $r;
 	}
 	// 0.9.90: i campionati principali senza pagina (es. Coppa Italia) si indicizzano.
-	return in_array( (string) get_query_var( 'bn_lega' ), bnc_odds_principal_slugs(), true ) ? 'index, follow' : 'noindex, follow';
+	$p = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	return bnc_seo_lega_ok( (string) get_query_var( 'bn_lega' ), str_replace( '.html', '/', $p ) ) ? 'index, follow' : 'noindex, follow';
 }, 100 );
 add_filter( 'wpseo_breadcrumb_links', function ( $links ) {
 	if ( get_query_var( 'bn_lega' ) && $links ) {
