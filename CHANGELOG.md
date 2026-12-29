@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.293
+- Nuova pagina Operatori > Comportamento: cosa toccano, fin dove scorrono, da dove arrivano e dove vanno i visitatori, clic verso i bookmaker, uso degli strumenti, clic a vuoto. Solo conteggi: niente cookie, IP o codici del visitatore. Spenta finché non si accende dalla pagina.
+
 ## 0.9.292
 - Schedina e Bet Builder: il pannello si apre e si chiude scorrendo, da destra su computer e tablet, dal basso sul telefono. Con "riduci movimento" attivo nel dispositivo resta immediato.
 
