@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.9.294
-- robots.txt (Andrea): Superlega e Serie A1 femminile con l'indirizzo vero (volley/italy-superlega, volley/italy-serie-a1-women); aggiunta calcio/italy-supercoppa, dove sta Inter-Lazio.
+- robots.txt (Andrea): Superlega e Serie A1 femminile con l'indirizzo vero (volley/italy-superlega, volley/italy-serie-a1-women).
+- Supercoppa Italiana: il fornitore l'ha rinominata e le partite erano finite sotto calcio/italy-supercoppa. Tornano sotto calcio/supercoppa-italiana, con un 301 dall'altro indirizzo.
 - eventi-sitemap.xml: tornano le partite. Dalla 0.9.216 l'asterisco finale delle righe Allow le scartava tutte, anche dalle segnalazioni a IndexNow.
 - Comportamento: i conteggi oltre i 400 giorni si cancellano da soli, senza aprire la pagina.
 

@@ -62,8 +62,21 @@ function bnc_ev_league_slug( $ev ) {
 	}
 	// 0.9.79: i campionati fuori tabella tengono il paese nel nome del torneo (es. brazil-serie-a),
 	// cosi' due "Serie A" di paesi diversi non hanno lo stesso indirizzo. Nessuna cartella /paese/.
-	return isset( $map[ $ls ] ) ? $map[ $ls ] : sanitize_title( (string) $ev['league_name'] );
+	$nome = sanitize_title( (string) $ev['league_name'] );
+	if ( 'italy-supercoppa' === $nome && 'calcio' === bnc_ev_sport_slug( array( 'sport' => $sp ) ) ) {
+		return 'supercoppa-italiana'; // 0.9.294: il fornitore ha rinominato "Super Cup" in "Supercoppa" e l'indirizzo si era spostato
+	}
+	return isset( $map[ $ls ] ) ? $map[ $ls ] : $nome;
 }
+
+/* 0.9.294: 301 dagli indirizzi nati con il nome nuovo del fornitore. */
+add_action( 'template_redirect', function () {
+	$path = (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	if ( preg_match( '#^/' . BNC_EV_ROOT . '/calcio/italy-supercoppa((?:/[a-z0-9-]+)?\.html)$#', $path, $m ) ) {
+		wp_safe_redirect( home_url( '/' . BNC_EV_ROOT . '/calcio/supercoppa-italiana' . $m[1] ), 301 );
+		exit;
+	}
+}, 0 );
 
 /** 0.9.53: solo le squadre, il torneo e' gia' nella cartella (regola di Andrea): /calcio/serie-a/napoli-lecce.html */
 function bnc_ev_slug( $ev ) {

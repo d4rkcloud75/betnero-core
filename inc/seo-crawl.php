@@ -213,7 +213,6 @@ function bnc_seo_robots_txt() {
 		. "Allow: /scommesse-sportive/calcio/europei/*\n"
 		. "Allow: /scommesse-sportive/calcio/nations-league/*\n"
 		. "Allow: /scommesse-sportive/calcio/supercoppa-italiana/*\n" // 0.9.213 (Andrea)
-		. "Allow: /scommesse-sportive/calcio/italy-supercoppa/*\n" // 0.9.294: Inter-Lazio e' qui
 		. "\n# Tennis\n"
 		. "Allow: /scommesse-sportive/tennis/australian-open/*\n"
 		. "Allow: /scommesse-sportive/tennis/roland-garros/*\n"

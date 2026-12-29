@@ -433,7 +433,7 @@ function bnc_odds_league_labels_it() {
 	);
 }
 add_filter( 'bnc_odds_league_label', function ( $label, $name = '' ) {
-	if ( 'Italy - Super Cup' === $name ) {
+	if ( in_array( $name, array( 'Italy - Super Cup', 'Italy - Supercoppa' ), true ) ) { // 0.9.294: il fornitore l'ha rinominata
 		return 'Supercoppa Italiana'; // 0.9.208
 	}
 	$map = bnc_odds_league_labels_it();
