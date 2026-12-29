@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.303
+- Bet Builder, Betsson: anche X + Under 3,5, Goal + Under 3,5 e No Goal + Over 2,5 non si possono unire, come sul suo sito. Altri 3 prezzi veri nei test, scarto massimo 1,3%.
+
 ## 0.9.302
 - Mappa dei clic: vista Calore (heatmap), con gli stessi dati dei riquadri. Nella mappa non compare piu' il banner cookie nuovo.
 

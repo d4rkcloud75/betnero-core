@@ -8,7 +8,7 @@ const K = b => +file( 'js/schedina.js' ).match( new RegExp( b + ': \\{ max: 2, k
 // 0.9.258: Modena-Palermo, 2 + Over 2,5 (Andrea, 25/12/2026)
 [ [ 'Bgame', 3.2, 1.78, 4.38 ], [ 'Marathonbet', 3.3, 1.76, 4.47 ] ].forEach( ( [ b, x, y, v ] ) => assert.ok( Math.abs( x * y * K( b ) / v - 1 ) < 0.01, b ) );
 const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
-[ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ], [ 2.85, 2.36, 6.29 ] ].forEach( ( [ x, y, v ] ) => {
+[ [ 6.2, 1.39, 8.21 ], [ 2.1, 1.55, 3.1 ], [ 2.3, 1.77, 3.85 ], [ 1.24, 1.71, 1.98 ], [ 4.8, 1.55, 7.44 ], [ 3.35, 1.56, 4.97 ], [ 3.35, 2.3, 7.27 ], [ 2.85, 2.36, 6.29 ], [ 2.1, 1.32, 2.6 ], [ 3.75, 2.01, 7.03 ], [ 1.75, 1.92, 3.19 ] ].forEach( ( [ x, y, v ] ) => {
 	assert.ok( Math.abs( x * y * BETSSON / v - 1 ) < 0.06, x + ' x ' + y + ' contro ' + v );
 } );
 ( async () => {
@@ -289,7 +289,8 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 				[ 'Bgame', '1', 3.35, 'Over 1,5', 1.18, 3.36 ], [ 'Bgame', '1', 3.35, 'Goal', 1.54, 4.9 ], [ 'Bgame', '2', 2, 'Over 2,5', 1.58, 2.42 ], [ 'Bgame', '1', 3.35, 'Under 2,5', 2.19, 5.66 ], [ 'Bgame', 'X', 3.8, 'Goal', 1.54, 0 ],
 				[ 'Marathonbet', '1', 3.31, 'Over 1,5', 1.18, 3.32 ], [ 'Marathonbet', '1', 3.31, 'Goal', 1.56, 4.91 ], [ 'Marathonbet', '2', 1.99, 'Over 2,5', 1.59, 2.43 ], [ 'Marathonbet', '1', 3.31, 'Under 2,5', 2.21, 5.63 ], [ 'Marathonbet', 'X', 3.77, 'Goal', 1.56, 4.93 ], [ 'Marathonbet', 'X', 3.77, 'Under 2,5', 2.21, 0 ],
 				[ 'Bgame', '1', 2.25, 'No Goal', 1.93, 3.63 ], [ 'Bgame', 'X', 3.3, 'Over 2,5', 1.93, 6.36 ], [ 'Bgame', '2', 3.2, 'Goal', 1.74, 5.3 ], [ 'Bgame', '1', 2.25, 'Over 3,5', 3.2, 5.53 ], [ 'Bgame', '1', 2.25, 'Under 3,5', 1.28, 2.25 ],
-				[ 'Marathonbet', '1', 2.23, 'No Goal', 1.97, 3.69 ], [ 'Marathonbet', 'X', 3.28, 'Over 2,5', 1.95, 6.39 ], [ 'Marathonbet', '2', 3.15, 'Goal', 1.78, 5.33 ], [ 'Marathonbet', '1X', 1.34, 'Over 3,5', 3.3, 3.39 ], [ 'Marathonbet', '1', 2.23, 'Under 3,5', 1.29, 2.22 ]
+				[ 'Marathonbet', '1', 2.23, 'No Goal', 1.97, 3.69 ], [ 'Marathonbet', 'X', 3.28, 'Over 2,5', 1.95, 6.39 ], [ 'Marathonbet', '2', 3.15, 'Goal', 1.78, 5.33 ], [ 'Marathonbet', '1X', 1.34, 'Over 3,5', 3.3, 3.39 ], [ 'Marathonbet', '1', 2.23, 'Under 3,5', 1.29, 2.22 ],
+				[ 'Betsson', 'X', 3.3, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'Goal', 1.92, 'Under 3,5', 1.25, 0 ], [ 'Betsson', 'No Goal', 1.82, 'Over 2,5', 2.01, 0 ], [ 'Betsson', '1X', 1.75, 'Goal', 1.92, 3.18 ] // Bologna-Juventus, 29/12/2026
 			];
 			for ( const [ b, e1, q1, e2, q2, v ] of VERI ) {
 				await p.evaluate( ( [ b, l ] ) => {

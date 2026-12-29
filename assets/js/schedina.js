@@ -1219,11 +1219,12 @@
 	// 0.9.258 (Andrea): regole del Bet Builder viste sui siti il 24 e 25/12/2026. max: esiti per partita. k: il prezzo e' il prodotto delle due quote singole per k.
 	// conta: ogni esito del Bet Builder vale un evento per il bonus multipla; 'uno' (0.9.276, Sisal): tutto il Bet Builder vale un evento, con la sua quota totale; senza, non conta.
 	// kk: le coppie col loro k, se diverso. no: coppie che il bookmaker rifiuta (0.9.255: X + Under 2,5, Over 2,5 + Goal, Under 2,5 + No Goal, X + No Goal).
+	// 0.9.303: Betsson rifiuta anche X + Under 3,5, Goal + Under 3,5 e No Goal + Over 2,5 (Andrea, Bologna-Juventus, 29/12/2026).
 	// 0.9.260: per Bgame e Marathonbet il k cambia col tipo di esiti: 11 prezzi veri di Andrea, 25/12/2026.
 	// 0.9.261: altri 10 prezzi veri (Torino-Venezia): 1 + No Goal e X + Over 2,5 corretti, 2 + Goal e Over/Under 3,5 confermati.
 	// shortcut: 2 + No Goal e 2 + Over 1,5 copiano il k dell'1; le coppie senza prezzi veri usano 0,77 finche' non ne arrivano altri
 	var NO = [ 'U.X', 'GG.O', 'NG.U', 'NG.X' ], KK = { '1.GG': 0.95, '2.GG': 0.95, 'GG.X': 0.84, '1.O15': 0.85, '2.O15': 0.85, '1.NG': 0.84, '2.NG': 0.84, 'O.X': 1 },
-		REGOLE = { Eurobet: { conta: 1 }, Sisal: { conta: 'uno' }, Betsson: { max: 2, k: 0.945, no: NO }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
+		REGOLE = { Eurobet: { conta: 1 }, Sisal: { conta: 'uno' }, Betsson: { max: 2, k: 0.945, no: NO.concat( 'U35.X', 'GG.U35', 'NG.O' ) }, Bgame: { max: 2, k: 0.77, kk: KK, no: NO.concat( 'GG.X' ) }, Marathonbet: { max: 2, k: 0.77, kk: KK, no: NO } };
 	function coppia( legs ) {
 		return legs.map( bcCode ).sort().join( '.' );
 	}
