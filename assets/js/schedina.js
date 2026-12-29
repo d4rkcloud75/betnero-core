@@ -578,6 +578,7 @@
 			AZ.tab( { k: 's' } );
 		}
 	}
+	var moti = [];
 	function open( on, quiet ) {
 		var was = ! drawer.hidden;
 		if ( on && ! was && ! ( 's' === tab ? list : bb.op ).length && ( list.length || bb.op.length ) ) { // si apre sul tab che ha qualcosa
@@ -589,14 +590,32 @@
 		if ( quiet || was === ! drawer.hidden ) {
 			return;
 		}
+		scorri();
 		if ( ! drawer.hidden ) {
 			var x = drawer.querySelector( '.bns-x' );
 			if ( x ) {
-				x.focus();
+				x.focus( { preventScroll: true } );
 			}
 		} else {
 			( pill.hidden && top ? top : pill ).focus();
 		}
+	}
+	// 0.9.292 (Carmelo): il pannello entra ed esce scorrendo, da destra o dal basso sul telefono. In chiusura e' gia' "hidden": .is-via lo tiene a vista fino alla fine.
+	function scorri() {
+		var via = drawer.hidden, o = { duration: via ? 200 : 260, easing: via ? 'ease-in' : 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }, f = function ( el, k ) { return el.animate( via ? k.reverse() : k, o ); };
+		moti.forEach( function ( a ) { a.cancel(); } );
+		moti = [];
+		drawer.classList.remove( 'is-via' );
+		if ( ! drawer.animate || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			return;
+		}
+		drawer.classList.toggle( 'is-via', via );
+		moti = side() ? [ f( drawer, [ { transform: 'translateX(100%)' }, { transform: 'none' } ] ) ]
+			: [ f( drawer, [ { backgroundColor: 'transparent' }, { backgroundColor: getComputedStyle( drawer ).backgroundColor } ] ), f( drawer.querySelector( '.bns-panel' ), [ { transform: 'translateY(100%)' }, { transform: 'none' } ] ) ];
+		moti[ 0 ].onfinish = function () {
+			drawer.classList.remove( 'is-via' );
+			moti.forEach( function ( a ) { a.cancel(); } );
+		};
 	}
 	function win() {
 		var s = drawer.querySelector( '.bns-stake' ), w = drawer.querySelector( '.bns-win' );
@@ -1827,6 +1846,7 @@
 		place();
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
 		var t = 's' === tab ? schTab() : [ bbTab(), '' ], was = ! drawer.hidden, sb = drawer.querySelector( '.bns-body' ), st = sb ? sb.scrollTop : 0, af = document.activeElement, fs = af && drawer.contains( af ) && ( af.dataset.st || af.dataset.of ) && af.id;
+		drawer.classList.remove( 'is-via' ); // ridisegnato mentre si chiude: il pannello nuovo non ha l'animazione, si chiude subito
 		drawer.innerHTML = '<div class="bns-panel"><div class="bns-h"><strong>' + ( 's' === tab ? 'La tua schedina' : 'Le tue combinazioni' ) + '</strong>' + ( 'b' === tab ? '<button type="button" class="bns-x bbs-aiuto" data-az="aiuto" aria-label="Come funziona il Bet Builder" title="Come funziona">?</button>' : '' ) + '<button type="button" class="bns-x" aria-label="Chiudi">×</button></div>'
 			+ ( libriBb().length ? '<div class="bbs-tabs">' + [ [ 's', 'Schedina', n, 'Svuota la schedina' ], [ 'b', 'Bet Builder', m, 'Elimina tutti i Bet Builder' ] ].map( function ( x ) {
 				return '<div class="bbs-tab' + ( tab === x[ 0 ] ? ' is-on' : '' ) + '"><button type="button" data-az="tab" data-k="' + x[ 0 ] + '" aria-pressed="' + ( tab === x[ 0 ] ) + '">' + x[ 1 ] + '<span>' + x[ 2 ] + '</span></button>' + ( x[ 2 ] ? '<button type="button" class="bbs-ce" data-az="svuota" data-k="' + x[ 0 ] + '" aria-label="' + x[ 3 ] + '" title="' + x[ 3 ] + '">' + ICO.cestino + '</button>' : '' ) + '</div>';

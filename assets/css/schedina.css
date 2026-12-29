@@ -6,7 +6,8 @@
 .bnr-es { position: relative; }
 
 .bns-pill { position: fixed; right: 16px; bottom: 16px; z-index: 9995; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; background: #036AA9; color: #fff; padding: 10px 14px; font: 700 14px/1 inherit; cursor: pointer; box-shadow: 0 6px 20px rgba(3,106,169,.35); transition: bottom .2s; }
-.bns-pill[hidden], .bns-drawer[hidden] { display: none; }
+.bns-pill[hidden], .bns-drawer[hidden]:not(.is-via) { display: none; }
+.bns-drawer.is-via { pointer-events: none; }
 .bns-n { background: #fff; color: #036AA9; border-radius: 999px; min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
 /* 0.9.281: icona della schedina e, dalla 0.9.282, sigla BB al posto dei nomi */
 .bns-pill svg { width: 22px; height: 22px; flex: none; }
@@ -152,13 +153,15 @@ a.bns-go:hover { border-color: #036AA9; background: #DCEBF7; }
 /* 0.9.178: su desktop largo il cassetto diventa una colonna laterale, senza velo e senza bloccare la pagina */
 /* 0.9.205: da 641px la schedina e' un pannello a destra senza velo: la pagina sotto resta scorrevole e cliccabile */
 @media (min-width: 641px) {
-	html.bns-col .bns-drawer { left: auto; width: 400px; background: none; }
-	html.bns-col .bns-panel { box-shadow: -4px 0 16px rgba(16,24,40,.12); }
+	.bns-drawer { left: auto; width: 400px; background: none; }
+	.bns-panel { box-shadow: -4px 0 16px rgba(16,24,40,.12); }
 }
 @media (min-width: 1280px) {
+	body { transition: margin-right .2s ease-out; }
 	html.bns-col body { margin-right: 400px; }
 	html.bns-col .bnm-cols .bnm-aside { display: none; } /* 0.9.217 (Andrea): a schedina aperta via i banner operatori, se no i nomi delle squadre spariscono */
 }
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
 /* 0.9.218 (Andrea, proposta C): a schedina aperta quote piu' compatte, cosi' i nomi delle squadre restano leggibili a 1280 px.
    0.9.219: solo fino a 1440 px; sopra c'e' spazio e le quote restano come prima (Andrea) */
 @media (min-width: 1280px) and (max-width: 1440px) {

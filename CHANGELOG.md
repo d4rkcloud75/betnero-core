@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.292
+- Schedina e Bet Builder: il pannello si apre e si chiude scorrendo, da destra su computer e tablet, dal basso sul telefono. Con "riduci movimento" attivo nel dispositivo resta immediato.
+
 ## 0.9.291
 - Radar: il "+" apre la finestra della quota (schedina, Bet Builder, andamento) come nelle altre pagine. Prima aggiungeva subito alla schedina.
 

@@ -460,8 +460,8 @@ html.bn-dark .bns-copv{background:#1A372A;color:#75E5B1}
 html.bn-dark .bns-copv.is-warn{background:#37321A;color:#EFBC6C}
 html.bn-dark .bns-cop summary strong::after{color:#6CBDEF}
 @media (min-width: 641px){
-html.bn-dark.bns-col .bns-drawer{background:none}
-html.bn-dark.bns-col .bns-panel{box-shadow:-4px 0 16px rgba(16,24,40,.12)}
+html.bn-dark .bns-drawer{background:none}
+html.bn-dark .bns-panel{box-shadow:-4px 0 16px rgba(16,24,40,.12)}
 }
 html.bn-dark .bns-bbt{background:#1F3A5F;color:#fff}
 html.bn-dark .bns-bbl li{border-top:1px dashed #2B3A56}
