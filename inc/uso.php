@@ -220,7 +220,7 @@ function bnc_uso_voci( $tipo, $pag, $disp, $da, $a, $campo = 'voce' ) {
 		$v[] = $disp;
 	}
 	$out = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q . ' GROUP BY k ORDER BY n DESC, k LIMIT 500', ...$v ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( $q . ' GROUP BY k ORDER BY n DESC, k LIMIT ' . ( 'pag' === $campo ? 5000 : 500 ), ...$v ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB
 		$out[ (string) $r['k'] ] = (int) $r['n'];
 	}
 	return $out;
@@ -293,6 +293,31 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'edit.php?post_type=' . BNC_POST_TYPE, 'Comportamento', 'Comportamento', 'manage_options', 'bnc-uso', 'bnc_uso_page' );
 } );
 
+/** 0.9.309: percorsi di tutte le pagine pubblicate, per aprire anche quelle senza visite. Le singole partite sono gia' una voce sola. */
+function bnc_uso_tutte() {
+	$out = get_transient( 'bnc_uso_tutte' );
+	if ( is_array( $out ) ) {
+		return $out;
+	}
+	$url = array_keys( bnc_sitemap_eventi_urls() ); // campionati senza pagina WordPress
+	foreach ( get_posts( array( 'post_type' => array( 'page', 'post' ), 'post_status' => 'publish', 'numberposts' => -1, 'update_post_meta_cache' => false ) ) as $p ) {
+		$url[] = get_permalink( $p );
+	}
+	foreach ( get_categories() as $c ) {
+		$url[] = get_category_link( $c );
+	}
+	$out = array();
+	foreach ( $url as $u ) {
+		$p = (string) wp_parse_url( $u, PHP_URL_PATH );
+		if ( '' !== $p && bnc_uso_pag( $p ) === $p ) {
+			$out[ $p ] = 0;
+		}
+	}
+	ksort( $out );
+	set_transient( 'bnc_uso_tutte', $out, HOUR_IN_SECONDS );
+	return $out;
+}
+
 /** 0.9.308: ricerca tra le pagine dell'elenco. Ogni parola deve iniziare una parola dell'indirizzo; periodo, dispositivo e vista restano quelli scelti. */
 const BNC_USO_CERCA = <<<'HTML'
 <script id="bnc-uso-cerca">
@@ -319,7 +344,7 @@ const BNC_USO_CERCA = <<<'HTML'
 			}
 		} );
 		if ( ! l.firstChild ) {
-			l.textContent = 'Nessuna pagina con questo nome tra quelle con dati.';
+			l.textContent = 'Nessuna pagina con questo nome.';
 		}
 	}
 	c.addEventListener( 'input', cerca );
@@ -369,6 +394,7 @@ function bnc_uso_page() {
 		$pag     = '' === $pag ? '/' . BNC_EV_ROOT . '/calcio/serie-a.html' : $pag;
 		$pagine += array_fill_keys( array( '/', '/' . BNC_EV_ROOT . '.html', '/' . BNC_EV_ROOT . '/calcio.html', '/' . BNC_EV_ROOT . '/calcio/serie-a.html', BNC_USO_PARTITE, '/casino.html' ), 0 );
 	}
+	$pagine += bnc_uso_tutte();
 	$scelta = function ( $nome, $val, $voci ) {
 		$h = '';
 		foreach ( $voci as $k => $t ) {

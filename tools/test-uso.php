@@ -18,6 +18,7 @@ if ( ! getenv( 'BNC_DB' ) ) {
 define( 'ABSPATH', sys_get_temp_dir() . '/bnc-wp/' );
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'HOUR_IN_SECONDS', 3600 );
 define( 'ARRAY_A', 'ARRAY_A' );
 define( 'BNC_EV_ROOT', 'scommesse-sportive' );
 define( 'BNC_POST_TYPE', 'op' );
@@ -62,6 +63,10 @@ function add_query_arg( $a, $u ) { return $u . '?' . http_build_query( $a ); }
 function esc_url( $u ) { return esc_attr( $u ); }
 function bnc_sitemap_eventi_urls() { return array( 'https://www.betnero.it/scommesse-sportive/calcio/ligue-1.html' => 1, 'https://www.betnero.it/scommesse-sportive/calcio/serie-a/roma-milan.html' => 1 ); }
 function register_rest_route( $a, $b, $c ) { $GLOBALS[ '/uso' === $b ? 'via' : 'cons' ] = $c['callback']; }
+function get_posts() { return array( '/scommesse-sportive/calcio/serie-b.html', '/scommesse-sportive/calcio/serie-a.html', '/', '/scommesse-sportive/calcio/serie-a/inter-napoli.html', '/?p=9&x' ); }
+function get_permalink( $p ) { return 'https://www.betnero.it' . $p; }
+function get_categories() { return array( '/blog/pronostici' ); }
+function get_category_link( $c ) { return 'https://www.betnero.it' . $c; }
 function delete_transient( $k ) { unset( $GLOBALS['tra'][ $k ] ); }
 require __DIR__ . '/../inc/uso.php';
 require __DIR__ . '/../inc/consenso.php';
@@ -135,6 +140,9 @@ ob_start();
 bnc_uso_page();
 $h = ob_get_clean();
 verifica( false === strpos( $h, '<script>' ) && false !== strpos( $h, 'Raccolta spenta' ) && 0 === $opz['bnc_uso_on'] && ! empty( $svuota ), 'spegnimento, pagina senza dati e parametri strani' );
+$tra = array();
+verifica( array( '/', '/blog/pronostici', '/scommesse-sportive/calcio/ligue-1.html', '/scommesse-sportive/calcio/serie-a.html', '/scommesse-sportive/calcio/serie-b.html' ) === array_keys( bnc_uso_tutte() ), 'tutte le pagine pubblicate, senza le singole partite' );
+verifica( false !== strpos( $h, 'serie-b.html (0)</option>' ) && 1 === substr_count( $h, '<option value="' . $SA . '"' ) && false === strpos( $h, 'serie-a.html (0)' ), 'nell\'elenco anche le pagine senza visite, senza doppioni' );
 $_POST = array();
 foreach ( array( '/casino.html' => true, '/Strana"x' => false ) as $p => $si ) {
 	$_GET = array( 'pag' => $p, 'mappa' => 1 );

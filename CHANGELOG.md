@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.309
+- Comportamento: nell'elenco e nella ricerca ci sono tutte le pagine pubblicate, anche senza visite, con (0) accanto. Prima quelle con visite, poi le altre in ordine alfabetico.
+
 ## 0.9.308
 - Comportamento: campo "Cerca una pagina" accanto all'elenco. Si scrive ad esempio "serie a" e si sceglie tra le pagine trovate; periodo, dispositivo e vista restano quelli scelti.
 
