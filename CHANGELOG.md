@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.308
+- Comportamento: campo "Cerca una pagina" accanto all'elenco. Si scrive ad esempio "serie a" e si sceglie tra le pagine trovate; periodo, dispositivo e vista restano quelli scelti.
+
 ## 0.9.307
 - Bet Builder, Betsson: 2 + No Goal dava una quota troppo alta del 13% (3,61 contro 3,20 vero); corretta anche 1 + No Goal. X + Over 1,5 piu' precisa. Altri 4 prezzi veri nei test.
 

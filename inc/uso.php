@@ -293,6 +293,52 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'edit.php?post_type=' . BNC_POST_TYPE, 'Comportamento', 'Comportamento', 'manage_options', 'bnc-uso', 'bnc_uso_page' );
 } );
 
+/** 0.9.308: ricerca tra le pagine dell'elenco. Ogni parola deve iniziare una parola dell'indirizzo; periodo, dispositivo e vista restano quelli scelti. */
+const BNC_USO_CERCA = <<<'HTML'
+<script id="bnc-uso-cerca">
+( function () {
+	var f = document.getElementById( 'bnc-uso-f' ), c = f.querySelector( '[type=search]' ), l = f.querySelector( '.bnc-uso-l' ), s = f.elements.pag;
+	function pulito( t ) {
+		return ' ' + t.toLowerCase().normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).replace( /[^a-z0-9]+/g, ' ' ).trim();
+	}
+	function cerca() {
+		var p = pulito( c.value ).split( ' ' ).filter( Boolean );
+		l.textContent = '';
+		l.hidden = ! p.length;
+		if ( ! p.length ) {
+			return;
+		}
+		[].forEach.call( s.options, function ( o ) {
+			var t = pulito( o.text.replace( / \([\d.]+\)$/, '' ) ), b;
+			if ( p.every( function ( w ) { return t.indexOf( ' ' + w ) > -1; } ) ) {
+				b = document.createElement( 'button' );
+				b.type = 'button';
+				b.textContent = o.text;
+				b.onclick = function () { s.value = o.value; f.submit(); };
+				l.appendChild( b );
+			}
+		} );
+		if ( ! l.firstChild ) {
+			l.textContent = 'Nessuna pagina con questo nome tra quelle con dati.';
+		}
+	}
+	c.addEventListener( 'input', cerca );
+	c.addEventListener( 'focus', cerca );
+	f.addEventListener( 'keydown', function ( e ) {
+		if ( 'Enter' === e.key && e.target === c ) { // apre la prima trovata
+			e.preventDefault();
+			l.querySelector( 'button' ) && l.querySelector( 'button' ).click();
+		} else if ( 'Escape' === e.key ) {
+			l.hidden = true;
+		}
+	} );
+	document.addEventListener( 'click', function ( e ) {
+		l.hidden = l.hidden || ! e.target.closest( '.bnc-uso-c' );
+	} );
+}() );
+</script>
+HTML;
+
 function bnc_uso_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -330,11 +376,11 @@ function bnc_uso_page() {
 		}
 		return '<span class="bnc-uso-s">' . $h . '</span>';
 	};
-	echo '<form method="get" id="bnc-uso-f" class="bnc-uso-f">' . ( $es ? '<input type="hidden" name="esempio" value="1">' : '' ) . '<input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso"><select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
+	echo '<form method="get" id="bnc-uso-f" class="bnc-uso-f">' . ( $es ? '<input type="hidden" name="esempio" value="1">' : '' ) . '<input type="hidden" name="post_type" value="' . esc_attr( BNC_POST_TYPE ) . '"><input type="hidden" name="page" value="bnc-uso"><span class="bnc-uso-c"><input type="search" placeholder="Cerca una pagina" aria-label="Cerca una pagina" autocomplete="off"><span class="bnc-uso-l" role="status" hidden></span></span><select name="pag" aria-label="Pagina" onchange="this.form.submit()"><option value="">Tutte le pagine</option>';
 	foreach ( $pagine as $k => $n ) {
 		echo '<option value="' . esc_attr( $k ) . '"' . ( $k === $pag ? ' selected' : '' ) . '>' . esc_html( BNC_USO_PARTITE === $k || '/' === $k ? bnc_uso_nome( $k ) : $k ) . ' (' . esc_html( number_format( $n, 0, ',', '.' ) ) . ')</option>';
 	}
-	echo '</select>' . $scelta( 'giorni', $giorni, array( 7 => '7 giorni', 28 => '28 giorni', 90 => '90 giorni' ) ) . $scelta( 'disp', $disp, array( '' => 'Tutti', 't' => 'Telefono', 'c' => 'Computer e tablet' ) ) . $scelta( 'vista', $vista, array( '' => 'Numeri', 'mappa' => 'Mappa dei clic', 'percorsi' => 'Percorsi' ) ) . ( 'mappa' === $vista ? $scelta( 'calore', $cal ? 1 : '', array( '' => 'Riquadri', 1 => 'Calore' ) ) : '' ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '</select>' . $scelta( 'giorni', $giorni, array( 7 => '7 giorni', 28 => '28 giorni', 90 => '90 giorni' ) ) . $scelta( 'disp', $disp, array( '' => 'Tutti', 't' => 'Telefono', 'c' => 'Computer e tablet' ) ) . $scelta( 'vista', $vista, array( '' => 'Numeri', 'mappa' => 'Mappa dei clic', 'percorsi' => 'Percorsi' ) ) . ( 'mappa' === $vista ? $scelta( 'calore', $cal ? 1 : '', array( '' => 'Riquadri', 1 => 'Calore' ) ) : '' ) . '</form>' . BNC_USO_CERCA; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $vista ) {
 		echo ( 'mappa' === $vista ? bnc_uso_mappa( $pag, $giorni, $disp, $es, $cal ) : bnc_perc_scheda( $pag, $giorni, $disp ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		return;
