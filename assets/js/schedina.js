@@ -470,9 +470,10 @@
 				render();
 			} else if ( t.closest( '.bns-ctr' ) ) {
 				e.preventDefault();
-				conti = [];
+				var qui = [].map.call( t.closest( '.bns-conti' ).querySelectorAll( '.bns-ct' ), function ( b ) { return b.dataset.k; } ); // nel Bet Builder solo i suoi bookmaker
+				conti = conti.filter( function ( k ) { return qui.indexOf( k ) < 0; } );
 				try {
-					localStorage.setItem( KC, '[]' );
+					localStorage.setItem( KC, JSON.stringify( conti ) );
 				} catch ( err ) {}
 				render();
 			} else if ( t.closest( '.bns-ct' ) ) {
@@ -1149,12 +1150,12 @@
 		}
 		box.innerHTML = h;
 	}
-	function contiHtml() {
-		var keys = Object.keys( window.bnsBooks || {} );
+	function contiHtml( keys ) { // keys: solo questi bookmaker (Bet Builder); senza, tutti
+		keys = keys || Object.keys( window.bnsBooks || {} );
 		if ( ! keys.length ) {
 			return '';
 		}
-		var n = esclusi().length, tutti = n >= keys.length, // 0.9.226 (Andrea): toccare un bookmaker lo esclude, e il testo lo dice
+		var n = keys.filter( function ( k ) { return conti.indexOf( k ) > -1; } ).length, tutti = n >= keys.length, // 0.9.226 (Andrea): toccare un bookmaker lo esclude, e il testo lo dice
 			sub = ! n ? 'Seleziona i siti dove sei già registrato per escluderli e vedere solo dove puoi ottenere un nuovo bonus.'
 				: tutti ? 'Hai escluso tutti gli operatori disponibili. Tocca un bookmaker per rimetterlo in classifica.'
 				: n + ( 1 === n ? ' operatore escluso' : ' operatori esclusi' ) + ' · Mostro solo quelli dove puoi registrarti · <a href="#" class="bns-ctr">Ripristina tutti</a>';
@@ -1624,6 +1625,7 @@
 			+ '<h3>Come si crea</h3><p>Nella pagina della partita tocca una quota e scegli "Aggiungi al Bet Builder". Servono almeno due esiti della stessa partita.' + libriBb().filter( function ( b ) { return massimo( b ) < 99; } ).map( function ( b ) { return ' ' + esc( alMassimo( b ) ) + '.'; } ).join( '' ) + '</p>'
 			+ '<h3>Bet Builder multipla</h3><p>È il Bet Builder insieme a quote di altre partite dello stesso bookmaker. Quelle che hai in schedina entrano da sole, con l\'etichetta "In schedina": se le togli da una parte, spariscono anche dall\'altra.</p>'
 			+ '<h3>I pulsanti</h3><ul><li><span>' + ICO.duplica + '</span><div><b>Duplica</b>: crea una copia, con lo stesso bookmaker o con un altro.</div></li><li><span>' + ICO.converti + '</span><div><b>Converti</b>: passa il Bet Builder a un altro bookmaker, senza copia.</div></li><li><span>×</span><div><b>Elimina</b>: accanto al logo toglie tutto, accanto a una partita toglie quella, accanto a un esito solo l\'esito. Con "Annulla" lo riprendi.</div></li></ul>'
+			+ '<h3>Confronta</h3><p>Mostra la stessa combinazione sugli altri bookmaker, dalla vincita stimata più alta. Con "Ho già un conto su" escludi quelli dove sei già registrato.</p>'
 			+ '<h3>Bet-Check</h3><p>Stima la probabilità e indica l\'evento più rischioso.</p>'
 			+ '<h3>Quota stimata</h3><p>La quota del Bet Builder è una nostra stima: quella vera la trovi sul sito del bookmaker, prima di giocare. Controlla lì anche se puoi unire al Bet Builder quote di altre partite.</p></dialog>';
 	}
@@ -1709,6 +1711,55 @@
 			+ ( q ? verifica( x, legs, q ) : '' )
 			+ '<p class="bns-note">Probabilità calcolata dalle quote dei risultati esatti, senza il margine dei bookmaker, che invece nella quota stimata è compreso. Aiuta a valutare rischio e convenienza, non è una previsione.</p>' );
 	}
+	// 0.9.310 (Andrea): la stessa combinazione sugli altri bookmaker del Bet Builder, dalla vincita stimata piu' alta. Entro il 4% dalla prima sono "in linea", come in giudizio()
+	function confrontaBb( x, legs ) {
+		var libri = libriBb().sort(), tutti = libri.every( function ( b ) { return conti.indexOf( b ) > -1; } ), attesa = false, perche = {}, righe = [];
+		libri.forEach( function ( b ) {
+			if ( ! tutti && conti.indexOf( b ) > -1 ) {
+				return;
+			}
+			var no = legs.filter( function ( l ) { return ! ( bookQ( l, b ) > 1 ); } ), l = b === x.b ? legs : legs.map( function ( y ) { return leg( y, b ); } ), us = units( l ), t, p, k;
+			if ( us.some( function ( u ) { return u.legs.length > massimo( b ); } ) ) { // la regola prima di tutto: vale anche se manca una quota
+				k = 'accett|a|ano| al massimo ' + massimo( b ) + ' esiti per partita';
+			} else if ( no.length ) {
+				k = 'non offr|e|ono| ' + elenco( nomi( no ), ' e ' );
+			} else if ( us.some( function ( u ) { return rifiuta( b, u.legs ); } ) ) {
+				k = 'non accett|a|ano| questi due esiti insieme';
+			} else {
+				t = totale( l );
+				if ( t.q ) {
+					p = bonusBb( b, l );
+					righe.push( { b: b, q: t.q, p: p, w: t.q * ( 1 + p / 100 ) } );
+				} else if ( t.busy ) {
+					attesa = true;
+				} else {
+					k = '|non ha|non hanno| ancora una nostra stima per questi esiti';
+				}
+			}
+			if ( k ) {
+				( perche[ k ] = perche[ k ] || [] ).push( b );
+			}
+		} );
+		righe.sort( function ( a, b ) { return b.w - a.w; } );
+		var su = righe.filter( function ( r ) { return r.w * 1.04 >= righe[ 0 ].w; } ).map( function ( r ) { return r.b; } ), pari = su.length > 1,
+			box = function ( s, h ) {
+				return '<details class="bns-bc" data-det="cfr"' + ( det.cfr ? ' open' : '' ) + '><summary><strong>Confronta</strong><small>' + s + '</small></summary>' + h + '</details>' + contiHtml( libri );
+			};
+		if ( attesa ) {
+			return box( 'calcolo in corso…', '' );
+		}
+		return box( ! righe.length ? 'nessuna stima disponibile' : ( 1 === righe.length ? 'stima disponibile solo su ' + esc( su[ 0 ] ) : ( pari ? esc( elenco( su, ' e ' ) ) + ' sono in linea' : 'la vincita stimata più alta è su ' + esc( su[ 0 ] ) ) + ': quota ' + ( pari ? 'circa ' : '' ) + fmt( righe[ 0 ].q ) + ( righe[ 0 ].p ? ' e bonus +' + pcx( righe[ 0 ].p ) : '' ) ),
+			'<div class="bns-rk">' + ( righe.length ? '<ol>' + righe.map( function ( r ) {
+				var qui = r.b === x.b;
+				return '<li class="bns-rr' + ( qui ? ' is-on' : '' ) + '"><button type="button" class="bns-rp"' + ( qui ? ' disabled' : ' data-az="converti" data-i="' + x.id + '" data-b="' + esc( r.b ) + '" title="Passa a ' + esc( r.b ) + '"' ) + '><span class="bns-mb-bk">' + logo( r.b ) + '</span><span class="bns-rv"><strong data-w="' + x.id + '" data-q="' + r.w + '">' + fmt( num( x.st ) * r.w ) + ' €</strong><small>quota stimata ' + fmt( r.q ) + '</small></span></button>'
+					+ ( r.p || qui || ( pari && su.indexOf( r.b ) > -1 ) ? '<span class="bns-rt">' + [ r.p ? '<b>+' + pcx( r.p ) + '</b> di bonus compreso' : '', pari && su.indexOf( r.b ) > -1 ? 'In linea' : '', qui ? 'È quello scelto' : '' ].filter( Boolean ).join( ' · ' ) + '</span>' : '' ) + '</li>';
+			} ).join( '' ) + '</ol>' : '' )
+			+ Object.keys( perche ).map( function ( k ) {
+				var p = k.split( '|' ), l = perche[ k ], piu = l.length > 1;
+				return '<p class="bns-note"><b>' + esc( elenco( l, ' e ' ) ) + '</b> non ' + ( piu ? 'compaiono' : 'compare' ) + ': ' + esc( p[ 0 ] + p[ piu ? 2 : 1 ] + p[ 3 ] ) + '.</p>';
+			} ).join( '' )
+			+ '<p class="bns-note">Sono nostre stime: con meno del 4% di differenza consideriamo i bookmaker in linea. Controlla la quota vera sul sito.' + ( righe.some( function ( r ) { return r.b !== x.b; } ) ? ' Tocca un bookmaker per spostare lì il Bet Builder.' : '' ) + '</p></div>' );
+	}
 	function schedaHtml( x ) {
 		var u = unione( x ), v = u.v, us = units( v ), t = totale( v ), num2 = nOp( x ).slice( x.b.length + 1 ), o = libro( x.b ), piu = libriBb(),
 			tag = function ( l ) { return inSchedina( x.b ).some( function ( y ) { return stesso( y, l ); } ) ? '<span class="bbs-tag">In schedina</span> ' : ''; },
@@ -1748,7 +1799,7 @@
 			+ '<div class="bbs-win' + ( fuori.length ? '' : ' is-forte' ) + '"><span>Solo Bet Builder<small>Quota ' + fmt( solo ) + ( fuori.length ? '' : piuB ) + '</small></span>' + soldi( x.id, x.st, fuori.length ? solo : solo * ( 1 + bo / 100 ) ) + '</div>'
 			+ ( fuori.length ? '<div class="bbs-win is-forte"><span>Bet Builder multipla<small>con ' + fuori.map( function ( l ) { return esc( l.m + ': ' + nome( l ) ); } ).join( ' + ' ) + ' · Quota ' + fmt( tot ) + piuB + '</small></span>' + soldi( x.id, x.st, tot * ( 1 + bo / 100 ) ) + '</div>'
 				: '<div class="bbs-win is-vuota"><span>Bet Builder multipla<small>Per vederla, aggiungi una quota ' + esc( x.b ) + ' di un\'altra partita.</small></span></div>' )
-			+ '</div>' + notaBonus( x.b, tutte ) + avvisiBb( x, u, tot ) + bcBb( x, tutte, tot, bo )
+			+ '</div>' + notaBonus( x.b, tutte ) + avvisiBb( x, u, tot ) + confrontaBb( x, tutte ) + bcBb( x, tutte, tot, bo )
 			+ ( o.g ? '<a class="bns-play" href="' + esc( o.g ) + '" rel="nofollow sponsored noopener"' + ( o.gb ? ' target="_blank"' : '' ) + '>Vai su ' + esc( x.b ) + ' ›</a>' : '' )
 			+ '<small class="bns-note">Quote del Bet Builder stimate: controlla quella vera sul sito del bookmaker.</small></section>';
 	}

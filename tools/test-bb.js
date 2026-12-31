@@ -101,8 +101,8 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			assert.ok( Math.abs( v[ 1 ] - attesa * q2 * 20 ) < 0.02, v + ' ' + attesa + ' ' + q2 );
 			assert.match( await testo( 0 ), /Bet Builder multipla/ );
 			assert.strictEqual( await op( 0 ).locator( '.bbs-tag' ).count(), 1 );
-			await js( '.bbs-op details summary' );
-			await p.waitForFunction( () => /pesa di più/.test( document.querySelector( '.bbs-op details' ).textContent ) );
+			await js( '.bbs-op [data-det^=b] summary' );
+			await p.waitForFunction( () => /pesa di più/.test( document.querySelector( '.bbs-op [data-det^=b]' ).textContent ) );
 			await foto( 'bb' );
 			assert.ok( ! /Esito [1X2]/.test( await p.locator( '.bns-panel' ).innerText() ), 'niente "Esito 1"' );
 			// tolta dal Bet Builder sparisce anche dalla schedina, Annulla la riprende
@@ -252,7 +252,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			const ve = num( ( await vinc( 0 ) )[ 1 ] );
 			assert.ok( Math.abs( ve - 562.7 ) < 0.2, 'vincita Eurobet ' + ve );
 			// 0.9.267: valore del bonus nel Bet-Check, segue la puntata; vincita con bonus = vincita senza + valore
-			await js( '.bns-bc summary' );
+			await js( '.bbs-op [data-det^=b] summary' );
 			const vb = op( 0 ).locator( '.bns-bct .bns-ok' );
 			await vb.waitFor();
 			assert.ok( Math.abs( num( await vb.innerText() ) - ve * 9.2 / 109.2 ) < 0.05, 'valore bonus ' + await vb.innerText() );
@@ -262,7 +262,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			const lon = await multi( 'Eurobet', eu, 7.1 );
 			assert.match( lon, /Niente bonus Eurobet: una partita si gioca oltre 7 giorni da adesso\./ );
 			assert.doesNotMatch( lon, /\+ bonus/ );
-			await js( '.bns-bc summary' );
+			await js( '.bbs-op [data-det^=b] summary' );
 			await op( 0 ).locator( '.bns-bct' ).waitFor();
 			assert.strictEqual( await vb.count(), 0, 'senza bonus niente riquadro' );
 			// Marathonbet e Bgame: il Bet Builder non conta (schermate di Andrea: 4 singole niente, 5 singole 5%)
@@ -318,7 +318,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			const apriBb = async l => {
 				await p.evaluate( l => {
 					localStorage.bn_schedina = '[]';
-					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: 'Eurobet', n: 1, st: '10', legs: l.map( x => ( { ev: '1', es: x[ 0 ], q: x[ 1 ], b: 'Eurobet', a: {}, m: 'Casa – Ospite', u: '', t: Date.now() / 1000 + 86400 } ) ) } ], act: 1, id: 2 } );
+					localStorage.bn_bb = JSON.stringify( { op: [ { id: 1, b: 'Eurobet', n: 1, st: '10', legs: l.map( x => ( { ev: '1', es: x[ 0 ], q: x[ 1 ], b: 'Eurobet', a: x[ 2 ] || {}, m: 'Casa – Ospite', u: '', t: Date.now() / 1000 + 86400 } ) ) } ], act: 1, id: 2 } );
 				}, l );
 				await apri( urls[ 0 ] );
 				await js( '.bns-pill' );
@@ -363,7 +363,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			await apriBb( [ [ '1', 2 ], [ 'Goal', 1.8 ], [ 'Over 2,5', 1.8 ] ] );
 			assert.strictEqual( await op( 0 ).locator( '.bbs-dom' ).count(), 0 );
 			assert.match( await testo( 0 ), /Over 2,5\s*Già compreso negli altri/ );
-			await js( '.bbs-op details summary' );
+			await js( '.bbs-op [data-det^=b] summary' );
 			const campo = op( 0 ).locator( '[data-of]' ), giu = () => op( 0 ).locator( '.bbs-giu' ).innerText();
 			await campo.waitFor();
 			for ( const [ v, t ] of [ [ '5,25', /Sopra la nostra stima \(\+5%\)/ ], [ '5.20', /In linea/ ], [ '4,80', /In linea/ ], [ '4,75', /Sotto la nostra stima \(-5%\)/ ], [ '1', /^$/ ], [ 'abc', /^$/ ], [ '5,50', /\+10%/ ] ] ) {
@@ -376,6 +376,41 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 			await js( '[data-az=delleg][data-es="Over 2,5"]' );
 			await campo.waitFor();
 			assert.strictEqual( await campo.inputValue(), '', 'esiti cambiati: la quota scritta non vale piu' );
+			// 0.9.310: Confronta e, sotto, "Ho già un conto su". Eurobet 5,00 e Sisal 4,85 (in linea), Betsson 1,95 x 2,6 x 0,945 = 4,79 (4,4% sotto, no), Bgame e Marathonbet senza una quota
+			await p.route( /schedina\/combo\?.*ev=1&.*b=Sisal/, r => r.fulfill( { json: { p: 0.17, q: 4.85 } } ) );
+			const A = { Sisal: 1.9, Betsson: 1.95, Bgame: 1.9 }, B = { Sisal: 2.5, Betsson: 2.6 }, cfr = op( 0 ).locator( '[data-det=cfr]' ),
+				righe = () => cfr.locator( '.bns-rr' ).evaluateAll( l => l.map( e => e.querySelector( 'img' ).alt + ' ' + e.querySelector( 'small' ).textContent + ( e.querySelector( '.bns-rt' ) ? ' ' + e.querySelector( '.bns-rt' ).textContent : '' ) ) ),
+				apriCfr = async l => { await apriBb( l ); await p.waitForFunction( () => ! /calcolo/.test( document.querySelector( '[data-det=cfr]' ).textContent ) ); if ( ! await cfr.evaluate( e => e.open ) ) { await cfr.locator( 'summary' ).click(); } };
+			await apriCfr( [ [ '1', 2, A ], [ 'Over 2,5', 2.6, B ] ] );
+			assert.deepStrictEqual( await righe(), [ 'Eurobet quota stimata 5,00 In linea · È quello scelto', 'Sisal quota stimata 4,85 In linea', 'Betsson quota stimata 4,79' ] );
+			assert.match( await cfr.innerText(), /Eurobet e Sisal sono in linea: quota circa 5,00[^]*Bgame non compare: non offre Over 2,5\.[^]*Marathonbet non compare: non offre Vince Casa \(1\) e Over 2,5\./ );
+			assert.deepStrictEqual( await op( 0 ).locator( 'details' ).evaluateAll( l => l.map( e => e.dataset.det ) ), [ 'cfr', 'conti', 'b1' ] );
+			await op( 0 ).locator( '[data-st]' ).fill( '20' );
+			assert.strictEqual( num( await cfr.locator( '.bns-rv strong' ).nth( 1 ).innerText() ), 97 );
+			await foto( 'confronta' );
+			// i conti esclusi spariscono; "Ripristina tutti" non tocca i bookmaker senza Bet Builder; esclusi tutti, tornano tutti
+			await p.evaluate( () => { localStorage.bn_conti = '["Altro libro"]'; } );
+			await apriCfr( [ [ '1', 2, A ], [ 'Over 2,5', 2.6, B ] ] );
+			assert.strictEqual( await op( 0 ).locator( '.bns-ct' ).count(), LIBRI.length );
+			await js( '.bbs-op .bns-ct[data-k=Sisal]' );
+			assert.match( await cfr.innerText(), /la vincita stimata più alta è su Eurobet: quota 5,00/ );
+			assert.strictEqual( ( await righe() ).length, 2 );
+			await foto( 'confronta-conti' );
+			await js( '.bbs-op .bns-ctr' );
+			assert.strictEqual( await p.evaluate( () => localStorage.bn_conti ), '["Altro libro"]' );
+			for ( const k of LIBRI ) { await js( '.bbs-op .bns-ct[data-k=' + k + ']' ); }
+			assert.strictEqual( ( await righe() ).length, 3 );
+			for ( const k of LIBRI ) { await js( '.bbs-op .bns-ct[data-k=' + k + ']' ); }
+			await js( '[data-det=cfr] [data-b=Betsson]' );
+			assert.deepStrictEqual( ( await dati() ).b, [ 'Betsson1:1+Over 2,5' ] );
+			await js( '.bbs-toast button' );
+			// coppia rifiutata, poi tre esiti: la regola si legge
+			await apriCfr( [ [ 'X', 3, { Betsson: 3, Bgame: 3, Marathonbet: 3, Sisal: 3 } ], [ 'Under 2,5', 1.8, { Betsson: 1.8, Bgame: 1.8, Marathonbet: 1.8, Sisal: 1.8 } ] ] );
+			assert.match( await cfr.innerText(), /Betsson, Bgame e Marathonbet non compaiono: non accettano questi due esiti insieme\./ );
+			await apriCfr( [ [ '1', 2, A ], [ 'Over 2,5', 2.6, B ], [ 'Goal', 1.8, { Sisal: 1.8, Betsson: 1.8 } ] ] );
+			assert.match( await cfr.innerText(), /Betsson, Bgame e Marathonbet non compaiono: accettano al massimo 2 esiti per partita\./ );
+			assert.strictEqual( ( await righe() ).length, 2 );
+			await foto( 'confronta-tre' );
 			assert.deepStrictEqual( errs, [] );
 			await c.close();
 		} ) );

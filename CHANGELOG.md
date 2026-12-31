@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.310 (Andrea)
+- Bet Builder: riquadro "Confronta" con la stessa combinazione sugli altri bookmaker, dalla vincita stimata piu' alta. Con meno del 4% di differenza dalla prima i bookmaker sono "in linea". Toccandone uno il Bet Builder passa li' (con "Annulla").
+- Sotto il confronto si legge chi non compare e perche': ad esempio Betsson, Bgame e Marathonbet accettano al massimo 2 esiti per partita.
+- Subito sotto, "Ho gia' un conto su…" con i soli bookmaker del Bet Builder: chi e' escluso sparisce dal confronto. La scelta e' la stessa della schedina.
+
 ## 0.9.309
 - Comportamento: nell'elenco e nella ricerca ci sono tutte le pagine pubblicate, anche senza visite, con (0) accanto. Prima quelle con visite, poi le altre in ordine alfabetico.
 
