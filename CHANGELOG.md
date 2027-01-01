@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.313 (Andrea)
+- Radar nella pagina della singola partita: c'è anche "Confronta i bookmaker", chiuso, con margine e pulsante Vai di ogni bookmaker. Tolta dal codice la frase "Nessuna partita con questo segnale", che serviva solo ai filtri.
+
 ## 0.9.312 (Andrea)
 - Radar: "Per ora le quote sono stabili" è scritta una volta sola nel codice della pagina, anche quando vale per più mercati, e non compare più dove c'è già una quota di valore da segnalare. A schermo resta una frase per ogni mercato. Vale per tutti i Radar.
 

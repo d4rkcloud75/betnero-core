@@ -483,12 +483,7 @@ function bnc_radar_render( $a ) {
 					$marg[ $b ] = round( ( $inv / $def_tot[ $mk ] - 1 ) * 100, 1 );
 				}
 			}
-			$h .= '</div>' . bnc_radar_lettura( $mk, $esiti, $books );
-			if ( $una ) { // le quote di tutti i bookmaker sono nelle tabelle sotto
-				$h .= '</div>';
-				continue;
-			}
-			$h .= '<details class="bnr-conf"><summary>Confronta i bookmaker';
+			$h .= '</div>' . bnc_radar_lettura( $mk, $esiti, $books ) . '<details class="bnr-conf"><summary>Confronta i bookmaker';
 			if ( $marg ) {
 				$h .= ' <span class="bnr-mg">margine ' . esc_html( ( min( $marg ) < max( $marg ) ? number_format_i18n( min( $marg ), 1 ) . '–' : '' ) . number_format_i18n( max( $marg ), 1 ) . '%' ) . '</span>';
 			}
@@ -523,10 +518,11 @@ function bnc_radar_render( $a ) {
 		}
 		$h .= '</div>';
 	}
-	$h .= '</div><p class="bnr-vuoto" hidden>Nessuna partita con questo segnale, per ora.</p>';
-	if ( $una ) {
+	$h .= '</div>';
+	if ( $una ) { // senza filtri il messaggio "nessuna partita" non serve
 		return $h . '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale (no-vig) = quota senza il margine del bookmaker: serve a stimare la probabilità di ogni esito.</p></div>';
 	}
+	$h .= '<p class="bnr-vuoto" hidden>Nessuna partita con questo segnale, per ora.</p>';
 	$h .= '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale = quota senza il margine del bookmaker. Valore = quota più alta sopra la quota reale. Margine = quanto trattiene il bookmaker: più è basso, più le quote sono alte.</p>';
 	return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 }

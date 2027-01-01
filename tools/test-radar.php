@@ -108,11 +108,12 @@ foreach ( $casi as $atteso => $st ) {
 $t = lettura( array( 'A' => array( array( 60, 8 ), array( 30, 7 ) ), 'B' => array( array( 60, 8 ), array( 30, 7 ) ), 'C' => array( array( 60, 8 ), array( 20, 7.5 ) ) ) );
 verifica( false === strpos( $t, 'è ancora a' ), 'fermo ma non in ritardo: nessun avviso' );
 
-// 0.9.311: una sola partita, nella sua pagina: niente filtri, nome e tabella; un'altra partita o una gia' iniziata non escono
+// 0.9.311: una sola partita, nella sua pagina: niente filtri e nome; un'altra partita o una gia' iniziata non escono
 $tutte = radar( array( 6.8, 6.9, 8 ), 8 );
 $una   = bnc_radar_render( array( 'ev' => 1 ) );
 verifica( false !== strpos( $una, 'Radar quote Inter-Sassuolo' ) && false !== strpos( $una, 'apertura 8,00 · −9,6%' ) && false !== strpos( $una, 'class="bnr-re">reale' ), 'una partita: titolo, apertura e quota reale' );
-verifica( ! preg_match( '/bnr-filtri|bnr-head|bnr-conf|Il Radar segue/', $una ) && preg_match_all( '/bnr-filtri|bnr-head|bnr-conf|Il Radar segue/', $tutte ) === 4, 'una partita: senza filtri, nome e tabella; il Radar del campionato resta uguale' );
+verifica( ! preg_match( '/bnr-filtri|bnr-head|bnr-vuoto|Il Radar segue/', $una ) && preg_match_all( '/bnr-filtri|bnr-head|bnr-vuoto|Il Radar segue/', $tutte ) === 4, 'una partita: senza filtri, nome e "nessuna partita"; il Radar del campionato resta uguale' );
+verifica( 1 === substr_count( $una, '<details class="bnr-conf"' ) && ! preg_match( '/<details[^>]* open/', $una ), 'una partita: confronto dei bookmaker, chiuso' ); // 0.9.313
 foreach ( array( $una, $tutte ) as $x ) {
 	verifica( substr_count( $x, '<div' ) === substr_count( $x, '</div>' ) && substr_count( $x, '<p' ) === substr_count( $x, '</p>' ), 'tag chiusi' );
 }

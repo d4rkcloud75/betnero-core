@@ -60,7 +60,10 @@
 			c.hidden = ! ok;
 			n += ok ? 1 : 0;
 		} );
-		box.querySelector( '.bnr-vuoto' ).hidden = n > 0;
+		var vuoto = box.querySelector( '.bnr-vuoto' ); // 0.9.313: nella pagina partita non c'e'
+		if ( vuoto ) {
+			vuoto.hidden = n > 0;
+		}
 	}
 	document.addEventListener( 'click', function ( e ) {
 		var b = e.target.closest ? e.target.closest( '.bnr-filtri button[data-f], .bnr-mercati button[data-m]' ) : null;
