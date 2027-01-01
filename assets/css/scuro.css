@@ -384,6 +384,8 @@ html.bn-dark .bnr-arch-n{color:#9FACC1}
 html.bn-dark .bnq-go:not(.is-tip):not(.is-off){background:#1C2942;border-color:#2B3A56}
 html.bn-dark .bnq-go:not(.is-tip):not(.is-off):hover{background:#1C2942}
 html.bn-dark .bnq-mt[data-href]:hover .bnq-teams2 span{color:#6CBDEF}
+html.bn-dark .bnq.bnr.is-compatto{background:none;border:0}
+html.bn-dark .is-compatto .bnr-card{border:1px solid #2B3A56}
 html.bn-dark .bns-add{border:1px solid #2B3A56;background:#131D31;color:#6CBDEF;box-shadow:0 1px 3px rgba(16,24,40,.15)}
 html.bn-dark .bns-add:hover{background:#036AA9;color:#fff;border-color:#036AA9}
 html.bn-dark .bns-add.is-sel{background:#13834A;border-color:#13834A;color:#fff}
@@ -715,6 +717,22 @@ html.bn-dark .bnk-sel.is-active select{background-color:#0A1222;color:#fff;borde
 html.bn-dark .bnk-sel.is-active select option{color:#E8EDF5;background:#131D31}
 html.bn-dark .bnk .bnk-reset{border:0;background:transparent;color:#78B6E3}
 html.bn-dark .bnk .bnk-reset:hover{background:transparent;color:#E8EDF5}
+html.bn-dark .bnk--compatta .bnk-ind{background:#226FA6}
+html.bn-dark .bnk--compatta .bnk-has-ind button.bnk-tab[aria-selected="true"]{color:#fff}
+html.bn-dark .bnk--compatta .bnk-op{box-shadow:0 1px 2px rgba(15,23,42,.04)}
+html.bn-dark .bnk-nome{color:#9FACC1}
+html.bn-dark .bnk-nome b{color:#E8EDF5}
+html.bn-dark .bnk-nome strong{color:#E8EDF5}
+html.bn-dark .bnk-nome i{color:#EFC56C}
+html.bn-dark .bnk-nota p{color:#E8EDF5}
+html.bn-dark .bnk--compatta .bnk-go{background:#226FA6}
+html.bn-dark .bnk--compatta .bnk-go:hover{background:#2F7FB6}
+html.bn-dark .bnk--compatta .bnk-tc{color:#9FACC1}
+html.bn-dark .bnk button.bnk-tutti{background:#131D31;border:1px solid #2B3A56;color:#E8EDF5}
+html.bn-dark .bnk button.bnk-tutti:hover,html.bn-dark .bnk button.bnk-tutti:focus{background:#1C2942;color:#E8EDF5}
+@media (max-width: 760px){
+html.bn-dark .bnk--compatta .bnk-rev{border:0}
+}
 html.bn-dark .bnb-bar{background:#131D31;border-top:1px solid #2B3A56;box-shadow:0 -6px 24px rgba(16, 24, 40, .12)}
 html.bn-dark .bnb-bonus{color:#E8EDF5}
 html.bn-dark .bnb-adm{color:#9FACC1}

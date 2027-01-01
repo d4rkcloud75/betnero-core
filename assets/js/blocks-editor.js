@@ -166,6 +166,7 @@
 					el( PanelBody, { title: 'Impostazioni' },
 						el( SelectControl, { label: 'Cosa mostrare', value: a.tipi, options: [ { label: 'Casino e scommesse (con selettore)', value: 'entrambi' }, { label: 'Solo casino', value: 'casino' }, { label: 'Solo scommesse', value: 'scommesse' } ], onChange: set( props, 'tipi' ) } ),
 						el( ToggleControl, { label: 'Mostra i filtri', checked: a.showFilters, onChange: set( props, 'showFilters' ) } ),
+						el( RangeControl, { label: 'Schede compatte: quante visibili prima di "Mostra tutti" (0 = schede normali)', value: a.visibili, min: 0, max: 20, onChange: function ( v ) { props.setAttributes( { visibili: v || 0 } ); } } ),
 						el( RangeControl, { label: 'Numero di casino (0 = tutti)', value: a.limitCasino, min: 0, max: 30, onChange: function ( v ) { props.setAttributes( { limitCasino: v || 0 } ); } } ),
 						el( RangeControl, { label: 'Numero di bookmaker (0 = tutti)', value: a.limitSport, min: 0, max: 30, onChange: function ( v ) { props.setAttributes( { limitSport: v || 0 } ); } } )
 					)
@@ -360,6 +361,7 @@
 						el( TextControl, { label: 'Campionato (slug, es. italy-serie-a, italy-serie-b; "tutti" = tutti i campionati del Radar insieme)', value: a.campionato, onChange: set( props, 'campionato' ) } ),
 						el( RangeControl, { label: 'Quante partite mostrare', value: a.limite, min: 1, max: 30, onChange: function ( v ) { props.setAttributes( { limite: v || 8 } ); } } ),
 						el( TextControl, { label: 'Titolo (vuoto = automatico)', value: a.titolo, onChange: set( props, 'titolo' ) } ),
+						el( ToggleControl, { label: 'Versione compatta (solo 1X2, senza titolo e filtri)', checked: !! a.compatto, onChange: set( props, 'compatto' ) } ),
 						el( ToggleControl, { label: 'Domande frequenti sul Radar (anche nei dati strutturati)', checked: false !== a.faq, onChange: set( props, 'faq' ) } )
 					)
 				),

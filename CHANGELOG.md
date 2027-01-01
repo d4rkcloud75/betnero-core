@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.314 (Andrea, nuova home)
+- Classifica a schede: nuova impostazione "Schede compatte" (quante visibili prima di "Mostra tutti"). Logo, nome, voto, bonus, parere e pulsanti su una riga; il primo filtro usato apre tutte le schede. Con 0, com'era prima, non cambia nulla.
+- Radar: "Versione compatta", solo 1X2 in fila a scorrimento, senza titolo, mercati e filtri.
+
 ## 0.9.313 (Andrea)
 - Radar nella pagina della singola partita: c'è anche "Confronta i bookmaker", chiuso, con margine e pulsante Vai di ogni bookmaker. Tolta dal codice la frase "Nessuna partita con questo segnale", che serviva solo ai filtri.
 

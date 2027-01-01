@@ -808,3 +808,10 @@ a.bnf-match:hover { color: #036AA9 !important; }
 .bnq-go:not(.is-tip):not(.is-off):hover { background: #E1EDF7; }
 .bnq-mt[data-href] { cursor: pointer; }
 .bnq-mt[data-href]:hover .bnq-teams2 span { color: #036AA9; }
+
+/* 0.9.314: Radar compatto della home: solo le schede 1X2, in fila a scorrimento */
+.bnq.bnr.is-compatto { background: none; border: 0; padding: 0; margin: 0; }
+.is-compatto .bnr-list { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 10px 2px 8px; }
+.is-compatto .bnr-card { flex: 0 0 86%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; border: 1px solid var(--bnq-line); border-radius: 12px; padding: 14px; }
+.is-compatto .bnr-card:only-child { flex-basis: 100%; }
+@media (max-width: 640px) { .is-compatto .bnr-card { flex-basis: 92%; padding: 12px 10px; } }

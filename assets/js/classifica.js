@@ -157,6 +157,30 @@
 			} );
 		} );
 
+		// 0.9.314: schede compatte. Le altre si aprono col pulsante o appena si usa un filtro.
+		function apriTutti( list ) {
+			var b = list.querySelector( '.bnk-tutti' ), altri = list.querySelectorAll( '.bnk-altro' );
+			if ( ! b ) {
+				return altri;
+			}
+			b.remove();
+			altri.forEach( function ( c ) {
+				c.classList.remove( 'bnk-altro' );
+			} );
+			return altri;
+		}
+		box.addEventListener( 'click', function ( e ) {
+			if ( ! e.target.classList.contains( 'bnk-tutti' ) ) {
+				return;
+			}
+			var altri = apriTutti( e.target.closest( '[data-bnk-list]' ) );
+			cardsIn( Array.prototype.slice.call( altri ) );
+			var primo = altri[ 0 ] && altri[ 0 ].querySelector( 'a' );
+			if ( primo ) {
+				primo.focus( { preventScroll: true } ); // il pulsante non c'e' piu': la tastiera riparte da qui
+			}
+		} );
+
 		if ( filters ) {
 			var selects = filters.querySelectorAll( 'select[data-fs]' );
 			var reset = filters.querySelector( '[data-bnk-reset]' );
@@ -184,6 +208,7 @@
 
 			function apply() {
 				var list = listOf( 'casino' );
+				apriTutti( list );
 				var leaving = [];
 				var entering = [];
 				var shown = 0;

@@ -36,6 +36,7 @@ add_action( 'init', function () {
 			'description'  => array( 'type' => 'string', 'default' => "Ordinati per voto complessivo: affidabilità, bonus reali dopo i requisiti, velocità dei prelievi, qualità dell'assistenza." ),
 			'limitCasino'  => array( 'type' => 'number', 'default' => 0 ),
 			'limitSport'   => array( 'type' => 'number', 'default' => 0 ),
+			'visibili'     => array( 'type' => 'number', 'default' => 0 ), // 0.9.314: piu' di 0 = schede compatte, le altre dietro "Mostra tutti"
 			'showFilters'  => array( 'type' => 'boolean', 'default' => true ),
 			'tipi'         => array( 'type' => 'string', 'default' => 'entrambi' ),
 			'align'        => array( 'type' => 'string' ),
@@ -136,6 +137,29 @@ function bnc_classifica_card( $op, $n, $parere = true ) {
 	return $h . '</article>';
 }
 
+/** 0.9.314: scheda compatta della classifica (nuova home): logo, nome e voto, bonus, parere, pulsanti su una riga. */
+function bnc_classifica_compatta( $op ) {
+	$ok    = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+	$cas   = 'casino' === $op['tipo'];
+	$nd    = $cas && bnc_is_yes( $op['nd'] );
+	$spid  = $cas && bnc_is_yes( $op['spid'] );
+	$etich = array_filter( array( $nd ? 'Senza deposito' : '', $spid ? 'SPID' : '', ! $cas && bnc_is_yes( $op['multipla'] ) ? 'Bonus multipla' : '' ) );
+	$r     = max( 0, min( 5, (float) str_replace( ',', '.', (string) $op['rating'] ) ) );
+	$voto  = number_format_i18n( $r, 1 );
+	// Dal parere resta la frase: "Parere dell'esperto" e la foto non ci stanno.
+	$par = trim( (string) preg_replace( '/^.*?parere dell.{1,8}?esperto\s*:?\s*/iu', '', trim( wp_strip_all_tags( (string) $op['parere'] ) ) ) );
+	$h   = '<article class="bnk-op" data-nd="' . ( $nd ? 1 : 0 ) . '" data-spid="' . ( $spid ? 1 : 0 ) . '" data-tipo="' . esc_attr( $cas ? implode( ' ', (array) $op['tipologia'] ) : '' ) . '" data-pay="' . esc_attr( $cas ? implode( ' ', (array) $op['pagamenti'] ) : '' ) . '"><div class="bnk-main">';
+	$h  .= '<span class="bnk-logo">' . bnc_logo( $op ) . '</span>';
+	$h  .= '<div class="bnk-nome"><b>' . esc_html( preg_replace( '/\s+(casin[oò]|scommesse|sport)$/iu', '', wp_strip_all_tags( $op['name'] ) ) ) . '</b>';
+	$h  .= $r > 0 ? '<span role="img" aria-label="' . esc_attr( 'Voto ' . $voto . ' su 5' ) . '"><i>★</i> <strong>' . esc_html( $voto ) . '</strong>/5</span>' : '';
+	$h  .= '</div><div class="bnk-bonus">' . bnc_bonus_html( $op['bonus'] ) . '</div><div class="bnk-nota">';
+	$h  .= '' !== $par ? '<p>' . esc_html( $par ) . '</p>' : '';
+	$h  .= $etich ? '<div class="bnk-badges"><span class="bnk-badge bnk-ok">' . $ok . implode( '</span><span class="bnk-badge bnk-ok">' . $ok, array_map( 'esc_html', $etich ) ) . '</span></div>' : '';
+	$h  .= '</div><div class="bnk-cta">' . bnc_go_button( $op, 'Vai al sito', 'bnk-go' );
+	$h  .= $op['review_url'] ? '<a class="bnk-rev" href="' . esc_url( $op['review_url'] ) . '"><span class="bnk-d">Leggi la recensione</span><span class="bnk-m">Recensione</span></a>' : '';
+	return $h . '<small class="bnk-tc">18+ · T&amp;C</small></div></div></article>';
+}
+
 function bnc_render_single_cta( $a ) {
 	$id = (int) ( $a['operatore'] ?? 0 );
 	if ( ! $id || BNC_POST_TYPE !== get_post_type( $id ) || 'publish' !== get_post_status( $id ) ) {
@@ -196,6 +220,14 @@ function bnc_render_classifica( $a ) {
 	$align = ! empty( $a['align'] ) ? ' align' . $a['align'] : '';
 	$cls   = ! empty( $a['className'] ) ? ' ' . $a['className'] : '';
 	$uid   = 'bnk-' . wp_unique_id();
+	$vis   = max( 0, (int) ( $a['visibili'] ?? 0 ) ); // 0.9.314
+	$cls  .= $vis ? ' bnk--compatta' : '';
+	foreach ( $lists as $type => $ops ) {
+		$lists[ $type ] = $limits[ $type ] > 0 ? array_slice( $ops, 0, $limits[ $type ] ) : $ops;
+	}
+	$quanti = function ( $type ) use ( $vis, $lists ) {
+		return $vis ? ' (' . count( $lists[ $type ] ) . ')' : '';
+	};
 
 	$h  = '<div class="bnk' . esc_attr( $align . $cls ) . '" data-bnk>';
 	$h .= '<div class="bnk-head"><div>';
@@ -205,8 +237,8 @@ function bnc_render_classifica( $a ) {
 	$h .= '</div>';
 	if ( count( $lists ) > 1 ) {
 		$h .= '<div class="bnk-tabs" role="tablist" aria-label="Tipo di classifica">';
-		$h .= '<button type="button" class="bnk-tab" role="tab" id="' . $uid . '-t-casino" aria-controls="' . $uid . '-casino" aria-selected="true" data-tab="casino">Casinò</button>';
-		$h .= '<button type="button" class="bnk-tab" role="tab" id="' . $uid . '-t-scommesse" aria-controls="' . $uid . '-scommesse" aria-selected="false" tabindex="-1" data-tab="scommesse">Scommesse</button>';
+		$h .= '<button type="button" class="bnk-tab" role="tab" id="' . $uid . '-t-casino" aria-controls="' . $uid . '-casino" aria-selected="true" data-tab="casino">Casinò' . $quanti( 'casino' ) . '</button>';
+		$h .= '<button type="button" class="bnk-tab" role="tab" id="' . $uid . '-t-scommesse" aria-controls="' . $uid . '-scommesse" aria-selected="false" tabindex="-1" data-tab="scommesse">Scommesse' . $quanti( 'scommesse' ) . '</button>';
 		$h .= '</div>';
 	}
 	$h .= '</div>';
@@ -222,9 +254,6 @@ function bnc_render_classifica( $a ) {
 
 	$schema = array();
 	foreach ( $lists as $type => $ops ) {
-		if ( $limits[ $type ] > 0 ) {
-			$ops = array_slice( $ops, 0, $limits[ $type ] );
-		}
 		$items = array();
 		foreach ( array_values( $ops ) as $i => $op ) {
 			$items[] = array_filter( array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => wp_strip_all_tags( $op['name'] ), 'url' => (string) $op['review_url'] ) );
@@ -233,10 +262,12 @@ function bnc_render_classifica( $a ) {
 			$schema[] = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $titles[ $type ], 'itemListOrder' => 'https://schema.org/ItemListOrderAscending', 'numberOfItems' => count( $items ), 'itemListElement' => $items );
 		}
 		$hidden = $first === $type ? '' : ' hidden';
+		$chiusa = $vis && count( $ops ) > $vis;
 		$h     .= '<div class="bnk-list" role="tabpanel" id="' . $uid . '-' . $type . '" aria-labelledby="' . $uid . '-t-' . $type . '" data-bnk-list="' . $type . '"' . $hidden . '>';
 		foreach ( array_values( $ops ) as $i => $op ) {
-			$h .= bnc_classifica_card( $op, $i + 1 );
+			$h .= $vis ? str_replace( '<article class="bnk-op"', '<article class="bnk-op' . ( $i >= $vis ? ' bnk-altro' : '' ) . '"', bnc_classifica_compatta( $op ) ) : bnc_classifica_card( $op, $i + 1 );
 		}
+		$h .= $chiusa ? '<button type="button" class="bnk-tutti">Mostra tutti i ' . count( $ops ) . ' ' . ( 'casino' === $type ? 'casinò' : 'bookmaker' ) . ' ADM</button>' : '';
 		$h .= '<p class="bnk-empty" hidden></p></div>';
 	}
 	if ( $schema ) {

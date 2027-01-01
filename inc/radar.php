@@ -277,6 +277,7 @@ add_action( 'init', function () {
 			'limite'     => array( 'type' => 'number', 'default' => 8 ), // 0.9.196 (Andrea): max 8 card
 			'titolo'     => array( 'type' => 'string', 'default' => '' ),
 			'faq'        => array( 'type' => 'boolean', 'default' => true ),
+			'compatto'   => array( 'type' => 'boolean', 'default' => false ), // 0.9.314: per la home
 			'className'  => array( 'type' => 'string' ),
 		),
 		'render_callback' => 'bnc_radar_block',
@@ -290,6 +291,7 @@ function bnc_radar_attrs( $a ) {
 		'limite'     => max( 1, min( 30, isset( $a['limite'] ) ? (int) $a['limite'] : 8 ) ),
 		'titolo'     => isset( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : '',
 		'ev'         => isset( $a['ev'] ) ? (int) $a['ev'] : 0, // 0.9.311: solo questa partita
+		'compatto'   => ! empty( $a['compatto'] ), // 0.9.314: solo 1X2, senza titolo, schede dei mercati e filtri
 	);
 }
 
@@ -394,6 +396,15 @@ function bnc_radar_render( $a ) {
 			return $it['ev'] === $a['ev'] && strtotime( $it['start'] . ' UTC' ) > time(); // i dati restano in cache fino a un'ora
 		} );
 	}
+	if ( $a['compatto'] ) {
+		foreach ( $items as $i => $it ) {
+			$items[ $i ]['mercati'] = array_intersect_key( $it['mercati'], array( '1x2' => 1 ) );
+			$items[ $i ]['segnali'] = preg_grep( '/^1x2-/', $it['segnali'] );
+		}
+		$items = array_filter( $items, function ( $it ) {
+			return $it['mercati'] && strtotime( $it['start'] . ' UTC' ) > time();
+		} );
+	}
 	usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine; 0.9.196 anche sul singolo campionato (Andrea: max 8 card per rilevanza)
 		return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
 	} );
@@ -423,6 +434,9 @@ function bnc_radar_render( $a ) {
 	}
 	$sog = bnc_radar_soglie();
 	$def_tot = wp_list_pluck( $mercati, 'tot' );
+	if ( $a['compatto'] ) {
+		$h = '<div class="bnq bnr is-compatto" data-m="1x2">';
+	} else {
 	$h   = '<div class="bnq bnr' . ( $una ? ' is-una' : '' ) . '" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . ( $una ? bnc_odds_team( $items[0]['home'] ) . '-' . bnc_odds_team( $items[0]['away'] ) : $nome ) ) ) . '</p>';
 	$h  .= '<p class="bnr-intro">' . ( $una ? '' : esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) ) );
 	$frasi = array(); // 0.9.312: la stessa frase si scrive una volta sola e vale per piu' mercati
@@ -449,7 +463,8 @@ function bnc_radar_render( $a ) {
 	}
 	$h .= '</div>';
 	}
-	$h .= '<div class="bnr-list">';
+	}
+	$h .= '<div class="bnr-list"' . ( $a['compatto'] ? ' tabindex="0" role="group" aria-label="Partite del Radar, scorri per vederle"' : '' ) . '>';
 	foreach ( $items as $it ) {
 		$has = array_map( function ( $mk ) {
 			return 'm-' . $mk;
@@ -519,6 +534,9 @@ function bnc_radar_render( $a ) {
 		$h .= '</div>';
 	}
 	$h .= '</div>';
+	if ( $a['compatto'] ) {
+		return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
+	}
 	if ( $una ) { // senza filtri il messaggio "nessuna partita" non serve
 		return $h . '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale (no-vig) = quota senza il margine del bookmaker: serve a stimare la probabilità di ogni esito.</p></div>';
 	}

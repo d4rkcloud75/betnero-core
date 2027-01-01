@@ -61,7 +61,7 @@
 		[ '.bnq-dnav,.bnq-moreb', 'Cambio giorno e altri eventi' ],
 		[ '.bns-nav,.bns-mob', 'Menu Sport e campionati' ],
 		[ '.bnk-rev,.bnb-rev', 'Operatori: recensione' ],
-		[ '.bnk-filters,.bnk-tabs', 'Operatori: filtri' ],
+		[ '.bnk-filters,.bnk-tabs,.bnk-tutti', 'Operatori: filtri' ],
 		[ 'main a[href*="/visita/"],.bnb-bar a[href*="/visita/"]', 'Operatori: vai al sito' ],
 		[ '.bnl,.bn-card2,.bn-pn', 'Articoli e pronostici' ],
 		[ '.bn-guide-item,.bnm-faq,main summary', 'Domande frequenti e guide' ],

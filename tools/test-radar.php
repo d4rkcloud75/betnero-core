@@ -127,6 +127,12 @@ $GLOBALS['dati'] = array( array( 'ev' => 1, 'url' => '', 'quote' => array(), 'ho
 $h = bnc_radar_render( array( 'ev' => 1 ) );
 verifica( 1 === substr_count( $h, 'quote sono stabili' ) && false !== strpos( $h, 'data-m="uo gg">Per ora' ) && false !== strpos( $h, 'data-m="uo15">La quota più alta' ), 'frase "stabili" una volta sola, valida per i mercati tranquilli' );
 
+// 0.9.314: Radar compatto della home: solo 1X2
+$h = bnc_radar_render( array( 'compatto' => true ) );
+verifica( 1 === substr_count( $h, 'class="bnr-card"' ) && false !== strpos( $h, 'data-s="m-1x2"' ) && ! preg_match( '/bnr-filtri|bnr-mercati|bnr-intro|bnr-vuoto/', $h ) && substr_count( $h, '<div' ) === substr_count( $h, '</div>' ), 'compatto: solo la scheda 1X2, senza testo e filtri' );
+unset( $GLOBALS['dati'][0]['mercati']['1x2'] );
+verifica( '' === bnc_radar_render( array( 'compatto' => true ) ), 'compatto: senza 1X2 niente scheda' );
+
 // 0.9.289: conti dell'archivio
 require __DIR__ . '/../inc/radar-registro.php';
 $riga = function ( $q, $ok ) { return array( 'quota_calo' => $q, 'ok' => $ok ); };
