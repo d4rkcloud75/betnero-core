@@ -760,6 +760,7 @@ html.bn-dark .bns-drawer .bns-go { background: #1C2942 !important; }
 html.bn-dark .bns-drawer a.bns-go:hover { background: #24365A !important; }
 /* Loghi dei bookmaker: pensati per il fondo bianco, quindi targhetta bianca */
 html.bn-dark .bnk-logo, html.bn-dark .bns-logo, html.bn-dark .bnqc-badge { background: #fff; }
+html.bn-dark .bnqc-badge { color: #036AA9; }
 html.bn-dark .bnp-logo img, html.bn-dark .bnt-logo img, html.bn-dark .bntm-logo img, html.bn-dark .bnb-logo img, html.bn-dark .bns2-logo img,
 html.bn-dark .bnq-logo img, html.bn-dark .bnq-bk.is-logo img, html.bn-dark .bnm-logo img, html.bn-dark .bnf-bk img, html.bn-dark .bn-dr-logo img,
 html.bn-dark .bns-drawer img, html.bn-dark .bnqp-go img, html.bn-dark .bns-mb-bk img, html.bn-dark .bns-qdi img { background: #fff; border-radius: 4px; padding: 2px 4px; box-sizing: border-box; }

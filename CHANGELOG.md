@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.317
+- Modalità scura: di nuovo leggibile la sigla del campionato quando manca il logo.
+
 ## 0.9.316
 - Radar compatto della home: i nomi delle squadre non vanno più a capo. Nel riquadro stretto c'è una squadra per riga.
 
