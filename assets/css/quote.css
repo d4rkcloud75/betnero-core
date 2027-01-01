@@ -663,6 +663,8 @@ body.bn-pagina-campionato .bn-article { margin-top: 20px !important; padding-top
 .bnr-filtri button span { color: var(--bnq-muted); font-weight: 400; }
 .bnr-filtri button[aria-pressed="true"] { background: var(--bnq-blue); border-color: var(--bnq-blue); color: #fff; }
 .bnr-filtri button[aria-pressed="true"] span { color: #fff; }
+.bnm .bnr.is-una { margin: 0; } /* 0.9.311: una sola partita, nella sua pagina */
+.bnr.is-una .bnq-note { margin-bottom: 0; }
 /* 0.9.188: mercati del Radar */
 .bnr-mercati { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 10px; border-bottom: 2px solid #CFE2F1; }
 .bnr-mercati button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--bnq-muted); padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }

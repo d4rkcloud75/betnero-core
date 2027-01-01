@@ -289,7 +289,13 @@ function bnc_radar_attrs( $a ) {
 		'campionato' => isset( $a['campionato'] ) ? sanitize_title( $a['campionato'] ) : 'italy-serie-a',
 		'limite'     => max( 1, min( 30, isset( $a['limite'] ) ? (int) $a['limite'] : 8 ) ),
 		'titolo'     => isset( $a['titolo'] ) ? sanitize_text_field( $a['titolo'] ) : '',
+		'ev'         => isset( $a['ev'] ) ? (int) $a['ev'] : 0, // 0.9.311: solo questa partita
 	);
+}
+
+/** 0.9.311: il Radar di una sola partita, per la pagina partita e l'articolo. Vuoto se il campionato non e' seguito o la partita e' iniziata. */
+function bnc_radar_partita( $ev ) {
+	return in_array( (string) $ev['league_slug'], bnc_storico_leagues(), true ) ? bnc_radar_block( array( 'campionato' => $ev['league_slug'], 'ev' => $ev['id'], 'faq' => false ) ) : '';
 }
 
 /** "+3,4%" / "−8,1%" */
@@ -383,6 +389,12 @@ function bnc_radar_render( $a ) {
 	} else {
 		$items = bnc_radar_dati( $a['campionato'] );
 	}
+	$una = $a['ev'] > 0;
+	if ( $una ) {
+		$items = array_filter( $items, function ( $it ) use ( $a ) {
+			return $it['ev'] === $a['ev'] && strtotime( $it['start'] . ' UTC' ) > time(); // i dati restano in cache fino a un'ora
+		} );
+	}
 	usort( $items, function ( $x, $y ) { // prima le partite con piu' segnali (le variazioni piu' rilevanti), poi le piu' vicine; 0.9.196 anche sul singolo campionato (Andrea: max 8 card per rilevanza)
 		return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
 	} );
@@ -412,8 +424,8 @@ function bnc_radar_render( $a ) {
 	}
 	$sog = bnc_radar_soglie();
 	$def_tot = wp_list_pluck( $mercati, 'tot' );
-	$h   = '<div class="bnq bnr" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . $nome ) ) . '</p>';
-	$h  .= '<p class="bnr-intro">' . esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) );
+	$h   = '<div class="bnq bnr' . ( $una ? ' is-una' : '' ) . '" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . ( $una ? bnc_odds_team( $items[0]['home'] ) . '-' . bnc_odds_team( $items[0]['away'] ) : $nome ) ) ) . '</p>';
+	$h  .= '<p class="bnr-intro">' . ( $una ? '' : esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) ) );
 	foreach ( $mercati as $mk => $def ) {
 		if ( $cnt[ $mk ]['tutti'] ) {
 			$h .= ' <span class="bnr-mk" data-m="' . esc_attr( $mk ) . '">' . esc_html( bnc_radar_testo( $items, $mk ) ) . '</span>';
@@ -426,18 +438,22 @@ function bnc_radar_render( $a ) {
 			$h .= '<button type="button" data-m="' . esc_attr( $mk ) . '" aria-pressed="' . ( '1x2' === $mk ? 'true' : 'false' ) . '">' . esc_html( $def['nome'] ) . '</button>';
 		}
 	}
-	$h .= '</div><div class="bnr-filtri" role="group" aria-label="Filtra le partite">';
+	$h .= '</div>';
+	if ( ! $una ) {
+	$h .= '<div class="bnr-filtri" role="group" aria-label="Filtra le partite">';
 	foreach ( array( 'tutti' => 'Tutti', 'calo' => 'In calo', 'valore' => 'Valore', 'crollo' => 'Crolli forti' ) as $k => $f ) {
 		$h .= '<button type="button" data-f="' . esc_attr( $k ) . '" aria-pressed="' . ( 'tutti' === $k ? 'true' : 'false' ) . '">' . esc_html( $f ) . ' <span>' . (int) $cnt['1x2'][ $k ] . '</span></button>';
 	}
-	$h .= '</div><div class="bnr-list">';
+	$h .= '</div>';
+	}
+	$h .= '<div class="bnr-list">';
 	foreach ( $items as $it ) {
 		$has = array_map( function ( $mk ) {
 			return 'm-' . $mk;
 		}, array_keys( $it['mercati'] ) );
 		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', array_merge( $has, $it['segnali'] ) ) ) . '">';
-		$h  .= '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
-		$h  .= '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . ( $multi ? '<span class="bnr-lg">' . esc_html( $lg( $it ) ) . '</span> · ' : '' ) . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
+		$h  .= $una ? '' : '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
+		$h  .= $una ? '' : '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . ( $multi ? '<span class="bnr-lg">' . esc_html( $lg( $it ) ) . '</span> · ' : '' ) . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
 		foreach ( $it['mercati'] as $mk => $esiti ) {
 			$h .= '<div class="bnr-mk" data-m="' . esc_attr( $mk ) . '"><div class="bnr-esiti is-' . count( $esiti ) . '">';
 			foreach ( $esiti as $e => $x ) {
@@ -464,7 +480,12 @@ function bnc_radar_render( $a ) {
 					$marg[ $b ] = round( ( $inv / $def_tot[ $mk ] - 1 ) * 100, 1 );
 				}
 			}
-			$h .= '</div>' . bnc_radar_lettura( $mk, $esiti, $books ) . '<details class="bnr-conf"><summary>Confronta i bookmaker';
+			$h .= '</div>' . bnc_radar_lettura( $mk, $esiti, $books );
+			if ( $una ) { // le quote di tutti i bookmaker sono nelle tabelle sotto
+				$h .= '</div>';
+				continue;
+			}
+			$h .= '<details class="bnr-conf"><summary>Confronta i bookmaker';
 			if ( $marg ) {
 				$h .= ' <span class="bnr-mg">margine ' . esc_html( ( min( $marg ) < max( $marg ) ? number_format_i18n( min( $marg ), 1 ) . '–' : '' ) . number_format_i18n( max( $marg ), 1 ) . '%' ) . '</span>';
 			}
@@ -500,6 +521,9 @@ function bnc_radar_render( $a ) {
 		$h .= '</div>';
 	}
 	$h .= '</div><p class="bnr-vuoto" hidden>Nessuna partita con questo segnale, per ora.</p>';
+	if ( $una ) {
+		return $h . '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale (no-vig) = quota senza il margine del bookmaker: serve a stimare la probabilità di ogni esito.</p></div>';
+	}
 	$h .= '<p class="bnq-note">Media dei bookmaker ADM, aggiornata ogni 10 minuti. Apertura = prima quota rilevata. Quota reale = quota senza il margine del bookmaker. Valore = quota più alta sopra la quota reale. Margine = quanto trattiene il bookmaker: più è basso, più le quote sono alte.</p>';
 	return $h . '<p class="bnq-adm">18+ | Gioca responsabilmente | Le quote possono variare</p></div>';
 }

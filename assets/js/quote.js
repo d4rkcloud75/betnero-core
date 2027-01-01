@@ -21,6 +21,9 @@
 			if ( j && j.html ) {
 				box.innerHTML = j.html;
 				box.dispatchEvent( new CustomEvent( 'bnq:load', { bubbles: true } ) ); // 0.9.290: avvisi.js
+			} else if ( j && box.querySelector( '.bnr.is-una' ) ) { // 0.9.311: partita iniziata, pagina in cache
+				box.remove();
+				return;
 			}
 			box.style.opacity = '';
 		} ).catch( function () {

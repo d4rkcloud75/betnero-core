@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.311 (Carmelo)
+- Radar anche nella pagina della singola partita: subito sotto la testata, e negli articoli sopra le tabelle delle quote, si vedono quota media, movimento rispetto all'apertura e quota reale (no-vig) per 1X2, Under/Over, Goal/No Goal e Doppia chance. Solo nei campionati seguiti dal Radar e fino al calcio d'inizio.
+
 ## 0.9.310 (Andrea)
 - Bet Builder: riquadro "Confronta" con la stessa combinazione sugli altri bookmaker, dalla vincita stimata piu' alta. Con meno del 4% di differenza dalla prima i bookmaker sono "in linea". Toccandone uno il Bet Builder passa li' (con "Annulla").
 - Sotto il confronto si legge chi non compare e perche': ad esempio Betsson, Bgame e Marathonbet accettano al massimo 2 esiti per partita.

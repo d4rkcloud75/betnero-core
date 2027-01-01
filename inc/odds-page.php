@@ -587,6 +587,8 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 	}
 	}
 
+	$h .= $per_articolo ? '' : bnc_radar_partita( $ev ); // 0.9.311 (Carmelo): movimento dall'apertura e quota reale subito, prima del testo
+
 	// 0.9.108 (Andrea): Serie A, paragrafo automatico e, senza quote attive, precedenti e prossimo turno.
 	$auto = $per_articolo ? '' : bnc_cal_text( $ev, $tables, $books, $home, $away, $started ) . ( $started || ! $tables ? bnc_cal_history( $ev, $home, $away ) : '' );
 	if ( ! $tables ) {
@@ -600,7 +602,7 @@ function bnc_match_render( $ev, $per_articolo = false ) {
 		}
 		return $h . '</div>';
 	}
-	$h .= $auto;
+	$h .= $per_articolo ? bnc_radar_partita( $ev ) : $auto; // 0.9.311: nella pagina partita sta gia' sotto la testata
 
 	// Filtri (solo nella pagina partita: nell'articolo i mercati stanno in due contenitori)
 	if ( ! $per_articolo && count( $tables ) > 1 ) { // 0.9.104: niente filtri con un solo mercato (Andrea)

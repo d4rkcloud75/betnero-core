@@ -108,6 +108,18 @@ foreach ( $casi as $atteso => $st ) {
 $t = lettura( array( 'A' => array( array( 60, 8 ), array( 30, 7 ) ), 'B' => array( array( 60, 8 ), array( 30, 7 ) ), 'C' => array( array( 60, 8 ), array( 20, 7.5 ) ) ) );
 verifica( false === strpos( $t, 'è ancora a' ), 'fermo ma non in ritardo: nessun avviso' );
 
+// 0.9.311: una sola partita, nella sua pagina: niente filtri, nome e tabella; un'altra partita o una gia' iniziata non escono
+$tutte = radar( array( 6.8, 6.9, 8 ), 8 );
+$una   = bnc_radar_render( array( 'ev' => 1 ) );
+verifica( false !== strpos( $una, 'Radar quote Inter-Sassuolo' ) && false !== strpos( $una, 'apertura 8,00 · −9,6%' ) && false !== strpos( $una, 'class="bnr-re">reale' ), 'una partita: titolo, apertura e quota reale' );
+verifica( ! preg_match( '/bnr-filtri|bnr-head|bnr-conf|Il Radar segue/', $una ) && preg_match_all( '/bnr-filtri|bnr-head|bnr-conf|Il Radar segue/', $tutte ) === 4, 'una partita: senza filtri, nome e tabella; il Radar del campionato resta uguale' );
+foreach ( array( $una, $tutte ) as $x ) {
+	verifica( substr_count( $x, '<div' ) === substr_count( $x, '</div>' ) && substr_count( $x, '<p' ) === substr_count( $x, '</p>' ), 'tag chiusi' );
+}
+verifica( '' === bnc_radar_render( array( 'ev' => 2 ) ), 'partita non nel Radar: niente' );
+$GLOBALS['dati'][0]['start'] = gmdate( 'Y-m-d H:i:s', time() - 60 );
+verifica( '' === bnc_radar_render( array( 'ev' => 1 ) ), 'partita iniziata: niente, anche coi dati in cache' );
+
 // 0.9.289: conti dell'archivio
 require __DIR__ . '/../inc/radar-registro.php';
 $riga = function ( $q, $ok ) { return array( 'quota_calo' => $q, 'ok' => $ok ); };
