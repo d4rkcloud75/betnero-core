@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.315 (Andrea)
+- Radar compatto della nuova home: i campionati sopra le partite sono, in ordine, Serie A, Serie B, Premier League, Champions League e Tutti. Un campionato senza quote non compare.
+
 ## 0.9.314 (Andrea, nuova home)
 - Classifica a schede: nuova impostazione "Schede compatte" (quante visibili prima di "Mostra tutti"). Logo, nome, voto, bonus, parere e pulsanti su una riga; il primo filtro usato apre tutte le schede. Con 0, com'era prima, non cambia nulla.
 - Radar: "Versione compatta", solo 1X2 in fila a scorrimento, senza titolo, mercati e filtri.

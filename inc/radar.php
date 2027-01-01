@@ -409,6 +409,7 @@ function bnc_radar_render( $a ) {
 		return count( $y['segnali'] ) <=> count( $x['segnali'] ) ?: strcmp( $x['start'], $y['start'] );
 	} );
 	$tot   = count( $items ); // 0.9.279: il testo conta le partite seguite, non le card mostrate
+	$con_quote = wp_list_pluck( $items, 'league_slug' ); // prima del taglio
 	$items = array_slice( $items, 0, $a['limite'] );
 	if ( ! $items ) {
 		return '';
@@ -435,7 +436,11 @@ function bnc_radar_render( $a ) {
 	$sog = bnc_radar_soglie();
 	$def_tot = wp_list_pluck( $mercati, 'tot' );
 	if ( $a['compatto'] ) {
-		$h = '<div class="bnq bnr is-compatto" data-m="1x2">';
+		$h = '<div class="bnq bnr is-compatto" data-m="1x2"><p class="bnr-camp">';
+		foreach ( array( 'italy-serie-a' => array( 'serie-a', 'Serie A' ), 'italy-serie-b' => array( 'serie-b', 'Serie B' ), 'england-premier-league' => array( 'premier-league', 'Premier League' ), 'international-clubs-uefa-champions-league' => array( 'champions-league', 'Champions League' ) ) as $slug => $c ) { // 0.9.315 (Andrea): in quest'ordine e solo con quote
+			$h .= in_array( $slug, $con_quote, true ) ? '<a href="/scommesse-sportive/calcio/' . $c[0] . '.html">' . $c[1] . '</a> ' : '';
+		}
+		$h .= '<a href="/scommesse-sportive/calcio.html">Tutti</a></p>';
 	} else {
 	$h   = '<div class="bnq bnr' . ( $una ? ' is-una' : '' ) . '" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . ( $una ? bnc_odds_team( $items[0]['home'] ) . '-' . bnc_odds_team( $items[0]['away'] ) : $nome ) ) ) . '</p>';
 	$h  .= '<p class="bnr-intro">' . ( $una ? '' : esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) ) );

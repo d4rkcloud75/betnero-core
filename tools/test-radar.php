@@ -130,7 +130,16 @@ verifica( 1 === substr_count( $h, 'quote sono stabili' ) && false !== strpos( $h
 // 0.9.314: Radar compatto della home: solo 1X2
 $h = bnc_radar_render( array( 'compatto' => true ) );
 verifica( 1 === substr_count( $h, 'class="bnr-card"' ) && false !== strpos( $h, 'data-s="m-1x2"' ) && ! preg_match( '/bnr-filtri|bnr-mercati|bnr-intro|bnr-vuoto/', $h ) && substr_count( $h, '<div' ) === substr_count( $h, '</div>' ), 'compatto: solo la scheda 1X2, senza testo e filtri' );
-unset( $GLOBALS['dati'][0]['mercati']['1x2'] );
+foreach ( array( 'italy-serie-b' => 'Serie B Tutti', 'spain-laliga' => 'Tutti' ) as $slug => $atteso ) {
+	$GLOBALS['dati'][0]['league_slug'] = $slug;
+	preg_match( '#<p class="bnr-camp">(.*?)</p>#', bnc_radar_render( array( 'compatto' => true ) ), $m );
+	verifica( $atteso === strip_tags( $m[1] ), 'compatto: schede dei soli campionati con quote: ' . $atteso );
+}
+$GLOBALS['dati'][0]['league_slug'] = 'italy-serie-a';
+$GLOBALS['dati'][] = array( 'ev' => 2, 'league_slug' => 'international-clubs-uefa-champions-league' ) + $GLOBALS['dati'][0];
+preg_match( '#<p class="bnr-camp">(.*?)</p>#', bnc_radar_render( array( 'compatto' => true, 'limite' => 1 ) ), $m );
+verifica( 'Serie A Champions League Tutti' === strip_tags( $m[1] ), 'compatto: in ordine, anche per le partite oltre il limite' );
+unset( $GLOBALS['dati'][0]['mercati']['1x2'], $GLOBALS['dati'][1] );
 verifica( '' === bnc_radar_render( array( 'compatto' => true ) ), 'compatto: senza 1X2 niente scheda' );
 
 // 0.9.289: conti dell'archivio

@@ -385,6 +385,7 @@ html.bn-dark .bnq-go:not(.is-tip):not(.is-off){background:#1C2942;border-color:#
 html.bn-dark .bnq-go:not(.is-tip):not(.is-off):hover{background:#1C2942}
 html.bn-dark .bnq-mt[data-href]:hover .bnq-teams2 span{color:#6CBDEF}
 html.bn-dark .bnq.bnr.is-compatto{background:none;border:0}
+html.bn-dark .bnr-camp a{background:#1C2942;color:#6CBDEF}
 html.bn-dark .is-compatto .bnr-card{border:1px solid #2B3A56}
 html.bn-dark .bns-add{border:1px solid #2B3A56;background:#131D31;color:#6CBDEF;box-shadow:0 1px 3px rgba(16,24,40,.15)}
 html.bn-dark .bns-add:hover{background:#036AA9;color:#fff;border-color:#036AA9}
