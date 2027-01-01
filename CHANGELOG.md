@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.319
+- Finestra della quota: la correzione della 0.9.318 non funzionava con gli stili compressi da Velox. Riscritta.
+
 ## 0.9.318
 - Finestra della quota: non si sposta più quando arriva il grafico (Core Web Vitals, CLS).
 
