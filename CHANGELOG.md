@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.316
+- Radar compatto della home: i nomi delle squadre non vanno più a capo. Nel riquadro stretto c'è una squadra per riga.
+
 ## 0.9.315 (Andrea)
 - Radar compatto della nuova home: i campionati sopra le partite sono, in ordine, Serie A, Serie B, Premier League, Champions League e Tutti. Un campionato senza quote non compare.
 
