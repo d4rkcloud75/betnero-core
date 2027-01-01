@@ -120,6 +120,12 @@ verifica( '' === bnc_radar_render( array( 'ev' => 2 ) ), 'partita non nel Radar:
 $GLOBALS['dati'][0]['start'] = gmdate( 'Y-m-d H:i:s', time() - 60 );
 verifica( '' === bnc_radar_render( array( 'ev' => 1 ) ), 'partita iniziata: niente, anche coi dati in cache' );
 
+// 0.9.312: la frase "stabili" una volta sola, per tutti i mercati tranquilli; con una quota di valore non si scrive
+$e = function ( $calo, $valore ) { return array( 'apertura' => 3, 'media' => 2.9, 'calo' => $calo, 'valore' => $valore, 'max' => 3, 'max_book' => 'A', 'reale' => 2.95, 'tutte' => array(), 'var3' => 0, 'var24' => 0, 'giu' => 0, 'ritardo' => null ); };
+$GLOBALS['dati'] = array( array( 'ev' => 1, 'url' => '', 'quote' => array(), 'home' => 'A', 'away' => 'B', 'start' => '2099-01-01 12:00:00', 'league_name' => 'x', 'league_slug' => 'a', 'segnali' => array(), 'mercati' => array( '1x2' => array( 'X' => $e( -9, 0 ) ), 'uo' => array( 'over' => $e( 0, 0 ) ), 'uo15' => array( 'u15' => $e( 0, 5 ) ), 'gg' => array( 'yes' => $e( -1, 0 ) ) ) ) );
+$h = bnc_radar_render( array( 'ev' => 1 ) );
+verifica( 1 === substr_count( $h, 'quote sono stabili' ) && false !== strpos( $h, 'data-m="uo gg">Per ora' ) && false !== strpos( $h, 'data-m="uo15">La quota più alta' ), 'frase "stabili" una volta sola, valida per i mercati tranquilli' );
+
 // 0.9.289: conti dell'archivio
 require __DIR__ . '/../inc/radar-registro.php';
 $riga = function ( $q, $ok ) { return array( 'quota_calo' => $q, 'ok' => $ok ); };

@@ -322,15 +322,14 @@ function bnc_radar_testo( $items, $mk ) {
 		return bnc_odds_team( $it['home'] ) . ' – ' . bnc_odds_team( $it['away'] );
 	};
 	$art = bnc_radar_mercati()[ $mk ]['art'];
+	$t   = '';
 	if ( $calo && -$calo[2]['calo'] >= $sog['calo'] ) {
 		$t = sprintf( 'Il calo più forte è %s di %s: da %s a %s (%s).', $art[1] . bnc_radar_lbl( $mk, $calo[1] ), $m( $calo[0] ), bnc_odds_fmt( $calo[2]['apertura'] ), bnc_odds_fmt( $calo[2]['media'] ), bnc_radar_pct( $calo[2]['calo'] ) );
-	} else {
-		$t = 'Per ora le quote sono stabili, senza cali importanti.';
 	}
 	if ( $val && $val[2]['valore'] >= $sog['valore'] ) {
 		$t .= sprintf( ' La quota più alta rispetto alla quota reale è %s di %s a %s, %s sopra la quota senza margine (%s).', $art[0] . bnc_radar_lbl( $mk, $val[1] ), $m( $val[0] ), bnc_odds_fmt( $val[2]['max'] ), bnc_radar_pct( $val[2]['valore'] ), bnc_odds_fmt( $val[2]['reale'] ) );
 	}
-	return $t;
+	return '' === $t ? 'Per ora le quote sono stabili, senza cali importanti.' : trim( $t );
 }
 
 /**
@@ -426,10 +425,14 @@ function bnc_radar_render( $a ) {
 	$def_tot = wp_list_pluck( $mercati, 'tot' );
 	$h   = '<div class="bnq bnr' . ( $una ? ' is-una' : '' ) . '" data-m="1x2" data-n="' . esc_attr( wp_json_encode( $cnt ) ) . '"><p class="bnq-title">' . esc_html( '' !== $a['titolo'] ? $a['titolo'] : ( $multi ? 'Radar quote calcio' : 'Radar quote ' . ( $una ? bnc_odds_team( $items[0]['home'] ) . '-' . bnc_odds_team( $items[0]['away'] ) : $nome ) ) ) . '</p>';
 	$h  .= '<p class="bnr-intro">' . ( $una ? '' : esc_html( sprintf( 'Il Radar segue le quote 1X2, Under/Over 1,5 e 2,5, Goal/No Goal e Doppia chance di %d partite di %s sui bookmaker con licenza ADM e le confronta con le quote di apertura.', $tot, $nome ) ) );
+	$frasi = array(); // 0.9.312: la stessa frase si scrive una volta sola e vale per piu' mercati
 	foreach ( $mercati as $mk => $def ) {
 		if ( $cnt[ $mk ]['tutti'] ) {
-			$h .= ' <span class="bnr-mk" data-m="' . esc_attr( $mk ) . '">' . esc_html( bnc_radar_testo( $items, $mk ) ) . '</span>';
+			$frasi[ bnc_radar_testo( $items, $mk ) ][] = $mk;
 		}
+	}
+	foreach ( $frasi as $t => $mks ) {
+		$h .= ' <span class="bnr-mk" data-m="' . esc_attr( implode( ' ', $mks ) ) . '">' . esc_html( $t ) . '</span>';
 	}
 	$h .= '</p>';
 	$h  .= '<div class="bnr-mercati" role="group" aria-label="Scegli il mercato">';

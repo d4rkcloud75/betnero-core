@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.312 (Andrea)
+- Radar: "Per ora le quote sono stabili" è scritta una volta sola nel codice della pagina, anche quando vale per più mercati, e non compare più dove c'è già una quota di valore da segnalare. A schermo resta una frase per ogni mercato. Vale per tutti i Radar.
+
 ## 0.9.311 (Carmelo)
 - Radar anche nella pagina della singola partita: subito sotto la testata, e negli articoli sopra le tabelle delle quote, si vedono quota media, movimento rispetto all'apertura e quota reale (no-vig) per 1X2, Under/Over, Goal/No Goal e Doppia chance. Solo nei campionati seguiti dal Radar e fino al calcio d'inizio.
 
