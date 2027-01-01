@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.318
+- Finestra della quota: non si sposta più quando arriva il grafico (Core Web Vitals, CLS).
+
 ## 0.9.317
 - Modalità scura: di nuovo leggibile la sigla del campionato quando manca il logo.
 
