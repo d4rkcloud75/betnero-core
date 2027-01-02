@@ -817,7 +817,7 @@ a.bnf-match:hover { color: #036AA9 !important; }
 .is-compatto .bnr-card { flex: 0 0 86%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; border: 1px solid var(--bnq-line); border-radius: 12px; padding: 14px; }
 .is-compatto .bnr-card:only-child { flex-basis: 100%; }
 @media (max-width: 640px) { .is-compatto .bnr-card { flex-basis: 92%; padding: 12px 10px; } }
-/* 0.9.316: nomi mai a capo. Nel riquadro stretto una squadra per riga, in quello largo tutte e due sulla stessa. */
+/* 0.9.316: nomi mai a capo */
 .bnq.bnr.is-compatto { container-type: inline-size; }
 /* 0.9.320: schede alte uguali, campionato e data sempre a capo, "Confronta i bookmaker" in fondo. Con un confronto aperto le altre non si allungano. */
 .is-compatto .bnr-list:not(:has(details[open])) { align-items: stretch; }
@@ -828,7 +828,7 @@ a.bnf-match:hover { color: #036AA9 !important; }
 .is-compatto .bnr-head a { min-width: 0; max-width: 100%; }
 .is-compatto .bnr-head a > * { flex: none; margin: 0; }
 .is-compatto .bnr-head a > span:not([class]) { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@container (max-width: 520px) {
-	.is-compatto .bnr-head a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; width: 100%; }
-	.is-compatto .bnr-vs { display: none; }
+@container (max-width: 520px) { /* 0.9.320 (Carmelo): due squadre sulla stessa riga anche sul telefono; se non ci stanno, il nome finisce con i puntini */
+	.is-compatto .bnr-head a { gap: 4px; font-size: 13.5px; }
+	.is-compatto .bnr-head img { width: 18px; height: 18px; }
 }

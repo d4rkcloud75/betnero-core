@@ -470,12 +470,16 @@ function bnc_radar_render( $a ) {
 	}
 	}
 	$h .= '<div class="bnr-list"' . ( $a['compatto'] ? ' tabindex="0" role="group" aria-label="Partite del Radar, scorri per vederle"' : '' ) . '>';
+	$nome = function ( $n ) use ( $a ) { // 0.9.320: nella home le due squadre stanno su una riga, quindi senza il seguito del nome che nessuno usa
+		$n = bnc_odds_team( $n );
+		return $a['compatto'] ? preg_replace( '/^(Brighton|Tottenham|Wolverhampton|Newcastle|West Ham|Leeds) (?:(?:&|and) Hove Albion|Hotspur|Wanderers|United)$/', '$1', $n ) : $n;
+	};
 	foreach ( $items as $it ) {
 		$has = array_map( function ( $mk ) {
 			return 'm-' . $mk;
 		}, array_keys( $it['mercati'] ) );
 		$h  .= '<div class="bnr-card" data-s="' . esc_attr( implode( ' ', array_merge( $has, $it['segnali'] ) ) ) . '">';
-		$h  .= $una ? '' : '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( bnc_odds_team( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( bnc_odds_team( $it['away'] ) ) . '</span></a>';
+		$h  .= $una ? '' : '<div class="bnr-head"><a href="' . esc_url( $it['url'] ) . '">' . bnc_team_badge( $it['home'] ) . '<span>' . esc_html( $nome( $it['home'] ) ) . '</span><span class="bnr-vs">–</span>' . bnc_team_badge( $it['away'] ) . '<span>' . esc_html( $nome( $it['away'] ) ) . '</span></a>';
 		$h  .= $una ? '' : '<time datetime="' . esc_attr( gmdate( 'c', strtotime( $it['start'] . ' UTC' ) ) ) . '">' . ( $multi ? '<span class="bnr-lg">' . esc_html( $lg( $it ) ) . '</span> · ' : '' ) . esc_html( wp_date( 'D j/m H:i', strtotime( $it['start'] . ' UTC' ) ) ) . '</time></div>';
 		foreach ( $it['mercati'] as $mk => $esiti ) {
 			$h .= '<div class="bnr-mk" data-m="' . esc_attr( $mk ) . '"><div class="bnr-esiti is-' . count( $esiti ) . '">';
