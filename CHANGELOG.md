@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.323
+- Radar della home: il bordo a destra del carosello si vede anche in modalità scura.
+
 ## 0.9.322
 - Pulsante della schedina in basso a destra sempre visibile, anche a schedina vuota.
 - Radar della home: bordo a destra del carosello.

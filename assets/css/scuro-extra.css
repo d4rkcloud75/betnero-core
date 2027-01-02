@@ -27,4 +27,4 @@ html.bn-dark .bbs-toast { border: 1px solid #2B3A56; }
 html.bn-dark .bnm-mk > summary::after{border-color:#fff} /* 0.9.283: freccetta dei mercati, su fondo blu */
 /* 0.9.321: contorno chiaro attorno agli stemmi (quelli blu o neri sparivano; un fondino nascondeva quelli bianchi); barra di scorrimento in tinta */
 html.bn-dark .bn-crest { filter: drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff); }
-html.bn-dark .bnr-list { scrollbar-color: #3A4B6B #131D31; }
+html.bn-dark .bnr-list { --bnq-line: #2B3A56; scrollbar-color: #3A4B6B #131D31; }

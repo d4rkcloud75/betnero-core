@@ -387,7 +387,6 @@ html.bn-dark .bnq-mt[data-href]:hover .bnq-teams2 span{color:#6CBDEF}
 html.bn-dark .bnq.bnr.is-compatto{background:none;border:0}
 html.bn-dark .bnr-camp a{background:#1C2942;color:#6CBDEF}
 html.bn-dark .is-compatto .bnr-card{border:1px solid #2B3A56}
-html.bn-dark .is-compatto .bnr-list:not(:has(> .bnr-card:only-child)){border:0 solid}
 html.bn-dark .bns-add{border:1px solid #2B3A56;background:#131D31;color:#6CBDEF;box-shadow:0 1px 3px rgba(16,24,40,.15)}
 html.bn-dark .bns-add:hover{background:#036AA9;color:#fff;border-color:#036AA9}
 html.bn-dark .bns-add.is-sel{background:#13834A;border-color:#13834A;color:#fff}
@@ -775,4 +774,4 @@ html.bn-dark .bbs-toast { border: 1px solid #2B3A56; }
 html.bn-dark .bnm-mk > summary::after{border-color:#fff} /* 0.9.283: freccetta dei mercati, su fondo blu */
 /* 0.9.321: contorno chiaro attorno agli stemmi (quelli blu o neri sparivano; un fondino nascondeva quelli bianchi); barra di scorrimento in tinta */
 html.bn-dark .bn-crest { filter: drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .6px #fff); }
-html.bn-dark .bnr-list { scrollbar-color: #3A4B6B #131D31; }
+html.bn-dark .bnr-list { --bnq-line: #2B3A56; scrollbar-color: #3A4B6B #131D31; }

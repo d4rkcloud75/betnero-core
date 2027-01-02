@@ -816,7 +816,7 @@ a.bnf-match:hover { color: #036AA9 !important; }
 .is-compatto .bnr-list { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 10px 2px 8px; }
 .is-compatto .bnr-card { flex: 0 0 86%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; border: 1px solid var(--bnq-line); border-radius: 12px; padding: 14px; }
 .is-compatto .bnr-card:only-child { flex-basis: 100%; }
-.is-compatto .bnr-list:not(:has(> .bnr-card:only-child)) { border: 0 solid; border-right-width: 1px; border-image: linear-gradient(transparent 10px, var(--bnq-line) 10px, var(--bnq-line) calc(100% - 8px), transparent 0) 1; padding-right: 10px; } /* 0.9.322: chiude a destra la scheda tagliata */
+.is-compatto .bnr-list:not(:has(> .bnr-card:only-child)) { border-style: solid; border-width: 0 1px 0 0; border-image: linear-gradient(transparent 10px, var(--bnq-line) 10px, var(--bnq-line) calc(100% - 8px), transparent 0) 1; padding-right: 10px; } /* 0.9.322: chiude a destra la scheda tagliata */
 @media (max-width: 640px) { .is-compatto .bnr-card { flex-basis: 92%; padding: 12px 10px; } }
 /* 0.9.316: nomi mai a capo */
 .bnq.bnr.is-compatto { container-type: inline-size; }
