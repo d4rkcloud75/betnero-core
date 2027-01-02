@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.324
+- Telefono: tolta la schedina dalla testata, resta il pulsante in basso a destra. Da computer non cambia.
+
 ## 0.9.323
 - Radar della home: il bordo a destra del carosello si vede anche in modalità scura.
 
