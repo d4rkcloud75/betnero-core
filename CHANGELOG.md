@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.321
+- Modalità scura: contorno chiaro attorno agli stemmi delle squadre, barra di scorrimento del Radar in tinta.
+- Pagina completa del Radar: squadre su una riga anche sul telefono, con gli stessi nomi brevi della home.
+
 ## 0.9.320
 - Radar della home: schede tutte della stessa altezza, squadre sempre sulla stessa riga (anche sul telefono), campionato e data a capo.
 

@@ -470,9 +470,8 @@ function bnc_radar_render( $a ) {
 	}
 	}
 	$h .= '<div class="bnr-list"' . ( $a['compatto'] ? ' tabindex="0" role="group" aria-label="Partite del Radar, scorri per vederle"' : '' ) . '>';
-	$nome = function ( $n ) use ( $a ) { // 0.9.320: nella home le due squadre stanno su una riga, quindi senza il seguito del nome che nessuno usa
-		$n = bnc_odds_team( $n );
-		return $a['compatto'] ? preg_replace( '/^(Brighton|Tottenham|Wolverhampton|Newcastle|West Ham|Leeds) (?:(?:&|and) Hove Albion|Hotspur|Wanderers|United)$/', '$1', $n ) : $n;
+	$nome = function ( $n ) { // 0.9.320: le due squadre stanno su una riga, quindi senza il seguito del nome che nessuno usa; 0.9.321: anche nella pagina completa
+		return preg_replace( '/^(Brighton|Tottenham|Wolverhampton|Newcastle|West Ham|Leeds) (?:(?:&|and) Hove Albion|Hotspur|Wanderers|United)$/', '$1', bnc_odds_team( $n ) );
 	};
 	foreach ( $items as $it ) {
 		$has = array_map( function ( $mk ) {

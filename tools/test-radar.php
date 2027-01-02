@@ -130,10 +130,10 @@ verifica( 1 === substr_count( $h, 'quote sono stabili' ) && false !== strpos( $h
 // 0.9.314: Radar compatto della home: solo 1X2
 $h = bnc_radar_render( array( 'compatto' => true ) );
 verifica( 1 === substr_count( $h, 'class="bnr-card"' ) && false !== strpos( $h, 'data-s="m-1x2"' ) && ! preg_match( '/bnr-filtri|bnr-mercati|bnr-intro|bnr-vuoto/', $h ) && substr_count( $h, '<div' ) === substr_count( $h, '</div>' ), 'compatto: solo la scheda 1X2, senza testo e filtri' );
-$prec = $GLOBALS['dati']; // 0.9.320: nomi d'uso comune solo nella home
+$prec = $GLOBALS['dati']; // 0.9.320: nomi d'uso comune
 $GLOBALS['dati'][0]['home'] = 'Brighton & Hove Albion';
 $GLOBALS['dati'][0]['away'] = 'Manchester United';
-verifica( false !== strpos( $h = bnc_radar_render( array( 'compatto' => true ) ), '<span>Brighton</span>' ) && false !== strpos( $h, '<span>Manchester United</span>' ) && false !== strpos( bnc_radar_render( array() ), 'Hove Albion' ), 'compatto: Brighton corto, Manchester United intero, pagina del Radar invariata' );
+verifica( false !== strpos( $h = bnc_radar_render( array( 'compatto' => true ) ), '<span>Brighton</span>' ) && false !== strpos( $h, '<span>Manchester United</span>' ) && false !== strpos( bnc_radar_render( array() ), '<span>Brighton</span>' ), 'Brighton corto, Manchester United intero, in home e nella pagina del Radar' );
 $GLOBALS['dati'] = $prec;
 foreach ( array( 'italy-serie-b' => 'Serie B Tutti', 'spain-laliga' => 'Tutti' ) as $slug => $atteso ) {
 	$GLOBALS['dati'][0]['league_slug'] = $slug;
