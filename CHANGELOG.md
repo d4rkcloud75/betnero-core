@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.320
+- Radar della home: schede tutte della stessa altezza, campionato e data sempre a capo sotto i nomi.
+
 ## 0.9.319
 - Finestra della quota: la correzione della 0.9.318 non funzionava con gli stili compressi da Velox. Riscritta.
 
