@@ -16,7 +16,7 @@ const LIBRI = [ 'Eurobet', 'Betsson', 'Bgame', 'Marathonbet', 'Sisal' ];
 	try {
 		const c0 = await b.newPage();
 		await c0.goto( 'https://www.betnero.it/scommesse-sportive/calcio/serie-a.html?nc=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 60000 } );
-		const urls = await c0.evaluate( () => [ ...new Set( [ ...document.querySelectorAll( '.bnq-mt[data-href]' ) ].map( x => x.dataset.href ) ) ].slice( 0, 2 ) );
+		const urls = await c0.evaluate( () => [ ...new Set( [ ...document.querySelectorAll( '.bnq-mt[data-href]' ) ].map( x => x.dataset.href ) ) ] ).then( u => u.slice( +process.env.SALTA || 0 ).slice( 0, 2 ) ); // SALTA=1: parte dalla seconda partita, se la prima non ha altri bookmaker
 		assert.strictEqual( urls.length, 2 );
 		await Promise.all( [ [ 'd', 1500, 1000 ], [ 'm', 390, 800 ] ].map( async ( [ n, w, h ] ) => {
 			const c = await b.newContext( { viewport: { width: w, height: h } } ), p = await c.newPage(), errs = [];

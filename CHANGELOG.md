@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.322
+- Pulsante della schedina in basso a destra sempre visibile, anche a schedina vuota.
+- Radar della home: bordo a destra del carosello.
+- Recensioni con la barra dell'offerta: la freccia "torna su" non copre più la schedina.
+
 ## 0.9.321
 - Modalità scura: contorno chiaro attorno agli stemmi delle squadre, barra di scorrimento del Radar in tinta.
 - Pagina completa del Radar: squadre su una riga anche sul telefono, con gli stessi nomi brevi della home.

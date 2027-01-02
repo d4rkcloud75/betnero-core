@@ -436,11 +436,10 @@
 		} );
 	}
 
-	function build() {
+	function build() { // 0.9.322 (Carmelo): il pulsante si vede sempre, anche a schedina vuota
 		pill = document.createElement( 'button' );
 		pill.type = 'button';
 		pill.className = 'bns-pill';
-		pill.hidden = true;
 		pill.addEventListener( 'click', function () { open( true ); } );
 		drawer = document.createElement( 'div' );
 		drawer.className = 'bns-drawer';
@@ -598,7 +597,7 @@
 				x.focus( { preventScroll: true } );
 			}
 		} else {
-			( pill.hidden && top ? top : pill ).focus();
+			pill.focus();
 		}
 	}
 	// 0.9.292 (Carmelo): il pannello entra ed esce scorrendo, da destra o dal basso sul telefono. In chiusura e' gia' "hidden": .is-via lo tiene a vista fino alla fine.
@@ -1896,7 +1895,6 @@
 			top.querySelector( 'i' ).textContent = n;
 			top.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) );
 		}
-		pill.hidden = ! n && ! m;
 		pill.innerHTML = ( n || ! m ? ICO.schedina + '<span class="bns-n">' + n + '</span>' + ( q ? ' <strong>' + q + '</strong>' : '' ) : '' ) + ( m ? '<span class="bns-sigla">BB</span><span class="bns-n">' + m + '</span>' : '' ); // 0.9.281 (Carmelo): icona e sigla BB (0.9.282) al posto dei nomi, che restano nell'aria-label
 		place();
 		pill.setAttribute( 'aria-label', 'Apri la schedina: ' + n + ( 1 === n ? ' esito' : ' esiti' ) + ( q ? ', quota ' + q : '' ) + ( m ? ', ' + m + ' Bet Builder' : '' ) );
@@ -1940,7 +1938,7 @@
 		pill.style.bottom = off + 'px';
 		var su = document.querySelector( '.bn-totop' );
 		if ( su ) { // 0.9.280: la freccia "torna su" del tema sta sopra il pulsante, non sotto
-			su.style.bottom = pill.hidden ? '' : off + pill.offsetHeight + 12 + 'px';
+			su.style.setProperty( 'bottom', off + pill.offsetHeight + 12 + 'px', 'important' ); // important: bar.css lo usa nelle pagine con la barra dell'offerta
 		}
 	}
 
